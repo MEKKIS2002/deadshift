@@ -112,7 +112,7 @@ function openCellCache(q){
 function openArmory(q,f){
  p.armoryLooted=(p.armoryLooted||0)+1
  if(f.cache===4){
- for(let k=0;k<2;k++){let slot=wearSlots[Math.floor(rnd(4))];putOnFloor({...dropSpot(),...wearable(slot,rnd(1)<.3?3:2),angle:rnd(.6)-.3})}
+ for(let k=0;k<2;k++){let slot=wearSlots[Math.floor(rnd(4))];putOnFloor({...dropSpot(),...(k===0&&rnd(1)<.12?nightVisionHelmet():wearable(slot,rnd(1)<.3?3:2)),angle:rnd(.6)-.3})}
  }else if(f.cache===5){
  let tier=rarities[rnd(1)<.3?3:2],pool=tier.ids.filter(i=>!sidearm(i)&&i!==p.main)
  if(!pool.length)pool=tier.ids

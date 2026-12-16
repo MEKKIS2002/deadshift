@@ -49,6 +49,7 @@ const gearLook={
  'Ballistic helmet':{c:'#3d4247',a:'#1f2326'},
  'Military helmet':{c:'#5a6340',a:'#3a4128'},
  'Tactical helmet':{c:'#33393c',a:'#5ef08a'},
+ 'Night vision helmet':{c:'#2f3a30',a:'#5ef08a',as:'Tactical helmet'},
  'Rain boots':{c:['#c7a92a','#3d6b3a','#a8322c'],a:'#1c1c1c'},
  'Sneakers':{c:'#e6e4dc',a:'#d24a3a'},
  'Hiking boots':{c:'#7a5233',a:'#c8603a'},
@@ -73,7 +74,7 @@ const gearLook={
 function lookOf(q){
  let L=gearLook[q.model]||{c:kitTone(q),a:'#b69b64'}
  let c=Array.isArray(L.c)?L.c[Math.floor(hashOf(q)*L.c.length)]:L.c
- return {c,a:L.a,m:q.model||''}
+ return {c,a:L.a,m:L.as||q.model||''}
 }
 
 // ---- menu / HUD icons (40 x 32, 3/4 front-right view)

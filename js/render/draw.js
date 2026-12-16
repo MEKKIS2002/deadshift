@@ -73,6 +73,7 @@ if(dist(p,broker)<520&&clearSight(broker)){
  }
  for(let f of fx)if(lit(f)&&clearSight(f))stroke(f.x,f.y,f.x-f.v*.032,f.y-f.u*.032,2,f.col)
  c.restore();c.save();let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912c9');box(0,0,960,540,v)
+ if(nvTint()&&!spec){c.globalCompositeOperation='multiply';c.globalAlpha=.55;box(0,0,960,540,'#cfffd9');c.globalCompositeOperation='source-over';c.globalAlpha=.05;box(0,0,960,540,'#4dff86');c.globalAlpha=1}
  rain(t)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}

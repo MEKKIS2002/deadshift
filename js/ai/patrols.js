@@ -113,9 +113,15 @@ function routeTo(m,t){
   return best
  }
 }
-// Everything searches within a 250 x 250 m box centred on the survivor (±125 m).
-const searchZone=2875
-function zoneIn(q){return Math.abs(q.x-p.x)<searchZone&&Math.abs(q.y-p.y)<searchZone}
+// Everything searches within a 250 x 250 m box centred on the survivor (±125 m). Once the
+// infected have hunted for you for 3 minutes without anyone seeing you, the box closes in over
+// 30 s to 175 x 175 m (±87.5 m).
+const searchZoneWide=2875,searchZoneTight=2012
+function searchZone(){
+ let k=clamp((time-(p.huntSince??time)-180)/30,0,1)
+ return searchZoneWide+(searchZoneTight-searchZoneWide)*k
+}
+function zoneIn(q){let r=searchZone();return Math.abs(q.x-p.x)<r&&Math.abs(q.y-p.y)<r}
 function nextWaypoint(t){
  let lead=t.lead,cur=t.wp
  // Outside the box: head straight back in, toward the edge nearest the survivor.

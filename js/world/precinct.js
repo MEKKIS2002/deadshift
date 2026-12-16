@@ -118,6 +118,9 @@ function buildPrecinct(){
  let f=furnitureLoot.at(-1);f.kind='generator';f.side=side;precinct.gens.push(f)
  }
  function stencil(x,y,s){label(s,X+x,Y+y,13,'#dde4d57a','center')}
+ function plant(x,y){let [u,v]=at(x,y);furnitureRect(u-9,v-9,18,18);dot(u+2,v+3,11,'#05090d88');dot(u,v,9,'#4a3a2c');dot(u,v,7,'#2a211b');for(let k=0;k<7;k++){let a=k*.9;dot(u+Math.cos(a)*6,v+Math.sin(a)*6,4.5,k%2?'#3e5a36':'#2c4428')}dot(u,v,4,'#4f6e40')}
+ function board(x,y,ww){box(X+x,Y+y,ww,6,'#c9cfd0');box(X+x+2,Y+y+1,ww-4,4,'#e7ebe8');for(let k=6;k<ww-8;k+=17)box(X+x+k,Y+y+2,9,1,['#3a5aa8','#a83a3a','#2e2e2e'][k%3])}
+ function cooler(x,y){let f=prop(x,y,24,24,'#c5ccd0');dot(X+x+12,Y+y+12,8,'#6fa9c9');dot(X+x+10,Y+y+10,3,'#bfe3f2')}
  // ---- West wing, north: two holding cells and the staff rooms ----
  for(let j=0;j<2;j++){
  let x=j*150
@@ -201,6 +204,22 @@ function buildPrecinct(){
  table(1420,880,200,45)
  desk(1860,620);desk(1950,620);desk(2230,620);desk(2316,620);box(X+2000,Y+836,160,8,'#a9b3ac')
  seat(1870,1064,4);table(2060,960,100,50,'#5e4a39');prop(2342,880,44,64,'#7a2e2e','Vending machine')
+  // Extra furnishing, kept against the walls and out of every doorway.
+ cabinet(448,126,true);plant(320,200);plant(462,40)
+ plant(498,200);plant(684,200);board(560,10,80)
+ seat(300,454,3);cabinet(442,420,true)
+ cabinet(666,420,true)
+ for(let k=0;k<2;k++){prop(714+k*24,462,20,26,'#9aa0a0');dot(X+724+k*24,Y+470,5,'#c9d2d4')}
+ prop(500,620,44,64,'#7a2e2e','Vending machine');prop(16,620,30,90,'#7a7f80','Serving counter');cooler(16,840)
+ prop(200,914,84,30,'#7a7f80','Kitchen cabinet')
+ cabinet(660,740,true);plant(668,700);plant(1168,1086);cooler(870,616);board(780,604,110);board(1100,1100,70)
+ cabinet(2060,150);plant(2380,200)
+ plant(1310,320);plant(1310,480);plant(1880,320);board(1600,304,140)
+ cabinet(2366,330,true);cooler(2050,470);plant(2380,480)
+ cabinet(1302,1050);plant(1740,1090)
+ cabinet(2366,700,true);plant(2380,830)
+ prop(2290,880,44,56,'#9aa0a0','Fridge');prop(2200,1062,80,32,'#7a7f80','Kitchen counter');plant(1860,880)
+ plant(862,1132);plant(1618,1132)
  // ---- Spine, main hall and the public lobby ----
  V(1190,0,500,[260]);V(1290,0,500,[260]);V(1190,600,510,[250])
  H(840,1110,350,[175]);H(1290,1110,350,[175])

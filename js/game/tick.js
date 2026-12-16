@@ -14,12 +14,16 @@ let i=p.gun,w=guns[i]
  if(other!=null&&(p.ammo[other]||p.reserve[other]))equip(other)
  }
  }
- if(!p.vaulting&&fire&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&time-(p.switched??-9)>=.2){
- if(!lab.f1)p.ammo[i]--;p.cd=delay(i)+Math.max(-dt,p.cd);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
- let count=w[5]*(p.echo&&p.count%10===0?2:1)
- let vol={hits:new Map()}
- for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a),spd=i===4?960:3900
- shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*spd,u:Math.sin(a)*spd,i,hit:[]})}}
+ let ready=!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&time-(p.switched??-9)>=.2
+ // A running burst keeps firing its remaining rounds a few hundredths apart.
+ if(p.burst&&(p.burst.i!==i||p.re||!p.ammo[i]||p.burst.left<=0))p.burst=null
+ if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1)}
+ else if(!p.burst&&ready&&p.altQueued!=null&&time-p.altQueued<.35){
+ p.altQueued=null
+ if(altFire[i]==='burst'){p.burst={i,left:Math.min(3,p.ammo[i])-1,next:time+.065};fireRound(i,1,1);p.cd=.065*3+delay(i)*2.2}
+ else{let n=Math.min(2,p.ammo[i]);fireRound(i,w[5]*n,n);p.cd=delay(i)*1.5;p.kick=Math.min(13,p.kick*1.35)}
+ }
+ else if(!p.burst&&ready&&fire){fireRound(i,w[5]*(p.echo&&p.count%10===0?2:1),1);p.cd=delay(i)+Math.max(-dt,p.cd)}
  if(inBase())baseTick(dt);else{bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
@@ -66,3 +70,11 @@ p.cash+=45;if(wave%2===0)queue.push(false);if(wave%5===0)queue.push(true);if(que
 }
 
 let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
+
+// One trigger pull: spends `spend` rounds and sends `count` projectiles.
+function fireRound(i,count,spend){
+ if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
+ let vol={hits:new Map()}
+ for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a),spd=i===4?960:3900
+ shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*spd,u:Math.sin(a)*spd,i,hit:[]})}
+}

@@ -145,7 +145,7 @@ function nightStreets(t){
  dc.setTransform(1,0,0,1,0,0);dc.save();dc.beginPath();dc.rect(r.x,r.y,r.w,r.h);dc.clip()
  dc.setTransform(1,0,0,1,w-p.x,h-p.y)
  dc.clearRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
- dc.fillStyle='rgba(1,5,15,.74)';dc.fillRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
+ dc.fillStyle=nvVision()?'rgba(1,5,15,.34)':'rgba(1,5,15,.74)';dc.fillRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
  dc.save();dc.globalCompositeOperation='destination-out'
  function light(x,y,r,alpha){dc.globalAlpha=alpha;dc.drawImage(streetLight(),x-r,y-r,r*2,r*2)}
  for(let b of blocks){

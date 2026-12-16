@@ -70,6 +70,10 @@ function bounce(g){
  grad.addColorStop(0,'rgba(255,255,255,'+(.2*k).toFixed(3)+')');grad.addColorStop(.55,'rgba(255,255,255,'+(.09*k).toFixed(3)+')');grad.addColorStop(1,'rgba(255,255,255,0)')
  g.save();g.globalAlpha=1;g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
 }
+function nvVision(){return !!(p?.kit?.helmet?.nv&&p.kit.helmet.life>0)}
+function nvTint(){return nvVision()&&!p.nvOff}
+// You stand in real darkness: an unlit room with no light spilling in from a doorway.
+function playerInDark(){let room=unlit.find(r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h);return !!room&&spillAt(room,p)<=.24}
 function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)}
 // Sneaking lowers the torch to a small pool on the ground just ahead, unless you fire.
 // Light vision is never lowered: the green light keeps its full reach while sneaking.
@@ -85,6 +89,7 @@ function beamSpace(q){
 }
 function lit(q){
  let room=unlit.find(r=>q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h);if(!room||spillAt(room,q)>.24)return true
+ if(nvVision()&&Math.hypot(q.x-p.x,q.y-p.y)<560*view())return true
  let {u,d}=beamSpace(q)
  return Math.hypot(q.x-p.x,q.y-p.y)<19||d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)
 }
@@ -107,5 +112,5 @@ function darkness(){
 
 
  dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,8,0,0,31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
- dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
+ dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();if(nvVision())c.globalAlpha=.3;c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
 }

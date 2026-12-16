@@ -12,7 +12,9 @@ function compatible(a,i){
 function has(id,i=p.gun){return p.mods[i].includes(id)}
 function reserveMax(i){return Math.round(packs[i]*(sidearm(i)?Math.max(3,420/packs[i]):1)*tune(i,10)*(1+(sidearm(i)?0:p.kit.vest?.extra||0)/100)*(p.reserveSkill||1))}
 function addReserve(i,n){p.reserve[i]=Math.min(reserveMax(i),p.reserve[i]+n)}
-function cap(i){return Math.round(guns[i][2]*tune(i,1))}
+// Alt-fire (right click): a 3-round burst that spends three rounds, or both barrels at once.
+const altFire={10:'burst',16:'burst',19:'both',24:'both'}
+function cap(i){return altFire[i]==='both'?2:Math.round(guns[i][2]*tune(i,1))}
 function delay(i){return guns[i][4]*tune(i,2)/(p.rate+(active('Overclock')?.22:0))}
 function power(i){return guns[i][3]*tune(i,3)*(sidearm(i)?.7:.65)*(p.power+(active('Glass cannon')?.2:0))*(active('Parasite')?.9:1)}
 // Keep one part's full effect, then smoothly reduce overlapping bonuses.

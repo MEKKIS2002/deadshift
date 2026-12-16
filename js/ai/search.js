@@ -117,6 +117,11 @@ function infectedSight(m){
  // (lowered while sneaking, so only up close). Light vision never gives you away.
  let beam=torchOn(m,d)
  let front=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.6
+ // In real darkness they only make you out very close and straight ahead, unless a light is on you.
+ if(!beam&&!(p.flare>0)&&playerInDark()){
+  let ahead=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.8
+  if(d>(m.tracking?150:85)||!ahead&&d>30){m.exposure=null;return false}
+ }
  if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&!front&&!beam){m.exposure=null;return false}
  let wait=0
  for(let g of doors)if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
@@ -131,6 +136,7 @@ function infectedSight(m){
 
 function senseHunts(){
  routeBudget=1
+ if(!wave||rest||z.some(m=>m.tracking&&m.h>0))p.huntSince=null;else p.huntSince??=time
  if(time<scanAt&&z.every(m=>m.party))return
  scanAt=time+.065
  let groups=assignHunts(),spot,spotters=[],cries=[]

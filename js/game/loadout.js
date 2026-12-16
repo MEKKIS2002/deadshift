@@ -111,7 +111,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
  if(k==='1')equip(p.main)
  if(k==='2')equip(p.side)
  if(k==='x'&&!tearing){p.aimItem=false;dropEquipped()}
- if(k==='t'&&!tearing)repairDoor()
+ if(k==='t'&&!tearing){let g=interactable();if(g?.wood&&g.leaf>0&&g.leaf<gateMax(g)||!nvVision())repairDoor();else{p.nvOff=!p.nvOff;playFX('snap',.3);say(p.nvOff?'Night vision tint off':'Night vision tint on')}}
  if(k==='v'&&!e.repeat){tearing=nearbyBarricade();tearTime=0;if(!tearing)swingWeapon()}
  if(k==='q')equip(p.gun===p.main?p.side:p.main)
  if(k==='f'&&!tearing)interact(true)
@@ -127,7 +127,7 @@ cv.onpointermove=e=>{if(mode!=='play')return;let r=cv.getBoundingClientRect();mo
 cv.onpointerdown=e=>{
  if(mode!=='play'||keys.tab||p.vaulting)return
  cv.onpointermove(e)
- if(e.button===2)return sendItem(true)
+ if(e.button===2){if(!p.aimItem&&altFire[p.gun]!=null){p.altQueued=time;return}return sendItem(true)}
  if(e.button!==0)return
  if(p.aimItem)return sendItem(false)
  fire=true
