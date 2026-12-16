@@ -162,7 +162,7 @@ function nightStreets(t){
  for(let f of movers)if(f.on&&dist(f,p)<800){
  dc.save();dc.clip(lightShape(f,165));light(f.x,f.y,165,.95);dc.restore()
  }
- for(let q of extractSites)if(Math.abs(q.x-p.x)<1100&&Math.abs(q.y-p.y)<800)light(q.x,q.y,190,.62+.12*Math.sin(t*23+Math.sin(t*7)))
+ for(let q of extractSites)if(wave>=q.wave&&Math.abs(q.x-p.x)<1100&&Math.abs(q.y-p.y)<800)light(q.id==='boat'?q.bx:q.x,q.id==='boat'?q.by:q.y,q.id==='boat'?110:190,q.id==='west'?.62+.12*Math.sin(t*23+Math.sin(t*7)):.5)
  for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&inSight(q))light(q.x,q.y-16,48,.93)
  for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000)light(car.x,car.y,133,.88)
  for(let car of cars)if((car.on||car.timer>0&&Math.sin(t*14)>0)&&dist(car,p)<1020){

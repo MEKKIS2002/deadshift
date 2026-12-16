@@ -25,25 +25,29 @@ function runScore(){
  let total=rows.reduce((a,r)=>a+r[2],0)
  return {rows,total,grade:gradeFor(total),exp:Math.floor(total/100),coins:(p.coins||0)+Math.floor(valuables*skill.appraise())}
 }
-function extracted(){
+function extracted(site=extractSites[2]){
  heliLevel(0)
  let r=runScore()
+ // The extraction point scales what you take home (boat −50%, west −20%, evac pad +15%).
+ r.site=site;r.mult=site.mult;r.exp=Math.round(r.exp*site.mult);r.coins=Math.round(r.coins*site.mult)
+ // Rewards are always banked; test runs (admin panel used) only skip the records.
+ profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
-  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
-  profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now()});profile.history.length=Math.min(12,profile.history.length)
-  saveProfile()
+  profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.short});profile.history.length=Math.min(12,profile.history.length)
  }
+ saveProfile()
  playFX('staticBurst',.5);playFX('siren',.25,null,1.4)
  showResults(r)
 }
 function showResults(r){
  screen('results',`<section class="results">
  <div class="stamp">EXTRACTED SUCCESSFULLY</div>
- <div class="k">BLACKWATER / EVAC CONFIRMED${lab.used?' · TEST RUN, NOTHING SAVED':''}</div>
+ <div class="k">BLACKWATER / ${r.site.name.toUpperCase()}${lab.used?' · TEST RUN, RECORDS NOT KEPT':''}</div>
  <div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
  <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div>
  <div class="gradeBox"><div class="grade" id="grade"></div></div>
+ <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% exp and coins</div>
  <div class="rewards"><div class="reward" id="rExp"><small>EXPERIENCE</small><b>+0</b></div><div class="reward coin" id="rCoin"><small>COINS</small><b>+0</b></div></div>
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button>
  </section>`)

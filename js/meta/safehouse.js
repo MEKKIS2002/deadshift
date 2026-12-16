@@ -321,5 +321,9 @@ function drawBase(t){
  if(basePrompt){box(280,470,400,34,'#0a1014dd');label('[E]  '+basePrompt.label,480,492,12,'#f3f0dc','center')}
  if(p.gun!=null&&p.ammo[p.gun]!=null){label(guns[p.gun][0],940,500,13,'#f3f0dc','right');label(p.ammo[p.gun]+' / '+p.reserve[p.gun],940,522,16,'#c2f347','right')}
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
- if(mode==='play')hitCross?.()
+ if(mode==='play'){
+  hitCross?.()
+  let i=p.gun
+  if(i!=null&&p.ammo[i]!=null)for(let j=0;j<4;j++)rot(mouse.x,mouse.y,j*pi/2,()=>{let gap=4+Math.min(37,spread(i)*34)+p.kick*.88;box(gap,-2,8,4,'#111');box(gap+1,-1,6,2,p.ammo[i]?sights[prefs.reticle]:'#ff8066')})
+ }
 }

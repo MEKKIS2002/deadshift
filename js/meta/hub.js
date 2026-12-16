@@ -6,7 +6,7 @@ const armorPrices=[60,130,240],armorSlots=['helmet','vest','gloves','boots']
 const supplyPrices=[35,25,20,70],supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
- {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Two landing zones: far west and far east.',open:true},
+ {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: a quiet fishing boat (wave 2), the west landing zone (wave 7) and the evac pad in the north-east.',open:true},
  {id:'isle',name:'Harbor Isle',sub:'Container port',text:'Cranes, ships and a fog that never lifts.',open:false},
  {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',text:'Three floors, one generator and a lot of dark stores.',open:false}
 ]
@@ -79,7 +79,7 @@ function truckPage(){
  hubFrame('Choose a map','NORTHLINE TRUCK',`<div class="maps">${raidMaps.map(m=>`<div class="mapCard ${m.open?'':'closed'}"><div class="mapArt ${m.id}"></div><b>${m.name}</b><small>${m.sub}</small><p>${m.text}</p>
  ${m.open?`<button class="go" onclick="deploy('${m.id}')">Deploy ▶</button>`:'<button disabled>Coming soon</button>'}</div>`).join('')}</div>
  <div class="loadout"><b>Going with you</b><span>P1911 · ${loadout.join(' · ')||'nothing extra packed'}</span></div>
- <p class="hint">Reach a landing zone and hold it for 30 seconds to extract. If you die, everything from the run is lost.</p>`)
+ <p class="hint">Hold an extraction point to leave: boat 15 s (−50% rewards), west zone 30 s (−20%), evac pad 45 s (+15%, very loud). If you die, everything from the run is lost.</p>`)
 }
 function deploy(id){
  if(id!=='city')return

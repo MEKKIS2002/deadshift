@@ -14,8 +14,9 @@ Play: https://mekkis2002.github.io/deadshift/ (or open `index.html` locally; it 
    supplies, companions), spend exp in the skill tree (combat, healing, movement, looting),
    test every weapon and attachment at the range, then board the truck and pick a map.
 2. **Raid**: survive, loot, sell finds at the Night Exchange (10-50 coins each).
-3. **Extract**: hold a landing zone (far west or far east) for 30 seconds. Every infected
-   on the map comes for you while you hold it.
+3. **Extract**: hold an extraction point. Fishing boat in the west harbour (from wave 2,
+   15 s, quiet, −50% rewards), west landing zone (from wave 7, 30 s, some hordes, −20%),
+   evac pad in the north-east lot (45 s, very loud, +15%).
 4. **Results**: score per category, a grade from A+ to F-, score / 100 as exp, and coins
    (sales plus valuables at half value). Dying loses everything from the run.
 
