@@ -46,6 +46,7 @@ function extracted(site=extractSites[2]){
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
   profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.short});profile.history.length=Math.min(12,profile.history.length)
  }
+ profile.activeRun=false
  saveProfile()
  playFX('staticBurst',.5);playFX('siren',.25,null,1.4)
  showResults(r)
@@ -95,5 +96,5 @@ function showResults(r){
 // Death: the run's loot, exp and coins are lost.
 function runLost(){
  heliLevel(0)
- if(!lab.used){profile.runs++;saveProfile()}
+ if(profile.activeRun){profile.activeRun=false;profile.runs++;saveProfile()}
 }

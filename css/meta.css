@@ -152,3 +152,7 @@ p.lost{color:#ff8a7a}
 .mult{text-align:center;font-size:1.05cqw;letter-spacing:.08em;margin-top:.2cqw}
 .mult.down{color:#ffb19a}.mult.up{color:#9dffb0}
 .kept{text-align:center;font-size:1cqw;color:#c9d6d0;margin-top:.3cqw}
+.saveBox{margin-top:1.2cqw;background:#0b1316;border:1px solid #34474b;padding:1cqw;display:flex;flex-direction:column;gap:.5cqw}
+.saveBox span{font-size:.95cqw;color:#a9bab4}
+.saveBox textarea{height:4cqw;background:#050b0e;color:#cfe;border:1px solid #2c3b3f;font:.8cqw Consolas,monospace;user-select:text;resize:none}
+.saveBox .row{justify-content:flex-start;margin:0}.saveBox em{color:#c2f347;font-size:1cqw;align-self:center}

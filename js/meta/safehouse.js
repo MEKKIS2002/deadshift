@@ -231,6 +231,7 @@ const baseLights=[[460,420,230,.9,'#ff9a3a22'],[460,860,220,.85,'#ff9a3a1c'],[91
 // ------------------------------------------------------------------ enter / leave
 function enterBase(){
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
+ if(profile.activeRun)runLost()
  useMap('city');reset(false)
  if(!maps.safehouse)maps.safehouse={OX:-BX,OY:-BY,X:SW,Y:SH,...rasterMap(SW,SH,[...baseRects].sort((a,b)=>!!b.low-!!a.low))}
  useMap('safehouse')
@@ -243,6 +244,7 @@ function enterBase(){
  walkers=Array.from({length:9},(_,i)=>{let m={x:0,y:0,h:50,k:i%5===3?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/9+rnd(.05),dir:i%3?1:-1,pause:0};design(m);return m})
  screen('play');keys.shift=false
  basePrompt=null
+ if(interruptedRun){interruptedRun=false;notice='LAST RUN WAS INTERRUPTED · ITEMS LOST';ttl=5}
 }
 function spawnDummies(){
  z=z.filter(m=>!m.dummy)

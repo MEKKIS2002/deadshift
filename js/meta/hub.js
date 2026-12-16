@@ -96,7 +96,13 @@ function noticeBoard(){
  let h=profile.history
  hubFrame('Notice board','DAY 47',`<div class="board"><div class="note paper"><b>To whoever finds this place</b><p>The truck still runs. Fuel is in the red cans. Do not start the engine with the roller door open: they hear engines from blocks away.<br><br>Mara and Evie went for the bank vault on day 39. Jonas and Tor did not come back from the precinct.<br><br>If you make it to a landing zone, light a flare and hold. The pilot waits thirty seconds, no more.</p><i>— S.</i></div>
  <div class="note stats"><b>Your record</b><p>Runs: ${profile.runs} · Extractions: ${profile.extractions}<br>Best score: ${money(profile.bestScore)} ${profile.bestGrade?'· grade '+profile.bestGrade:''}</p>
- ${h.length?'<table>'+h.map(r=>`<tr><td style="color:${gradeColor(r.grade)}">${r.grade}</td><td>${money(r.score)}</td><td>wave ${r.wave}</td><td>${r.kills} kills</td></tr>`).join('')+'</table>':'<p>No extractions yet.</p>'}</div></div>`)
+ ${h.length?'<table>'+h.map(r=>`<tr><td style="color:${gradeColor(r.grade)}">${r.grade}</td><td>${money(r.score)}</td><td>wave ${r.wave}</td><td>${r.kills} kills</td></tr>`).join('')+'</table>':'<p>No extractions yet.</p>'}</div></div>
+ <div class="saveBox"><b>Save</b><span>Progress is saved in this browser automatically. To move it to another browser or device, copy the save code and load it there.</span>
+ <textarea id="saveCode" spellcheck="false" placeholder="Paste a save code here"></textarea>
+ <div class="row"><button onclick="saveCodeOut()">Copy save code</button><button onclick="saveCodeIn()">Load save code</button><em id="saveMsg"></em></div></div>`)
+}
+function saveCodeOut(){let t=layer.querySelector('#saveCode'),code=exportSave();t.value=code;t.select();try{navigator.clipboard?.writeText(code)}catch{}layer.querySelector('#saveMsg').textContent='Copied'}
+function saveCodeIn(){let ok=importSave(layer.querySelector('#saveCode').value);if(ok){noticeBoard();layer.querySelector('#saveMsg').textContent='Save loaded'}else layer.querySelector('#saveMsg').textContent='That code did not work'
 }
 // ------------------------------------------------------------------ run start
 function applyProfile(){
@@ -114,5 +120,5 @@ function applyProfile(){
  kit.bag.forEach((n,j)=>p.bag[j]+=Math.min(n,Math.max(0,bagSize()-carried())))
  let eq=profile.crew.equipped
  if(eq!=null&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
- profile.kit={main:null,side:null,armor:{},bag:[0,0,0,0]};saveProfile()
+ profile.kit={main:null,side:null,armor:{},bag:[0,0,0,0]};profile.activeRun=true;saveProfile()
 }

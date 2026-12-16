@@ -6,11 +6,26 @@ function freshProfile(){
  return {coins:0,exp:0,skills:{},crew:{owned:[],perks:{},equipped:null},
  kit:{main:null,side:null,helmet:0,vest:0,bag:[0,0,0,0]},runs:0,extractions:0,bestScore:0,bestGrade:null,history:[]}
 }
+// The profile is saved on every change. A second copy is kept in case the main one is
+// ever damaged, and the browser is asked not to evict the site's storage.
 let profile=(()=>{
- try{let saved=JSON.parse(localStorage[PROFILE_KEY]||'null');if(saved)return Object.assign(freshProfile(),saved)}catch{}
+ for(let key of [PROFILE_KEY,PROFILE_KEY+'Backup'])try{let saved=JSON.parse(localStorage[key]||'null');if(saved&&typeof saved==='object')return Object.assign(freshProfile(),saved)}catch{}
  return freshProfile()
 })()
-function saveProfile(){try{localStorage[PROFILE_KEY]=JSON.stringify(profile)}catch{}}
+try{navigator.storage?.persist?.()}catch{}
+function saveProfile(){
+ profile.savedAt=Date.now()
+ try{let data=JSON.stringify(profile);localStorage[PROFILE_KEY]=data;localStorage[PROFILE_KEY+'Backup']=data}catch{}
+}
+// A run that never finished (tab closed, crash) counts as lost: what you took is gone.
+let interruptedRun=false
+if(profile.activeRun){profile.activeRun=false;profile.runs++;interruptedRun=true;saveProfile()}
+// Save codes move the whole profile between browsers and devices.
+function exportSave(){return btoa(unescape(encodeURIComponent(JSON.stringify(profile))))}
+function importSave(code){
+ try{let data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!data||typeof data!=='object'||!('coins' in data))return false
+  profile=Object.assign(freshProfile(),data,{activeRun:false});saveProfile();return true}catch{return false}
+}
 
 // ---------------------------------------------------------------- skill trees
 // Each skill: id, name, description per level, max level, exp cost per level,
