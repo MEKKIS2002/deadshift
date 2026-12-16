@@ -21,43 +21,79 @@ function nearPrecinct(){
  // The lobby projects beyond the two parking wings.
  return Math.hypot(x-clamp(x,0,precinct.w),y-clamp(y,0,1110))<=300||Math.hypot(x-clamp(x,840,1640),y-clamp(y,1110,precinct.h))<=300
 }
+function inPrecinct(q,pad=0){
+ let x=q.x-precinct.x,y=q.y-precinct.y
+ return x>-pad&&x<precinct.w+pad&&y>-pad&&y<1110+pad||x>840-pad&&x<1640+pad&&y>-pad&&y<precinct.h+pad
+}
+// Noise near the station raises its heat: loud raids bring far more of them, and awake.
+function precinctNoise(amount,q=p){
+ if(!inPrecinct(q,220))return
+ p.precinctHeat=Math.min(1,(p.precinctHeat||0)+amount)
+}
 function precinctAlarm(){
+ let gap=Math.min(1,time-(p.heatAt??time));p.heatAt=time
+ p.precinctHeat=Math.max(0,(p.precinctHeat||0)-gap*.012)
  if(!wave||rest||time<p.nextPatrol||!nearPrecinct()||waveCleared())return
- let first=p.raid!==wave
+ let first=p.raid!==wave,heat=p.precinctHeat||0
  // Like the bank, the precinct comes in surges with short quiet breaks between them, and it
  // never keeps more than 50 of its own infected alive at once.
- let alive=z.reduce((n,m)=>n+Number(m.precinctSpawn&&!m.bankSpawn&&m.h>0),0)
+ let alive=z.reduce((n,m)=>n+(m.precinctSpawn&&!m.bankSpawn&&m.h>0?1:0),0)
  if(alive>=50){p.nextPatrol=time+1;return}
  let P=p.precinctWave??={surgeEnd:0,lullEnd:0}
  if(!first){
   if(time<P.lullEnd)return
-  if(P.surgeEnd&&time>P.surgeEnd){P.surgeEnd=0;P.lullEnd=time+9+rnd(5);say('Police HQ  /  It goes quiet');return}
-  if(!P.surgeEnd){P.surgeEnd=time+22+rnd(8);playFX('rasp',.55,null,.6);say('Police HQ  /  More of them coming')}
+  if(P.surgeEnd&&time>P.surgeEnd){P.surgeEnd=0;P.lullEnd=time+9+rnd(5)+(1-heat)*8;if(heat>.3)say('Police HQ  /  It goes quiet');return}
+  if(!P.surgeEnd){P.surgeEnd=time+22+rnd(8);if(heat>.3){playFX('rasp',.55,null,.6);say('Police HQ  /  More of them coming')}}
  }else P.surgeEnd=time+22+rnd(8)
- let sites=[]
- if(rnd(1)<.14&&!(p.x>=precinct.x&&p.x<precinct.x+930&&p.y>=precinct.y&&p.y<precinct.y+490))for(let i of [Math.floor(rnd(3))*2])sites.push([i*150+90,100,true])
- for(let u of [75,465,820,1075,1380,1620,1880,2280])sites.push([u,548,false])
- for(let u of [208,640,985,1425,1830,2210])sites.push([u,816,false],[u,707,false])
- let options=sites.map(([u,v,cell])=>({x:precinct.x+u,y:precinct.y+v,cell,street:true})).filter(q=>dist(p,q)>225&&(!clearSight(q)||dist(p,q)>590*view())&&!blocked(q.x,q.y,10)&&!z.some(m=>dist(m,q)<36))
- for(let site of options)site.order=dist(p,site)+rnd(680)-(site.cell?80:0)
- let batch=options.sort((a,b)=>a.order-b.order).slice(0,Math.min(50-alive,first?Math.min(17,7+Math.floor(wave/3)):Math.min(6,3+Math.floor(wave/10))))
- let spawned=[],firstGuard=true
+ let loud=heat>.35
+ let options=precinct.sites.map(([u,v])=>({x:precinct.x+u,y:precinct.y+v,street:true})).filter(q=>dist(p,q)>225&&(!clearSight(q)||dist(p,q)>590*view())&&!blocked(q.x,q.y,10)&&!z.some(m=>dist(m,q)<36))
+ for(let site of options)site.order=dist(p,site)*(loud?1:-.4)+rnd(680)
+ // Sneaking in: a few sleepy officers. Going in loud: big batches that know where you are.
+ let size=first?Math.min(17,Math.round(4+heat*9+wave/4)):Math.min(11,2+Math.round(heat*8)+Math.floor(wave/8))
+ let batch=options.sort((a,b)=>a.order-b.order).slice(0,Math.min(50-alive,size))
+ let spawned=[]
  for(let q of batch){
- let officer=!q.cell&&(firstGuard||rnd(1)<.93)
- if(officer)firstGuard=false
  let m=spawnOne(false,false,rnd(1)<.14?1:0,q)
- m.precinctSpawn=true;dressOfficer(m,officer,officer&&rnd(1)<.25)
-
+ m.precinctSpawn=true;dressOfficer(m,true,rnd(1)<.25)
+ m.precinctHome=true;m.h0=m.h;m.infoAt=time
+ if(!loud)Object.assign(m,{precinctIdle:true,wander:rnd(1)<.55})
  spawned.push(m)
  }
  if(!spawned.length){p.nextPatrol=time+.65;return}
- p.raid=wave;p.nextPatrol=time+Math.max(2.5,4.2-wave*.06)+rnd(.9)
- {
+ p.raid=wave;p.nextPatrol=time+Math.max(2.2,6.5-heat*4-wave*.04)+rnd(.9)
+ if(loud){
  assignHunts()
  for(let m of spawned)if(m.party)rememberHunt(m.party,{x:p.x,y:p.y,house:inside(p.x,p.y)})
  if(first)playFX('iron',.6,null,.6);playFX('rasp',.5,null,.68,.55)
- if(first)say('Police HQ  /  Cell block breach')
+ if(first)say('Police HQ  /  They heard you')
  }
+}
+// Officers stay with the station: they shuffle slowly between its rooms until they see you,
+// get hurt or hear you inside, and drift back to it when they lose you outside.
+function precinctAware(m){
+ let a=m.party
+ return inPrecinct(p,40)&&(m.tracking||a?.sighting||m.h<(m.h0??m.h)||time-(a?.heardPlayer??-99)<6||time-(m.sawAt??-99)<6)
+}
+function precinctIdleTick(m,d,dt){
+ let a=m.party,woke=m.h<(m.h0??m.h)||m.alertUntil>time&&inPrecinct(p,200)||a?.sighting&&inPrecinct(p,300)||time-(a?.heardPlayer??-99)<4&&d<700
+ if(woke){m.precinctIdle=false;m.goal=null;m.rethink=0;m.home=null;if(a)rememberHunt(a,{x:p.x,y:p.y,house:inside(p.x,p.y)});return false}
+ if(!m.wander&&inPrecinct(m)){m.searching=false;m.a+=Math.sin(time*.4+(m.lodSeed||m.x))*dt*.25;return true}
+ let stuck=m.home&&Math.hypot(m.x-(m.lastX??m.x),m.y-(m.lastY??m.y))<.05
+ m.lastX=m.x;m.lastY=m.y
+ if(!m.home||dist(m,m.home)<40||time>m.homeUntil||stuck&&time>(m.homeSince??0)+1.5){
+  let r=precinct.rooms[Math.floor(rnd(precinct.rooms.length))],q={x:r.x+rnd(60)-30,y:r.y+rnd(60)-30}
+  if(blocked(q.x,q.y,10))q={x:r.x,y:r.y}
+  m.home=q;m.homeUntil=time+14+rnd(14);m.homeSince=time
+ }
+ let to=routeTo(m,m.home)||m.home
+ m.searching=true;m.a=Math.atan2(to.y-m.y,to.x-m.x);steer(m,to,dt,d)
+ return true
+}
+// Awake officers who lose you outside the station walk back in.
+function precinctLeash(m){
+ if(m.tracking){m.sawAt=time;m.precinctIdle=false;return}
+ if(m.precinctIdle||inPrecinct(p,120)||time-(m.sawAt??m.infoAt??0)<5)return
+ Object.assign(m,{precinctIdle:true,wander:true,home:null,goal:null,mustReach:null,alertUntil:0,bashing:null,breachPlan:null})
 }
 
 

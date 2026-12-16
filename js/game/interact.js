@@ -2,9 +2,9 @@ function promptFor(q){
 if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' · '+q.price+' coins';if(q.type==='packed')return items[q.slot][0]
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
- if(q.cell)return cellPrompt(q);if(q.type==='key')return 'Take cell key '+q.code;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'
+ if(q.cell)return cellPrompt(q);if(q.type==='key')return q.code==='ARMORY'?'Take armory key':'Take cell key '+q.code;if(q.type==='evidenceCash')return 'Take evidence cash · $ '+q.n;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'
  if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)?'  [T] Repair $ '+doorPrice(q):'')
- if(q.type==='search'&&q.target.kind==='generator')return bank.power?'Shut down generator':'Restart generator'
+ if(q.type==='search'&&q.target.kind==='generator')return (q.target.side?precinct.power[q.target.side]:bank.power)?'Shut down generator':'Restart generator'
  if(q.type==='search')return q.target.kind==='lantern'?(q.target.on?'Switch off work light':'Switch on work light'):q.target.kind==='radio'?'Play radio · lure infected':'Search '+q.name
  if(q.type==='melee'){
  let t=meleeGear[q.index]
@@ -29,6 +29,7 @@ if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){
  if(q.type==='search')return rummage(q)
  if(q.type==='wear')return takeWear(q)
  if(q.type==='key')return keyPickup(q)
+ if(q.type==='evidenceCash')return evidencePickup(q)
  if(q.type==='melee')return takeMelee(q);if(q.type==='dropped')return recoverWeapon(q)
  if(q.type==='ammo')return collect(q);if(q.type)return q.type==='shop'?shop(q):q.type==='field'?fieldGear(q):q.type==='bench'?bench(q):q.type==='wall'?offer(q.i,false,q.price):crate(q)
  if(q.h==null)return openBox(q)

@@ -55,7 +55,7 @@ function buildRoadGraph(){
 }
 function patrolMode(m){
  let a=m.party
- return m.h>0&&!m.stalker&&!m.screamer&&!m.bankHome&&!m.tracking&&!!a&&!(a.contact&&time-(a.heardPlayer??-99)<14)&&!a.sighting&&!m.heardCry&&!(m.alertUntil>time)&&
+ return m.h>0&&!m.stalker&&!m.screamer&&!m.bankHome&&!m.precinctHome&&!m.tracking&&!!a&&!(a.contact&&time-(a.heardPlayer??-99)<14)&&!a.sighting&&!m.heardCry&&!(m.alertUntil>time)&&
   time-(m.infoAt??-99)>6&&!m.breachPlan&&!m.bashing&&!m.climb&&!m.rise&&!m.raiding
 }
 function organisePatrols(){

@@ -6,7 +6,7 @@ function dropAmmo(m){
  }
 }
 let supplySites
-function clearBoxSpot(q){if(q.y<precinct.y+235&&q.x>=precinct.x&&q.x<precinct.x+900)return false
+function clearBoxSpot(q){{let u=q.x-precinct.x,v=q.y-precinct.y;if(u>=0&&u<300&&v>=0&&v<235||u>=1285&&u<1565&&v>=595&&v<855)return false}
  if(q.y>2480)return false
  return !nearWater(q)&&!vents.some(v=>dist(q,v)<80)&&!stations.some(a=>dist(a,q)<102)&&!doors.some(a=>dist(a,q)<72)&&
  [[0,0],[-24,-16],[-24,16],[24,-16],[24,16]].every(([x,y])=>!blocked(q.x+x,q.y+y,10))

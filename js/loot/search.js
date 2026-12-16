@@ -27,7 +27,7 @@ function searches(){
 function rummage(q){
  let f=q.target
  if(f.kind==='lantern'){f.on=!f.on;playFX('snap',.45,f);return}
- if(f.kind==='generator'){setBankPower(!bank.power);return}
+ if(f.kind==='generator'){if(f.side)setPrecinctPower(f.side,!precinct.power[f.side]);else setBankPower(!bank.power);return}
  if(f.kind==='radio'){
  if(!f.playing){f.playing=true;deployed.push({x:f.x,y:f.y,live:true,i:3,age:0,pulse:0,radio:f})}
  return
@@ -36,6 +36,7 @@ function rummage(q){
  if(f.cache)return openCellCache(q)
  f.travel=null;f.looted=true;f.openedAt=time;f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi);playFX('rack',.35,null,/Locker|Toolbox|Washer|Cooler/.test(f.name)?1.18:.72+rnd(.14));if(f.name&&f.name!=='Vase')playFX('snap',.16,null,.82,.21)
  if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();floorGuns.push({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}
+ if(f.key){let s=dropSpot();floorGuns.push({type:'key',code:f.key,x:s.x,y:s.y,angle:-.4,w:30,h:19});f.key=null;playFX('coin',.3)}
  if(f.vaultLoot)return vaultLoot(q)
  if(f.empty&&cars.includes(f)){say('Empty');return}
  let n=rnd(1)

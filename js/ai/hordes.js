@@ -206,8 +206,11 @@ function reportNoise(q,r,exact=false){
   m.goal=null;m.rethink=0;m.planAt=time+2;m.lastAttack=time;m.rush=time+10;m.heardNow=time
   if(m.party){let a=Math.random()*pi*2,v=Math.min(160,dist(m,q)*.08);rememberHunt(m.party,{x:q.x+Math.cos(a)*v,y:q.y+Math.sin(a)*v,house:inside(q.x,q.y),at:time});m.party.contact=true}
  }
+ let station=inPrecinct(q,160)
  for(let a of assignHunts()){
  let d=dist(q,a.lead)
+ // Station officers only care about noise in or right around the station.
+ if(!station&&a.members.every(m=>m.precinctHome))continue
  if(d>r||a.members.some(m=>m.tracking||m.heardNow===time))continue
  // Noise made by other infected (a door or window giving way) never replaces fresher
  // news of the survivor: a sighting or a shot in the last 30 s, or a trip already under way.
@@ -226,6 +229,7 @@ function reportNoise(q,r,exact=false){
    a.heardPlayer=time
    // An unsilenced shot is heard across the city: everyone breaks off and runs.
    if(r===Infinity)for(let m of a.members){
+    if(m.precinctHome&&!station)continue
     // Run there and keep going until arrived; no turning back to patrol on the way.
     m.alertRun=time+10;m.alertUntil=time+30+dist(m,spot)/45;m.mustReach=m.finalSpot=spot;m.wave=null
     m.patrol=null;m.goal=null;m.rethink=0;m.bashing=null;m.breachPlan=null;alerted.push(m)
@@ -290,6 +294,7 @@ function waveTickAI(){
 }
 function gunReport(quiet=false){
  p.peace=0
+ precinctNoise(quiet?.015:.07)
  reportNoise(p,quiet?165:Infinity)
 }
 function splitSearch(a){

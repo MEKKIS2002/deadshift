@@ -172,7 +172,7 @@ function inventory(trade=false,focus=null){
  let m=p.melee,h=m&&meleeGear[m.index]
  let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',sellPrice(Math.max(10,(12+8*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
  p.bag.map((n,i)=>n?cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],0,()=>{p.bag[i]--;p.aimItem=false},items[i][3],'×'+n):'').join('')+
- [...p.cellKeys].map(code=>cell('Cell',{type:'key',code},'Key '+code,'Unlocks police holding cell '+code+'.',0,()=>p.cellKeys.delete(code),'#e4b96a')).join('')+
+ [...p.cellKeys].map(code=>cell('Cell',{type:'key',code},code==='ARMORY'?'Armory key':'Key '+code,code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>p.cellKeys.delete(code),'#e4b96a')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')

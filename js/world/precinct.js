@@ -29,16 +29,27 @@ bus(6810,576,false,'#967448');bus(8010,1510,true,'#546f83');bus(8550,1937,false,
 sealedBus(11250,2370,true,'#a85d47')
 blockade(11205,-120,false,5)
 
-// North precinct. Coordinates in this plan are relative to the booking wing.
+// North precinct. Coordinates in this plan are relative to the north-west corner.
+// Two wings share one cross of corridors: the west wing (cells, changing rooms, dining,
+// central office) and the east wing (evidence, server and machine rooms, armory, offices).
+// Each wing has its own generator and its own lights.
 const precinct={x:2820,y:-1920,w:2400,h:1260,name:'Police HQ',kind:7,shape:[[0,0],[2400,0],[2400,1110],[1640,1110],[1640,1260],[840,1260],[840,1110],[0,1110]]}
 const park={x:5530,y:-1920,w:1880,h:1310}
 function buildPrecinct(){
- const {x:X,y:Y,w,h,shape}=precinct
+ const {x:X,y:Y,w,h}=precinct
  blocks.push(precinct)
- precinct.rooms=[[220,298],[770,320],[1090,310],[1420,222],[1830,400],[2220,318],[170,549],[1250,545],[2180,545],[230,858],[648,850],[1240,890],[1840,860],[2210,850]].map(([x,y])=>({x:X+x,y:Y+y}))
+ Object.assign(precinct,{gens:[],drawers:[],armory:[],evidence:[],power:{w:true,e:true},dark:{w:[],e:[]}})
  const at=(x,y)=>[X+x,Y+y],tile=(x,y,w,h,c,n=23)=>area(...at(x,y),w,h,c,n)
+ const named=[]
+ function room(name,x,y,ww,hh,col,n=23){tile(x,y,ww,hh,col,n);named.push([name,x+ww/2,y+hh/2])}
  tile(-46,-38,w+92,1190,'#555a60');tile(794,1110,892,188,'#555a60')
- tile(0,0,w,1110,'#3e4951');tile(840,1110,800,150,'#494e50')
+ tile(0,0,w,1110,'#3e4951')
+ // Corridors: the main east-west hall, the north-south spine, a service corridor in each
+ // northern half and a short side corridor in each southern half.
+ for(let [x,y,ww,hh] of [[0,500,w,100],[1190,0,100,1110],[0,220,1190,80],[1290,220,1110,80],[560,600,80,510],[1760,600,80,510]])tile(x,y,ww,hh,'#4c5759',32)
+ tile(840,1110,800,150,'#494e50')
+ for(let k of [507,589]){box(X+10,Y+k,w-20,3,'#bd9e6099');box(X+10,Y+k+4,w-20,1,'#202933')}
+ for(let k of [1197,1279]){box(X+k,Y+10,3,1090,'#bd9e6066')}
  function divider(v,x,y,n,open=[],outer=false,bars=false){
  let prev=0,t=outer?18:12
  function panel(a,b){
@@ -62,15 +73,21 @@ function buildPrecinct(){
  }
  function H(...a){divider(false,...a)}
  function V(...a){divider(true,...a)}
- function prop(x,y,w,h,col,name){
- let [u,v]=at(x,y);counter(u,v,w,h,col);furnitureRect(u,v,w,h)
- if(name){searchable(u,v,w,h,name,col);furnitureLoot.at(-1).police=true}
+ function prop(x,y,ww,hh,col,name){
+ let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh)
+ if(name){searchable(u,v,ww,hh,name,col);let f=furnitureLoot.at(-1);f.police=true;return f}
  }
+ // Desks and filing cabinets have drawers: the cell and armory keys hide in three of them.
  function desk(x,y){
- prop(x,y,78,34,'#88664d','Desk')
+ let f=prop(x,y,78,34,'#88664d','Desk');precinct.drawers.push(f)
  box(X+x+7,Y+y+5,33,13,'#18212c');box(X+x+10,Y+y+6,26,6,'#587986')
  box(X+x+14,Y+y+21,26,7,'#292e35');box(X+x+53,Y+y+7,15,20,'#beb7a1')
  for(let i=0;i<4;i++)box(X+x+55,Y+y+10+i*4,10,1,'#5e6264')
+ }
+ function cabinet(x,y,vertical=false){
+ let ww=vertical?26:58,hh=vertical?58:26,f=prop(x,y,ww,hh,'#5d6870','Filing cabinet');precinct.drawers.push(f)
+ for(let k=1;k<3;k++)vertical?box(X+x+2,Y+y+k*19,22,1,'#1b2329'):box(X+x+k*19,Y+y+2,1,22,'#1b2329')
+ for(let k=0;k<3;k++)vertical?box(X+x+10,Y+y+8+k*19,6,2,'#c9cbc0'):box(X+x+7+k*19,Y+y+11,2,5,'#c9cbc0')
  }
  function locker(x,y,n=4){
  prop(x,y,n*22,29,'#536875','Lockers')
@@ -82,84 +99,128 @@ function buildPrecinct(){
  prop(x,y,27*n,23,'#222c33')
  for(let j=0;j<n;j++){box(X+x+27*j+1,Y+y,24,18,'#495d6d');box(X+x+27*j+1,Y+y+15,24,4,'#253442')}
  }
+ function table(x,y,ww,hh,col='#674b38'){
+ prop(x,y,ww,hh,col)
+ for(let k=12;k<ww-10;k+=34){dot(X+x+k+6,Y+y-9,7,'#2a2f36');dot(X+x+k+6,Y+y+hh+9,7,'#2a2f36')}
+ }
+ function shelf(x,y,ww,hh,name='Shelf'){
+ let f=prop(x,y,ww,hh,'#5a5f55',name)
+ for(let k=4;k<(ww>hh?ww:hh)-6;k+=12)ww>hh?box(X+x+k,Y+y+4,8,hh-8,['#8b7a5a','#6d7f86','#9a8f73'][k%3]):box(X+x+4,Y+y+k,ww-8,8,['#8b7a5a','#6d7f86','#9a8f73'][k%3])
+ return f
+ }
+ function generator(x,y,side){
+ let [u,v]=at(x,y)
+ box(u-8,v-8,70,56,'#2f3336');box(u-6,v-6,66,52,'#585d5f');for(let k=0;k<66;k+=11)box(u-6+k,v-6,5,3,'#c8a23a88')
+ box(u,v,54,40,'#1d2220');box(u+2,v+2,50,36,'#5f6c35');box(u+2,v+2,50,4,'#8d9a55')
+ for(let k=0;k<6;k++)box(u+6+k*7,v+10,4,18,'#2b3219')
+ label('GEN',u+27,v+36,7,'#d8d4a6','center')
+ furnitureRect(u,v,54,40);searchable(u,v,54,40,'Generator','#6b7a3a')
+ let f=furnitureLoot.at(-1);f.kind='generator';f.side=side;precinct.gens.push(f)
+ }
  function stencil(x,y,s){label(s,X+x,Y+y,13,'#dde4d57a','center')}
- // North range of cells, booking, dispatch, briefing and command offices.
- for(let j=0;j<6;j++){
+ // ---- West wing, north: two holding cells and the staff rooms ----
+ for(let j=0;j<2;j++){
  let x=j*150
- tile(x,0,150,227,j%2?'#3a4045':'#42474a',15)
- if(j)V(x,0,228)
- H(x,228,150,[96],false,true)
+ room('Cell C0'+(j+1),x,0,150,220,j%2?'#3a4045':'#42474a',15)
+ H(x,220,150,[75],false,true)
  prop(x+16,20,38,105,'#6c7370')
  box(X+x+18,Y+23,34,95,'#79878a');box(X+x+20,Y+25,30,21,'#b2aea1')
  for(let i=0;i<4;i++)box(X+x+18,Y+70+11*i,34,2,'#343c48')
  prop(x+103,19,27,28,'#838b86');dot(X+x+116,Y+38,11,'#b8b9ae');dot(X+x+116,Y+38,7,'#4b565d')
- if(j===3||j===5){
  for(let [i,[u,v]] of [[17,151],[102,83],[62,18]].entries()){
  let [a,b]=at(x+u,v)
  furnitureRect(a,b,30,30);cargoCrate(a,b,30,30,'#667350');searchable(a,b,30,30,'Box','#667350')
  furnitureLoot.at(-1).cache=i+1
  }
- }
  stencil(x+83,181,'C0'+(j+1))
  }
- V(900,0,474,[303]);H(0,474,900,[205,732]);H(0,365,430,[348]);V(430,365,109)
- for(let j=0;j<3;j++)locker(22+j*122,382)
- desk(520,390);desk(675,390);stencil(431,310,'DETENTION   /   01 — 06')
- for(let [x,width,name] of [[900,360,'BOOKING'],[1260,340,'DISPATCH'],[1600,450,'BRIEFING'],[2050,350,'COMMAND']]){
- if(x!==900)V(x,0,474)
- tile(x+8,10,width-16,454,x===2050?'#55473f':'#334552',x===2050?11:23)
- H(x,474,width,[width/2]);stencil(x+width/2,438,name)
- locker(x+22,21,5)
- if(x===1600){
- for(let k=0;k<3;k++)for(let a of [36,256])seat(x+a,160+k*78,5)
- prop(x+170,42,134,36,'#674b38');box(X+x+155,Y+12,164,10,'#a9b3ac')
- }else{
- desk(x+32,155);desk(x+width-119,155)
- if(x===1260){desk(x+32,300);desk(x+width-119,300)}
- else{seat(x+24,341);locker(x+width-109,325)}
+ room('Monitor room',300,0,180,220,'#2f3c46');room('Visitors',480,0,220,220,'#3d4349')
+ room("Women's changing",700,0,160,220,'#41484c',15);room("Men's changing",860,0,170,220,'#41484c',15)
+ room('Equipment storage',1030,0,160,220,'#3a3f3a',11)
+ for(let x of [150,300,480,700,860,1030])V(x,0,220)
+ H(300,220,890,[90,290,480,645,810])
+ desk(312,18);desk(392,18);box(X+312,Y+12,158,4,'#6ea5b5')
+ for(let k=0;k<4;k++){box(X+316+k*38,Y+60,32,22,'#111a22');box(X+319+k*38,Y+63,26,15,k%2?'#2c5a66':'#3a6a5a')}
+ seat(496,18,3);seat(600,18,3);table(560,110,64,30,'#5d4b3c')
+ locker(712,18,6);locker(872,18,7)
+ generator(1046,24,'w');shelf(1132,20,46,110,'Equipment shelf')
+ // West wing, second row: detention, interrogation, toilets and the locker hall.
+ room('Detention centre',0,300,480,200,'#3b4350');room('Interrogation',480,300,220,200,'#33373d',11)
+ room('Toilets',700,300,200,200,'#5a6266',11);room('Locker hall',900,300,290,200,'#3e4a52')
+ H(0,300,1190,[240,590,1045]);H(0,500,1190,[240,800,1045])
+ for(let x of [480,700,900])V(x,300,200)
+ desk(24,318);desk(378,318);locker(24,452,4);stencil(240,470,'DETENTION')
+ table(555,380,70,40,'#4b4038');box(X+492,Y+312,8,70,'#0d1418');box(X+493,Y+314,6,66,'#5a7a86')
+ for(let k=0;k<3;k++){prop(715+k*60,314,30,30,'#838b86');dot(X+730+k*60,Y+332,9,'#b8b9ae')}
+ for(let k=0;k<3;k++)box(X+748+k*60,Y+310,3,52,'#2a3036')
+ locker(910,315,4);locker(1092,315,4);seat(990,430,3)
+ // West wing, south: dining, kitchen, document storage and the central office.
+ room('Dining',0,600,560,300,'#4a4a44');room('Kitchen',0,900,300,210,'#5b6062',11)
+ room('Document storage',300,900,260,210,'#3e4049');room('Central office',640,600,550,510,'#334552')
+ H(0,600,560,[280]);H(640,600,550,[275])
+ V(560,600,510,[150,405]);V(640,600,510,[250,420])
+ H(0,900,560,[150]);V(300,900,210)
+ for(let x of [40,380])for(let y of [680,790])table(x,y,120,46,'#5e4a39')
+ prop(16,1060,268,34,'#7a7f80','Kitchen counter');for(let k=0;k<3;k++){dot(X+60+k*40,Y+1077,8,'#1e2328');dot(X+60+k*40,Y+1077,5,'#45494c')}
+ prop(16,920,44,56,'#9aa0a0','Fridge')
+ cabinet(318,1072);cabinet(388,1072);cabinet(458,1072);cabinet(318,920,true);stencil(430,990,'DOCUMENTS')
+ desk(670,640);desk(760,640);desk(990,640);desk(1090,640)
+ desk(670,1050);desk(760,1050);desk(1100,1050)
+ cabinet(1150,740,true);cabinet(1150,940,true);stencil(915,880,'CENTRAL  OFFICE')
+ // ---- East wing, north: evidence, server, machine room and the repository ----
+ room('Evidence',1290,0,350,220,'#3e4049');room('Server room',1640,0,200,220,'#23303a',11)
+ room('Machine room',1840,0,200,220,'#3a3f3a',11);room('Repository',2040,0,360,220,'#3e4049')
+ for(let x of [1640,1840,2040])V(x,0,220)
+ H(1290,220,1110,[175,450,650,930])
+ prop(1302,16,326,34,'#5b5348');prop(1302,58,34,130,'#5b5348')
+ for(let k=0;k<6;k++)box(X+1310+k*52,Y+8,40,6,'#2a2620')
+ stencil(1500,150,'EVIDENCE')
+ // Cash stacks and bricks lie out on the evidence counters; positions for stockCells.
+ precinct.evidence=[[1372,40],[1432,38],[1492,42],[1552,40],[1610,38],[1318,100],[1320,142],[1318,180]].map(([x,y])=>({x:X+x,y:Y+y}))
+ for(let k=0;k<4;k++){prop(1655+k*44,16,38,66,'#1c2329');for(let i=0;i<6;i++){box(X+1659+k*44,Y+22+i*9,30,5,'#0c1116');dot(X+1663+k*44,Y+24+i*9,1.2,i%2?'#6dff8a':'#ffc84a')}}
+ generator(1858,24,'e');prop(1962,22,62,62,'#5d5a52');dot(X+1993,Y+53,22,'#3a3832');dot(X+1993,Y+53,15,'#77705f')
+ shelf(2058,16,150,30,'Archive shelf');shelf(2236,16,150,30,'Archive shelf');cabinet(2366,70,true);cabinet(2366,140,true)
+ // East wing, second row: conference and the east office.
+ room('Conference',1290,300,610,200,'#334552');room('East office',1900,300,500,200,'#334552')
+ H(1290,300,1110,[300,860]);H(1290,500,1110,[150,860]);V(1900,300,200)
+ table(1520,370,260,60);box(X+1302,Y+312,6,150,'#c9cfd0')
+ desk(1920,318);desk(2010,318);desk(2230,318);desk(2310,318);desk(1920,448);desk(2310,448)
+ // East wing, south: the locked armory, records, meeting room, investigations and a break room.
+ room('Armory',1290,600,270,250,'#3a3d40',11);room('Records',1560,600,200,250,'#3e4049')
+ room('Meeting',1290,850,470,260,'#334552');room('Investigations',1840,600,560,250,'#3e4049');room('Break room',1840,850,560,260,'#4a4a44')
+ H(1290,600,270,[135],false,true);H(1560,600,200,[100]);H(1840,600,560,[280])
+ V(1560,600,250);V(1760,600,510,[380]);V(1840,600,510,[125,380]);V(1290,600,510,[380])
+ H(1290,850,470);H(1840,850,560)
+ for(let [i,[x,y,ww,hh]] of [[1302,640,34,150],[1330,808,110,30],[1514,640,34,150]].entries()){
+ let [u,v]=at(x,y);furnitureRect(u,v,ww,hh);cargoCrate(u,v,ww,hh,'#4d5a44');searchable(u,v,ww,hh,'Gun locker','#4d5a44')
+ let f=furnitureLoot.at(-1);f.cache=4+i;precinct.armory.push(f)
+ for(let k=6;k<(ww>hh?ww:hh)-8;k+=14)ww>hh?box(u+k,v+5,3,hh-10,'#1b2024'):box(u+5,v+k,ww-10,3,'#1b2024')
  }
+ stencil(1425,760,'ARMORY')
+ cabinet(1568,650,true);cabinet(1726,650,true);cabinet(1585,812);cabinet(1675,812)
+ table(1420,880,200,45)
+ desk(1860,620);desk(1950,620);desk(2230,620);desk(2316,620);box(X+2000,Y+836,160,8,'#a9b3ac')
+ seat(1870,1064,4);table(2060,960,100,50,'#5e4a39');prop(2342,880,44,64,'#7a2e2e','Vending machine')
+ // ---- Spine, main hall and the public lobby ----
+ V(1190,0,500,[260]);V(1290,0,500,[260]);V(1190,600,510,[250])
+ H(840,1110,350,[175]);H(1290,1110,350,[175])
+ H(0,0,w,[1240],true);V(0,0,1110,[550],true);V(w,0,1110,[550],true)
+ H(0,1110,840,[],true);H(1640,1110,760,[],true);V(840,1110,150,[],true);V(1640,1110,150,[],true);H(840,1260,800,[400],true)
+ seat(870,1205,3);seat(1530,1205,3)
+ for(let r of [44,38,22]){ctx.beginPath();ctx.arc(X+1240,Y+1180,r,0,pi*2);ctx.lineWidth=3;ctx.strokeStyle='#bba76b77';ctx.stroke()}
+ poly(Array.from({length:12},(_,i)=>at(1240+Math.sin(i*pi/6)*(i%2?16:32),1180+Math.cos(i*pi/6)*(i%2?16:32))),'#aa935a99')
+ stencil(1240,1240,'BLACKWATER  /  POLICE')
+ // Lights. Each wing runs from its own generator; the lobby is on the street supply.
+ for(let [x,y,r] of [[75,110,95],[225,110,95],[390,120,120],[590,120,125],[780,120,110],[945,120,110],[1110,150,110],[240,400,150],[590,400,120],[800,400,120],[1045,400,140],[280,750,170],[150,1000,130],[430,1000,130],[915,760,170],[915,990,170],[150,260,120],[600,260,120],[1000,260,120],[150,550,140],[500,550,140],[850,550,140],[600,860,120],[1240,130,120],[1240,550,140],[1240,850,140],[1465,110,140],[1740,120,110],[1940,150,110],[2220,110,150],[1595,400,160],[2150,400,160],[1425,725,130],[1660,725,120],[1525,1010,160],[2120,725,160],[2120,990,160],[1450,260,120],[1900,260,120],[2300,260,120],[1600,550,140],[1950,550,140],[2300,550,140],[1800,860,120]]){
+ lamp(X+x,Y+y,x>=1465&&x<1480&&y<200?'#f1d8aa':'#bad7da',r);lights.at(-1).precinctSide=x<1240?'w':x>1240?'e':y<550?'w':'e'
  }
- tile(0,484,w,130,'#4c5759',32)
- for(let k of [502,594]){box(X+10,Y+k,w-20,3,'#bd9e6099');box(X+10,Y+k+4,w-20,1,'#202933')}
- for(let x of [235,682,1195,1702,2220])lamp(X+x,Y+548,'#bad7da',143)
- // Evidence tiers and forensics on the west, interview suites to the east.
- for(let [x,n,name] of [[0,460,'EVIDENCE'],[460,380,'FORENSICS'],[1640,380,'RECORDS'],[2020,380,'INVESTIGATIONS']]){
- tile(x,625,n,485,x===460?'#475759':'#3e4049')
- H(x,622,n,[n/2])
- if(x!==0)V(x,622,488,[244])
- stencil(x+n/2,684,name)
- if(x===0||x===1640){
- for(let j=0;j<3;j++){
- let u=x+40+j*(n-154)/2
- for(let y of [728,964]){
- prop(u,y,74,101,'#51493f','Cabinet')
- for(let m=0;m<3;m++)for(let l=0;l<3;l++){
- box(X+u+4+l*23,Y+y+3+m*33,20,29,['#73614a','#877b60','#715044'][(m+j+l)%3])
- box(X+u+7+l*23,Y+y+6+m*33,12,6,'#c0b592')
- }
- }
- }
- }else{
- for(let u of [x+40,x+n-120])desk(u,732)
- H(x,920,n,[n/2]);V(x+n/2,920,190,[92])
- for(let u of [x+25,x+n-101]){prop(u,985,70,45,'#746458');seat(u+8,1044,2)}
- }
- }
- V(840,622,638,[244]);H(840,622,800,[400])
- tile(850,632,780,618,'#4b5051',34)
- for(let x of [920,1380]){
- desk(x,864);desk(x+81,864)
- prop(x,900,159,13,'#334552')
- for(let y of [998,1065,1132])seat(x+12,y,5)
- locker(x+18,660,6)
- }
- stencil(1240,1015,'BLACKWATER    /    POLICE')
- for(let r of [59,53,32]){ctx.beginPath();ctx.arc(X+1240,Y+917,r,0,pi*2);ctx.lineWidth=3;ctx.strokeStyle='#bba76b77';ctx.stroke()}
- poly(Array.from({length:12},(_,i)=>at(1240+Math.sin(i*pi/6)*(i%2?24:46),917+Math.cos(i*pi/6)*(i%2?24:46))),'#aa935a99')
- lamp(X+1240,Y+904,'#f1d8aa',177)
- unlit.push({x:X+9,y:Y+630,w:443,h:470},{x:X+1610,y:Y+10,w:430,h:455})
- V(1640,1110,150);H(0,0,w,[1110],true);V(0,0,1110,[545],true);V(w,0,1110,[545],true)
- H(0,1110,840,[],true);H(1640,1110,760,[],true);H(840,1260,800,[400],true)
+ lamp(X+1240,Y+1180,'#f1d8aa',150)
+ // The dark each wing falls into when its generator is off reaches into the walls so no seam shows.
+ precinct.dark.w.push({x:X-6,y:Y-6,w:1246,h:1122,precinctRoom:true})
+ precinct.dark.e.push({x:X+1240,y:Y-6,w:1166,h:1122,precinctRoom:true})
+ precinct.rooms=named.map(([name,x,y])=>({x:X+x,y:Y+y,name}))
+ // Corridor and room spots where reinforcements stumble in.
+ precinct.sites=[[80,550],[420,550],[820,550],[1100,550],[1380,550],[1700,550],[2000,550],[2320,550],[420,260],[900,260],[1500,260],[1950,260],[2320,260],[1240,120],[1240,380],[1240,800],[1240,1020],[600,700],[600,1050],[1800,700],[1800,1050],[280,830],[915,860],[1045,410],[1595,450],[2150,420],[2120,740],[2120,1000],[1525,1060],[240,420]]
  // Patrol parking, marked bays and a striped public approach.
  for(let x of [12,1672]){
  tile(x,1133,720,195,'#2b3843',82)

@@ -1,31 +1,74 @@
 function stockCells(){
  p.cellKeys=new Set()
- const wings=[
- ['Booking',[[1060,215],[1195,252],[1077,356],[970,245]]],
- ['Dispatch',[[1422,240],[1315,229],[1518,90],[1514,380]]],
- ['Command',[[2234,290],[2120,237],[2292,96],[2230,129]]],
- ['Investigations',[[2188,717],[2230,836],[2291,863],[2070,816]]],
- ['Forensics',[[550,809],[650,749],[651,875],[747,817]]],
- ['Briefing',[[1818,110],[1823,321],[1810,235],[1982,378]]]
- ]
- for(let g of doors)if(g.cell){
- let number=1+Math.floor((g.x-precinct.x)/150)
- g.code='C0'+number;g.changed=-10
- g.wood=true;g.leaf=gateMax(g);g.h=number%2?0:g.leaf
- if(!g.h)continue
- let [name,points]=wings.splice(Math.floor(rnd(wings.length)),1)[0]
- let valid=points.filter(([x,y])=>!blocked(precinct.x+x,precinct.y+y,10))
- let [u,v]=valid[Math.floor(rnd(valid.length))]
- g.hint=name
- floorGuns.push({type:'key',code:g.code,x:precinct.x+u,y:precinct.y+v,angle:-.4,w:30,h:19})
- if(number===2){
- let pool=rarities[3].ids.filter(sidearm),i=pool[Math.floor(rnd(pool.length))]
- floorGuns.push({type:'dropped',x:g.x-4,y:g.y-118,angle:-.36,i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),prize:true})
+ const P=precinct
+ // Two holding cells in the west wing and the armory in the east wing. All three keys are
+ // hidden in desk drawers or filing cabinets, each in a different room.
+ for(let g of doors)if(g.cell&&!g.steel&&inPrecinct(g,30)){
+ let armory=g.x>P.x+1240
+ g.code=armory?'ARMORY':'C0'+(1+Math.floor((g.x-P.x)/150));g.changed=-10
+ g.wood=true;g.leaf=gateMax(g);g.h=g.leaf;g.hint=null
  }
+ for(let f of P.drawers)f.key=null
+ let used=new Set(),pool=P.drawers.slice()
+ for(let code of ['C01','C02','ARMORY']){
+ let options=pool.filter(f=>!used.has(roomOf(f)))
+ let f=options[Math.floor(rnd(options.length))]
+ if(!f)continue
+ f.key=code;used.add(roomOf(f));pool.splice(pool.indexOf(f),1)
+ }
+ let prize=doors.find(g=>g.cell&&g.code==='C02')
+ if(prize){
+ let tier=rarities[3].ids.filter(sidearm),i=tier[Math.floor(rnd(tier.length))]
+ floorGuns.push({type:'dropped',x:prize.x-4,y:prize.y-118,angle:-.36,i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),prize:true})
+ }
+ // Evidence: 500-1200 in cash stacks and a few bricks of cocaine left on the counters.
+ let spots=P.evidence.slice().sort(()=>rnd(1)-.5),cash=500+Math.floor(rnd(701)),stacks=3+Math.floor(rnd(2))
+ for(let k=0;k<stacks;k++){
+ let s=spots.pop(),n=k<stacks-1?Math.round(cash/stacks/10)*10:cash-Math.round(cash/stacks/10)*10*(stacks-1)
+ floorGuns.push({type:'evidenceCash',n,x:s.x,y:s.y,angle:rnd(.6)-.3})
+ }
+ for(let k=2+Math.floor(rnd(3));k>0&&spots.length;k--){let s=spots.pop();floorGuns.push({...cokeBrick(),x:s.x,y:s.y})}
+ P.power={w:true,e:true}
+ for(let r of [...P.dark.w,...P.dark.e]){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
+}
+function roomOf(f){return precinct.rooms.reduce((a,b)=>dist(a,f)<dist(b,f)?a:b).name}
+function cokeBrick(){return {type:'treasure',name:'Cocaine brick',coke:true,color:'#f2f2ec',angle:rnd(1)-.5,price:34}}
+function setPrecinctPower(side,on){
+ const P=precinct;if(P.power[side]===on)return
+ P.power[side]=on
+ for(let r of P.dark[side]){let i=unlit.indexOf(r);if(on&&i>=0)unlit.splice(i,1);if(!on&&i<0)unlit.push(r)}
+ lastShadow='';guide=streetGrid=null;lampRevision++
+ let g=P.gens.find(f=>f.side===side)
+ playFX(on?'grid':'staticBurst',.75,g,on?1:.66);playFX('iron',.45,g,.55,.08)
+ say((side==='w'?'West':'East')+' wing generator '+(on?'running':'off'))
+}
+function evidencePickup(q){
+ let i=floorGuns.indexOf(q)
+ if(i<0)return
+ floorGuns.splice(i,1);p.cash+=q.n;p.looted=(p.looted||0)+q.n
+ p.receipts.cash={t:time,n:q.n};playFX('coin',.5);say('Evidence cash  /  $ '+q.n)
+}
+function evidenceArt(q){
+ rot(q.x,q.y,q.angle,()=>{
+ box(-13,-9,27,20,'#05080e88')
+ for(let j=0;j<3;j++)for(let k=0;k<2;k++){let x=-12+j*9,y=-8+k*9;box(x,y,8,8,'#3d6b3a');box(x+1,y+1,6,2,'#8cc07a');box(x+3,y,2,8,'#d7d2b0')}
+ })
+}
+function cokeArt(q){
+ rot(q.x,q.y,q.angle,()=>{box(-9,-5,20,13,'#05080e88');box(-10,-7,20,13,'#cfd0c8');box(-10,-7,20,3,'#f4f4ee');box(-3,-7,6,13,'#9a8c5a88');box(-7,-2,14,4,'#b6b8ae')})
+}
+function precinctDraw(t){
+ const P=precinct
+ if(Math.abs(P.x+P.w/2-p.x)>P.w/2+1000||Math.abs(P.y+P.h/2-p.y)>P.h/2+600)return
+ for(let g of P.gens){
+ let on=P.power[g.side],x=g.x+16,y=g.y-12
+ faded(g,seenAlpha(g,24),()=>{box(x-4,y-4,9,9,'#151a1c');dot(x,y,2.4,on?(Math.sin(t*6)>0?'#7dff6a':'#2d6b28'):'#ff3b2f')
+ if(on)for(let j=0;j<3;j++)dot(g.x-34-j*5-((t*20)%5),g.y-2+Math.sin(t*3+j)*2,2+j,'#c9c9c522')})
  }
 }
 function cellPrompt(g){
- return p.cellKeys.has(g.code)?'Unlock '+g.code+' permanently':g.code+' locked · Find key in '+g.hint
+ let name=g.code==='ARMORY'?'Armory':g.code
+ return p.cellKeys.has(g.code)?'Unlock '+name+' permanently':name+' locked · Key hidden in a desk or cabinet'
 }
 function unlockCell(g){
  if(!g.h)return
@@ -38,7 +81,7 @@ function keyPickup(q){
  let i=floorGuns.indexOf(q)
  if(i<0)return
  floorGuns.splice(i,1);p.cellKeys.add(q.code)
- playFX('coin',.48);say('Cell key  /  '+q.code)
+ playFX('coin',.48);say((q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code))
 }
 function keyArt(q){
  rot(q.x,q.y,q.angle,()=>{
@@ -49,8 +92,10 @@ function keyArt(q){
 }
 function openCellCache(q){
  let f=q.target
- f.looted=true;f.openedAt=time;f.side=0;p.cellsLooted=(p.cellsLooted||0)+1
+ f.looted=true;f.openedAt=time;f.side=0
  playFX('rack',.57,null,.73)
+ if(f.cache>=4)return openArmory(q,f)
+ p.cellsLooted=(p.cellsLooted||0)+1
  spill(q,'cash',40+Math.floor(rnd(36)));spill(q,'scrap',3+Math.floor(rnd(3)))
  spill(q,'ammo',18+Math.floor(rnd(13)),p.main==null?0:1)
  if(f.cache===1){
@@ -63,3 +108,19 @@ function openCellCache(q){
  }else{utilityDrop(q,1);spill(q,'hp',20)}
 }
 
+// Armory lockers: police armour, a long gun, or grenades and plenty of ammo.
+function openArmory(q,f){
+ p.armoryLooted=(p.armoryLooted||0)+1
+ if(f.cache===4){
+ for(let k=0;k<2;k++){let slot=wearSlots[Math.floor(rnd(4))];putOnFloor({...dropSpot(),...wearable(slot,rnd(1)<.3?3:2),angle:rnd(.6)-.3})}
+ }else if(f.cache===5){
+ let tier=rarities[rnd(1)<.3?3:2],pool=tier.ids.filter(i=>!sidearm(i)&&i!==p.main)
+ if(!pool.length)pool=tier.ids
+ let i=pool[Math.floor(rnd(pool.length))]
+ putOnFloor({...dropSpot(),type:'dropped',angle:.21,i,loaded:cap(i),reserve:Math.ceil(packs[i]*.5)})
+ spill(q,'ammo',24+Math.floor(rnd(14)),1)
+ }else{
+ utilityDrop(q,1);utilityDrop(q,1)
+ spill(q,'ammo',20+Math.floor(rnd(12)),0);spill(q,'ammo',24+Math.floor(rnd(14)),1)
+ }
+}

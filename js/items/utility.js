@@ -92,6 +92,7 @@ p.peace=0
 // knock:false (the XM-29 Frag shells) keeps the full damage radius and pushes nobody.
 function explode(q,radius,damage,vehicle=false,knock=true){
  let budget=q.blastBudget
+ precinctNoise(.25,q)
  let a={x:q.x,y:q.y},d=dist(p,a)
  function visible(t){
  let start=a

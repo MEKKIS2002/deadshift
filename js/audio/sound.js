@@ -264,6 +264,7 @@ function drainAudio(){
 }
 function current(l){
  if(l.bank&&!bank.power)return 0
+ if(l.precinctSide&&!precinct.power[l.precinctSide])return 0
  if((l.x===3441||l.x===1556||l.x===465)&&inDrain(l)&&Math.sin(time*2.41+l.x)>.31&&Math.sin(time*38+l.y)>.03)return .07
  if(brownout?.lamp!==l)return l.post&&Math.sin(l.x*3+l.y)>.72?.89+.08*Math.sin(time*5+l.x)+.03*Math.sin(time*31):1
  let u=(time-brownout.start)/brownout.duration

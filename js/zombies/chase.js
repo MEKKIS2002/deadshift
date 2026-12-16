@@ -103,6 +103,7 @@ function chase(m,dt){
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
  if(m.screamer&&screamerTick(m,d,dt))return
+ if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}
  if(m.official&&!m.tracking&&officialIdle(m,d,dt))return
  if(m.bankIdle&&!m.tracking&&bankIdleTick(m,d,dt))return
  let informed=m.party?.sighting||m.party?.contact||m.alertUntil>time||m.breachPlan||m.bashing
@@ -159,6 +160,8 @@ for(let g of doors)if((g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)
  let a=g.v?g.x-m.x:g.y-m.y,b=g.v?g.y-m.y:g.x-m.x
  if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(g.v?dx:dy)>0||gate===g)){
  if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}
+ // Station officers only break doors once they know you are inside the building.
+ if(m.precinctHome&&!g.window&&!precinctAware(m)){m.bashing=null;m.goal=null;m.rethink=0;m.precinctIdle=true;m.wander=true;m.home=null;return}
  if(g.window&&!g.h)return enterSash(m,g,a,dt)
  if(m.stalker&&g.wood&&stalkerEntrance(m,g))return
  if(!m.heavy&&(!m.stalker||g.wood&&occupiedDoor(g,inside(p.x,p.y))))m.bashing=g
