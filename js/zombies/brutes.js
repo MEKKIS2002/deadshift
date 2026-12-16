@@ -115,7 +115,7 @@ function screamAlert(m){
 }
 // The Wrecker commits to the player's position at the start of its windup.
 function makeWrecker(m){
- Object.assign(m,{heavy:true,h:wreckerHealth(wave),s:61+rnd(3),damage:26,flank:false,scan:0,nextRam:time,braced:0,stunned:0,stepTime:0,foot:16})
+ Object.assign(m,{heavy:true,h:wreckerHealth(wave),s:speedFor(0),damage:26,flank:false,scan:0,nextRam:time,braced:0,stunned:0,stepTime:0,foot:16})
  Object.assign(design(m),{heavy:true,size:1.62,build:1.17,shirt:'#976038',pants:'#393938',skin:'#979681',hat:0,gait:0,pace:.68})
 }
 function wreckImpact(q,x,y,damage){

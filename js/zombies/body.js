@@ -34,7 +34,14 @@ function clothes(m,r){
 function armCount(m){return (m.lost&1?1:0)+(m.lost&2?1:0)}
 function housePace(m){return inside(m.x,m.y)?.residential ? .85 : 1}
 // Global pace: every infected moves 15 % slower.
-function mobility(m){return .85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)}
+// Infected get faster as the waves go on. Runners: +30% at wave 20, +100% at wave 50.
+// Everyone else (wreckers included): +10% by wave 20.
+function wavePace(m){
+ let w=Math.max(1,wave||1)
+ if(m.k===1&&!m.heavy&&!m.stalker)return w<=20?1+.3*(w-1)/19:w<=50?1.3+.7*(w-20)/30:2
+ return 1+.1*Math.min(1,(w-1)/19)
+}
+function mobility(m){return wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 let zGrid=new Map(),zGridAt=-1

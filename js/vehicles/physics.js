@@ -49,7 +49,8 @@ function carMask(q,on){
 }
 function bodyInit(q){
  q.navX=q.x;q.navY=q.y;q.turn=q.spin=q.pendingTurn=0
- q.mass=q.small?(q.kind==='drum'?1.8:1):q.kind?4:17
+ // Burned-out wrecks are gutted shells: well under half the weight of a car.
+ q.mass=q.small?(q.kind==='drum'?1.8:1):q.kind?4:q.wreck?7:17
  q.inertia=q.mass*(q.rx*q.rx+q.ry*q.ry)/3
 }
 function applyPush(q,x,y,jx,jy){
@@ -213,7 +214,7 @@ function motorHit(q,dmg){
  if(q.wreck)return
  alarm(q);q.hp-=dmg
  if(q.hp>0)return
- carMask(q,false); q.burn=time;q.wreck=true;q.armed=q.on=false;q.timer=0;carMask(q,true);lastShadow=''
+ carMask(q,false); q.burn=time;q.wreck=true;if(!q.small&&!q.kind){q.mass=7;q.inertia=q.mass*(q.rx*q.rx+q.ry*q.ry)/3};q.armed=q.on=false;q.timer=0;carMask(q,true);lastShadow=''
  explode(q,235,240,true)
  for(let sign of [-1,1])blasts.push({...nose(q,sign*36),age:0,radius:95+rnd(42),seed:rnd(6)})
  for(let j=0;j<48;j++)mote(q.x,q.y,rnd(2*pi),140+rnd(480),2+rnd(4),.48+rnd(.55),j%2?4:3)
