@@ -1,14 +1,58 @@
-const pools=Array.from({length:6},(_,i)=>{
+const pools=Array.from({length:18},(_,i)=>{
  const shape=new Path2D()
- for(let j=0;j<52;j++){
- let a=j*pi/26,r=.64+.12*Math.sin((3+i)*a)+.14*Math.cos(5*a+i)+rnd(.24)
- shape.lineTo(Math.cos(a)*r*(1+i*.11),Math.sin(a)*r*(.96-i*.084))
- }
- shape.closePath()
- for(let j=0;j<10+i;j++){
- let a=rnd(2*pi),r=.7+rnd(.65)
- shape.moveTo(Math.cos(a)*r,Math.sin(a)*r)
- shape.arc(Math.cos(a)*r,Math.sin(a)*r,.02+rnd(.09),0,2*pi)
+ let R=seeded(9001+i*313)
+ if(i<6){
+  // 0..5: High-velocity directional spray cones & comet bursts oriented along +x
+  for(let j=0;j<44;j++){
+   let a=j*pi/22,fwd=Math.max(0,Math.cos(a))
+   let spike=1+Math.pow(fwd,3)*(1.15+i*.16)+.28*Math.sin((5+i)*a)*fwd+R()*.22
+   let rx=(.55+fwd*.65)*spike,ry=(.48-fwd*.14)*(.75+R()*.32)
+   let px=Math.cos(a)*rx+(fwd*.45),py=Math.sin(a)*ry
+   if(!j)shape.moveTo(px,py);else shape.lineTo(px,py)
+  }
+  shape.closePath()
+  // Forward-flung arterial streaks & satellite teardrops
+  for(let j=0;j<12+i*2;j++){
+   let spread=(R()-.5)*(.85+i*.08),d=.85+R()*2.1,r=.04+R()*.11
+   let px=Math.cos(spread)*d,py=Math.sin(spread)*d
+   shape.moveTo(px+r*1.8,py)
+   shape.ellipse(px,py,r*(1.4+d*.45),r*.65,spread,0,2*pi)
+  }
+ }else if(i<12){
+  // 6..11: Irregular organic coagulating blood pools with scalloped edges & droplets
+  let k=i-6
+  for(let j=0;j<56;j++){
+   let a=j*pi/28
+   let r=.62+.14*Math.sin((3+k)*a)+.13*Math.cos((5+k%3)*a+k)+.08*Math.sin(9*a+k*2)+R()*.18
+   let px=Math.cos(a)*r*(1.05+k*.06),py=Math.sin(a)*r*(.94-k*.05)
+   if(!j)shape.moveTo(px,py);else shape.lineTo(px,py)
+  }
+  shape.closePath()
+  for(let j=0;j<10+k*2;j++){
+   let a=R()*2*pi,d=.72+R()*.85,r=.025+R()*.09
+   shape.moveTo(Math.cos(a)*d+r,Math.sin(a)*d)
+   shape.arc(Math.cos(a)*d,Math.sin(a)*d,r,0,2*pi)
+  }
+ }else if(i<15){
+  // 12..14: Fine mist & micro-spatter clusters (shotgun spray / arterial mist)
+  let n=18+(i-12)*5
+  for(let j=0;j<n;j++){
+   let a=R()*2*pi,d=Math.pow(R(),.72)*1.55,r=.04+R()*.13
+   let px=Math.cos(a)*d*1.35,py=Math.sin(a)*d*.82
+   shape.moveTo(px+r*1.3,py)
+   shape.ellipse(px,py,r*(1+R()*.9),r*(.6+R()*.4),a,0,2*pi)
+  }
+ }else{
+  // 15..17: Drag / skid / rolling head blood smears along +x
+  for(let s=0;s<4;s++){
+   let sy=(s-1.5)*.22+(R()-.5)*.08,len=.8+R()*1.2,th=.07+R()*.08
+   let ox=(R()-.5)*.4
+   shape.moveTo(ox-len,sy-th);shape.lineTo(ox+len,sy-th*.6);shape.lineTo(ox+len*1.1,sy+th*.5);shape.lineTo(ox-len*.9,sy+th);shape.closePath()
+  }
+  for(let j=0;j<8;j++){
+   let px=(R()*2-1)*1.4,py=(R()-.5)*.7,r=.03+R()*.07
+   shape.moveTo(px+r,py);shape.arc(px,py,r,0,2*pi)
+  }
  }
  return shape
 })
@@ -83,11 +127,12 @@ function drawBloodySteps(){
  }
 }
 
-function stain(x,y,a,w,form){
+function stain(x,y,a,w,form,grow=false){
  if(blocked(x,y,0))return
- let mark={x:Math.round(x),y:Math.round(y),a,w,form,t:time}
- blood.push(mark);indexStain(mark,1);registerGround(mark,x,y,2*w+2,'stains')
- if(blood.length>2600)for(let old of blood.splice(0,90)){indexStain(old,-1);removeGround(old,'stains')}
+ let f=((form??Math.floor(rnd(18)))%pools.length+pools.length)%pools.length
+ let mark={x:Math.round(x),y:Math.round(y),a,w,form:f,t:time,grow:grow||w>=9}
+ blood.push(mark);indexStain(mark,1);registerGround(mark,x,y,Math.ceil(w*2.6+4),'stains')
+ if(blood.length>4800)for(let old of blood.splice(0,120)){indexStain(old,-1);removeGround(old,'stains')}
 }
 // One 96px pose per body, packed into lazily allocated 12x12 sheets.
 // Only the visible ground cells are composited. Their backing stores are recycled.
@@ -227,16 +272,28 @@ function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  if(full)ink.clearRect(0,0,CELL,CELL)
  for(let b of stains){
  if(b.sheet||b.expired)continue
- let age=time-b.t,w=b.w*(b.w<6?1:.68+.32*Math.min(1,age*.7))
+ let age=time-b.t
+ let spread=b.grow?(.48+.72*Math.min(1,Math.sqrt(age*.32))):(b.w<5?1:.76+.24*Math.min(1,age*.8))
+ let w=b.w*spread
  let cs=Math.cos(b.a)*w,sn=Math.sin(b.a)*w
  ink.setTransform(cs,sn,-sn,cs,b.x-x,b.y-y)
- ink.globalAlpha=clamp(.74-age*.006,.4,.74)
- ink.fillStyle=age<4?'#8a1322':'#571320';ink.fill(pools[b.form])
- if(w>5){
- ink.scale(.78,.78);ink.fillStyle='#430b19';ink.fill(pools[(b.form+2)%6])
- ink.fillStyle='#d6666777';ink.fillRect(-.38,-.32,.27,.065)
+ ink.globalAlpha=clamp(.82-age*.004,.46,.82)
+ // Fresh arterial crimson -> deep rich red -> oxidized dark dried blood
+ ink.fillStyle=age<3?'#780d1a':age<14?'#5c0c17':'#400d15'
+ ink.fill(pools[b.form])
+ if(b.form<12&&w>3.5){
+  ink.scale(.72,.72)
+  ink.fillStyle=age<3?'#420710':age<14?'#31060d':'#24060c'
+  ink.fill(pools[b.form<6?b.form:6+(b.form+2)%6])
+  if(age<10&&w>5.5){
+   ink.fillStyle=age<3?'#a6383e42':'#8c2e3428'
+   ink.fillRect(-.34,-.30,.28,.065)
+   ink.fillRect(.12,.14,.16,.05)
+  }
+ }else if(b.form>=15&&age<6&&w>4){
+  ink.fillStyle='#8c2c3228';ink.fillRect(-.4,-.08,.55,.05)
  }
- if(age<57)next=Math.min(next,time+(age<1.5&&b.w>=6?.39:age<4?4.01-age:5))
+ if(age<42)next=Math.min(next,time+(b.grow&&age<3.5?.35:age<3?3.02-age:age<14?14.02-age:8))
  }
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1
  for(let b of poses){

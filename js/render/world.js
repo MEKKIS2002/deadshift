@@ -40,6 +40,7 @@ function world(t){
 
  }))
  for(let g of doors)if(dist(p,g)<600*view())faded(g,mode==='home'?1:fadeSeen(g,doorSeen(g)),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
+ if(mode!=='home'){c.save();clipView();drawWallBlood();c.restore()}
 }
 // Bodies, limbs and footprints are composited before the case layer.
 // Each crate keeps its timber, bracing and wear pattern when opened.

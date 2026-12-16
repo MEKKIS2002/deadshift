@@ -83,12 +83,11 @@ function atmosphere(t,title){
  let a=Math.atan2(mouse.y-270,mouse.x-480)
  rot(p.x,p.y,a,()=>{
  c.scale(view(),view())
- if(has('lamp'))c.scale(1.3,1.9);lampScale(c)
- c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(has('nv')?greenTorch():torch(),0,-157);c.globalAlpha=1
-
-
-
- glow(0,0,87,'#ffe6b52a')
+ if(!nvVision()){
+  if(has('lamp'))c.scale(1.3,1.9);lampScale(c)
+  c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(has('nv')?greenTorch():torch(),0,-157);c.globalAlpha=1
+  glow(0,0,87,'#ffe6b52a')
+ }
  if(p.flare>0)glow(muzzleTipDist(p.gun),0,150*clamp(p.flare/(p.flareDur||.064),0,1)*(p.flareScale||1),'#ff9b3849')
  })
  c.restore()
@@ -219,7 +218,7 @@ function beamDistance(angle){
 // Infected standing in the flashlight cone block a little of it: a soft shadow
 // falls behind each body, fading with distance.
 function zombieShadows(){
- if(spectating())return
+ if(spectating()||nvVision())return
  let lamp=has('lamp'),reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
  c.save()
  for(let m of z){

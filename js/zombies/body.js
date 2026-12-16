@@ -88,6 +88,15 @@ if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){m.slide??=rnd(1)<.5?1:-1;for(let
  if(!blocked(pos.x,pos.y,10)){m.x=pos.x;m.y=pos.y}
  else{if(!blocked(pos.x,m.y,10)&&!touchesPlayer(m,pos.x,m.y))m.x=pos.x;if(!blocked(m.x,pos.y,10)&&!touchesPlayer(m,m.x,pos.y))m.y=pos.y;m.rethink=0}
  m.stepTime=(m.stepTime??time)+Math.min(dt*1.35,step/Math.max(15,m.s))
+ // Living infected with severed limbs or heavy wounds drip & spurt blood as they move
+ if((m.lost&3)||(m.hMax&&m.h<m.hMax*.45)){
+  m.bleedT=(m.bleedT||0)-dt
+  if(m.bleedT<=0){
+   m.bleedT=(m.lost&3)?.18+rnd(.22):.42+rnd(.35)
+   stain(m.x+(rnd(2)-1)*6,m.y+(rnd(2)-1)*6,m.a||0,1.6+rnd(2.2),12+Math.floor(rnd(3)))
+   if((m.lost&3)&&clearSight(m)&&rnd(1)<.45)piece(m.x,m.y,(m.a||0)+(m.lost&1?-1.4:1.4)+(rnd(2)-1)*.5,42+rnd(65),'blood','#b81424',.85,design(m),8)
+  }
+ }
  // Turn quickly but smoothly; jostling in a crowd can no longer flip the body around.
  if(step>.05)turnToward(m,Math.atan2(vy,vx),dt,16)
 
@@ -272,11 +281,16 @@ function directHit(m,b,zone){
  if(zone==='head')dmg*=2
  else if(zone!=='torso'){
  dmg*=.5
- if(rnd(1)<(m.heavy?.065:1)*clamp(.79+b.force*.0024+((m.wounded&zone)?.10:0),.8,.99)){
+ let gTier=goreClass(b,m),armTear=gTier===3?.95:gTier===2?.65:gTier===1?.38:.16
+ if(rnd(1)<(m.heavy?.12:1)*clamp(armTear+((m.wounded&zone)?.15:0),.12,.96)){
  m.lost|=zone
  let q=pose(m,time),dir=q.angle+(zone===1?-1:1)*pi/2
  let x=q.x+Math.cos(dir)*10,y=q.y+Math.sin(dir)*10
- piece(x,y,dir,105,'arm',design(m).shirt,12,design(m),m.lift);burst(x,y,'#a32132',10);playFX('flesh',.48,m,.83)
+ piece(x,y,dir+(rnd(2)-1)*.35,110+rnd(45),'arm',design(m).shirt,38,design(m),m.lift)
+ if(gTier>=2)piece(x,y,dir+(rnd(2)-1)*.7,80+rnd(75),rnd(1)<.5?'bone':'gib','#780f1c',28,design(m),m.lift)
+ for(let k=0;k<(gTier>=2?7:4);k++)piece(x,y,dir+(rnd(2)-1)*.9,60+rnd(120),'blood',['#700c18','#961422','#480812'][k%3],1.1,design(m),m.lift)
+ if(gTier>=1)castWallSpatter(x,y,dir,gTier>=2?95:55,gTier>=2?1.2:0)
+ burst(x,y,'#8c1424',gTier>=2?12:6);playFX('flesh',.52,m,.8);if(gTier>=2)playFX('crunch',.32,m,1.1)
  }
  m.wounded|=zone
  }

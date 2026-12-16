@@ -117,12 +117,13 @@ function paintBase(){
  box(590,628,52,64,'#4a4e50');for(let x=594;x<640;x+=6)box(x,630,2,60,'#6b7073')
  box(560,600,26,120,'#6b4f33');for(let y=604;y<720;y+=9)box(560,y,26,1,'#4a3622')
  // Bay clutter: workbench, tire stack, jerry cans, oil drums, engine hoist, spare plates.
- box(296,262,150,40,'#3a2c20');box(298,264,146,36,'#5b4430');for(let j=0;j<7;j++)box(306+j*20,270,12,6,['#8a8f92','#c94b2f','#6d7275'][j%3])
- box(306,284,30,10,'#20262a');box(350,282,22,14,'#b3a777')
- for(let j=0;j<4;j++){O(566,294-j*2,26,26,'#111');O(566,294-j*2,14,14,'#2a2a2a')}
- for(let j=0;j<3;j++){box(298+j*12,824,11,28,'#a32d22');box(300+j*12,822,6,4,'#3a3a3a')}
- for(let [x,y,col] of [[520,1006,'#2d4a5e'],[548,1016,'#5e2d2d'],[528,1030,'#4a4a2d']]){O(x,y,14,14,'#0a0a0a');O(x,y,12,12,col);O(x,y,5,5,'#0d0d0d')}
- box(452,262,38,30,'#d6b12b');box(456,266,30,22,'#b8961f');label('!',471,283,14,'#1a1a1a','center')
+ pixPanel(296,262,150,40,'#5d4632',{shadow:true,mat:'wood',seed:296262})
+ for(let j=0;j<7;j++){pixPanel(305+j*20,269,13,7,['#828a8f','#bd472e','#666d72'][j%3],{shadow:false,mat:'metal'})}
+ pixPanel(306,283,30,11,'#262e34',{shadow:false,mat:'metal'});pixPanel(350,281,22,14,'#b8ac7d',{shadow:false,mat:'stone'})
+ for(let j=0;j<4;j++)stampProp(tireSprite(),566,294-j*3)
+ for(let j=0;j<3;j++){pixPanel(298+j*12,824,11,28,'#9c2f24',{shadow:true,mat:'metal',seed:298+j});box(300+j*12,822,6,3,'#262b30');box(301+j*12,822,4,1,'#7a8288')}
+ for(let [x,y,col] of [[520,1006,'#315268'],[548,1016,'#6e3434'],[528,1030,'#565834']])stampProp(drumSprite(col),x,y)
+ pixPanel(452,262,38,30,'#c9a62c',{shadow:true,mat:'metal',seed:452262});label('!',471,283,14,'#1a1a1a','center')
  for(let j=0;j<4;j++)rot(300+j*9,1000,.08,()=>{box(0,-40,7,80,'#5c6468');box(1,-38,5,76,'#6f787c')})
  // Oil stain under the truck and an old blood smear at the sealed door.
  O(430,670,70,34,'#0d0f0e88');O(300,560,22,10,'#4a0f0f88',.4);for(let j=0;j<9;j++)O(282+j*5,520+j*9,5,3,'#4a0f0faa',1)
@@ -132,10 +133,10 @@ function paintBase(){
  for(let y=244;y<430;y+=8){g.beginPath();g.moveTo(700,y);g.lineTo(708,y+8);g.stroke();g.beginPath();g.moveTo(1112,y);g.lineTo(1120,y+8);g.stroke()}
  box(700,244,8,186,'#3a464d');box(1112,244,8,186,'#3a464d')
  // Shelves of ammo cans, med supplies, canned food.
- for(let s=0;s<3;s++){let y=258+s*52;box(716,y,384,30,'#2a2219');box(718,y+2,380,26,'#4d3b28')
-  for(let j=0;j<22;j++)box(722+j*17,y+5,13,19,['#4f5d3a','#a33a2a','#c9b07a','#3a5a6a','#d8d2c0'][(j*7+s*3)%5])}
- box(708,428,404,22,'#2b2016');box(710,430,400,18,'#6b5136');for(let x=716;x<1104;x+=40)box(x,432,30,14,'#7d6141')
- box(860,432,60,14,'#2a3134');box(864,434,52,10,'#8fb27a');label('$',890,445,10,'#12230f','center')
+ for(let s=0;s<3;s++){let y=258+s*52;pixPanel(716,y,384,30,'#4e3c29',{shadow:true,mat:'wood',seed:716+s})
+  for(let j=0;j<22;j++){let sc=['#4f5d3a','#a33a2a','#c9b07a','#3a5a6a','#d8d2c0'][(j*7+s*3)%5];pixPanel(722+j*17,y+5,13,19,sc,{shadow:false,mat:'metal',light:.24,dark:-.3,line:-.72})}}
+ pixPanel(708,428,404,22,'#6b5136',{shadow:true,mat:'wood',seed:708428})
+ box(860,432,60,14,'#1e2528');box(862,433,56,12,'#84a870');label('$',890,444,10,'#12230f','center')
  box(760,396,150,28,'#101414');box(762,398,146,24,'#1d2a25');label('QUARTERMASTER',835,416,12,'#dff0c0','center')
  // Child's drawing taped to the cage.
  box(1040,406,30,22,'#efe7d2');O(1050,416,4,4,'#d23a2a');box(1058,412,2,10,'#3b6bb2');box(1046,424,20,2,'#3b9b4b')
@@ -143,27 +144,34 @@ function paintBase(){
  for(let [x,y,a,col] of [[960,780,.2,'#3d5a7a'],[1060,760,-.3,'#6a4a2a'],[1080,640,.5,'#4a6a3a'],[940,620,-.6,'#7a3a3a']])rot(x,y,a,()=>{box(-34,-13,68,26,'#0b0e10');box(-32,-11,64,22,col);box(-32,-11,16,22,'#d8cfb8');for(let i=-12;i<30;i+=7)box(i,-11,1,22,'#00000033')})
  O(1000,704,18,18,'#0a0a0a');O(1000,704,14,14,'#5a4a3a');O(1000,704,10,10,'#1a0f08')
  // Map table with the city map, red string and pins.
- box(740,640,140,78,'#3a2a1c');box(744,644,132,70,'#d8cfae')
+ pixPanel(740,640,140,78,'#543d29',{shadow:true,cut:1,mat:'wood',seed:740640})
+ pixPanel(745,645,130,68,'#d4caa8',{shadow:false,mat:'stone',light:.18,dark:-.22,line:-.65})
  for(let i=0;i<14;i++)box(748+r(124),648+r(62),2+r(26),1,'#8a8a7a')
  for(let i=0;i<6;i++)box(748+r(120),648+r(60),10+r(20),6+r(10),'#b5ad8e')
  g.strokeStyle='#c23a2a';g.lineWidth=1;g.beginPath();g.moveTo(752,700);g.lineTo(790,660);g.lineTo(840,690);g.lineTo(868,652);g.stroke()
  for(let [x,y] of [[752,700],[790,660],[840,690],[868,652]])dot(x,y,2,'#e04030')
  label('EVAC W',754,712,6,'#7a1a1a');label('EVAC E',846,662,6,'#7a1a1a')
- O(870,710,5,5,'#2a1a10');O(870,710,3,3,'#5a3a20') // coffee
+ O(870,710,5,5,'#181c20');O(870,710,4,4,'#d8d0bc');O(870,710,2.5,2.5,'#4a2c1c') // coffee
  // Cots.
- for(let y of [830,880]){box(690,y,90,30,'#2b3329');box(692,y+2,86,26,'#55654a');box(692,y+2,20,26,'#ccc4ae')}
+ for(let y of [830,880]){
+  pixPanel(690,y,90,30,'#3b4438',{shadow:true,mat:'metal',seed:690+y})
+  pixPanel(693,y+3,84,24,'#55654a',{shadow:false,cut:1,mat:'fabric',seed:y})
+  pixPanel(695,y+5,18,20,'#c4bc9e',{shadow:false,cut:1,mat:'fabric',light:.26,dark:-.26,line:-.65})
+ }
  // Training desk: notebook, chalkboard with the skill tree sketch, a heavy bag.
- box(860,966,130,48,'#3a2a1c');box(864,970,122,40,'#6b5136');box(880,976,40,28,'#efe7d2');box(900,976,1,28,'#9a9280')
+ pixPanel(860,966,130,48,'#684e34',{shadow:true,mat:'wood',seed:860966})
+ pixPanel(880,975,42,30,'#e8e0ca',{shadow:false,mat:'stone',light:.18,dark:-.2,line:-.62});box(900,976,1,28,'#8e8674')
  for(let i=0;i<6;i++){box(884,980+i*4,14,1,'#6a6a7a');box(904,980+i*4,12,1,'#6a6a7a')}
- box(850,1034,160,20,'#1c2a22');for(let i=0;i<4;i++){dot(870+i*36,1044,3,'#dfe8d8');if(i)box(838+i*36,1043,30,1,'#dfe8d866')}
+ pixPanel(850,1034,160,20,'#213128',{shadow:true,mat:'metal'});for(let i=0;i<4;i++){dot(870+i*36,1044,3,'#dfe8d8');if(i)box(838+i*36,1043,30,1,'#dfe8d866')}
  O(1030,900,14,14,'#0a0a0a');O(1030,900,12,12,'#7a2a22');O(1030,898,6,6,'#9a3a2a')
  // Generator with cables snaking to the bulbs.
- box(1092,950,70,62,'#1c2226');box(1094,952,66,58,'#c5a032');box(1100,958,54,22,'#2b2f31');for(let i=0;i<6;i++)box(1102+i*9,960,4,18,'#555')
- label('5KW',1127,1002,9,'#2b2f31','center')
+ pixPanel(1092,950,70,62,'#b8942e',{shadow:true,cut:1,mat:'metal',seed:1092})
+ box(1099,957,56,24,'#1a2024');for(let i=0;i<6;i++){box(1102+i*9,959,5,20,'#464e54');box(1102+i*9,959,5,2,'#7a848c')}
+ label('5KW',1127,1002,9,'#23282b','center')
  g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.moveTo(1094,980);g.bezierCurveTo(1000,1010,900,880,760,760);g.stroke()
  g.beginPath();g.moveTo(1127,950);g.bezierCurveTo(1150,800,1150,620,1180,470);g.stroke()
  // Notice board corner: tally marks, list of names, a calendar.
- box(658,980,40,50,'#3a2a1c');box(660,982,36,46,'#7a5a3a')
+ pixPanel(658,980,40,50,'#755638',{shadow:true,mat:'wood',seed:658980})
  g.save()
  for(let i=0;i<9;i++){for(let j=0;j<4;j++)box(300+i*26+j*4,1018,2,14,'#d8d0b8aa');g.strokeStyle='#d8d0b8aa';g.lineWidth=2;g.beginPath();g.moveTo(298+i*26,1030);g.lineTo(316+i*26,1020);g.stroke()}
  pixText(g,'DAY 47',300,1012,13,'#d8d0b8cc');g.restore()
@@ -187,7 +195,7 @@ function paintBase(){
  label('SCOUT',1305,296,9,'#ffc378','center')
  box(1420,286,70,60,'#1c2226');O(1455,316,26,26,'#2a3a44');g.strokeStyle='#74dfd5';g.lineWidth=2;g.beginPath();g.arc(1455,316,22,0,pi*2);g.stroke();label('H',1455,321,13,'#74dfd5','center');label('KITE',1455,282,9,'#74dfd5','center')
  box(1530,400,70,90,'#1c2226');box(1536,406,58,78,'#2e3a44');box(1546,420,38,30,'#7f97b0');dot(1556,432,3,'#adc7ff');dot(1574,432,3,'#adc7ff');label('AXLE',1565,396,9,'#adc7ff','center')
- box(1560,270,50,34,'#8a2a22');box(1562,272,46,6,'#b13a2e')
+ pixPanel(1560,270,50,34,'#8c342a',{shadow:true,mat:'metal',seed:1560});box(1564,274,42,5,'#b8483c');box(1570,282,30,2,'#d4dad6');box(1570,290,30,2,'#d4dad6')
  for(let i=0;i<8;i++)O(1230+r(340),470+r(60),3,2,'#6a5a3a88',r(3)) // paw prints
  // ---- range: darker lane floor, distance marks, backstop, sandbags.
  box(1196,568,430,488,'#2e3335');for(let x=1300;x<1600;x+=60){box(x,572,2,480,'#4a4f5266');label(Math.round((x-1260)/23)+'m',x+4,584,8,'#c9c0a088')}
@@ -198,7 +206,7 @@ function paintBase(){
  for(let [x,y] of [[1556,650],[1556,810],[1556,970]]){box(x+8,y-4,8,8,'#2a2f32');g.strokeStyle='#8a949c';g.lineWidth=2;g.beginPath();g.moveTo(x+12,y);g.lineTo(x-2,y+3);g.stroke()}
  for(let i=0;i<60;i++)box(1580+r(16),590+r(440),2,1,'#c9a23f88') // spent brass in the backstop
  // ---- extra life: pallets, extinguishers, bottles, a guitar, footprints, the gate.
- for(let [x,y] of [[1120,800],[1120,860],[300,920]]){box(x,y,52,40,'#5a4630');for(let i=0;i<5;i++)box(x,y+i*9,52,3,'#7a6040');box(x+6,y+4,18,14,'#8c7a5c');box(x+28,y+6,18,14,'#7c6a4c')}
+ for(let [x,y] of [[1120,800],[1120,860],[300,920]]){pixPanel(x,y,52,40,'#5e4832',{shadow:true,mat:'wood',seed:x+y});for(let i=0;i<5;i++)box(x+1,y+2+i*8,50,2,'#826544');cargoCrate(x+5,y+5,20,15,'#8e7858');cargoCrate(x+27,y+7,20,15,'#7d684a')}
  for(let [x,y] of [[290,470],[1170,580],[640,1040]]){box(x,y,8,16,'#a32222');box(x+2,y-3,4,4,'#222')}
  for(let i=0;i<9;i++){let x=930+r(150),y=600+r(200);rot(x,y,r(6),()=>{box(-5,-1.5,10,3,['#3a6a3a','#6a4a2a','#d8d0c0'][i%3]);box(5,-1,2,2,'#222')})}
  rot(800,790,.5,()=>{O(0,0,12,9,'#6b3d1f');O(0,0,6,5,'#1a0f08');box(10,-2,34,4,'#4a2a14');box(42,-3,6,6,'#2a1a0a')})

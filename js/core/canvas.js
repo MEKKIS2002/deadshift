@@ -123,6 +123,40 @@ function stroke(x,y,u,v,w,col,c=screenInk){
  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
 }
 function seeded(n){let s=(Math.floor(Math.abs(n))*2654435761)>>>0||1;return()=>((s=(s^s<<13)>>>0,s=(s^s>>>17)>>>0,s=(s^s<<5)>>>0)%100000)/100000}
+// Shared pixel-art shading and offscreen pixel-sheet builder used across gear, melee, hero, and furniture.
+function shadeHex(hex,f){
+ let n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255
+ let k=v=>Math.round(f<0?v*(1+f):v+(255-v)*f)
+ return '#'+[k(r),k(g),k(b)].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('')
+}
+function muteHex(hex,f){let n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255,l=.3*r+.59*g+.11*b
+ let k=v=>clamp(Math.round((v+(l-v)*f)*(1-f*.18)),0,255).toString(16).padStart(2,'0');return '#'+k(r)+k(g)+k(b)}
+function pixSheet(w,h){
+ const px=new Array(w*h).fill(null)
+ const S={w,h,px,
+  set(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c},
+  get(x,y){return x>=0&&y>=0&&x<w&&y<h?px[y*w+x]:null},
+  rect(x,y,ww,hh,c){for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)S.set(x+i,y+j,c)},
+  // A shaded part: rows is a list of [y,x0,x1] spans (inclusive). Edges get a dark outline,
+  // the top/left inner edge a highlight and the bottom inner edge a shadow.
+  part(rows,base,{light=.3,dark=-.35,line=-.68}={}){
+   let m=new Set();rows.forEach(([y,a,b])=>{for(let x=a;x<=b;x++)m.add(x+','+y)})
+   let has=(x,y)=>m.has(x+','+y)
+   for(let k of m){let [x,y]=k.split(',').map(Number)
+    let edge=!has(x-1,y)||!has(x+1,y)||!has(x,y-1)||!has(x,y+1)
+    let c=edge?shadeHex(base,line):!has(x,y-2)||!has(x-2,y)?shadeHex(base,light):!has(x,y+2)||!has(x+2,y)?shadeHex(base,dark):base
+    S.set(x,y,c)}
+  },
+  // Same as part() but from a rectangle with optionally clipped corners.
+  box(x,y,ww,hh,base,cut=0,o){let rows=[];for(let j=0;j<hh;j++){let c=Math.max(0,cut-Math.min(j,hh-1-j));rows.push([y+j,x+c,x+ww-1-c])}S.part(rows,base,o)},
+  mirror(){for(let y=0;y<h;y++)for(let x=0;x<w/2;x++)px[y*w+w-1-x]=px[y*w+x]},
+  canvas(shadow,mute=0){let t=document.createElement('canvas');t.width=w;t.height=h;let g=t.getContext('2d')
+   if(mute)for(let k=0;k<px.length;k++)if(px[k])px[k]=muteHex(px[k],mute)
+   if(shadow)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]&&!px[(y+1)*w+x+1]&&y+1<h&&x+1<w){g.fillStyle='#00000066';g.fillRect(x+1,y+1,1,1)}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]){g.fillStyle=px[y*w+x];g.fillRect(x,y,1,1)}
+   return t}}
+ return S
+}
 // Menus are HTML; any icon glyph that ends up in them is swapped for the same pixel icon the canvas uses.
 var glyphRe=new RegExp('['+Object.keys(GLYPH_ICON).join('')+']')
 function pixelGlyphs(root){

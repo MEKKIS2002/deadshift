@@ -249,14 +249,27 @@ function drawBody(b,settle){
  case 8: slide=1.1*t;impact=9*arc;turn+=s*.55*arc;armLag=arc*7;break
  }
  let x=b.x+b.dx*slide-Math.sin(b.a)*side,y=b.y+b.dy*slide+Math.cos(b.a)*side
+ // Rhythmic arterial blood spurts from severed neck/shoulder stumps while the corpse collapses!
+ if(!settle&&(b.lost&19)&&f<.85&&(time-(b.lastSpurt||0))>.085){
+  b.lastSpurt=time
+  let spurtA=b.a+(b.lost&16?0:b.lost&1?-1.1:1.1)+(rnd(2)-1)*.45
+  let sx=x+Math.cos(b.a)*(b.lost&16?9:2),sy=y+Math.sin(b.a)*(b.lost&16?9:2)
+  let count=(b.lost&16)?3:1
+  for(let k=0;k<count;k++)piece(sx,sy,spurtA+(rnd(2)-1)*.35,48+rnd(95),'blood',['#6e0b18','#8f1422','#450710'][k%3],1.05,b.look,6)
+  if(clearSight({x:sx,y:sy}))mote(sx,sy,spurtA,65+rnd(105),1.2+rnd(1.2),.14+rnd(.1),5)
+ }
  if(f===1&&!b.down){
- b.down=true;stain(x+b.dx*.36,y+b.dy*.36,b.a,8+rnd(6),Math.floor(rnd(6)))
+ b.down=true
+ stain(x+b.dx*.36,y+b.dy*.36,b.a,11+rnd(9),6+Math.floor(rnd(6)),true)
+ stain(x,y,b.a,7+rnd(5),15+Math.floor(rnd(3)))
+ if(b.lost&16)stain(x+Math.cos(b.a)*11,y+Math.sin(b.a)*11,b.a,8+rnd(5),Math.floor(rnd(6)),true)
+ if(b.wallHit)castWallSpatter(x,y,b.a,34,2)
  if(dist(b,p)<390&&time-b.start<b.span+.13&&clearSight({x,y})){
  let wet=!shelter(b)&&rainPower(time)>.22
  playFX('flesh',.14+.09*b.scale,b,.52+rnd(.21))
  if(wet)playFX('splash',.115,b,.66+rnd(.3))
  if(b.wallHit)playFX('masonry',.115,b,.7)
- for(let j=0;j<6;j++)mote(x,y,b.a+rnd(5)-2.5,30+rnd(78),wet?1.1:8+rnd(10),.18+rnd(.17),wet?6:0)
+ for(let j=0;j<8;j++)mote(x,y,b.a+rnd(5)-2.5,30+rnd(85),wet?1.1:8+rnd(10),.18+rnd(.17),wet?6:5)
  }
  }
  if(!settle&&(Math.abs(p.x-x)>480*view()+48||Math.abs(p.y-y)>270*view()+48))return
@@ -271,13 +284,13 @@ function drawBody(b,settle){
  for(let sign of [-1,1]){
  let j=sign<0?0:1,hip=-5-3*t,kx=hip-4-(6+v[j]*3)*t+knee,ky=sign*(4+(v[j]*6-1)*t+knee*.45)
  let bend=(v[4+j]-.45)*1.62*t+(b.motion===16?s*1.05:b.motion===13&&sign===s?1.33:0)*t,fx=kx-(4+7*t)*Math.cos(bend),fy=ky+Math.sin(bend)*10
- if(b.lost&(sign<0?4:8)){oval(hip,sign*4,3,3,'#561320',0,ink);continue}
+ if(b.lost&(sign<0?4:8)){oval(hip,sign*4,4.2,3.4,'#520d19',0,ink);oval(hip-1,sign*4,2.4,1.8,'#9c222a',0,ink);dot(hip-1.2,sign*4,1,'#ded0b8');continue}
  joint(art.thigh,hip,sign*3.7,kx,ky,ink);joint(art.calf,kx,ky,fx,fy,ink)
  stamp(art.boot,fx,fy,pi+sign*(.66+v[j]*.74),1,ink)
  }
  for(let sign of [-1,1]){
  let j=sign<0?0:1,sx=4*t,sy=sign*7.7
- if(b.lost&(sign<0?1:2)){oval(sx,sy,3.4,3,'#5c1720',0,ink);continue}
+ if(b.lost&(sign<0?1:2)){oval(sx,sy,4.2,3.4,'#520d19',0,ink);oval(sx+.5,sy,2.4,1.9,'#a6222c',0,ink);dot(sx+.6,sy,1.1,'#e2d4bc');continue}
  let alpha=sign*(.47+v[j+2]*2.22)*t+sign*(1-t)*.48
  let ex=sx+Math.cos(alpha)*9-armLag*.49+reach*.33,ey=sy+Math.sin(alpha)*9
  let beta=alpha+sign*(v[j+4]-.67)*2.8*t-sign*.72*(1-t)
@@ -286,7 +299,7 @@ function drawBody(b,settle){
  }
  ink.save();ink.scale(1,r.build||1);stamp(art.torso,0,0,b.twist*.28*t,.95,ink);ink.restore()
  let nx=3+12*t,ny=(v[0]-.5)*5*t
- if(b.lost&16)oval(10,0,3,4,'#621922',0,ink)
+ if(b.lost&16){oval(10,0,4.6,4.8,'#4f0c18',0,ink);oval(10.6,0,3,3.2,'#a8222a',0,ink);oval(10.8,0,1.4,1.4,'#e6d8be',0,ink)}
  else{
  stroke(8*t,0,nx,ny,5,'#69544a',ink)
  stamp(b.face?art.skull:art.crown,nx,ny,(v[1]-.5)*1.85*t,.94,ink)
@@ -311,15 +324,41 @@ function remains(f){
  stroke(x-1,y,x-2.1-k*.28,y-.6,1.45,bone)
  for(let j=0;j<3;j++)stroke(x-1,y+j-1,x-3-j%2,y+j-1.4,.65,red)
  }
+ if(f.type==='gib'){
+  // Meaty organ / flesh chunk with dark outline, arterial red core & wet specular glint
+  let w=3.2+(k%3)*1.1,h=2.2+(k%2)*.9
+  oval(0,0,w+1,h+1,ink);oval(0,0,w,h,red);oval(.4,-.3,w*.68,h*.65,fresh)
+  oval(-w*.3,.4,w*.4,h*.35,'#450914');dot(-.6,-.5,.7,'#f2948a88')
+  return
+ }
+ if(f.type==='bone'){
+  // Snapped ivory rib / femur bone shard tipped with fresh crimson marrow
+  let len=4.2+(k%3)*1.4
+  stroke(-len,0,len,0,3.2,ink);stroke(-len,0,len,0,2,bone);stroke(-len+1,-.4,len-1,-.4,.7,'#f4ead6')
+  oval(-len,0,1.7,1.4,fresh);oval(len,0,1.4,1.2,red)
+  return
+ }
+ if(f.type==='brain'){
+  // Wet pinkish-crimson brain/skull splatter chunk from explosive headshots
+  let w=3.1+(k%3)*.8,h=2.4+(k%2)*.7
+  oval(0,0,w+.9,h+.9,ink);oval(0,0,w,h,weather('#b85258','#6b3b40'))
+  oval(.5,.2,w*.55,h*.55,fresh);stroke(-1.4,-.4,1.2,.6,.8,'#6a121e')
+  dot(-.5,-.6,.6,'#f7c0beaa')
+  return
+ }
  if(f.type==='head'){
- let w=[6,5.3,5.8,6.1,5.4,5.7][k]
- oval(0,0,w+1,5.8,ink);oval(.2,-.3,w,5.1,skin)
- oval(-1.7,-1.4,4.5,3.8,r.hair)
- if(k===1||k===4)oval(-2,-1,4,4,red)
+ let w=[6.2,5.6,6,6.3,5.7,6][k]
+ // Ragged bloody severed neck stump & protruding spinal nub trailing off the head
+ oval(-w*.75,0,3.2,3.4,ink);oval(-w*.72,0,2.5,2.7,red);oval(-w*.72,0,1.5,1.6,fresh)
+ stroke(-w*.75,0,-w-2.4,(k%2?.6:-.6),1.5,bone)
+ oval(0,0,w+1,5.9,ink);oval(.2,-.3,w,5.2,skin)
+ oval(-1.7,-1.4,4.6,3.9,r.hair)
+ if(k===1||k===4)oval(-2,-1,4.2,4.2,red)
  if(k===2||k===5){box(-3,-5,4,10,cloth);box(0,-4,2,8,ink)}
- oval(2,-2,1.25,1,ink);oval(2,2,1.25,1,ink);dot(2,-2,.48,'#e3ddbf')
- stroke(4,-1,4,1,1.7,red);oval(k%3-2,3,2.3,1.3,red)
- if(k===0||k===3)stroke(3,2,6,2,1.5,bone)
+ // Hollow bloody eye sockets, smashed jaw & blood smears
+ oval(2,-2,1.4,1.1,ink);oval(2,2,1.4,1.1,ink);dot(2,-2,.55,'#e3ddbf')
+ stroke(4.2,-1.3,4.2,1.3,1.9,red);oval(k%3-2,3,2.5,1.5,fresh)
+ if(k===0||k===3)stroke(3,2,6.2,2,1.5,bone)
  return
  }
  if(f.type==='body'){
@@ -366,12 +405,15 @@ function remains(f){
 }
 
 function piece(x,y,a,s,type,col,life,look=null,lift=0){
- let form=Math.floor(rnd(6));fragments.push({look,form,size:.84+rnd(.29),x,y,a:type==="blood"?a:rnd(6.28),spin:rnd(24)-12,v:Math.cos(a)*s,u:Math.sin(a)*s,h:lift+(type==="shell"?3:9),dz:type==="blood"?12+rnd(43):type==="body"?34+rnd(30):55+rnd(78),type,col,life,total:life})
- if(fragments.length>480){
+ let form=Math.floor(rnd(6))
+ let dz=type==='blood'?14+rnd(52):type==='head'?90+rnd(95):type==='arm'||type==='leg'?70+rnd(85):type==='gib'||type==='bone'||type==='brain'?65+rnd(105):type==='body'?38+rnd(32):55+rnd(78)
+ let spin=type==='head'?(rnd(1)<.5?1:-1)*(10+rnd(16)):rnd(28)-14
+ fragments.push({look,form,size:.84+rnd(.34),x,y,a:type==="blood"?a:rnd(6.28),spin,v:Math.cos(a)*s,u:Math.sin(a)*s,h:lift+(type==="shell"?3:type==='head'?13:9),dz,type,col,life,total:life})
+ if(fragments.length>850){
  let i=fragments.findIndex(q=>q.landed||q.type==='shell')
  if(i<0)i=fragments.findIndex(q=>q.type==='blood')
  if(i>=0)fragments.splice(i,1)
- else if(fragments.length>720)fragments.shift()
+ else if(fragments.length>1150)fragments.shift()
  }
 }
 // Short-lived effects are separate from gameplay collision and the persistent stains.

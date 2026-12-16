@@ -1,6 +1,7 @@
+const wallBlood=[],wallSplatCache=new Map()
 function resetFeedback(){
  stompAt=-1;stompForce=0
- splinters.length=motes.length=traces.length=scuffs.length=0
+ splinters.length=motes.length=traces.length=scuffs.length=wallBlood.length=0
  cameraX=cameraY=confirmTime=rumbleTime=0;critical=lethal=false
 }
 function vibration(strength,duration){
@@ -81,6 +82,116 @@ function drawChips(){
  c.save();c.translate(f.u+dx,f.v+dy);if(f.car)c.rotate(f.car.turn-f.turn)
  if(f.g?.v)c.rotate(pi/2)
  c.drawImage(f.art,-10,-10,20,20);c.restore()
+ }
+ c.restore()
+}
+// Cached procedural wall blood splatters: directional bursts, satellite droplets & surface drips.
+function wallSplatArt(variant,tier){
+ let key=tier*16+variant
+ if(wallSplatCache.has(key))return wallSplatCache.get(key)
+ let sz=tier===2?56:tier===1?42:28
+ let tile=document.createElement('canvas');tile.width=tile.height=sz
+ let t=tile.getContext('2d'),R=seeded(7103+key*419),cx=sz/2,cy=sz/2,rad=sz*(tier===2?.24:tier===1?.22:.2)
+ t.translate(cx,cy)
+ // Central jagged arterial impact burst (deep dark blood that blends naturally under lighting)
+ t.beginPath()
+ for(let i=0;i<24;i++){
+  let a=i*pi/12,r=rad*(.52+R()*.82+(i%3===0?.32:0))
+  let px=Math.cos(a)*r,py=Math.sin(a)*r
+  if(!i)t.moveTo(px,py);else t.lineTo(px,py)
+ }
+ t.closePath();t.fillStyle='#520812';t.fill()
+ // Thick dark coagulated core
+ t.beginPath()
+ for(let i=0;i<16;i++){
+  let a=i*pi/8,r=rad*(.30+R()*.40)
+  let px=Math.cos(a)*r,py=Math.sin(a)*r
+  if(!i)t.moveTo(px,py);else t.lineTo(px,py)
+ }
+ t.closePath();t.fillStyle='#2c040a';t.fill()
+ // Radiating streaks & fine satellite droplets
+ let nDrops=tier===2?20:tier===1?13:7
+ for(let i=0;i<nDrops;i++){
+  let a=R()*2*pi,d=rad*(.62+R()*1.35),rx=1+R()*(tier===2?2.6:1.9),ry=.65+R()*1.1
+  t.save();t.translate(Math.cos(a)*d,Math.sin(a)*d);t.rotate(a)
+  t.fillStyle=i%3===0?'#32050c':i%3===1?'#610a16':'#470710'
+  t.beginPath();t.ellipse(0,0,rx,ry,0,0,pi*2);t.fill();t.restore()
+ }
+ // Dripping streaks running slightly across the wall top/face
+ let nDrips=tier===2?4:tier===1?2:1
+ for(let i=0;i<nDrips;i++){
+  let ox=(R()-.5)*rad*1.3,oy=(R()-.5)*rad*.5,len=rad*(.65+R()*.95),w=1.0+R()*1.1
+  t.fillStyle=i%2?'#42060f':'#2a0409'
+  t.fillRect(ox-w/2,oy,w,len)
+  t.beginPath();t.arc(ox,oy+len,w*.7,0,pi*2);t.fill()
+ }
+ wallSplatCache.set(key,tile);return tile
+}
+function wallSplatter(fx,fy,hx,hy,intensity=1,gate=null){
+ let g=gate
+ if(!g){
+  for(let d of doors){
+   if(!(d.h||d.glass)||Math.abs(hx-d.x)>54||Math.abs(hy-d.y)>54)continue
+   let a=d.v?fx-d.x:fy-d.y,end=d.v?hx-d.x:hy-d.y
+   if(a*end<=0&&a!==end){
+    let tt=a/(a-end),off=(d.v?fy+(hy-fy)*tt-d.y:fx+(hx-fx)*tt-d.x)*48/(d.span||48)
+    if(Math.abs(off)<=48&&d.h&&!openSlit(d,off)){g=d;hx=fx+(hx-fx)*tt;hy=fy+(hy-fy)*tt;break}
+   }
+  }
+ }
+ let car=cars.find(q=>containsBody(frameOf(q),hx,hy,2))
+ let u=hx,v=hy,high=!!(g||car)
+ if(g){if(g.v)u=g.x;else v=g.y}
+ else if(!car){
+  let l=0,r=1
+  for(let j=0;j<5;j++){let mid=(l+r)*.5;if(blocked(fx+(hx-fx)*mid,fy+(hy-fy)*mid,0))r=mid;else l=mid}
+  u=fx+(hx-fx)*r;v=fy+(hy-fy)*r
+  high=!!highBlocked(u,v)
+  let nx=Number(!!blocked(u+2,v,0))-Number(!!blocked(u-2,v,0))
+  let ny=Number(!!blocked(u,v+2,0))-Number(!!blocked(u,v-2,0))
+  u+=nx*(high?1.8:1.0);v+=ny*(high?1.8:1.0)
+ }
+ // Keep low furniture splatters smaller/tighter so huge streaks focus on real walls, doors & cars
+ let tier=clamp(Math.round(high?intensity:Math.min(1,intensity)),0,2)
+ let art=wallSplatArt(Math.floor(rnd(16)),tier)
+ let drawSize=tier===2?24:tier===1?17:11
+ wallBlood.push({x:fx,y:fy,u,v,g,wasDoor:g?.wood,changed:g?.changed,car,turn:car?.turn,cx:car?.x,cy:car?.y,art,size:drawSize,a:rnd(6.28),start:time,life:180})
+ if(wallBlood.length>240)wallBlood.shift()
+ // Pool a small crimson drip on the floor right at the base of the wall
+ if(!blocked(fx,fy,0)&&rnd(1)<.65)stain(fx,fy,Math.atan2(hy-fy,hx-fx),2.2+tier*1.8+rnd(2),12+Math.floor(rnd(3)))
+}
+// Raycast behind a hit zombie to spray high-velocity exit-wound blood directly onto walls/doors/cars.
+function castWallSpatter(ox,oy,angle,maxDist,intensity=1,spread=0){
+ let dx=Math.cos(angle+spread),dy=Math.sin(angle+spread),px=ox,py=oy
+ for(let d=6;d<=maxDist;d+=4){
+  let nx=ox+dx*d,ny=oy+dy*d
+  if(blocked(nx,ny,0)||!clearRoute({x:px,y:py},{x:nx,y:ny})){
+   let prox=1-d/maxDist,tier=clamp(Math.round(intensity*(.65+prox*.75)),0,2)
+   wallSplatter(px,py,nx,ny,tier)
+   return true
+  }
+  px=nx;py=ny
+ }
+ return false
+}
+function drawWallBlood(){
+ if(!wallBlood.length)return
+ c.save()
+ for(let f of wallBlood){
+  if(f.g&&(!f.g.h||f.wasDoor!==f.g.wood||f.g.changed!==f.changed||openSlit(f.g,(f.g.v?f.v-f.g.y:f.u-f.g.x)*48/(f.g.span||48))))continue
+  let dx=f.car?f.car.x-f.cx:0,dy=f.car?f.car.y-f.cy:0
+  if(f.car){let at=worldPoint(frameOf(f.car,f.car.x,f.car.y,f.car.turn-f.turn),f.u-f.cx,f.v-f.cy);dx=at.x-f.u;dy=at.y-f.v}
+  let q={x:f.x+dx,y:f.y+dy}
+  if(Math.abs(q.x-p.x)>505*view()||Math.abs(q.y-p.y)>292*view()||!lit(q)||!clearSight(q))continue
+  let age=time-f.start
+  c.globalAlpha=.76*clamp((f.life-age)/12,0,1)
+  c.save();c.translate(f.u+dx,f.v+dy)
+  if(f.car)c.rotate(f.car.turn-f.turn)
+  else if(f.g?.v)c.rotate(pi/2)
+  else c.rotate(f.a)
+  let hs=f.size/2
+  c.drawImage(f.art,-hs,-hs,f.size,f.size)
+  c.restore()
  }
  c.restore()
 }
@@ -168,7 +279,7 @@ function contactFX(b,x,y,gate=null){
 }
 function feedbackTick(dt){
  cameraX*=Math.exp(-dt*27);cameraY*=Math.exp(-dt*27)
- for(let list of [motes,traces,scuffs,splinters]){
+ for(let list of [motes,traces,scuffs,splinters,wallBlood]){
  let write=0
  for(let f of list)if(time-f.start<(f.life||16))list[write++]=f
  list.length=write
@@ -184,7 +295,7 @@ function drawFeedback(){
  c.globalAlpha=(1-k)*.69
  let lift=8*Math.sin(pi*k)
  stroke(x,y-lift,x-f.v*.017,y-lift-f.u*.017,1,'#bedce5')
- }else if(f.kind===5){c.globalAlpha=1-k*k;stroke(x,y+t*t*80,x-f.v*.027,y+t*t*80-f.u*.027,f.size,'#a60e22');dot(x,y+t*t*80,f.size*.55,'#ef4841')}else if(f.kind<=2){
+ }else if(f.kind===5){c.globalAlpha=1-k*k;stroke(x,y+t*t*80,x-f.v*.027,y+t*t*80-f.u*.027,f.size,'#780c19');dot(x,y+t*t*80,f.size*.55,'#a81e28')}else if(f.kind<=2){
  let size=f.size*(.46+1.7*k)
  c.globalAlpha=(1-k)**2*(f.kind===2?.84:f.kind===0?.83:.49)
  c.drawImage(clouds[f.kind],x-size,y-size-t*21,size*2,size*2)
@@ -278,20 +389,75 @@ function motion(dt,x,y){
  tracks=tracks.filter(q=>(q.life-=dt)>0)
  fragments=fragments.filter(f=>{
  f.life-=dt;if(f.life<=0)return false
+ let spd=Math.hypot(f.v,f.u)
  if(f.h>0||f.dz>0){
- let x=f.x+f.v*dt,y=f.y+f.u*dt
- if(!blocked(x,y,0)&&clearRoute(f,{x,y})){f.x=x;f.y=y}else{f.v*=-.3;f.u*=-.3}
- if(f.type!=="blood")f.a+=f.spin*dt;f.h+=f.dz*dt;f.dz-=420*dt
- if(f.h<=0){
- f.h=0
- if(f.type==='blood'){stain(f.x,f.y,f.a,1.25+f.size*rnd(2.9),f.form);return false}
- if(f.type==='shell'&&!f.landed){f.landed=true;playFX('brass',.092,f,.8+rnd(.36))}
- if(f.type!=='shell'&&!f.landed){
- f.landed=true;stain(f.x,f.y,f.a,f.type==='body'?13+rnd(4):3+rnd(4),f.form)
- if(f.type==='body'&&dist(f,p)<430)playFX('flesh',.24,f,.62)
- }
- f.dz=f.dz< -55?-f.dz*.27:0;f.v*=.47;f.u*=.47;f.spin*=.3
- }
+  let x=f.x+f.v*dt,y=f.y+f.u*dt
+  if(!blocked(x,y,0)&&clearRoute(f,{x,y})){f.x=x;f.y=y}
+  else{
+   // Flying blood splatters onto walls/doors/cars on impact (only heavy/fast droplets to avoid clutter)
+   if(f.type==='blood'){if(spd>110&&rnd(1)<.45)wallSplatter(f.x,f.y,x,y,f.size>1.1?1:0);return false}
+   // Severed heads, limbs and gibs smear gore onto walls and bounce realistically!
+   if(f.type!=='shell'){
+    wallSplatter(f.x,f.y,x,y,f.type==='head'||f.type==='body'?2:1)
+    if(dist(f,p)<460)playFX('flesh',.26,f,.72+rnd(.25))
+   }
+   let bx=blocked(x,f.y,0)||!clearRoute(f,{x,y:f.y}),by=blocked(f.x,y,0)||!clearRoute(f,{x:f.x,y})
+   if(bx)f.v*=-.48;else f.v*=.72
+   if(by)f.u*=-.48;else f.u*=.72
+   if(!bx&&!by){f.v*=-.45;f.u*=-.45}
+  }
+  if(f.type!=="blood")f.a+=f.spin*dt
+  f.h+=f.dz*dt;f.dz-=420*dt
+  // Airborne severed heads/limbs drip droplets mid-arc
+  if((f.type==='head'||f.type==='arm'||f.type==='leg'||f.type==='gib')&&rnd(1)<dt*11){
+   stain(f.x,f.y,Math.atan2(f.u,f.v),1.1+rnd(1.5),12+Math.floor(rnd(3)))
+  }
+  if(f.h<=0){
+   f.h=0
+   if(f.type==='blood'){
+    let form=spd>95?Math.floor(rnd(6)):6+Math.floor(rnd(9))
+    stain(f.x,f.y,Math.atan2(f.u,f.v),1.5+f.size*(spd>120?1.35:1)*rnd(3.4),form)
+    return false
+   }
+   if(f.type==='shell'&&!f.landed){f.landed=true;playFX('brass',.092,f,.8+rnd(.36))}
+   if(f.type!=='shell'){
+    let first=!f.landed;f.landed=true
+    let sz=f.type==='body'?14+rnd(5):f.type==='head'?4.2+rnd(3.5):f.type==='gib'||f.type==='brain'?2.8+rnd(2.6):3.6+rnd(3.6)
+    stain(f.x,f.y,Math.atan2(f.u,f.v),sz,first?6+Math.floor(rnd(6)):15+Math.floor(rnd(3)),first&&(f.type==='body'||f.type==='head'))
+    if(first&&dist(f,p)<460)playFX('flesh',f.type==='head'?.34:.24,f,f.type==='head'?.88:.65)
+   }
+   if(f.type==='head'){
+    // Heads bounce energetically and then roll away along the floor!
+    f.dz=f.dz< -34?-f.dz*.44:0;f.v*=.74;f.u*=.74;f.spin*=.65;f.roll=true
+   }else if(f.type==='gib'||f.type==='bone'||f.type==='brain'){
+    f.dz=f.dz< -38?-f.dz*.36:0;f.v*=.62;f.u*=.62;f.spin*=.55;f.roll=true
+   }else if(f.type==='arm'||f.type==='leg'){
+    f.dz=f.dz< -48?-f.dz*.3:0;f.v*=.58;f.u*=.58;f.spin*=.45;f.roll=true
+   }else{
+    f.dz=f.dz< -55?-f.dz*.27:0;f.v*=.47;f.u*=.47;f.spin*=.3
+   }
+  }
+ }else if(f.roll&&spd>5){
+  // Rolling / skidding phase on the floor after bouncing (heads roll far & leave bloody smear trails!)
+  let drag=f.type==='head'?2.15:f.type==='bone'?3.6:4.8
+  let x=f.x+f.v*dt,y=f.y+f.u*dt
+  if(!blocked(x,y,0)&&clearRoute(f,{x,y})){
+   f.x=x;f.y=y
+   f.trail=(f.trail||0)+spd*dt
+   let step=f.type==='head'?9.5:13
+   if(f.trail>=step){
+    f.trail=0
+    stain(f.x,f.y,Math.atan2(f.u,f.v),(f.type==='head'?2.6:1.8)+rnd(1.8),15+Math.floor(rnd(3)))
+   }
+  }else{
+   wallSplatter(f.x,f.y,x,y,f.type==='head'?1:0)
+   let bx=blocked(x,f.y,0)||!clearRoute(f,{x,y:f.y}),by=blocked(f.x,y,0)||!clearRoute(f,{x:f.x,y})
+   if(bx)f.v*=-.45;if(by)f.u*=-.45;if(!bx&&!by){f.v*=-.4;f.u*=-.4}
+  }
+  let dir=f.spin>=0?1:-1
+  f.a+=spd*dt*(f.type==='head'?.24:.12)*dir
+  let k=Math.exp(-dt*drag);f.v*=k;f.u*=k
+  if(spd*k<=5){f.v=f.u=0;f.roll=false;if(f.type==='head')stain(f.x,f.y,f.a,4.5+rnd(2.5),6+Math.floor(rnd(6)),true)}
  }
  return true
  })
@@ -303,7 +469,12 @@ function debris(){
  })
  c.save();clipView();
  for(let f of fragments)if(Math.abs(f.x-p.x)<520*view()&&Math.abs(f.y-p.y)<320*view()){
- if(f.type!=='blood'&&f.type!=='shell')oval(f.x+2,f.y+2,9+f.h*.09,5,'rgba(5,6,10,'+(.52/(1+f.h*.07))+')',f.a)
+ if(f.type!=='blood'&&f.type!=='shell'){
+  let tiny=f.type==='gib'||f.type==='bone'||f.type==='brain'
+  let rw=tiny?3.6:f.type==='head'?6.2:f.type==='body'?11:8.2
+  let rh=tiny?2.3:f.type==='head'?5.2:f.type==='body'?6.5:4.5
+  oval(f.x+1.5,f.y+1.8,rw+f.h*.06,rh,'rgba(5,6,10,'+((tiny?.38:.5)/(1+f.h*.07))+')',f.a)
+ }
  rot(f.x,f.y-f.h,f.a,()=>{
  c.globalAlpha=f.type==='shell'||f.type==='blood'?Math.min(1,f.life*2):1
  if(f.type==='shell')box(-2,-1,4,2,f.col)

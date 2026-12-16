@@ -72,8 +72,15 @@ if(dist(p,broker)<520&&clearSight(broker)){
   rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{let col=['#fff68b','#fff68b','#fff68b','#55eeff','#ff7722','#ffdd87','#d095fa','#ffaa33','#fceecd','#68ecff','#95ef52','#dd8aff','#70edfa'][b.i]||rarity(b.i).color;box(-51,-1,49,2,col+"69");box(-12,-1,14,2,col);glow(0,0,13,col)})
  }
  for(let f of fx)if(lit(f)&&clearSight(f))stroke(f.x,f.y,f.x-f.v*.032,f.y-f.u*.032,2,f.col)
+ if(nvTint()&&!title&&!spec){
+  // Apply the phosphor-green night vision tint strictly inside your line-of-sight POV.
+  c.save();clipView()
+  let w=960*view()+80,h=540*view()+80
+  c.globalCompositeOperation='multiply';c.globalAlpha=.56;box(p.x-w/2,p.y-h/2,w,h,'#a8ffbe')
+  c.globalCompositeOperation='screen';c.globalAlpha=.14;box(p.x-w/2,p.y-h/2,w,h,'#288042')
+  c.restore()
+ }
  c.restore();c.save();let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912c9');box(0,0,960,540,v)
- if(nvTint()&&!spec){c.globalCompositeOperation='multiply';c.globalAlpha=.55;box(0,0,960,540,'#cfffd9');c.globalCompositeOperation='source-over';c.globalAlpha=.05;box(0,0,960,540,'#4dff86');c.globalAlpha=1}
  rain(t)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}

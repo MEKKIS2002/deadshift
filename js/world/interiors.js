@@ -21,13 +21,18 @@ function interior(b){
  let col=['#ff49ac','#49ebff','#ae6dff','#ffb445'][i%4]
  solid(u-15,v-15,30,30)
  rot(u,v,a,()=>{
- counter(-15,-15,30,30,'#181827')
- box(-14,-14,2,27,col);box(12,-14,2,27,col)
- box(-11,-13,22,4,col);box(-8,-12,15,1,'#fff9da')
- box(-11,-8,22,15,'#070d19');box(-9,-7,18,12,'#152744')
- for(let k=0;k<8;k++)box(-8+(k*5+i)%14,-6+(k*7+i)%10,3,2,k%2?col:'#e7f6d2')
- box(-11,7,22,6,'#464062');dot(-6,9,2.3,'#161a29');dot(-6,8,1.6,'#f05962')
- for(let k=0;k<3;k++)dot(3+3*k,9,1.2,k===1?'#fbdf72':col)
+ pixPanel(-15,-15,30,30,'#1f2030',{shadow:true,cut:1,mat:'metal',seed:u+v+i})
+ // Side neon art trim + illuminated marquee header
+ box(-13,-13,2,26,col);box(11,-13,2,26,col)
+ box(-11,-13,22,5,'#10131e');box(-10,-12,20,3,col);box(-8,-11,16,1,'#fff9da')
+ // Recessed CRT screen with pixel sprites & glass sheen
+ box(-11,-7,22,14,'#080d16');box(-10,-6,20,12,'#142742')
+ for(let k=0;k<8;k++)box(-8+(k*5+i)%14,-5+(k*7+i)%9,3,2,k%2?col:'#e7f6d2')
+ box(-9,-5,18,1,'#ffffff38');box(-9,-4,2,7,'#ffffff22')
+ // Control deck with joystick balltop & arcade buttons
+ pixPanel(-11,7,22,7,'#3d3857',{shadow:false,mat:'metal',seed:i*7})
+ dot(-6,10,2.4,'#121622');dot(-6,9.5,1.6,'#ef535d');box(-7,9,1,1,'#ffc8cb')
+ for(let k=0;k<3;k++){dot(2+3*k,10,1.4,'#121622');dot(2+3*k,9.7,1,k===1?'#fbdf72':col)}
  glow(0,0,34,col+'47')
  })
  arcScreens.push({x:x+u,y:y+v,a,col,i})
@@ -41,10 +46,14 @@ function interior(b){
  // Air hockey and the central carpet.
  let cx=139,cy=h/2
  for(let j=0;j<3;j++)rot(cx,cy,pi/4,()=>{ctx.strokeStyle=['#c2449399','#8f519982','#5fe6f470'][j];ctx.lineWidth=2;ctx.strokeRect(-46-j*6,-46-j*6,92+12*j,92+12*j)})
- bench(cx-19,cy-34,38,68,'#633963');box(cx-15,cy-30,30,60,'#5999b3')
- box(cx-15,cy-1,30,2,'#cadbd5');dot(cx,cy,8,'#d3ebdd');dot(cx,cy,6,'#5999b3')
- for(let k of [-1,1]){dot(cx+4*k,cy+k*21,4,k<0?'#cd454c':'#2f385a');box(cx-10,cy+k*31,20,3,'#8cf5eb')}
- dot(cx-4,cy+9,2,'#111527')
+ solid(cx-19,cy-34,38,68);pixPanel(cx-19,cy-34,38,68,'#5b385f',{shadow:true,cut:1,mat:'metal',seed:cx+cy})
+ box(cx-15,cy-30,30,60,'#13222e');box(cx-14,cy-29,28,58,'#5795ae');box(cx-14,cy-29,28,2,'#8ecbe0')
+ box(cx-14,cy-1,28,2,'#d4e6e0');dot(cx,cy,8,'#d3ebdd');dot(cx,cy,6,'#5795ae');dot(cx,cy,2,'#d3ebdd')
+ for(let k of [-1,1]){
+  dot(cx+4*k,cy+k*20,4.5,'#12161e');dot(cx+4*k,cy+k*20,3.5,k<0?'#cd454c':'#354672');dot(cx+4*k,cy+k*20,1.5,'#ffffff66')
+  box(cx-10,cy+k*31-1,20,3,'#101820');box(cx-9,cy+k*31,18,2,'#8cf5eb')
+ }
+ dot(cx-4,cy+9,2.2,'#111527');box(cx-5,cy+8,1,1,'#7d8a96')
  light(49,114,'#ff59c2',110);light(237,249,'#3eefff',119)
  label('INSERT COIN',139,105,11,'#ec94cfab','center','Impact')
  }else if(name==='Market'){
@@ -67,12 +76,21 @@ function interior(b){
  for(let [u,v,n] of [[267,12,4],[148,h-37,3],[448,h-37,2]]){
  for(let j=0;j<n;j++){
  let dx=u+58*j
- searchable(x+dx,y+v,56,24,'Cooler','#6e8586');bench(dx,v,56,24,'#6e8586');box(dx+3,v+3,50,16,'#233d48')
- for(let k=0;k<6;k++)box(dx+6+k*8,v+6,6,9,k%3===0?'#c8bfa0':'#599495')
- box(dx+2,v+2,52,2,'#b5fff6');glow(dx+20,v+10,49,'#78edfc31')
+ searchable(x+dx,y+v,56,24,'Cooler','#6e8586');solid(dx,v,56,24)
+ pixPanel(dx,v,56,24,'#6d8284',{shadow:true,cut:1,mat:'metal',seed:dx+v})
+ box(dx+3,v+3,50,17,'#0e1b22');box(dx+4,v+4,48,15,'#203a45')
+ for(let k=0;k<6;k++){
+  let cx=dx+6+k*7.5,cc=['#c8bfa0','#599495','#c9684a','#78a862'][k%4]
+  box(cx,v+6,5,10,shadeHex(cc,-.36));box(cx+1,v+6,4,9,cc);box(cx+1,v+7,2,2,shadeHex(cc,.32))
+ }
+ box(dx+4,v+4,48,2,'#b5fff6cc');box(dx+5,v+6,6,12,'#d4f8ff28');box(dx+27,v+3,2,17,'#55686b')
+ glow(dx+20,v+10,49,'#78edfc31')
  }}
  for(let v of [52,188]){
- searchable(x+514,y+v,30,40,'Drawers','#936047');bench(514,v,30,40,'#936047');box(518,v+3,22,30,'#242c2d');register(529,v+10)
+ searchable(x+514,y+v,30,40,'Drawers','#936047');solid(514,v,30,40)
+ pixPanel(514,v,30,40,'#805844',{shadow:true,mat:'wood',seed:514+v})
+ box(518,v+16,22,20,'#171d22');for(let j=0;j<5;j++)box(519,v+18+j*4,20,2,'#2c353a')
+ register(529,v+10)
  }
  for(let i=0;i<13;i++)dot(297+rnd(37),130+rnd(23),2+rnd(1),i%2?'#8c4931':'#b29447')
  for(let u of [179,325,477])light(u,39,'#d5f5df',141)
@@ -86,21 +104,34 @@ function interior(b){
  if(i===2)continue
  solid(u-25,v-33,68,66)
  for(let s of [-1,1]){
- counter(u+9+s*26-8,v-31,16,62,'#8a333b')
- box(u+9+s*26-5,v-28,10,55,'#bd504a')
- for(let k=0;k<3;k++)box(u+9+s*26-5,v-21+16*k,10,1,'#6e3332')
+ let bx=u+9+s*26-8
+ pixPanel(bx,v-31,16,62,'#7a2f36',{shadow:true,cut:1,mat:'fabric',seed:bx+v})
+ // Tufted vinyl seat cushion & backrest ridge
+ pixPanel(bx+(s<0?4:2),v-28,10,56,'#a84644',{shadow:false,mat:'fabric',seed:bx*3+v})
+ for(let k=0;k<3;k++){box(bx+(s<0?5:3),v-20+16*k,8,1,'#4d1c20');box(bx+(s<0?5:3),v-19+16*k,8,1,'#d6736c55')}
  }
- counter(u-8,v-23,34,46,'#be9b70')
- for(let j of [-1,1]){dot(u+8,v+j*12,6,'#c8c6ac');dot(u+8,v+j*12,4,'#928570')}
- box(u+16,v-3,4,7,'#a73627')
+ pixPanel(u-8,v-23,34,46,'#a3835e',{shadow:true,cut:1,mat:'wood',seed:u+v})
+ for(let j of [-1,1]){dot(u+8,v+j*12,6,'#181c20');dot(u+8,v+j*12,5,'#d4d0bc');dot(u+8,v+j*12,3.2,'#9c927e');box(u+6,v+j*12-3,2,1,'#f2eee0')}
+ // Napkin holder & ketchup bottle
+ box(u+15,v-4,6,8,'#1b2024');box(u+16,v-3,4,6,'#c4c8c4');dot(u+18,v+6,2.2,'#a82e24');dot(u+18,v+6,1,'#e8d8b0')
  }}
- searchable(x+276,y+182,91,23,'Drawers','#9db0ab');bench(276,182,91,23,'#9db0ab');register(344,192)
- for(let i=0;i<4;i++){let u=286+22*i;dot(u,166,7,'#151e26');dot(u,165,6,'#bb5044');solid(u-5,161,10,10)}
+ searchable(x+276,y+182,91,23,'Drawers','#9db0ab');solid(276,182,91,23)
+ pixPanel(276,182,91,23,'#8ca09b',{shadow:true,mat:'enamel',seed:276182})
+ box(278,184,87,2,'#d4e4df88');register(344,192)
+ for(let i=0;i<4;i++){let u=286+22*i;solid(u-6,159,12,12);stampProp(chairSprite('#b2463c','stool'),u,165)}
  for(let u of [437,508,560]){
- bench(u,15,50,42,'#858887')
- for(let i=0;i<4;i++){let a=u+12+i%2*24,d=25+Math.floor(i/2)*20;dot(a,d,8,'#3a3b3b');dot(a,d,5,'#1b2229');dot(a,d,3,'#8a4f43')}
+ solid(u,15,50,42);pixPanel(u,15,50,42,'#7c8284',{shadow:true,mat:'metal',seed:u+15})
+ for(let i=0;i<4;i++){
+  let a=u+13+i%2*24,d=26+Math.floor(i/2)*20
+  dot(a,d,8,'#181c20');dot(a,d,6.5,'#2f3438');dot(a,d,4,'#14181d');dot(a,d,2.2,'#824a3e')
+  box(a-7,d,14,1,'#4c5258');box(a,d-7,1,14,'#4c5258')
  }
- searchable(x+473,y+100,64,28,'Drawers','#939997');bench(473,100,64,28,'#939997');box(479,105,24,16,'#997048');box(505,105,24,16,'#47545c')
+ }
+ searchable(x+473,y+100,64,28,'Drawers','#939997');solid(473,100,64,28)
+ pixPanel(473,100,64,28,'#858d8c',{shadow:true,mat:'metal',seed:473100})
+ pixPanel(478,104,24,18,'#9e764d',{shadow:false,mat:'wood',seed:478})
+ box(483,109,11,2,'#c7d0d4');box(494,109,4,2,'#2a1c14')
+ pixPanel(505,104,25,18,'#3f4b52',{shadow:false,mat:'metal',seed:505});box(508,107,19,12,'#263038')
  for(let j=0;j<3;j++){solid(511+j*37,213,34,36);searchable(x+511+j*37 ,y+213,34,36,'Box');cargoCrate(511+j*37,213,34,36)}
  light(182,113,'#ffa277',132);light(460,175,'#8ce4d6',130)
  }else if(name==='Clinic'){
@@ -113,7 +144,7 @@ function interior(b){
  for(let [u,v] of [[18,166],[58,166],[158,18],[198,18],[199,152]]){
  solid(u,v,36,36);searchable(x+u ,y+v,36,36,'Box','#825939');cargoCrate(u,v,36,36,'#825939')
  }
- for(let j=0;j<3;j++){let a=158+j*24;solid(a-10,62,21,21);dot(a,72,11,'#17232b');dot(a,72,9,'#a15d3a');dot(a,72,6,'#643a37');dot(a+4,69,2,'#291f22')}
+ for(let j=0;j<3;j++){let a=158+j*24;solid(a-10,62,21,21);stampProp(drumSprite(['#965236','#4c626d','#6a734c'][j%3]),a,72)}
  for(let v of [91,138])box(30,v,w-60,2,'#e1ac4795')
  stencils(103,99,44,'#edcc6999');light(123,51,'#ffb35e',122)
  }else if(name==='Garage'){
@@ -123,8 +154,11 @@ function interior(b){
  box(86,156,41,22,'#272b34')
  for(let i=0;i<6;i++)box(90+i*6,158,3,15,'#727475')
  for(let u of [82,127])for(let v of [87,169])box(u,v,5,11,'#111922')
- searchable(x+130,y+17,67,26,'Toolbox','#984442');bench(130,17,67,26,'#984442');box(135,23,54,3,'#c8ad82')
- for(let j=0;j<3;j++){let u=27+j*19;solid(u-9,h-42,18,18);dot(u,h-33,10,'#171c23');dot(u,h-33,5,'#51545a')}
+ searchable(x+130,y+17,67,26,'Toolbox','#984442');solid(130,17,67,26)
+ pixPanel(130,17,67,26,'#923e3a',{shadow:true,mat:'metal',seed:13017})
+ box(134,21,59,17,'#6e2a28');box(135,22,57,2,'#c76058')
+ box(142,26,43,3,'#1a2024');box(143,26,41,2,'#cfd4d0');box(134,37,59,2,'#22262b')
+ for(let j=0;j<3;j++){let u=27+j*19;solid(u-9,h-42,18,18);stampProp(tireSprite(),u,h-33)}
  light(150,221,'#ffd077',130)
  }else if(name==='Customs'){
  for(let i=0;i<2;i++){

@@ -4,6 +4,34 @@ const labGear=[
  ['helmet','Recon','Vision'],['helmet','Patrol','Guard'],
  ['boots','Scout','Speed'],['boots','Trail','Less corpse drag'],['boots','Marsh','Ignore bodies'],
  ['gloves','Work','Less melee wear']]
+function labCatalog(){
+ let out=[]
+ for(let slot of ['helmet','vest','gloves','boots']){
+  gearModels[slot].forEach((list,tier)=>{
+   for(let model of list)out.push({slot,tier,model})
+   if(slot==='helmet'&&tier===3)out.push({slot:'helmet',tier:3,model:'Night vision helmet',nv:true})
+  })
+ }
+ return out
+}
+function labEquipModel(j){
+ let item=labCatalog()[j]
+ if(!item)return 'Unknown gear'
+ let g
+ if(item.nv){
+  g=nightVisionHelmet()
+ }else{
+  let defVar={vest:'Carrier',helmet:'Recon',boots:'Scout',gloves:'Work'}[item.slot]
+  g=wearable(item.slot,item.tier,false,defVar)
+  let suffix=g.name.includes(' · ')?g.name.slice(g.name.indexOf(' · ')):''
+  g.model=item.model;g.name=item.model+suffix
+ }
+ g.life=Math.max(1,Math.round(g.max*(lab.condition??100)/100))
+ let old=p.kit[item.slot]
+ if(old)putOnFloor({...old,...dropSpot(),angle:-.3})
+ p.kit[item.slot]=g;checkReserve()
+ return rarities[item.tier].name+' '+g.name
+}
 function labEquip(j){
  let [slot,variant]=labGear[j],tier=lab.tier
  if(variant==='Marsh')tier=Math.max(2,tier)
@@ -66,14 +94,21 @@ function labPanel(note=''){
  '<small>Perks apply immediately and bypass unlock waves. A new run resets all changes.</small>'
  r+='<hr>'+title('Ammo conversion')+row(...['Off','To primary','To sidearm'].map((s,j)=>btn('conversion',s,j,'wide '+((p.convert||0)===[0,1,-1][j]?'on':''))))
  }else if(tab===4){
- let names=labGear.map(([s,n,e])=>n+' '+s+' · '+e)
- l=title('Wearable gear')+row(values('variant',names,lab.variant??0))+
+ let catalog=labCatalog(),names=labGear.map(([s,n,e])=>n+' '+s+' · '+e)
+ let slotBlock=(slot,heading)=>title(heading)+pair(catalog.map((item,idx)=>item.slot!==slot?'':btn('wearModel',item.model+'<i>'+rarities[item.tier].name+'</i>',idx,p.kit[slot]?.model===item.model?'on':'')).filter(Boolean))
+ l=title('Wearable catalog')+
+ row('<span>Life %</span>',num('condition',lab.condition??100,1,100),btn('mend','Repair all'),btn('unequipWear','Remove all'))+
+ '<hr>'+slotBlock('helmet','Helmets')+
+ '<hr>'+slotBlock('vest','Armor / Vests')+
+ '<hr>'+slotBlock('gloves','Gloves')+
+ '<hr>'+slotBlock('boots','Boots')+
+ '<small>Click any model to equip it directly. Replaced items drop nearby so you can inspect ground textures too.</small>'
+ r=title('Gear by perk / full set')+row(values('variant',names,lab.variant??0))+
  row(values('tier',rarities.map(q=>q.name),lab.tier??2),btn('wear','Equip'),btn('suit','Full set'))+
- row('<span>Life %</span>',num('condition',lab.condition??100,1,100),btn('mend','Repair all'))+
- '<small>Life applies to gear and melee. Marsh boots start at Rare. Replaced items drop nearby.</small><hr>'+title('Melee')+
+ '<hr>'+title('Melee')+
  row(values('melee',meleeGear.map(q=>rarities[q.tier].name+' · '+q.name),lab.melee??0),btn('blade','Equip'))+
- '<small>'+(p.melee?meleeGear[p.melee.index].name+' · '+p.melee.uses+' uses left':'No melee weapon')+'</small>'
- r=title('Valuables · '+p.valuables.length+' held')+
+ '<small>'+(p.melee?meleeGear[p.melee.index].name+' · '+p.melee.uses+' uses left':'No melee weapon')+'</small>'+
+ '<hr>'+title('Valuables · '+p.valuables.length+' held')+
  row(values('valuable',valuableNames.map((n,k)=>n+' · '+treasure(k).price+' coins'),lab.valuable??0))+
  row('<span>Quantity</span>',num('quantity',lab.quantity??1,1,50),btn('value','Give'),btn('collection','One of each'))+
  '<hr>'+title('Night Exchange')+row(btn('tradeTest','Open market',0,'wide'),btn('credit','+50,000 coins',0,'wide'))+
@@ -134,6 +169,8 @@ function testRun(cmd,j){
  }
  switch(cmd){
  case 'wear':msg=labEquip(lab.variant)+' equipped';break
+ case 'wearModel':msg=labEquipModel(j)+' equipped';break
+ case 'unequipWear':p.kit={};checkReserve();msg='All wearable gear removed';break
  case 'suit':{
  let slots=[0,2,4,7]
  for(let k of slots)labEquip(labGear[k][0]===labGear[lab.variant][0]?lab.variant:k)
@@ -235,7 +272,7 @@ function testRun(cmd,j){
  msg=name+' · '+p.x+', '+p.y;break
  }
  case 'rain':lab.rain=[-1,0,.24,1.24][j];break
- case 'cleanup':clearGround();bodies=[];blood=[];fragments=[];tracks=[];shells.length=0;msg='Remains cleared';break
+ case 'cleanup':clearGround();bodies=[];blood=[];fragments=[];tracks=[];shells.length=0;wallBlood.length=0;msg='Remains cleared';break
  case 'resetLoot':for(let q of [...cars,...movers,...furnitureLoot])q.looted=false;msg='Furniture and trunks restocked';break
  case 'repair':
  for(let g of doors)if(g.wood){g.leaf=gateMax(g);if(g.h)g.h=g.leaf}else if(g.h)g.h=gateMax(g)

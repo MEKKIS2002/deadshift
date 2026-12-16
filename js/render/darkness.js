@@ -89,7 +89,7 @@ function beamSpace(q){
 }
 function lit(q){
  let room=unlit.find(r=>q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h);if(!room||spillAt(room,q)>.24)return true
- if(nvVision()&&Math.hypot(q.x-p.x,q.y-p.y)<560*view())return true
+ if(nvVision())return Math.hypot(q.x-p.x,q.y-p.y)<540*view()&&clearSight(q)
  let {u,d}=beamSpace(q)
  return Math.hypot(q.x-p.x,q.y-p.y)<19||d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)
 }
@@ -105,12 +105,16 @@ function darkness(){
  dc.fillStyle='#010409'
  for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
  drawSpill();dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
- dc.globalCompositeOperation='destination-out';if(here)bounce(dc);dc.scale(view(),view());dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
- dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
-
-
-
-
- dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,8,0,0,31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
- dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();if(nvVision())c.globalAlpha=.3;c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
+ dc.globalCompositeOperation='destination-out'
+ if(nvVision()){
+  // Night vision amplifies only dark areas inside your line-of-sight POV (torch stays off).
+  let nvR=540*view(),nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)
+  nvG.addColorStop(0,'rgba(255,255,255,.94)');nvG.addColorStop(.74,'rgba(255,255,255,.84)');nvG.addColorStop(1,'rgba(255,255,255,.22)')
+  dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
+ }else{
+  if(here)bounce(dc);dc.scale(view(),view());dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
+  dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
+  dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,8,0,0,31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
+ }
+ dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
 }

@@ -40,9 +40,14 @@ function laneDress(){
  }
  for(let [x,y] of [[530,127],[597,128],[2903,205],[2823,270],[3036,180],[3474,1959],[4082,1946],[4314,1892]]){
  furnitureRect(x,y,36,22);searchable(x,y,36,22,'Bin','#394d44')
- counter(x,y,36,22,'#394d44')
- box(x+1,y+2,34,14,'#213a36');for(let j=0;j<5;j++)box(x+5+j*6,y+3,3,13,'#42574d')
- box(x+13,y+17,11,2,'#ac9e79')
+ pixPanel(x,y,36,22,'#364a41',{shadow:true,mat:'metal',seed:x+y})
+ // Twin ribbed plastic/steel dumpster lids
+ for(let s of [0,1]){
+  let lx=x+2+s*16
+  pixPanel(lx,y+2,15,14,'#253833',{shadow:false,mat:'metal',seed:lx+y})
+  for(let j=0;j<3;j++)box(lx+3+j*4,y+4,2,10,'#3e544b')
+ }
+ box(x+12,y+17,12,3,'#1a2024');box(x+13,y+18,10,1,'#b5aa86')
  }
 }
 laneDress()
@@ -61,42 +66,53 @@ bus(4430,1770,false,'#b16134')
 function furnishing(x,y,w,h,kind){
  if(kind==='desk')searchable(x,y,w,h,'Desk','#705b4e')
  furnitureRect(x,y,w,h)
+ x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h)
  let H=wallHash(x,y)
- box(x-2,y-1,w+7,h+7,'#050c16a1')
- box(x,y,w,h,'#101418')
  if(kind==='bed'||kind==='cot'){
-  // Steel-framed cot or bed: thin mattress, stained sheet, pillow, rails.
-  box(x+1,y+1,w-2,h-2,'#4a5056');box(x+1,y+1,w-2,1,'#7a8288')
-  box(x+3,y+3,w-6,h-6,H<.3?'#7d7564':'#8e887a')
-  box(x+5,y+5,17,h-10,'#a49d8c');box(x+6,y+5,15,2,'#bdb6a4')
-  box(x+25,y+3,w-28,h-6,kind==='bed'?'#4e3a3c':'#3e5054');box(x+25,y+3,w-28,1,'#00000040')
-  for(let i=30;i<w-4;i+=7)box(x+i,y+4,1,h-8,'#0000001e')
+  // Steel-framed cot or bed: beveled tubular frame, corner posts, quilted mattress, plump pillow & folded blanket.
+  pixPanel(x,y,w,h,'#4d545a',{shadow:true,mat:'metal',seed:x+y})
+  pixPanel(x+3,y+3,w-6,h-6,H<.3?'#847c6a':'#989182',{shadow:false,cut:1,mat:'fabric',seed:x*3+y})
+  // Plump pillow with crease shadow
+  pixPanel(x+5,y+5,16,h-10,'#bab3a0',{shadow:false,cut:1,mat:'fabric',light:.3,dark:-.28,line:-.65,seed:x+y*5})
+  box(x+8,y+Math.floor(h/2),10,1,'#78726466')
+  // Folded hospital/apartment blanket with turned cuff & fabric folds
+  let blCol=kind==='bed'?'#573f42':'#3e5459',blW=Math.max(10,w-27)
+  pixPanel(x+23,y+3,blW,h-6,blCol,{shadow:false,cut:1,mat:'fabric',seed:x*7+y})
+  box(x+24,y+4,4,h-8,'#c4bca6');box(x+28,y+4,1,h-8,shadeHex(blCol,-.55))
+  for(let i=31;i<w-6;i+=7){box(x+i,y+5,1,h-10,shadeHex(blCol,-.35));box(x+i+1,y+5,1,h-10,shadeHex(blCol,.22)+'55')}
   if(H>.55){oval(x+w*.6,y+h*.5,9+H*6,6,'#4e0c0eb0',.3,ctx);oval(x+w*.66,y+h*.62,4,3,'#3a0809c0',0,ctx)}
   if(H>.8){box(x+w-6,y+h/2,8,2,'#4e0c0e90');box(x+w+2,y+h/2+1,3,3,'#3a080990')}
-  for(let u of [0,w-3])box(x+u,y,3,h,'#2a2f34')
+  // Tubular steel head/foot rails & corner posts
+  for(let u of [x,x+w-3]){box(u,y,3,h,'#181d22');box(u+1,y+1,1,h-2,'#828c94')}
+  for(let [px,py] of [[x,y],[x+w-3,y],[x,y+h-3],[x+w-3,y+h-3]]){box(px,py,3,3,'#14181c');box(px+1,py+1,1,1,'#aeb6bc')}
  }else if(kind==='seat'){
-  // Row of moulded seats on a steel beam. Some torn, some missing, rubbish left behind.
-  box(x,y+h/2-2,w,4,'#2a2e32')
-  for(let i=2;i<w-14;i+=21){
+  // Row of contoured moulded waiting-room seats on a steel beam with armrests & abandoned clutter.
+  box(x+2,y+h/2,w+1,6,'#05091170')
+  pixPanel(x,y+Math.floor(h/2)-2,w,5,'#363c42',{shadow:false,mat:'metal',seed:x+y})
+  for(let i=2;i<w-15;i+=21){
    let k=wallHash(x+i,y)
-   if(k<.12){box(x+i+3,y+h/2-3,13,6,'#1a1d20');continue}
-   box(x+i,y+3,19,h-6,'#14181c');box(x+i+1,y+3,17,h-7,k<.5?'#3a4650':'#46423c')
-   box(x+i+1,y+3,17,4,k<.5?'#55636c':'#605a50');box(x+i+1,y+h-6,17,2,'#101418')
-   if(k>.78){box(x+i+5,y+8,8,6,'#c6bea4');box(x+i+6,y+9,5,3,'#e0d8c0')}
-   else if(k>.62){box(x+i+4,y+7,6,7,['#5a3a2a','#3a4a5a','#4a4a2a'][Math.floor(k*30)%3]);box(x+i+5,y+6,4,1,'#1a1a1a')}
-   else if(k>.56)dot(x+i+12,y+h/2,2.5,'#a09880')
+   if(k<.12){pixPanel(x+i+3,y+Math.floor(h/2)-3,13,6,'#20252a',{shadow:false,mat:'metal'});continue}
+   let col=k<.5?'#3d4c58':'#4f4940'
+   pixPanel(x+i,y+2,19,h-4,col,{shadow:true,cut:1,mat:'fabric',seed:x+i+y})
+   // Raised moulded backrest strip along top edge & armrest bars
+   box(x+i+2,y+3,15,4,shadeHex(col,.22));box(x+i+2,y+7,15,1,shadeHex(col,-.42))
+   box(x+i,y+4,2,h-8,'#1b2026');box(x+i+17,y+4,2,h-8,'#1b2026')
+   if(k>.78){pixPanel(x+i+4,y+9,9,7,'#cfc7ae',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65});box(x+i+6,y+11,5,1,'#5c564a');box(x+i+6,y+13,4,1,'#5c564a')}
+   else if(k>.62){pixPanel(x+i+4,y+8,8,8,['#684432','#3d5264','#545634'][Math.floor(k*30)%3],{shadow:false,cut:1,mat:'fabric'});box(x+i+6,y+7,4,2,'#191c20')}
+   else if(k>.56){dot(x+i+12,y+h/2+1,3,'#1a1e22');dot(x+i+12,y+h/2+1,2,'#cfc7ae')}
   }
   if(H>.85)box(x+w*.4,y+h-4,w*.25,2,'#4e0c0e90')
  }else{
-  // Office desk: scuffed laminate, dead monitor, keyboard, papers, a mug.
-  box(x+1,y+1,w-2,h-2,'#4f463e');box(x+1,y+1,w-2,1,'#6e645a');box(x+1,y+h-3,w-2,2,'#1e1a17')
-  for(let i=0;i<w*h/40;i++)box(x+2+rnd(w-6),y+2+rnd(h-6),2+rnd(3),1,'#2a241e50')
-  for(let i=8;i<w-26;i+=48){
-   box(x+i,y+4,22,12,'#121518');box(x+i+2,y+5,18,8,H<.4?'#1a2a2a':'#0d1214');box(x+i+3,y+6,6,1,'#3a5a5a40')
-   box(x+i+2,y+h-11,20,5,'#2a2c2e');for(let k=0;k<5;k++)box(x+i+3+k*4,y+h-10,3,1,'#4a4c4e')
+  // Office desk: beveled scuffed timber/laminate top, pixel monitor, keyboard+mouse, papers, coffee mug.
+  pixPanel(x,y,w,h,'#5a4c42',{shadow:true,mat:'wood',seed:x*13+y*7})
+  for(let i=16;i<w-22;i+=48){
+   stampProp(monitorSprite(H<.45,false),x+i,y+9)
+   if(h>=26)stampProp(keyboardSprite(16),x+i+1,y+h-8)
   }
-  for(let k=0;k<3;k++)rot(x+w-18+k*3,y+8+k*3,k*.5-.5,()=>box(-5,-6,10,12,'#a39d8a'))
-  dot(x+w-8,y+h-8,3,'#d0c8b4');dot(x+w-8,y+h-8,2,'#3a2418')
+  for(let k=0;k<3;k++)rot(x+w-17+k*2,y+9+k*2,k*.35-.35,()=>{
+   box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c');box(-3,0,5,1,'#6b665c')
+  })
+  dot(x+w-8,y+h-7,3.5,'#181c20');dot(x+w-8,y+h-7,2.5,'#dad2be');dot(x+w-8,y+h-7,1.5,'#42291c')
   if(H>.82)oval(x+w*.45,y+h*.5,6,4,'#4e0c0ea0',0,ctx)
  }
 }
@@ -358,9 +374,17 @@ function storefront(x,y,w,h,name,col,kind){
  for(let j=0;j<3;j++){
  let a=x+13,b=y+24+j*38
  furnitureRect(a,b,28,32);if(kind<3)searchable(a,b,28,32,kind===0?'Washer':'Shelf')
- if(kind===0){counter(a,b,28,32,'#819493');dot(a+14,b+15,11,'#273847');dot(a+14,b+15,8,'#586978');dot(a+11,b+13,3,'#aabbbe')}
+ if(kind===0){
+  pixPanel(a,b,28,32,'#9aa8a8',{shadow:true,cut:1,mat:'enamel',seed:a+b})
+  box(a+3,b+3,22,5,'#2a3238');box(a+5,b+5,6,2,'#c8d0ce');box(a+19,b+5,2,2,'#66e8a4');box(a+22,b+5,2,2,'#d95842')
+  dot(a+14,b+19,10,'#171e24');dot(a+14,b+19,9,'#aeb8b8');dot(a+14,b+19,7,'#1a2a36');dot(a+14,b+19,5,'#3d586b');box(a+10,b+16,3,2,'#c4eef8')
+ }
  else if(kind===1)products(a,b,28,32,j)
- else if(kind===2){counter(a,b,28,32,'#57505a');for(let k=0;k<5;k++)box(a+3+k*5,b+4,4,22,['#aa6747','#92794e','#565764','#977f70','#4b7868'][k])}
+ else if(kind===2){
+  pixPanel(a,b,28,32,'#534b54',{shadow:true,mat:'wood',seed:a+b})
+  box(a+2,b+3,24,25,'#16141a')
+  for(let k=0;k<5;k++){let rc=['#a85f42','#967b4b','#505666','#947a6a','#467564'][k];box(a+3+k*5,b+4,4,23,shadeHex(rc,-.32));box(a+3+k*5,b+4,3,22,rc);box(a+3+k*5,b+7,3,2,'#e2d8be')}
+ }
  else {searchable(a,b,28,32,'Box');cargoCrate(a,b,28,32)}
  }
  furnitureRect(x+w-40,y+34,28,79);searchable(x+w-40,y+34,28,79,'Cabinet','#786453');counter(x+w-40,y+34,28,79,'#786453')
@@ -445,101 +469,197 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  let L=Math.max(l,m),D=Math.min(l,m)
  ctx.translate(-L/2,-D/2)
  if(kind==='rug'){
- let rv=wallHash(x0+1,y0)
- box(0,0,L,D,'#281f24');box(2,2,L-4,D-4,variant?fabric:['#5a3033','#66563e','#5e363c','#41454f','#603f31'][style])
- if(rv<.34){for(let j=6;j<L-6;j+=7)for(let i of [4,D-6])box(j,i,4,2,'#8e7556');for(let j=12;j<L-10;j+=12)for(let i=11;i<D-10;i+=11)rot(j,i,.785,()=>box(-2,-2,4,4,'#d5c09018'))}
- else if(rv<.67){for(let j=5;j<D-5;j+=6)box(4,j,L-8,2,'#00000026');box(4,4,L-8,1,'#b0946a40');box(4,D-5,L-8,1,'#b0946a40')}
- else{box(5,5,L-10,D-10,'#00000018');box(8,8,L-16,D-16,'#d5c09012');box(L*.3,D*.3,1,D*.4,'#00000022')}
+ let rv=wallHash(x0+1,y0),rc=variant?fabric:['#5a3033','#66563e','#5e363c','#41454f','#603f31'][style]
+ let rInk=shadeHex(rc,-.68),rHi=shadeHex(rc,.24),rDk=shadeHex(rc,-.28)
+ // Stitched fringe tufts along left & right ends
+ for(let j=3;j<D-3;j+=4){box(-2,j,2,2,'#b8aa8a99');box(L,j,2,2,'#b8aa8a99')}
+ box(0,0,L,D,rInk);box(1,1,L-2,D-2,rDk);box(3,3,L-6,D-6,rc)
+ box(4,4,L-8,1,rHi+'66');box(4,D-5,L-8,1,rInk+'66')
+ if(rv<.34){
+  for(let j=6;j<L-6;j+=7)for(let i of [4,D-6])box(j,i,4,2,'#9c8362')
+  for(let j=12;j<L-10;j+=12)for(let i=11;i<D-10;i+=11)rot(j,i,.785,()=>box(-2,-2,4,4,'#d8c49428'))
+ }else if(rv<.67){
+  for(let j=5;j<D-5;j+=6)box(4,j,L-8,2,'#00000028')
+  box(4,4,L-8,1,'#b89c7255');box(4,D-5,L-8,1,'#b89c7255')
+ }else{
+  box(6,6,L-12,D-12,'#00000022');box(8,8,L-16,D-16,rHi+'22')
+  box(Math.floor(L/2)-8,Math.floor(D/2)-4,16,8,rHi+'2a')
+ }
  if(rv>.75){oval(L*.4,D*.5,Math.min(14,L/5),Math.min(8,D/4),'#2a0a0a66',.3,ctx);oval(L*.48,D*.45,5,3,'#3a0c0c88',0,ctx)}
  if(rv>.5&&rv<.6)for(let j=0;j<5;j++)box(L*.2+j*9,D*.3+(j%2)*6,6,3,'#00000033')
  return
  }
- box(-2,-2,L+5,D+6,'#0a101980');box(0,0,L,D,'#15191f')
  // Per-house wood tone and a per-piece state so no two homes look alike.
  let hv=wallHash(x0,y0),wood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style],woodHi=['#8a6a52','#735a46','#97806a','#63503f','#7e6a58'][style]
  if(kind==='coffee'){
- box(1,1,L-2,D-2,wood);box(3,3,L-6,D-6,woodHi)
- if(hv<.34){for(let k=0;k<4;k++){dot(8+k*7,6+(k%2)*6,2.5,k%2?'#2f4a2c':'#5a3a1e');dot(8+k*7,6+(k%2)*6,1,'#9ab58a55')}}
- else if(hv<.67)rot(14,D/2,.17,()=>{box(-7,-8,14,17,'#47362c');box(-6,-7,12,15,'#9d907a');box(-5,-6,9,6,'#5a4b4d')})
- else{dot(14,D/2,5,'#3a3a38');dot(14,D/2,3,'#1c1b1a');for(let k=0;k<5;k++)box(9+k*2,D/2-6+k,2,1,'#d8d0bc')}
- dot(L-12,10,5,'#9e9c8f');dot(L-12,10,3,'#3a2622')
+ pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+ pixPanel(3,3,L-6,D-6,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.24,line:-.55,seed:x0*3+y0})
+ if(hv<.34){for(let k=0;k<4;k++){dot(8+k*7,6+(k%2)*6,3,'#14181c');dot(8+k*7,6+(k%2)*6,2,k%2?'#365932':'#6a4422');box(7+k*7,5+(k%2)*6,1,1,'#b8d4a6')}}
+ else if(hv<.67)rot(15,D/2,.17,()=>{box(-7,-8,14,17,'#1d1714');box(-6,-7,12,15,'#c4b99f');box(-5,-6,9,6,'#5b4c52');box(-5,2,8,1,'#7a7264');box(-5,4,6,1,'#7a7264')})
+ else{dot(14,D/2,5.5,'#161a1e');dot(14,D/2,4.5,'#4b4b48');dot(14,D/2,3,'#1c1b1a');for(let k=0;k<4;k++)box(10+k*2,D/2-5+k,3,1,'#e2dac6')}
+ // Coaster & ceramic coffee mug
+ box(L-17,5,10,10,'#3b2b20');dot(L-12,10,4.5,'#181c20');dot(L-12,10,3.5,'#dad4c4');dot(L-12,10,2.2,'#452c22');box(L-9,9,2,2,'#dad4c4')
  }else if(kind==='washer'){
- box(1,1,L-2,D-2,'#acaeaa');box(3,3,L-6,5,'#444952')
- dot(L/2,D*.56,13,'#d1d1c6');dot(L/2,D*.56,11,'#1b2b35');dot(L/2,D*.56,7,'#476173')
+ pixPanel(0,0,L,D,'#a9b0ae',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
+ // Control panel strip + dial + detergent drawer + status LEDs
+ box(3,3,L-6,6,'#282e36');box(4,4,L-8,4,'#3e464f')
+ box(6,5,8,2,'#c8cec6');dot(L-12,6,2,'#aeb6bc');box(L-7,5,2,2,'#68e8a2')
+ // Circular chrome-beveled front/top glass drum
+ let r=Math.min(13,Math.floor(Math.min(L,D)*.34))
+ dot(L/2,D*.58,r+1,'#181e24');dot(L/2,D*.58,r,'#c9ceca');dot(L/2,D*.58,r-2,'#192833');dot(L/2,D*.58,Math.max(3,r-4),'#3f5d70')
+ box(L/2-r*.45,D*.58-r*.45,Math.max(2,Math.floor(r*.35)),2,'#cceef8')
  }else if(kind==='pantry'){
- box(1,1,L-2,D-2,'#858f89');box(3,3,L-6,D-8,'#a4aaa3')
- box(2,D-6,L-4,2,'#383b40');box(6,D-4,L*.42,2,'#dedacf')
+ drawFridge(0,0,L,D,'#939d98')
  }else if(kind==='bookcase'){
- box(1,1,L-2,D-2,wood)
+ pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+ box(3,3,L-6,D-6,'#140f0c')
+ let R=seeded(x0*11+y0*7)
  for(let i=4;i<L-6;i+=5){
- if(hv<.4&&rnd(1)<.35){box(i,4,4,D-8,'#140f0c');continue}
- box(i,4,4,D-8,['#22333a','#6a4438','#7c7764','#33303a','#4a3f2c'][Math.floor(rnd(5))])
- box(i,D-7,4,1,'#9f9070')
+ if(hv<.4&&R()<.35)continue
+ let bc=['#2b444e','#7a4b3c','#8a836c','#3e3a4c','#544632','#6e3a3c'][Math.floor(R()*6)]
+ let bh=D-8-(R()<.3?2:0)
+ box(i,4+(D-8-bh),4,bh,shadeHex(bc,-.34));box(i,4+(D-8-bh),3,bh-1,bc)
+ box(i,4+(D-8-bh)+1,3,1,shadeHex(bc,.32));box(i,D-7,3,1,'#d4c298')
  }
  }else if(kind==='bed'){
-
- box(2,2,L-4,D-4,hv<.22?'#857c66':'#a89e88');box(1,0,5,D,wood)
+ // Framed wooden headboard with posts + beveled mattress + plush double pillows + quilted comforter
+ pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+ pixPanel(5,2,L-7,D-4,hv<.22?'#8c836c':'#b3a992',{shadow:false,cut:1,mat:'fabric',seed:x0*5+y0})
+ // Headboard posts on left edge
+ box(1,0,5,D,shadeHex(wood,-.65));box(2,1,3,D-2,wood);box(2,1,1,D-2,woodHi)
+ for(let py of [0,D-4]){box(1,py,5,4,'#1a1410');box(2,py+1,3,2,woodHi)}
  if(hv<.22){
-  // Stripped mattress: buttons, old stains.
-  for(let i=10;i<L-6;i+=10)for(let j=6;j<D-4;j+=9)dot(i,j,1,'#5c5545')
+  // Stripped mattress: tufted buttons, old stains.
+  for(let i=12;i<L-6;i+=10)for(let j=6;j<D-4;j+=9){box(i,j,2,2,'#5c5545');box(i,j,1,1,'#3a352a')}
   oval(L*.55,D*.5,10,7,'#5a4a2a66',0,ctx);oval(L*.7,D*.35,6,4,'#4a1a1466',0,ctx)
  }else{
-  for(let j=0;j<2;j++){box(8,5+j*D/2,16,D/2-9,'#6f6a60');box(8,4+j*D/2,15,D/2-9,'#bdb4a0')}
-  let sheet=variant?'#56666e':fabric
-  if(hv>.7){poly([[27,2],[L-2,2],[L-2,D-2],[L*.62,D-2],[40,D*.55]],sheet);for(let k=0;k<4;k++)box(44+k*9,D*.3+k*3,10,1,'#0d0b1440')}
-  else{box(27,2,L-29,D-4,sheet);box(27,3,5,D-6,'#b7a586');for(let i=38;i<L-3;i+=8)box(i,3,2,D-6,'#100e1e23')}
+  // Two shaded plush pillows with crease highlights
+  for(let j=0;j<2;j++){
+   let py=4+j*Math.floor((D-6)/2),ph=Math.max(8,Math.floor((D-10)/2))
+   pixPanel(8,py,15,ph,'#c4bba6',{shadow:false,cut:1,mat:'fabric',light:.28,dark:-.28,line:-.65,seed:x0+j*13})
+   box(11,py+Math.floor(ph/2),9,1,'#7c756655')
+  }
+  let sheet=variant?'#536770':fabric,sHi=shadeHex(sheet,.24),sDk=shadeHex(sheet,-.34),sInk=shadeHex(sheet,-.72)
+  if(hv>.7){
+   poly([[26,2],[L-2,2],[L-2,D-2],[L*.62,D-2],[40,D*.55]],sheet,sInk,1)
+   for(let k=0;k<4;k++){box(44+k*9,D*.3+k*3,10,1,sDk);box(44+k*9,D*.3+k*3+1,10,1,sHi+'55')}
+  }else{
+   pixPanel(26,2,L-28,D-4,sheet,{shadow:false,cut:1,mat:'fabric',seed:x0*7+y0})
+   // Turned-down top sheet cuff
+   box(27,3,5,D-6,'#c8ba9c');box(27,3,1,D-6,'#e4d9be');box(32,3,1,D-6,sInk)
+   for(let i=38;i<L-5;i+=9){box(i,4,1,D-8,sDk+'88');box(i+1,4,1,D-8,sHi+'33')}
+  }
   if(hv>.88){oval(L*.6,D*.45,11,8,'#5a0f10b0',.4,ctx);oval(L*.66,D*.6,5,3,'#4a0c0ca0',0,ctx)}
  }
  }else if(kind==='sofa'){
- let c=hv<.33?fabric:hv<.66?(variant?'#55685a':'#5d5146'):'#4a3328'
- box(1,1,L-2,D-2,c);box(4,2,L-8,5,'#c4d1c83a')
- for(let j=6;j<L-10;j+=24){
-  if(hv>.82&&j>20&&j<40){box(j,9,Math.min(23,L-j-6),D-12,'#0f1418');continue}
-  box(j,9,Math.min(23,L-j-6),D-12,'#17282d');box(j+1,10,Math.min(21,L-j-7),D-15,c)
+ let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
+ let armCol=shadeHex(col,-.14),backCol=shadeHex(col,-.08)
+ pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
+ // Bolstered backrest along top edge & thick padded side armrests
+ pixPanel(2,1,L-4,8,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+1})
+ pixPanel(0,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+2})
+ pixPanel(L-7,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+3})
+ // Individual seat cushions with piping bevels
+ let innerW=L-14,nC=Math.max(2,Math.round(innerW/22)),cw=Math.floor(innerW/nC)
+ for(let cIdx=0;cIdx<nC;cIdx++){
+  let cx=7+cIdx*cw,wC=cIdx===nC-1?L-7-cx:cw
+  if(hv>.82&&cIdx===1){box(cx+1,9,wC-2,D-11,'#10151a');box(cx+3,11,wC-6,D-15,'#22282d');continue}
+  pixPanel(cx,9,wC,D-10,col,{shadow:false,cut:1,mat:'fabric',seed:x0+cIdx*17})
  }
- if(hv>.6){let u=12+(hv*97)%Math.max(1,L-30);box(u,11,8,4,'#d3cbb2');box(u+2,12,3,2,'#eee6cf');box(u+1,10,10,1,'#120d0c')}
- rot(16,14,.28,()=>box(-6,-6,12,12,hv<.5?'#8a7458':'#5a2a2a'))
+ // Optional torn foam or angled throw pillow
+ if(hv>.6){let u=12+(hv*97)%Math.max(1,L-30);box(u,11,8,4,'#d8d0b6');box(u+2,12,3,2,'#f2ebd4');box(u+1,10,10,1,'#140f0e')}
+ rot(15,14,.28,()=>{pixPanel(-6,-5,12,11,hv<.5?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*9})})
  }else if(kind==='table'){
  let chair=0
  for(let j=12;j<L-9;j+=24)for(let s of [0,D-12]){
   // Some chairs were knocked over in a hurry.
-  if(hv>.55&&chair++===1){rot(j,s+(s?14:-4),.9,()=>{box(-8,-6,16,12,'#30201d');box(-6,-5,12,8,woodHi);box(-8,6,16,2,'#1b1310')});continue}
-  box(j-6,s,16,12,'#30201d');box(j-4,s+1,12,8,woodHi)
+  if(hv>.55&&chair++===1){stampProp(chairSprite(woodHi,'wood'),j,s+(s?13:-3),.9);continue}
+  stampProp(chairSprite(woodHi,'wood'),j,s+6,s?0:pi)
  }
- counter(1,9,L-2,D-18,wood)
- for(let j=14;j<L-6;j+=24)for(let s of [16,D-16]){if(hv<.3&&(j+s)%3)continue;dot(j,s,5,'#9c927e');dot(j,s,3,'#c4bba6');if(hv>.8)dot(j+1,s,1.5,'#5a3a22')}
- dot(L/2,D/2,5,'#725644');dot(L/2+1,D/2,3,'#b6833b')
+ pixPanel(1,8,L-2,D-16,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+ // Ceramic dinner plates, cutlery glints & centerpiece
+ for(let j=14;j<L-6;j+=24)for(let s of [16,D-16]){
+  if(hv<.3&&(j+s)%3)continue
+  dot(j,s,5,'#1a1e22');dot(j,s,4.2,'#cfc8b4');dot(j,s,2.8,'#a39b88');box(j-2,s-2,2,1,'#f2eee0')
+  box(j+6,s-3,1,6,'#aeb6bc');if(hv>.8)dot(j+1,s,1.5,'#5a3a22')
+ }
+ dot(L/2,D/2,5,'#1c1816');dot(L/2,D/2,4,'#7a5c46');dot(L/2,D/2,2.4,'#cf9c4a');box(L/2-1,D/2-1,1,1,'#fff2c2')
  }else if(kind==='plant'||kind==='vase'){
- let u=L/2,v=D/2;dot(u,v,D/2,'#8a604a');dot(u,v,D*.34,'#2c1d1c')
- if(kind==='plant'&&hv<.45)for(let i=0;i<7;i++)rot(u,v,i*2.4,()=>{box(0,-1,6+i%3,2,i%2?'#5a4a2a':'#4a3c26');box(3,0,3,1,'#6e5c38')})
- else if(kind==='plant')plant(u,v)
- else{dot(u,v,D*.28,'#c9ac86');dot(u,v,D*.16,'#473635')}
- }else if(kind==='box')cargoCrate(0,0,L,D)
- else if(kind==='toilet'){box(2,2,9,D-4,'#b8b9b3');dot(L*.63,D/2,D*.44,'#d5d1c5');dot(L*.63,D/2,D*.24,'#646e74')}
- else if(kind==='shower'){box(1,1,L-2,D-2,'#859699');box(4,4,L-8,D-8,'#546772');dot(L/2,D/2,2,'#1d2a36');box(6,2,L-9,2,'#bfd3cf')}
- else if(kind==='tv'){
-  box(1,2,L-2,D-5,hv<.5?'#3a3430':'#232224');box(4,4,L-8,6,'#0c121b')
-  if(hv>.72){stroke(L*.3,4,L*.45,10,1,'#9fb0b8');stroke(L*.45,4,L*.38,10,1,'#9fb0b8');stroke(L*.6,4,L*.48,9,.8,'#7d8d94')}
-  else box(6,4,L-12,1,'#4e5a66')
-  dot(L-4,6,1,hv<.5?'#ef6146':'#3a2a28')
+ let u=L/2,v=D/2
+ if(kind==='plant')plant(u,v,hv<.45)
+ else{
+  dot(u+1,v+2,D*.46,'#05091170');dot(u,v,D*.45,'#1a1412');dot(u,v,D*.38,'#8c5842');dot(u,v,D*.28,'#c9aa84');dot(u,v,D*.16,'#3a2926')
+  box(u-2,v-3,2,2,'#f0ddc0')
  }
- else if(kind==='wardrobe'||kind==='drawer'){
- counter(0,0,L,D,wood)
+ }else if(kind==='box')cargoCrate(0,0,L,D)
+ else if(kind==='toilet'){stampProp(toiletSprite(),L/2,D/2)}
+ else if(kind==='shower'){
+ pixPanel(0,0,L,D,'#8fa0a4',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
+ pixPanel(4,4,L-8,D-8,'#566b75',{shadow:false,mat:'stone',light:-.14,dark:-.28,line:-.6,seed:x0*2+y0})
+ // Subtle tile grid inside shower pan
+ for(let i=10;i<L-6;i+=8)box(i,5,1,D-10,'#2e3c4466')
+ for(let j=10;j<D-6;j+=8)box(5,j,L-10,1,'#2e3c4466')
+ // Brushed chrome floor drain & wall mixer/curtain bar
+ dot(L/2,D/2,3.5,'#1b252e');dot(L/2,D/2,2.4,'#96a4aa');box(L/2-1,D/2-1,2,2,'#263038')
+ box(6,2,L-12,2,'#222c32');box(6,2,L-12,1,'#dce8e6')
+ box(Math.floor(L/2)-4,4,8,3,'#9aa6ac');box(Math.floor(L/2)-2,5,4,1,'#eef6f4')
+ }else if(kind==='tv'){
+ // Media console underneath + beveled flatscreen/CRT TV & standby LED
+ pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+ pixPanel(2,2,L-4,D-5,hv<.5?'#363434':'#24282e',{shadow:false,cut:1,mat:'metal',seed:x0*3+y0})
+ box(5,4,L-10,Math.max(4,D-10),'#0c121b')
+ if(hv>.72){stroke(L*.3,4,L*.45,10,1,'#9fb0b8');stroke(L*.45,4,L*.38,10,1,'#9fb0b8');stroke(L*.6,4,L*.48,9,.8,'#7d8d94')}
+ else{box(6,5,L-12,1,'#536775');box(7,6,Math.floor(L*.35),1,'#90b0c244')}
+ dot(L-5,D-6,1.3,hv<.5?'#ef6146':'#3a2a28')
+ }else if(kind==='wardrobe'||kind==='drawer'){
+ pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
  for(let i=2,n=0;i<L-11;i+=18,n++){
-  if(hv<.35&&n===1){box(i,2,16,D-4,'#0e0a08');box(i+2,D-6,12,4,['#5a4f6a','#7a6a4a','#4a5a5a'][Math.floor(hv*9)%3]);continue}
-  box(i,2,16,D-4,woodHi);box(i+6,D-6,6,2,'#352420')
+  let pw=Math.min(16,L-i-2)
+  if(hv<.35&&n===1){
+   box(i,2,pw,D-4,'#120d0a');box(i+2,D-7,pw-4,5,['#5a4f6a','#7a6a4a','#4a5a5a'][Math.floor(hv*9)%3])
+   box(i+3,D-6,pw-6,1,'#ffffff38');continue
+  }
+  pixPanel(i,2,pw,D-4,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.28,line:-.65,seed:x0+n*19})
+  box(i+Math.floor(pw/2)-3,D-6,6,2,'#1e1612');box(i+Math.floor(pw/2)-2,D-6,4,1,'#c7a86e')
  }
  }else if(kind==='desk'){
- counter(0,0,L,D,wood)
- if(hv<.5){box(5,5,21,9,'#20252a');box(8,15,17,6,'#8f8a76')}else{box(5,4,16,12,'#2e2a26');box(7,6,12,3,'#45403a');box(6,13,14,2,'#7c7466')}
- for(let k=0;k<3;k++)rot(L-16+k*3,8+k*2,k*.4-.4,()=>box(-5,-6,11,13,'#a9a390'))
+ pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+ // Dark desk blotter mat
+ box(4,3,Math.min(28,L-26),D-6,'#23292e')
+ if(hv<.5){
+  stampProp(monitorSprite(hv<.25,false),16,9)
+  if(D>=24)stampProp(keyboardSprite(16),17,D-7)
+ }else{
+  // Open laptop with glowing screen & keyboard deck
+  pixPanel(6,4,17,8,'#282e34',{shadow:false,mat:'metal'});box(8,5,13,5,'#264c56');box(9,6,8,1,'#84e6cf')
+  pixPanel(6,12,17,7,'#3a4046',{shadow:false,mat:'metal'});box(8,14,13,3,'#1e2328')
+ }
+ for(let k=0;k<3;k++)rot(L-16+k*2,9+k*2,k*.35-.35,()=>{box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c')})
+ dot(L-7,D-7,3,'#181c20');dot(L-7,D-7,2.2,'#d4ccb8');dot(L-7,D-7,1.2,'#452c1e')
  if(hv>.85)box(L-20,D-6,9,2,'#5a0f10a0')
  }else{
- counter(0,0,L,D,hv<.5?'#7f7e76':'#6e6a62')
- if(kind==='sink'||kind==='counter'&&L>60){box(5,4,23,D-8,'#394a50');box(7,6,19,D-12,hv<.4?'#5a6a6e':'#6a7d84');box(15,2,3,8,'#b5b0a4');if(hv<.4)for(let k=0;k<3;k++)dot(11+k*5,D/2,3,'#9a9484')}
- if(kind==='counter'&&L>60&&hv>.8){box(34,5,10,2,'#c7cdd0');box(32,5,3,2,'#2a1a12');oval(40,D-8,6,3,'#5a0f10a0',0,ctx)}
- if(kind==='counter'&&L<=60){box(5,5,L-10,D-10,'#b0936b');dot(L/2,D/2,6,'#677541');dot(L/2+3,D/2+2,3,'#954837')}
- if(L>62){box(L-29,3,25,D-6,'#24282d');for(let i of [11,22])for(let s of [8,D-8])dot(L-i,s,4,'#65656a')}
+ // Kitchen counter / sink / stove
+ pixPanel(0,0,L,D,hv<.5?'#85847c':'#747068',{shadow:true,mat:'stone',seed:x0+y0})
+ if(kind==='sink'||kind==='counter'&&L>60){
+  pixPanel(5,4,23,D-8,'#4e5d64',{shadow:false,mat:'metal',light:.26,dark:-.34,line:-.72})
+  box(7,6,19,D-12,hv<.4?'#54666b':'#667c85');dot(16,D/2,2,'#1e282e')
+  // Chrome gooseneck faucet + plates
+  box(14,2,5,3,'#262e34');box(15,2,3,8,'#cfd8d6');box(15,2,1,8,'#ffffffaa')
+  if(hv<.4)for(let k=0;k<3;k++){dot(11+k*5,D/2,3.2,'#1e2428');dot(11+k*5,D/2,2.4,'#cfc8b4')}
+ }
+ if(kind==='counter'&&L>60&&hv>.8){box(34,5,10,2,'#d4dce0');box(32,5,3,2,'#2a1a12');oval(40,D-8,6,3,'#5a0f10a0',0,ctx)}
+ if(kind==='counter'&&L<=60){
+  pixPanel(5,5,L-10,D-10,'#a68358',{shadow:false,mat:'wood',seed:x0+L})
+  dot(L/2-1,D/2,5,'#5c723c');dot(L/2+4,D/2+2,3,'#9e4234');box(L/2-6,D/2-3,7,2,'#cbd2d6')
+ }
+ if(L>62){
+  // 4-burner stovetop with cast-iron grates
+  pixPanel(L-30,3,26,D-6,'#262b30',{shadow:false,mat:'metal',seed:x0+99})
+  for(let i of [11,23])for(let s of [8,D-8]){
+   dot(L-i,s,4.5,'#111519');dot(L-i,s,3.2,'#4a4e54');dot(L-i,s,1.5,'#161a1e')
+   box(L-i-4,s,8,1,'#62686e');box(L-i,s-4,1,8,'#62686e')
+  }
+ }
  }
  })
  }

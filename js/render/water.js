@@ -145,7 +145,7 @@ function nightStreets(t){
  dc.setTransform(1,0,0,1,0,0);dc.save();dc.beginPath();dc.rect(r.x,r.y,r.w,r.h);dc.clip()
  dc.setTransform(1,0,0,1,w-p.x,h-p.y)
  dc.clearRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
- dc.fillStyle=nvVision()?'rgba(1,5,15,.34)':'rgba(1,5,15,.74)';dc.fillRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
+ dc.fillStyle='rgba(1,5,15,.74)';dc.fillRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
  dc.save();dc.globalCompositeOperation='destination-out'
  function light(x,y,r,alpha){dc.globalAlpha=alpha;dc.drawImage(streetLight(),x-r,y-r,r*2,r*2)}
  for(let b of blocks){
@@ -171,13 +171,18 @@ function nightStreets(t){
  light(62,0,178,.94);dc.restore()
  }
  dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
- light(0,0,100,.84)
- dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
- if(p.flare>0)light(40,0,170,.9)
- lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)
-
-
-
+ if(nvVision()){
+  // Night vision lifts darkness only within your line-of-sight POV; torch stays off.
+  let nvR=540*v,nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)
+  nvG.addColorStop(0,'rgba(255,255,255,.9)');nvG.addColorStop(.72,'rgba(255,255,255,.78)');nvG.addColorStop(1,'rgba(255,255,255,.18)')
+  dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
+  if(p.flare>0){dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));dc.scale(v,v);light(40,0,170,.9)}
+ }else{
+  light(0,0,100,.84)
+  dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
+  if(p.flare>0)light(40,0,170,.9)
+  lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)
+ }
  dc.restore();dc.restore();dc.restore()
  c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-w+r.x,p.y-h+r.y,r.w,r.h)
 }

@@ -1,52 +1,159 @@
+// Weapon gore tier: 0 = light pistol/SMG (minimal), 1 = rifle/light melee (varied),
+// 2 = heavy sniper/magnum/heavy melee (brutal), 3 = shotgun/explosion (rips apart).
+function goreClass(shot,m){
+ if(!shot)return 1
+ if(shot.blast||shot.i===4||shot.i===11)return 3
+ if(shot.i!=null&&shotguns.includes(shot.i)){
+  // Shotguns scale with range: point-blank obliterates, long range is lighter pellet gore.
+  let d=shot.ox!=null?Math.hypot(m.x-shot.ox,m.y-shot.oy):90
+  return d<175?3:d<270?2:1
+ }
+ if(shot.melee){
+  if(['axe','blade','hammer','bat'].includes(shot.shape))return 2
+  return 1
+ }
+ if(shot.i!=null){
+  if([3,8,14,17,20,22].includes(shot.i))return 2
+  if(sidearm(shot.i)||[1,23,27].includes(shot.i))return 0
+ }
+ return 1
+}
 function scatterHit(m,dead,a,shot){
  let look=design(m),lift=m.lift||0
  let x=shot?.x??m.x,y=(shot?.y??m.y)+lift
  let offset=shot?.zone?9:0,ex=x+Math.cos(a)*offset,ey=y+Math.sin(a)*offset
  if(blocked(ex,ey,0)||!line(m,{x:ex,y:ey},0)){ex=m.x;ey=m.y}
- let style=Math.floor(rnd(6)),fan=[.14,.24,.42,.29,.5,.19][style]
- let head=shot?.zone==='head',force=clamp(Math.sqrt((shot?.force||28)/36),.72,1.75)
+ let style=Math.floor(rnd(6)),fan=[.14,.24,.40,.30,.50,.20][style]
+ let head=shot?.zone==='head',blast=shot?.blast||shot?.i===4||shot?.i===11
+ let tier=goreClass(shot,m),melee=!!shot?.melee
+ // Natural per-hit variation so not every death looks identical.
+ let mood=rnd(1),messy=tier===3||(tier===2&&mood>.22)||(tier===1&&mood>.55)||(tier===0&&head&&mood>.72)
+ let force=clamp(Math.sqrt((shot?.force||26)/36),.68,1.95)
  if(lit(m)&&clearSight(m)){
- for(let j=0;j<(head?12:dead?9:5);j++)mote(ex,ey-lift,a+(rnd(2)-1)*(.2+fan),force*(75+rnd(235)),1+rnd(1.65),.12+rnd(.125),5)
- for(let k=0;k<(dead?5:3);k++)mote(ex,ey-lift,a+rnd(1.2)-.6,65+rnd(156),force*(head?22:14),.16+rnd(.18),2)
+  let streaks=dead?(tier===3?22:tier===2?13:tier===1?(messy?10:6):4):(head?10:tier>=2?7:3)
+  for(let j=0;j<streaks;j++)mote(ex,ey-lift,a+(rnd(2)-1)*(.22+fan),force*(72+rnd(230)),1+rnd(1.6),.11+rnd(.13),5)
+  let cloudsN=dead?(tier===3?9:tier===2?5:messy?4:2):(head||tier===3?4:1)
+  for(let k=0;k<cloudsN;k++)mote(ex,ey-lift,a+rnd(1.3)-.65,45+rnd(140),force*(tier===3||head?21:12),.16+rnd(.2),2)
  }
- for(let j=0;j<(dead?(shot?.blast?22:14):7)+style+(head?5:0);j++){
- let angle=a+(rnd(2)-1)*(dead&&j%4===0?2.7:fan),speed=(42+rnd(dead?202:142))*force
- if(style===3||style===5)angle+=j%2?-.19:.19
- piece(ex,ey,angle,speed,'blood',['#84111f','#ce3039','#580b16'][j%3],1.3,look,lift)
+ // Floor spray scaled by weapon class and mood
+ if(dead||tier>=2||head||rnd(1)<.45){
+  let sz=(dead?(tier===3?5.8:tier===2?4.4:tier===1?3.2:2.2):(tier>=2?2.8:1.8))*force+rnd(2.2)
+  stain(ex+Math.cos(a)*6,ey+Math.sin(a)*6,a,sz,Math.floor(rnd(6)))
+ }
+ if(dead&&messy)stain(ex+Math.cos(a)*14,ey+Math.sin(a)*14,a+(rnd(2)-1)*.3,(tier===3?5.5:3.4)+rnd(3.5),12+Math.floor(rnd(3)))
+ // Wall back-spatter: minimal/close-only for pistols, huge for shotguns & blasts!
+ if(tier===3){
+  let reach=blast?165:140
+  castWallSpatter(ex,ey,a,reach,2,0)
+  castWallSpatter(ex,ey,a,reach*.92,1.6,.22+rnd(.14))
+  castWallSpatter(ex,ey,a,reach*.92,1.6,-.22-rnd(.14))
+  if(blast)for(let k=0;k<5;k++)castWallSpatter(ex,ey,k*pi*2/5+rnd(.4),145,2,0)
+ }else if(tier===2&&(dead||head||rnd(1)<.55)){
+  castWallSpatter(ex,ey,a,115,dead||head?1.6:1,0)
+  if(dead&&messy)castWallSpatter(ex,ey,a,95,1,(rnd(1)<.5?1:-1)*(.2+rnd(.14)))
+ }else if(tier===1&&(dead&&messy||head)){
+  castWallSpatter(ex,ey,a,85,head?1.2:1,0)
+ }else if(tier===0&&dead&&rnd(1)<(head?.55:.25)){
+  castWallSpatter(ex,ey,a,48,0,0)
+ }
+ // Flying droplets (dark realistic arterial palette)
+ let dropsN=dead
+  ?(tier===3?(blast?38:28):tier===2?16:tier===1?(messy?13:7):5)
+  :(tier===3?12:tier===2?8:tier===1?5:3)
+ if(head)dropsN+=tier===0?3:5
+ for(let j=0;j<dropsN;j++){
+  let spread=blast?rnd(pi*2)-pi:(rnd(2)-1)*(dead&&j%3===0?2.4:melee?1.1:fan)
+  let angle=a+spread,speed=(45+rnd(dead?225:150))*force
+  if(style===3||style===5)angle+=j%2?-.2:.2
+  piece(ex,ey,angle,speed,'blood',['#700c18','#961422','#480812','#5c0a16'][j%4],1.35,look,lift)
+ }
+ // Non-lethal chunky bursts only on heavy/shotgun hits
+ if(!dead&&tier>=2&&(head||tier===3)){
+  let n=tier===3?3:1
+  for(let k=0;k<n;k++)piece(ex,ey,a+(rnd(2)-1)*.8,75+rnd(110),k===0&&head?'brain':k%2?'gib':'bone','#7a0f1c',26,look,lift)
  }
  if(!dead)return
- dropBody(m,a,shot,look)
+ dropBody(m,a,shot,look,tier,mood)
 }
 let bodies=[]
-function dropBody(m,angle,shot,look){
+function dropBody(m,angle,shot,look,tier=1,mood=rnd(1)){
  const blast=shot?.blast||shot?.i===4||shot?.i===11
- const force=shot?.force||0,zone=shot?.zone
+ const melee=!!shot?.melee,blade=melee&&['blade','knife','axe'].includes(shot?.shape),blunt=melee&&!blade
+ const force=shot?.force||30,zone=shot?.zone
  let lost=m.lost||0
  // Bits 1/2 are the left and right arms, 4/8 legs, 16 head.
- function separate(bit){
- if(lost&bit)return
- lost|=bit
- let dir=angle+(bit===16?0:bit===1||bit===4?-1:1)*(bit<4?1.2:2.3)+rnd(1)-.5
- piece(m.x,m.y,dir,38+Math.min(force,180)*.38+rnd(39),bit===16?'head':bit<4?'arm':'leg',look.shirt,24,look,m.lift)
+ function separate(bit,boost=1){
+  if(lost&bit)return
+  lost|=bit
+  if(bit===16){
+   // Severed head flies off energetically along impact vector, bounces, and rolls far away!
+   let dir=angle+(rnd(2)-1)*(blast?1.6:.52)
+   let spd=(98+Math.min(force,220)*.58+rnd(92))*boost
+   piece(m.x,m.y,dir,spd,'head',look.shirt,46,look,(m.lift||0)+5)
+   let bN=tier>=2?3:1
+   for(let k=0;k<bN;k++)piece(m.x,m.y,dir+(rnd(2)-1)*1.1,65+rnd(110),k<2?'brain':'bone','#7a101d',34,look,(m.lift||0)+4)
+   for(let k=0;k<(tier>=2?8:4);k++)piece(m.x,m.y,dir+(rnd(2)-1)*1.2,70+rnd(155),'blood',['#750d1a','#991624','#4a0812'][k%3],1.25,look,(m.lift||0)+4)
+  }else{
+   let side=bit===1||bit===4?-1:1
+   let dir=angle+(blast?rnd(pi*2)-pi:side*(bit<4?1.05:1.9)+rnd(.9)-.45)
+   let spd=(72+Math.min(force,220)*.48+rnd(74))*boost
+   piece(m.x,m.y,dir,spd,bit<4?'arm':'leg',look.shirt,44,look,(m.lift||0)+3)
+   if(tier>=2||rnd(1)<.45)piece(m.x,m.y,dir+(rnd(2)-1)*.9,60+rnd(105),rnd(1)<.5?'bone':'gib','#750e1b',30,look,(m.lift||0)+2)
+  }
  }
- function randomLimb(){
- let available=[1,2,4,8].filter(bit=>!(lost&bit))
- if(available.length)separate(available[Math.floor(rnd(available.length))])
+ function randomLimb(boost=1){
+  let available=[1,2,4,8].filter(bit=>!(lost&bit))
+  if(available.length)separate(available[Math.floor(rnd(available.length))],boost)
  }
  if(blast){
- if(rnd(1)<clamp(.88+force*.0006,.88,.995)){
- randomLimb()
- for(let bit of [1,2,4,8,16])if(rnd(1)<clamp(.22+force*.0024,.22,.91))separate(bit)
- }
+  // Explosions & grenades: rip zombies to pieces!
+  randomLimb(1.35);randomLimb(1.25)
+  for(let bit of [1,2,4,8,16])if(rnd(1)<clamp(.58+force*.003,.58,.97))separate(bit,1.35)
+  for(let k=0;k<9;k++)piece(m.x,m.y,rnd(pi*2),85+rnd(190),k%3===0?'bone':'gib','#700d1a',38,look,6)
+ }else if(tier===3){
+  // Close-range shotguns: tear zombies apart!
+  randomLimb(1.22)
+  if(rnd(1)<.84)randomLimb(1.15)
+  if(rnd(1)<(zone==='head'?.96:.54))separate(16,1.25)
+  if(rnd(1)<.48)randomLimb(1.1)
+  for(let k=0;k<6;k++)piece(m.x,m.y,angle+(rnd(2)-1)*1.15,75+rnd(155),k<2&&zone==='head'?'brain':k%3===0?'bone':'gib','#750e1b',36,look,5)
+ }else if(blade){
+  // Bladed melee: varied — axes/machete/saber often lop heads or arms, ~35% die cleaner
+  let pHead=tier===2?.58:.26,pLimb=tier===2?.52:.30
+  if(rnd(1)<pHead)separate(16,1.12)
+  else if(rnd(1)<pLimb)randomLimb(1.05)
+  if(tier===2&&rnd(1)<.22)randomLimb(1.0)
+  if(mood>.55)for(let k=0;k<2;k++)piece(m.x,m.y,angle+(rnd(2)-1)*1.2,60+rnd(115),k?'bone':'gib','#750e1b',30,look,4)
+ }else if(blunt){
+  // Blunt melee: heavy bats/maul occasionally knock heads off or snap limbs; lighter hits stay cleaner
+  let pHead=tier===2?.36:.12,pLimb=tier===2?.44:.18
+  if(rnd(1)<pHead)separate(16,1.22)
+  if(rnd(1)<pLimb)randomLimb(1.1)
+  if(tier===2&&mood>.45)for(let k=0;k<3;k++)piece(m.x,m.y,angle+(rnd(2)-1)*1.0,70+rnd(125),k%2?'bone':'gib','#750e1b',30,look,4)
+ }else if(tier===2){
+  // Snipers, marksman rifles & heavy magnums: strong punch with natural variation
+  if(zone==='head'){
+   if(rnd(1)<.76)separate(16,1.18)
+   if(rnd(1)<.24)randomLimb(1.0)
+  }else{
+   if(rnd(1)<.52)randomLimb(1.1)
+   if(rnd(1)<.24)randomLimb(1.0)
+   if(rnd(1)<.16)separate(16,1.1)
+  }
+  if(mood>.38)for(let k=0;k<3;k++)piece(m.x,m.y,angle+(rnd(2)-1)*1.0,65+rnd(135),k===0&&zone==='head'?'brain':k%2?'bone':'gib','#750e1b',32,look,4)
+ }else if(tier===1){
+  // Standard ARs / rifles: natural mix (~50% clean deaths, ~35% single limb/head, ~15% messy)
+  if(zone==='head'){
+   if(rnd(1)<.46)separate(16,1.04)
+  }else if(mood>.48){
+   if(rnd(1)<.68)randomLimb(.95)
+   if(mood>.84&&rnd(1)<.45)randomLimb(.9)
+  }
+  if(mood>.76)for(let k=0;k<2;k++)piece(m.x,m.y,angle+(rnd(2)-1)*.95,55+rnd(110),k?'bone':'gib','#750e1b',28,look,4)
  }else{
- if(zone==='head'){
- if(rnd(1)<clamp(.58+force*.0025,.6,.97))separate(16)
- else if(rnd(1)<.46)randomLimb()
- }else if(zone!==1&&zone!==2&&rnd(1)<clamp(.74+force*.002,.74,.975))randomLimb()
- if(lost&&rnd(1)<clamp(.18+force*.0033,.18,.8)){
- randomLimb()
- if(rnd(1)<clamp(force*.002,.025,.45))randomLimb()
- }
+  // Weak pistols & light SMGs: minimal gore — most zombies drop intact!
+  if(zone==='head'&&rnd(1)<.14)separate(16,.88)
+  else if(mood>.88&&rnd(1)<.6)randomLimb(.85)
  }
  let running=m.k===1,air=(m.lift||0)>2
  let momentum=blast?.08:running?.72:m.k===2?.12:.24

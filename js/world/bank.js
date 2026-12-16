@@ -54,25 +54,48 @@ function buildBank(){
   let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh)
   if(name){searchable(u,v,ww,hh,name,col);return furnitureLoot.at(-1)}
  }
- function chair(x,y,col='#2a2f36'){dot(X+x+1,Y+y+2,8,'#05090d88');dot(X+x,Y+y,7,'#0d1116');dot(X+x,Y+y,5.5,col);dot(X+x-1,Y+y-1,2.5,'#ffffff18')}
- function armchair(x,y,col='#b79a3e'){let [u,v]=at(x-14,y-14);box(u-2,v-1,32,32,'#05090d88');box(u,v,28,28,'#2a2418');box(u+2,v+2,24,24,col);box(u+5,v+6,18,16,'#ffffff1c');furnitureRect(u,v,28,28)}
+ function chair(x,y,col='#2e363e',a=0){stampProp(chairSprite(col,'office'),X+x,Y+y,a)}
+ function armchair(x,y,col='#b79a3e',a=0){let [u,v]=at(x-14,y-14);furnitureRect(u,v,28,28);stampProp(armchairSprite(col),X+x,Y+y,a)}
  function desk(x,y,name='Desk'){
-  let f=prop(x,y,92,40,'#6a5240',name)
-  box(X+x+8,Y+y+5,30,15,'#131b24');box(X+x+10,Y+y+7,26,10,'#2c5a66');box(X+x+44,Y+y+8,22,16,'#d7d1bf');box(X+x+47,Y+y+11,16,1,'#77756c');box(X+x+47,Y+y+15,13,1,'#77756c')
-  box(X+x+70,Y+y+24,12,9,'#262b30');chair(x+46,y+56)
+  let [u,v]=at(x,y);pixPanel(u,v,92,40,'#6a5240',{shadow:true,mat:'wood',seed:x*7+y*11});furnitureRect(u,v,92,40)
+  searchable(u,v,92,40,name,'#6a5240');let f=furnitureLoot.at(-1)
+  box(u+6,v+4,38,32,'#20262c')
+  stampProp(monitorSprite(true,true),u+24,v+11)
+  stampProp(keyboardSprite(20),u+26,v+28)
+  pixPanel(u+48,v+7,20,18,'#d7d1bf',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65})
+  box(u+51,v+11,14,1,'#706e65');box(u+51,v+15,11,1,'#706e65');box(u+51,v+19,13,1,'#706e65')
+  // Desk phone & coffee mug
+  pixPanel(u+73,v+22,12,11,'#292f36',{shadow:false,mat:'metal'});box(u+75,v+24,3,7,'#161b20');box(u+80,v+25,3,4,'#7a848c')
+  dot(u+78,v+12,3.5,'#181c20');dot(u+78,v+12,2.5,'#e0d8c6');dot(u+78,v+12,1.5,'#452c1e')
+  chair(x+46,y+56)
   return f
  }
  function cabinet(x,y,vertical=false){
-  let ww=vertical?26:58,hh=vertical?58:26,f=prop(x,y,ww,hh,'#5d6870','Filing cabinet')
-  for(let k=1;k<3;k++)vertical?box(X+x+2,Y+y+k*19,22,1,'#1b2329'):box(X+x+k*19,Y+y+2,1,22,'#1b2329')
-  for(let k=0;k<3;k++)vertical?box(X+x+10,Y+y+8+k*19,6,2,'#c9cbc0'):box(X+x+7+k*19,Y+y+11,2,5,'#c9cbc0')
+  let ww=vertical?26:58,hh=vertical?58:26,[u,v]=at(x,y)
+  drawFilingCabinet(u,v,vertical,'#5d6870');furnitureRect(u,v,ww,hh)
+  searchable(u,v,ww,hh,'Filing cabinet','#5d6870');let f=furnitureLoot.at(-1)
   B.cabs.push(f);return f
  }
- function sofa(x,y,ww,hh,col){let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh);let hz=ww>hh;for(let k=0;k<3;k++)hz?box(u+4+k*(ww-8)/3,v+6,(ww-8)/3-2,hh-10,'#ffffff12'):box(u+6,v+4+k*(hh-8)/3,ww-10,(hh-8)/3-2,'#ffffff12')}
- function pillar(x,y){let [u,v]=at(x,y);rect(u-15,v-15,30,30);box(u-18,v-15,40,38,'#04080d88');box(u-15,v-15,30,30,'#121417');box(u-13,v-13,26,26,'#3b3e42');box(u-13,v-13,26,3,'#6c7177')}
+ function sofa(x,y,ww,hh,col){
+  let [u,v]=at(x,y);furnitureRect(u,v,ww,hh);let hz=ww>hh
+  let arm=shadeHex(col,-.14),back=shadeHex(col,-.08)
+  pixPanel(u,v,ww,hh,col,{shadow:true,cut:1,mat:'fabric',seed:u+v})
+  if(hz){
+   pixPanel(u+2,v+1,ww-4,8,back,{shadow:false,cut:1,mat:'fabric'})
+   pixPanel(u,v+2,7,hh-3,arm,{shadow:false,cut:1,mat:'fabric'});pixPanel(u+ww-7,v+2,7,hh-3,arm,{shadow:false,cut:1,mat:'fabric'})
+   let cw=Math.floor((ww-14)/3)
+   for(let k=0;k<3;k++)pixPanel(u+7+k*cw,v+9,k===2?ww-14-cw*2:cw,hh-10,col,{shadow:false,cut:1,mat:'fabric',seed:u+k*13})
+  }else{
+   pixPanel(u+1,v+2,8,hh-4,back,{shadow:false,cut:1,mat:'fabric'})
+   pixPanel(u+2,v,ww-3,7,arm,{shadow:false,cut:1,mat:'fabric'});pixPanel(u+2,v+hh-7,ww-3,7,arm,{shadow:false,cut:1,mat:'fabric'})
+   let ch=Math.floor((hh-14)/3)
+   for(let k=0;k<3;k++)pixPanel(u+9,v+7+k*ch,ww-10,k===2?hh-14-ch*2:ch,col,{shadow:false,cut:1,mat:'fabric',seed:v+k*13})
+  }
+ }
+ function pillar(x,y){let [u,v]=at(x,y);rect(u-15,v-15,30,30);pixPanel(u-15,v-15,30,30,'#42474d',{shadow:true,mat:'stone',seed:u+v})}
  function genPad(x,y){
   let [u,v]=at(x,y)
-  box(u-8,v-8,70,56,'#2f3336');box(u-6,v-6,66,52,'#585d5f');for(let k=0;k<66;k+=11)box(u-6+k,v-6,5,3,'#c8a23a88')
+  drawGeneratorProp(u,v,54,40)
   furnitureRect(u,v,54,40);searchable(u,v,54,40,'Generator','#6b7a3a')
   let f=furnitureLoot.at(-1);f.gen=true;B.gens.push(f)
  }
@@ -99,7 +122,7 @@ function buildBank(){
  desk(180,210,'Executive desk');cabinet(285,20,true);plant(X+300,Y+270)
  // UPS and pantry.
  genPad(345,40)
- prop(330,160,28,100,'#7a6b58','Pantry cupboard');prop(425,150,34,28,'#c9cdc6','Fridge');area(X+380,Y+190,60,50,'#4a3c30',10)
+ prop(330,160,28,100,'#7a6b58','Pantry cupboard');{let [u,v]=at(425,150);drawFridge(u,v,34,28,'#c9cdc6');furnitureRect(u,v,34,28);searchable(u,v,34,28,'Fridge','#c9cdc6')}area(X+380,Y+190,60,50,'#4a3c30',10)
  // Waiting area: paired armchairs, a round rug and table, lounge chairs on the glass.
  ctx.save();ctx.globalAlpha=.7;for(let r of [62,54])dot(X+627,Y+187,r,r>60?'#4b2d2a':'#6b3b33');ctx.restore()
  for(let i=0;i<12;i++)rot(X+627,Y+187,i*pi/6,()=>box(22,-3,26,6,'#b7934f66'))
@@ -107,16 +130,18 @@ function buildBank(){
  for(let [x,y] of [[540,40],[580,40],[680,40],[720,40],[520,140]])armchair(x,y)
  for(let y of [40,220,280,360])armchair(830,y,'#a88b3a')
  // Dressing room and toilets.
- cabinet(20,440,true);prop(165,390,26,130,'#5d6870','Lockers');for(let k=0;k<3;k++){box(X+20+k*60,Y+560,4,70,'#8b9395');box(X+24+k*60,Y+560,50,4,'#8b9395');oval(X+50+k*60,Y+605,9,12,'#e5e7e2');oval(X+50+k*60,Y+605,5,8,'#a6b1b3')}
+ cabinet(20,440,true);{let [u,v]=at(165,390);pixPanel(u,v,26,130,'#5d6870',{shadow:true,mat:'metal',seed:u+v});furnitureRect(u,v,26,130);searchable(u,v,26,130,'Lockers','#5d6870');for(let j=0;j<5;j++){let ly=v+j*26;if(j)box(u+1,ly,24,1,'#161e24');box(u+5,ly+5,14,2,'#192329');box(u+5,ly+9,14,2,'#192329');box(u+19,ly+14,3,5,'#c7c2a4')}}
+ for(let k=0;k<3;k++){box(X+20+k*60,Y+560,4,70,'#6d767a');box(X+24+k*60,Y+560,50,4,'#6d767a');stampProp(toiletSprite(),X+50+k*60,Y+605,pi/2)}
  prop(20,700,100,24,'#c9cdc6','Sink counter')
+ for(let k=0;k<3;k++){pixPanel(X+30+k*28,Y+704,18,14,'#52646c',{shadow:false,mat:'metal'});box(X+38+k*28,Y+702,2,6,'#d8e0de')}
  // Conference.
- prop(262,420,64,130,'#5b4433');for(let k=0;k<2;k++)chair(342,455+k*60);cabinet(340,360,true)
+ prop(262,420,64,130,'#5b4433');for(let k=0;k<2;k++)chair(342,455+k*60,'#2e363e',-pi/2);cabinet(340,360,true)
  // Office B.
  desk(385,430);cabinet(460,360,true)
  // Server and safe rooms.
- for(let k=0;k<2;k++){prop(270+k*40,612,32,18,'#20272c',k?null:'Server rack');for(let j=0;j<4;j++)box(X+274+k*40,Y+615+j*4,24,2,j%2?'#56ffb0':'#2f8f6a')}
+ for(let k=0;k<2;k++){let [u,v]=at(270+k*40,612);drawServerRack(u,v,32,26);furnitureRect(u,v,32,26);if(!k)searchable(u,v,32,26,'Server rack','#20272c')}
  genPad(205,655)
- prop(440,612,44,40,'#3d4246','Office safe');dot(X+462,Y+632,8,'#6d7479');dot(X+462,Y+632,3,'#c9ccc6')
+ {let [u,v]=at(440,612);drawSafeProp(u,v,44,40);furnitureRect(u,v,44,40);searchable(u,v,44,40,'Office safe','#3d4246')}
  // Stairs.
  {let [u,v]=at(15,780);box(u,v,100,200,'#1e2226');for(let k=0;k<200;k+=12){box(u+4,v+k,92,9,'#555a5e');box(u+4,v+k,92,2,'#80868a')}box(u+45,v,10,200,'#2a2e32')}
  // Workstations.
@@ -132,7 +157,8 @@ function buildBank(){
   for(let a of [-.7,-.23,.23,.7]){let u=cx+Math.cos(a)*(r-26),v=cy+Math.sin(a)*(r-26);register(u,v);searchable(u-14,v-12,28,24,'Teller drawer','#5e4632');chair(u-X-24,v-Y)}
  }
  for(let y of [520,600,680])armchair(710,y,'#a88b3a')
- prop(960,790,46,28,'#3b4650','ATM');box(X+968,Y+793,30,10,'#61d0c2');plant(X+520,Y+370);plant(X+1000,Y+700)
+ {let [u,v]=at(960,790);pixPanel(u,v,46,28,'#3a4650',{shadow:true,cut:1,mat:'metal',seed:u+v});furnitureRect(u,v,46,28);searchable(u,v,46,28,'ATM','#3b4650');box(u+6,v+4,24,11,'#101c22');box(u+7,v+5,22,9,'#58c4b8');box(u+8,v+6,10,2,'#c2f5ee');box(u+33,v+5,8,10,'#1b232a');box(u+34,v+6,6,2,'#5ef08a');box(u+7,v+18,22,5,'#141b21');box(u+9,v+20,18,1,'#a8b4ba')}
+ plant(X+520,Y+370);plant(X+1000,Y+700)
  ctx.save();ctx.globalAlpha=.32;for(let rr of [56,50,34]){ctx.beginPath();ctx.arc(X+850,Y+480,rr,0,pi*2);ctx.lineWidth=3;ctx.strokeStyle='#d8c58a';ctx.stroke()}
  label('B',X+850,Y+494,36,'#d8c58a','center','Impact');ctx.restore()
  label('BLACKWATER  SAVINGS',X+850,Y+560,13,'#c9b98a66','center')
@@ -150,7 +176,17 @@ function buildBank(){
  for(let y=760;y<990;y+=10){box(X+1378,Y+y,14,8,'#8c8f86');box(X+1380,Y+y+3,4,2,'#2e3234')}
  furnitureRect(X+1376,Y+756,18,236)
  for(let [x,y,ww,hh,name] of [[1240,768,62,42,'Cash pallet'],[1308,768,62,42,'Cash pallet'],[1240,938,60,40,'Gold bars'],[1308,938,60,40,'Coin sacks'],[1310,848,54,50,'Deposit boxes']]){
-  let [u,v]=at(x,y);box(u-3,v-3,ww+6,hh+8,'#05090d88');box(u,v,ww,hh,'#4a3c2c');for(let k=4;k<ww;k+=10)box(u+k,v,3,hh,'#2d241a')
+  let [u,v]=at(x,y);pixPanel(u,v,ww,hh,'#594633',{shadow:true,mat:'wood',seed:u+v})
+  for(let k=6;k<ww-4;k+=10)box(u+k,v+2,2,hh-4,'#2d2318')
+  if(name==='Cash pallet'){
+   for(let r=0;r<2;r++)for(let k=0;k<3;k++){let bx=u+5+k*18,by=v+5+r*17;pixPanel(bx,by,15,13,'#587a52',{shadow:false,mat:'stone',light:.24,dark:-.3,line:-.72});box(bx+5,by+1,5,11,'#d4c28e')}
+  }else if(name==='Gold bars'){
+   for(let r=0;r<2;r++)for(let k=0;k<3;k++){let bx=u+5+k*17,by=v+6+r*15;pixPanel(bx,by,14,11,'#cfa33c',{shadow:false,mat:'metal',light:.38,dark:-.34,line:-.72});box(bx+3,by+3,8,2,'#fff0a8')}
+  }else if(name==='Coin sacks'){
+   for(let [sx,sy] of [[16,13],[38,13],[22,27],[44,26]]){dot(u+sx,v+sy,9,'#221c15');dot(u+sx,v+sy,8,'#9c8862');dot(u+sx-1,v+sy-1,5,'#b8a378');dot(u+sx,v+sy,2.5,'#4a3a24');box(u+sx-2,v+sy-1,4,1,'#d4b252')}
+  }else{
+   for(let r=0;r<3;r++)for(let k=0;k<2;k++){pixPanel(u+5+k*23,v+5+r*14,20,11,'#626c72',{shadow:false,mat:'metal'});box(u+12+k*23,v+9+r*14,6,2,'#c7aa58')}
+  }
   furnitureRect(u,v,ww,hh);searchable(u,v,ww,hh,name,'#4a3c2c');let f=furnitureLoot.at(-1);f.vaultLoot=true;B.loot.push(f)
  }
  // Lighting. The vault wing runs on its own backup supply.

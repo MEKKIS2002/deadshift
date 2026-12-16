@@ -8,7 +8,7 @@ function wearPixSheet(S,q,amount=1){
  let seedStr=(q.slot||'')+':'+(q.model||'')+':'+(q.tier||0),h=2166136261
  for(let i=0;i<seedStr.length;i++)h=Math.imul(h^seedStr.charCodeAt(i),16777619)
  let R=seeded((h>>>0)+17)
- let skip=new Set(['#5ef08a','#b8ffd0','#9affb8','#ff4d3d','#a1eee6','#eef4f8','#fff2b2','#fff0a8','#e0a236'])
+ let skip=new Set(['#5ef08a','#b8ffd0','#9affb8','#c8ffda','#6aff94','#205936','#ff4d3d','#a1eee6','#eef4f8','#fff2b2','#fff0a8','#e0a236'])
  let interior=[]
  for(let y=1;y<S.h-1;y++)for(let x=1;x<S.w-1;x++){
   let col=S.get(x,y)
@@ -25,7 +25,7 @@ function wearPixSheet(S,q,amount=1){
 }
 const helmetSprites=new Map()
 function helmetSprite(q){
- let {c,a,m}=lookOf(q),dmg=q.life<q.max*.3?1:0,sight=q.sight&&m!=='Tactical helmet'?1:0
+ let {c,a,m}=lookOf(q),dmg=q.life<q.max*.3?1:0,sight=q.sight&&m!=='Tactical helmet'&&m!=='Night vision helmet'?1:0
  let edge=q.basic?'#ad9877':rarities[q.tier].color
  let key=[m,c,sight,dmg,edge].join('|')
  if(helmetSprites.has(key))return helmetSprites.get(key)
@@ -99,6 +99,28 @@ function helmetSprite(q){
   S.rect(17,9,3,4,'#181b1e')
   S.rect(20,7,4,3,'#1a1e22');S.rect(20,8,3,1,'#4a5259');S.set(23,8,'#9affb8');S.set(24,8,'#5ef08a')
   S.rect(20,12,4,3,'#1a1e22');S.rect(20,13,3,1,'#4a5259');S.set(23,13,'#9affb8');S.set(24,13,'#5ef08a')
+ }else if(m==='Night vision helmet'){
+  // Lightweight vented bump shell, rear counterweight battery pack with cable & panoramic quad-tube GPNVGs.
+  let rows=[[3,6,12],[4,5,17],[5,4,18]]
+  for(let y=6;y<=15;y++)rows.push([y,4,18])
+  rows.push([16,4,18],[17,5,17],[18,6,12])
+  S.part(rows,tone,{light:.34,dark:-.34,line:-.8})
+  // Crown bump vents & center ridge
+  S.rect(8,7,3,1,'#101513');S.rect(13,7,3,1,'#101513')
+  S.rect(8,14,3,1,'#101513');S.rect(13,14,3,1,'#101513')
+  S.rect(7,10,9,2,hi)
+  // Side ARC rails & rear battery counterweight pack with green LED
+  S.rect(7,4,8,2,'#171c1f');S.rect(8,4,6,1,'#5c676e')
+  S.rect(7,16,8,2,'#171c1f');S.rect(8,17,6,1,'#5c676e')
+  S.box(2,7,4,8,'#1a201d',1,{light:.2,dark:-.32,line:-.8});S.set(3,10,'#5ef08a');S.set(3,11,'#205936')
+  // Front Wilcox bridge + 4 fanned panoramic GPNVG tubes with bright phosphor-green lenses
+  S.rect(17,6,3,10,'#161b1e');S.rect(18,8,1,6,'#4d575e')
+  // Outer top & bottom tubes (fanned wider)
+  S.rect(19,4,4,3,'#1b2124');S.rect(20,5,2,1,'#525e66');S.set(22,5,'#5ef08a');S.set(23,5,'#c8ffda')
+  S.rect(19,15,4,3,'#1b2124');S.rect(20,16,2,1,'#525e66');S.set(22,16,'#5ef08a');S.set(23,16,'#c8ffda')
+  // Inner pair (projecting furthest forward)
+  S.rect(20,7,5,3,'#1f262a');S.rect(21,8,3,1,'#627078');S.set(24,8,'#c8ffda');S.set(25,8,'#5ef08a')
+  S.rect(20,12,5,3,'#1f262a');S.rect(21,13,3,1,'#627078');S.set(24,13,'#c8ffda');S.set(25,13,'#5ef08a')
  }else{
   let rows=[[3,7,16],[4,5,18],[5,4,19]]
   for(let y=6;y<=15;y++)rows.push([y,4,20])
@@ -106,8 +128,9 @@ function helmetSprite(q){
   S.part(rows,tone,{light:.32,dark:-.34,line:-.76})
   S.box(16,6,4,10,'#18222b',1);S.rect(17,7,2,8,'#76a7b5')
  }
- // Subtle rear rarity tag on the back rim (keep bike helmet's red tail LED intact), optional Recon optic and cracks.
- if(m!=='Bike helmet')S.rect(4,10,1,2,muteHex(edge,.25))
+ // Subtle rear rarity tag on the back rim (keep bike helmet's red tail LED & NVG battery LED intact), optional Recon optic and cracks.
+ if(m!=='Bike helmet'&&m!=='Night vision helmet')S.rect(4,10,1,2,muteHex(edge,.25))
+ if(m==='Night vision helmet')S.rect(2,9,1,4,muteHex(edge,.2))
  if(sight){S.rect(17,12,4,3,'#171e23');S.set(20,13,'#a1eee6');S.set(21,13,'#a1eee6')}
  if(dmg){S.set(8,7,'#111519');S.set(9,8,'#111519');S.set(9,9,'#111519');S.set(10,10,'#222a30')}
  wearPixSheet(S,q,.9)

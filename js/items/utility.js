@@ -73,7 +73,7 @@ p.peace=0
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
  if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0)||!clearRoute(p,m))continue
  m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=m.heavy?.065:.27;m.px=x;m.py=y
- hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force});hits++
+ hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
  if(m.h>0&&rnd(1)<knockChance())knockDown(m,Math.atan2(y,x))
  }
  if(hits&&tool){

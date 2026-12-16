@@ -3,38 +3,48 @@ function unseal(q,kind){
  shells.push({x:q.x,y:q.y,openedAt:time,kind})
 }
 function openChest(t,w,h,tint){
- let a=w/2,b=h/2,l=Math.round(h*t)
- box(-a-2,-b,w+5,h+4,'#080b1199')
- box(-a,-b,w,h,'#14161c');box(1-a,1-b,w-2,h-2,tint)
- box(3-a,3-b,w-6,h-6,'#100f13');box(4-a,5-b,w-8,h-9,'#27242a')
- box(-a,-b-l*.58,w,h-l*.54,'#13151a')
- box(1-a,1-b-l*.58,w-2,h-l*.54-2,tint)
- box(2-a,2-b-l*.58,w-4,2,'#e3d3a980')
- for(let k of [-1,1])box(k*(a-5)-1,b-3,3,4,'#b69867')
- box(-3,b-2,6,3,'#514337')
+ let a=w/2,b=h/2,l=Math.round(h*t),tone=grim(tint,.24),ink=shadeHex(tone,-.76),hi=shadeHex(tone,.28),lo=shadeHex(tone,-.32)
+ box(-a-1,-b+1,w+5,h+5,'#060a1188')
+ box(-a,-b,w,h,ink);box(1-a,1-b,w-2,h-2,tone)
+ box(1-a,1-b,w-2,1,hi);box(1-a,b-2,w-2,1,lo)
+ // Dark recessed crate interior with plank ribs
+ box(3-a,3-b,w-6,h-6,'#0d0f13');box(4-a,4-b,w-8,h-8,'#201e23')
+ for(let i=8-a;i<a-6;i+=7)box(i,4-b,1,h-8,'#121116')
+ // Hinged lid pulled back
+ let ly=Math.round(-b-l*.58),lh=Math.max(4,Math.round(h-l*.54))
+ box(-a,ly,w,lh,ink);box(1-a,ly+1,w-2,lh-2,tone)
+ box(1-a,ly+1,w-2,1,hi);box(1-a,ly+lh-2,w-2,1,lo)
+ for(let k of [-1,1]){box(k*(a-5)-1,b-3,3,4,'#1c1814');box(k*(a-5),b-2,2,2,'#c7a772')}
+ box(-3,b-2,6,3,'#1a1714');box(-2,b-1,4,1,'#9c8662')
 }
 function openedFurniture(){
  for(let q of furnitureLoot){
  if(!q.looted||Math.abs(q.x-p.x)>990||Math.abs(q.y-p.y)>600)continue
  let t=openness(q),side=q.side%2!==0,w=side?q.h:q.w,h=side?q.w:q.h
  rot(q.x,q.y,q.side*pi/2,()=>{
- let tone=q.tone||({Lockers:'#678087',Desk:'#625143',Parcel:'#93785c','Prize case':'#431c40',Cupboard:'#713e38',Toolbox:'#814433',Shelf:'#5f635f',Box:'#996c40'})[q.name]||'#866550'
- if(q.name==='Box'||q.name==='Parcel')return openChest(t,w,h,tone)
+ let raw=q.tone||({Lockers:'#678087',Desk:'#625143',Parcel:'#93785c','Prize case':'#431c40',Cupboard:'#713e38',Toolbox:'#814433',Shelf:'#5f635f',Box:'#996c40'})[q.name]||'#866550'
+ let tone=grim(raw,.26),ink=shadeHex(tone,-.76),hi=shadeHex(tone,.28),lo=shadeHex(tone,-.32)
+ if(q.name==='Box'||q.name==='Parcel')return openChest(t,w,h,raw)
  if(q.name==='Vase'){
- dot(0,0,w*.46*t,'#211c20')
- for(let i=0;i<7;i++)rot(0,0,i*2.4,()=>box((w*.55+i)*t,0,4,3,i%2?'#dda978':'#885345'))
+ dot(0,0,w*.46*t,'#181418')
+ for(let i=0;i<7;i++)rot(0,0,i*2.4,()=>{box((w*.52+i)*t-1,-1,5,4,'#181418');box((w*.52+i)*t,0,3,2,i%2?'#d6a374':'#854e40');box((w*.52+i)*t,0,2,1,'#f2cfa4')})
  return
  }
  if(q.name==='Washer'){
- dot(0,0,10*t,'#0b151e');dot(-9*t,0,10,'#abbab9');dot(-9*t,0,8,'#263645');dot(-9*t,0,6,'#586868')
+ dot(0,0,10*t,'#0b151e');dot(0,0,8*t,'#182633')
+ dot(-9*t,0,10,'#14191f');dot(-9*t,0,9,'#aeb8b9');dot(-9*t,0,7,'#213140');dot(-9*t,0,5,'#4d6473');box(-9*t-3,-3,2,2,'#d4eef7')
  return
  }
  if(['Shelf','Cooler','Prize case','Wardrobe','Lockers','Bin'].includes(q.name)){
- let a=Math.floor((w-4)*.44*t),d=Math.min(h-5,40)
- box(2-a,h/2-d-2,a,d,'#081017cc')
- for(let j=9;j<d;j+=10)box(2-a,h/2-j-2,a,2,tone)
- box(2,h/2-d-2,a,d,tone);box(2,h/2-d-2,a,2,'#ffffff55');box(4,h/2-d/2-4,2,6,'#191e23')
- if(q.name==='Cooler'||q.name==='Prize case')box(7,h/2-d,a-6,d-5,'#253e4bbb')
+ let a=Math.max(4,Math.floor((w-4)*.44*t)),d=Math.min(h-5,40)
+ box(2-a,h/2-d-2,a,d,'#080f16d8')
+ for(let j=9;j<d;j+=10){box(2-a,h/2-j-2,a,2,ink);box(2-a,h/2-j-2,a,1,tone)}
+ // Swung-open beveled door panel
+ box(1,h/2-d-2,a+2,d+2,'#05091070')
+ box(2,h/2-d-2,a,d,ink);box(3,h/2-d-1,Math.max(1,a-2),Math.max(1,d-2),tone)
+ box(3,h/2-d-1,Math.max(1,a-2),1,hi);box(3,h/2-4,Math.max(1,a-2),1,lo)
+ box(4,h/2-d/2-4,2,6,'#14191f');box(4,h/2-d/2-3,1,4,'#cfd4ce')
+ if(q.name==='Cooler'||q.name==='Prize case'){box(6,h/2-d+1,Math.max(1,a-6),Math.max(1,d-6),'#223d4acc');box(7,h/2-d+2,2,Math.max(1,d-10),'#b8eeff44')}
  return
  }
  // Slide one drawer past the near edge, leaving the worktop and its contents intact.
@@ -48,14 +58,15 @@ function openedFurniture(){
  }
  }
  let depth=Math.round((q.travel+3)*t),front=y+depth
- box(l-1,y-1,a+2,depth+5,'#060911aa');box(l,y,a,depth+2,tone)
- box(l+2,y,a-4,depth,'#0b1119ba')
+ box(l-1,y,a+3,depth+5,'#05091090')
+ box(l,y,a,depth+2,ink);box(l+1,y,a-2,depth+1,tone)
+ box(l+2,y,a-4,depth,'#0d1218dc')
  if(depth>6){
- box(l+4,y+2,a*.33,depth-4,'#aaa08b');box(l+5,y+3,a*.22,1,'#665d53')
- box(2,y,2,depth,tone);box(5,y+2,3,depth-4,'#56585a')
+ box(l+4,y+2,Math.round(a*.35),depth-4,'#c2b79c');box(l+5,y+3,Math.round(a*.24),1,'#5e564a');box(l+4,y+1,6,1,'#d4a259')
+ box(2,y,2,depth,lo);box(5,y+2,4,depth-4,'#535b61');box(5,y+2,4,1,'#96a0a6')
  }
- box(l,front-2,a,5,tone);box(l,front-2,a,1,'#ffffff55')
- box(l,front+2,a,1,'#11141c99');box(-5,front,10,2,'#151820');box(-4,front,8,1,'#cad0c6')
+ box(l,front-2,a,5,ink);box(l+1,front-1,a-2,3,tone);box(l+1,front-1,a-2,1,hi);box(l+1,front+1,a-2,1,lo)
+ box(-5,front,10,2,'#141820');box(-4,front,8,1,'#d4dad2')
  })
  }
 }

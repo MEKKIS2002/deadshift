@@ -1,42 +1,7 @@
 // Pixel-art pictures of armour for menus, the HUD and the ground. They are drawn pixel by
 // pixel like the guns and supplies: every part is a mask that is filled, outlined and lit
 // from the top left. The character keeps its own top-down drawing (gear/art.js).
-
-// ---- small pixel canvas with automatic shading
-function shadeHex(hex,f){
- let n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255
- let k=v=>Math.round(f<0?v*(1+f):v+(255-v)*f)
- return '#'+[k(r),k(g),k(b)].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('')
-}
-function pixSheet(w,h){
- const px=new Array(w*h).fill(null)
- const S={w,h,px,
-  set(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c},
-  get(x,y){return x>=0&&y>=0&&x<w&&y<h?px[y*w+x]:null},
-  rect(x,y,ww,hh,c){for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)S.set(x+i,y+j,c)},
-  // A shaded part: rows is a list of [y,x0,x1] spans (inclusive). Edges get a dark outline,
-  // the top/left inner edge a highlight and the bottom inner edge a shadow.
-  part(rows,base,{light=.3,dark=-.35,line=-.68}={}){
-   let m=new Set();rows.forEach(([y,a,b])=>{for(let x=a;x<=b;x++)m.add(x+','+y)})
-   let has=(x,y)=>m.has(x+','+y)
-   for(let k of m){let [x,y]=k.split(',').map(Number)
-    let edge=!has(x-1,y)||!has(x+1,y)||!has(x,y-1)||!has(x,y+1)
-    let c=edge?shadeHex(base,line):!has(x,y-2)||!has(x-2,y)?shadeHex(base,light):!has(x,y+2)||!has(x+2,y)?shadeHex(base,dark):base
-    S.set(x,y,c)}
-  },
-  // Same as part() but from a rectangle with optionally clipped corners.
-  box(x,y,ww,hh,base,cut=0,o){let rows=[];for(let j=0;j<hh;j++){let c=Math.max(0,cut-Math.min(j,hh-1-j));rows.push([y+j,x+c,x+ww-1-c])}S.part(rows,base,o)},
-  mirror(){for(let y=0;y<h;y++)for(let x=0;x<w/2;x++)px[y*w+w-1-x]=px[y*w+x]},
-  canvas(shadow,mute=0){let t=document.createElement('canvas');t.width=w;t.height=h;let g=t.getContext('2d')
-   if(mute)for(let k=0;k<px.length;k++)if(px[k])px[k]=muteHex(px[k],mute)
-   if(shadow)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]&&!px[(y+1)*w+x+1]&&y+1<h&&x+1<w){g.fillStyle='#00000066';g.fillRect(x+1,y+1,1,1)}
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]){g.fillStyle=px[y*w+x];g.fillRect(x,y,1,1)}
-   return t}}
- return S
-}
-// Pull a colour toward grey and a little darker: worn, realistic gear rather than toy colours.
-function muteHex(hex,f){let n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255,l=.3*r+.59*g+.11*b
- let k=v=>clamp(Math.round((v+(l-v)*f)*(1-f*.18)),0,255).toString(16).padStart(2,'0');return '#'+k(r)+k(g)+k(b)}
+// shadeHex(), muteHex() and pixSheet() live in core/canvas.js.
 const hashOf=q=>Math.abs(Math.sin((q.max||1)*12.9898))*1e4%1
 
 // ---- looks per model: base colour, accent and a few flags
@@ -49,7 +14,7 @@ const gearLook={
  'Ballistic helmet':{c:'#3d4247',a:'#1f2326'},
  'Military helmet':{c:'#5a6340',a:'#3a4128'},
  'Tactical helmet':{c:'#33393c',a:'#5ef08a'},
- 'Night vision helmet':{c:'#2f3a30',a:'#5ef08a',as:'Tactical helmet'},
+ 'Night vision helmet':{c:'#2c3a32',a:'#5ef08a'},
  'Rain boots':{c:['#c7a92a','#3d6b3a','#a8322c'],a:'#1c1c1c'},
  'Sneakers':{c:'#e6e4dc',a:'#d24a3a'},
  'Hiking boots':{c:'#7a5233',a:'#c8603a'},
@@ -184,11 +149,42 @@ function helmetIcon(S,q){
   S.box(26,7,5,6,'#16191b',1)
   S.box(30,6,7,4,'#222629',1);S.rect(31,7,4,1,'#4d565e');S.rect(35,7,2,2,'#5ef08a');S.set(35,7,'#b8ffd0')
   S.box(30,11,7,4,'#222629',1);S.rect(31,12,4,1,'#4d565e');S.rect(35,12,2,2,'#5ef08a');S.set(35,12,'#b8ffd0')
+ }else if(m==='Night vision helmet'){
+  // 3/4 lightweight vented SWAT bump shell with counterweight battery pack, coiled power cable
+  // and panoramic quad-tube GPNVG-18 night vision rig glowing phosphor green.
+  let shell=[
+   [5,12,23],[6,9,25],[7,7,27],[8,6,28],[9,5,29],[10,5,29],[11,5,29],[12,5,29],
+   [13,5,28],[14,5,26],[15,5,12],[16,5,12],[17,6,11]
+  ]
+  for(let y=14;y<=16;y++)shell.push([y,22,28])
+  S.part(shell,tone,{light:.34,dark:-.34,line:-.8})
+  // Diamond crown vent slots (lightweight recon bump shell) + matte top rail rib
+  S.rect(11,7,4,2,'#101513');S.rect(17,7,4,2,'#101513');S.rect(14,10,5,1,'#101513')
+  S.rect(12,6,8,1,hi)
+  // Dark inner EPS liner & lightweight Y-chinstrap with quick-release buckle
+  S.rect(11,17,11,2,rim);S.rect(13,19,8,1,ink)
+  S.rect(11,18,1,7,strap);S.rect(21,18,1,6,strap);S.rect(12,24,9,1,strap)
+  S.rect(14,24,3,2,'#6e664f');S.rect(17,25,4,1,strap)
+  // Side ARC rail + coiled power cable from counterweight battery pack to front shroud
+  S.rect(11,13,11,2,'#171c1f');S.rect(12,13,9,1,'#5c676e')
+  S.box(3,11,6,7,'#1a201d',1,{light:.22,dark:-.32,line:-.8})
+  S.rect(4,12,4,1,'#4a544e');S.set(5,14,'#5ef08a');S.set(5,15,'#205936')
+  S.rect(9,12,3,1,'#101414');S.set(12,11,'#101414');S.rect(13,12,11,1,'#151a19')
+  // Front articulated Wilcox flip-down NVG bridge & panoramic quad-tube array (4 fanned tubes)
+  S.box(23,6,5,7,'#181d20',1,{light:.24,dark:-.34,line:-.8});S.rect(25,7,2,3,'#4b545a')
+  // Upper-outer tube (angled high)
+  S.box(26,4,7,4,'#1e2528',1);S.rect(27,5,3,1,'#58646b');S.rect(31,5,2,2,'#5ef08a');S.set(31,5,'#c8ffda')
+  // Upper-inner tube (projecting furthest forward)
+  S.box(29,8,9,4,'#22292d',1);S.rect(30,9,5,1,'#627078');S.rect(35,9,3,2,'#5ef08a');S.set(35,9,'#c8ffda');S.set(37,10,'#205936')
+  // Lower-inner tube (projecting furthest forward)
+  S.box(29,13,9,4,'#22292d',1);S.rect(30,14,5,1,'#5a676e');S.rect(35,14,3,2,'#5ef08a');S.set(35,14,'#c8ffda');S.set(37,15,'#205936')
+  // Lower-outer tube (angled low)
+  S.box(26,17,7,4,'#1b2124',1);S.rect(27,18,3,1,'#4c575e');S.rect(31,18,2,2,'#5ef08a');S.set(31,18,'#c8ffda')
  }else{
   let dome=[[5,14,25],[6,11,28],[7,9,30],[8,7,32],[9,7,32],[10,7,32],[11,7,32],[12,7,32],[13,7,32],[14,7,32],[15,8,31],[16,9,29]]
   S.part(dome,tone);S.rect(10,17,17,2,rim);S.box(24,10,8,5,'#18222b',1);S.rect(26,11,5,3,'#76a7b5')
  }
- if(q.sight&&m!=='Tactical helmet'){S.box(27,8,6,5,'#171e23',1);S.rect(31,9,2,2,'#a1eee6')}
+ if(q.sight&&m!=='Tactical helmet'&&m!=='Night vision helmet'){S.box(27,8,6,5,'#171e23',1);S.rect(31,9,2,2,'#a1eee6')}
  if(q.life<q.max*.3){S.set(14,9,'#111');S.set(15,10,'#111');S.set(15,11,'#111');S.set(16,12,'#111')}
 }
 function bootIcon(S,q){
