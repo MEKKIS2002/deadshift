@@ -133,7 +133,8 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
 function start(){useMap('city');ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
-function home(){if(profile.activeRun)runLost();useMap('city');heliLevel(0);reset(false);mouse={x:690,y:167}
+function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
+if(profile.activeRun)runLost();useMap('city');heliLevel(0);reset(false);mouse={x:690,y:167}
  for(let [x,y,k] of [[315,-70,0],[184,-33,1],[212,98,0],[291,153,0],[10,111,0],[-95,-84,0],[-180,80,2],[-40,162,1],[50,-93,0],[98,33,3]])z.push({x:x+p.x,y:y+p.y,k,a:Math.atan2(-y,-x)})
  let last=profile.history[0]
  screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>DEAD<em>SHIFT</em></h1>

@@ -137,3 +137,48 @@
 #layer :is(h1,h2,.hTitle b,.dHead b,.stamp,.mapCap b,.total b,.grade,.reward b,.recs b,.dBuy .price,.mmCard .who,.srow b),#layer .locker .rail strong,#layer .locker #details strong:first-child,#layer .cab header strong{font-family:var(--fd)!important;font-weight:400!important;letter-spacing:.04em}
 /* Jersey 10 has a small x-height; lift running text and small print so it reads like the old body font */
 #layer :is(p,small,dd,td,.dNote,.brief,.pitch,.setting,.guideKeys,footer),#layer .locker #details,#layer .locker .note,#layer .vDesc{font-size-adjust:ex-height .56}
+
+/* ---------------------------------------------------------------- night crate: the inside of a wooden crate */
+#layer:is(.crate,.rolling){background:#030302f2 var(--dither)}
+#layer .night{position:relative;color:#bfb29a;
+ border:calc(var(--px)*6) solid #090705;clip-path:var(--notch);
+ box-shadow:inset 0 0 0 calc(var(--px)*2) #2a1f15,inset 0 calc(var(--px)*14) 0 #00000070,inset 0 calc(var(--px)*-10) 0 #00000050;
+ background:
+  repeating-linear-gradient(90deg,#0000 0 calc(var(--px)*55),#000000a0 calc(var(--px)*55) calc(var(--px)*56),#ffffff08 calc(var(--px)*56) calc(var(--px)*57),#0000 calc(var(--px)*57) calc(var(--px)*112)),
+  repeating-linear-gradient(0deg,#ffffff05 0 var(--px),#0000 var(--px) calc(var(--px)*6),#00000022 calc(var(--px)*6) calc(var(--px)*7),#0000 calc(var(--px)*7) calc(var(--px)*13)),
+  linear-gradient(180deg,#241a10 0 14%,#1c150d 14% 34%,#160f09 34% 62%,#100b07 62% 84%,#0b0805 84%)}
+/* metal corner brackets and bolts */
+#layer .night:before{content:"";position:absolute;inset:calc(var(--px)*2);pointer-events:none;z-index:0;
+ --c:calc(var(--px)*16);--b:calc(var(--px)*3);--o:calc(var(--px)*5);
+ background:
+  linear-gradient(#8b8476,#8b8476) var(--o) var(--o)/var(--b) var(--b) no-repeat,
+  linear-gradient(#8b8476,#8b8476) calc(100% - var(--o)) var(--o)/var(--b) var(--b) no-repeat,
+  linear-gradient(#8b8476,#8b8476) var(--o) calc(100% - var(--o))/var(--b) var(--b) no-repeat,
+  linear-gradient(#8b8476,#8b8476) calc(100% - var(--o)) calc(100% - var(--o))/var(--b) var(--b) no-repeat,
+  linear-gradient(#34312c,#34312c) 0 0/var(--c) var(--c) no-repeat,
+  linear-gradient(#34312c,#34312c) 100% 0/var(--c) var(--c) no-repeat,
+  linear-gradient(#34312c,#34312c) 0 100%/var(--c) var(--c) no-repeat,
+  linear-gradient(#34312c,#34312c) 100% 100%/var(--c) var(--c) no-repeat}
+#layer .night>*{position:relative;z-index:1}
+#layer .night .nr{color:#6f604b;letter-spacing:.3em;font-family:var(--fh)}
+#layer .night .nr span{color:#b48f4a;letter-spacing:.1em}
+#layer .night h2{font-family:var(--fd);color:#a89a80;opacity:.82;letter-spacing:.14em;text-shadow:calc(var(--px)*2) calc(var(--px)*2) 0 #000;margin:.2cqw auto 1cqw}
+#layer .night p{color:#8f846f}
+#layer .night .caseStage{background:none}
+#layer .night .caseStage img{filter:brightness(.8) drop-shadow(0 calc(var(--px)*4) 0 #000)}
+#layer .night .odds div{background:#0c0906;border-top:calc(var(--px)*2) solid;box-shadow:inset 0 0 0 var(--bw) #241b12;color:color-mix(in srgb,var(--tone) 75%,#6f604b)}
+#layer .night button{background:#17120c;border:var(--bw) solid #3a2e21;color:#c7b99c;box-shadow:inset 0 calc(var(--px)*-2) 0 #0a0806}
+#layer .night button:hover:enabled{background:#2a2117;color:#e8dcc0;border-color:#6b5638}
+#layer .night button.spin{background:#9a7430;border-color:#c49a46;color:#140e08;box-shadow:inset 0 calc(var(--px)*-3) 0 #6b4f1f}
+#layer .night button.spin:hover:enabled{background:#b4893b}
+#layer .night .reel{background:#070605;border-block:calc(var(--px)*3) solid #2a2016;box-shadow:inset 0 calc(var(--px)*6) 0 #000000a0}
+#layer .night .reel:before{background:linear-gradient(90deg,#070605 0 4%,#070605d0 4% 8%,#07060580 8% 12%,#0000 12% 88%,#07060580 88% 92%,#070605d0 92% 96%,#070605 96%)}
+#layer .night .reel:after{background:#b48f4a}
+#layer .night .ticket{background:#0f0c09;border-bottom:calc(var(--px)*3) solid color-mix(in srgb,var(--tone) 70%,#000);clip-path:var(--notch);
+ box-shadow:inset calc(var(--px)*4) calc(var(--px)*4) 0 #000000b0,inset calc(var(--px)*-1) calc(var(--px)*-1) 0 #2a2118;color:#a99c83}
+#layer .night .ticket small{color:color-mix(in srgb,var(--tone) 80%,#6f604b);letter-spacing:.14em}
+#layer .night .ticket img{filter:brightness(.78) drop-shadow(0 calc(var(--px)*3) 0 #000)}
+#layer .night .won{outline:calc(var(--px)*2) solid var(--tone);box-shadow:inset calc(var(--px)*4) calc(var(--px)*4) 0 #000000b0;background:color-mix(in srgb,var(--tone) 12%,#0f0c09)}
+#layer .night .won img{filter:brightness(1) drop-shadow(0 calc(var(--px)*3) 0 #000)}
+#layer .night .receipt{color:#b48f4a}
+#layer .night .receipt p{color:#c7b99c}
