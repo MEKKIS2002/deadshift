@@ -132,10 +132,10 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
  mode=m;fire=false;layer.className=m;layer.innerHTML=html;
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
-function start(){ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();play();next()}
-function home(){reset(false);mouse={x:690,y:167}
+function start(){useMap('city');ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
+function home(){useMap('city');heliLevel(0);reset(false);mouse={x:690,y:167}
  for(let [x,y,k] of [[315,-70,0],[184,-33,1],[212,98,0],[291,153,0],[10,111,0],[-95,-84,0],[-180,80,2],[-40,162,1],[50,-93,0],[98,33,3]])z.push({x:x+p.x,y:y+p.y,k,a:Math.atan2(-y,-x)})
- screen('home',`<div style="margin-bottom:4cqw"><div class=k>/// &nbsp; BLACKWATER &nbsp; / &nbsp; SURVIVAL</div><h1>DEAD<br><em>SHIFT</em></h1><p>Raid the city. Survive the downpour.<br>Find weapons and hold the streets.</p><button class=go onclick="start()">Start shift &nbsp; ▶</button> <button onclick="settings()">Settings</button>  <span style="font-size:1cqw">BEST &nbsp; <b>WAVE ${best}</b></span></div>`+controls)}
+ screen('home',`<div style="margin-bottom:4cqw"><div class=k>/// &nbsp; BLACKWATER &nbsp; / &nbsp; SURVIVAL</div><h1>DEAD<br><em>SHIFT</em></h1><p>Raid the city. Survive the downpour.<br>Find weapons and hold the streets.</p><button class=go onclick="enterBase()">Enter safehouse &nbsp; ▶</button> <button onclick="settings()">Settings</button>  <span style="font-size:1cqw">BEST &nbsp; <b>WAVE ${best}</b></span></div>`+controls)}
 const controls='<footer>'+['WASD Move','Mouse Aim','LMB Fire','R Reload','E Interact','F Loot','Q Swap','Tab Inventory','Esc Pause'].map(s=>'<span><kbd>'+s.split(' ')[0]+'</kbd> '+s.split(' ')[1]+'</span>').join('')+'</footer>'
 
 // Scrap-only, run-local attachment inventory. One fitted item per socket.

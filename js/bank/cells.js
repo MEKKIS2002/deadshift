@@ -49,7 +49,7 @@ function keyArt(q){
 }
 function openCellCache(q){
  let f=q.target
- f.looted=true;f.openedAt=time;f.side=0
+ f.looted=true;f.openedAt=time;f.side=0;p.cellsLooted=(p.cellsLooted||0)+1
  playFX('rack',.57,null,.73)
  spill(q,'cash',40+Math.floor(rnd(36)));spill(q,'scrap',3+Math.floor(rnd(3)))
  spill(q,'ammo',18+Math.floor(rnd(13)),p.main==null?0:1)

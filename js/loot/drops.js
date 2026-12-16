@@ -33,12 +33,12 @@ function grab(q){
  let last=p.receipts[q.kind]
  p.receipts[q.kind]={t:time,n:q.n+(last&&time-last.t<.36?last.n:0)}
  }
- if(q.kind==='hp'){q.n=Math.min(q.n,p.max-p.h);p.h+=q.n}
- else if(q.kind==='cash')p.cash+=q.n
- else if(q.kind==='scrap')p.scrap+=q.n
+ if(q.kind==='hp'){q.n=Math.min(Math.round(q.n*(p.medic||1)),p.max-p.h);p.h+=q.n}
+ else if(q.kind==='cash'){q.n=Math.round(q.n*(p.cashSkill||1));p.cash+=q.n;p.looted=(p.looted||0)+q.n}
+ else if(q.kind==='scrap'){q.n=Math.round(q.n*(p.scrapSkill||1));p.scrap+=q.n;p.looted=(p.looted||0)+q.n*4}
  else if(q.slot&&p.main==null)p.bank+=q.n
  else if(!q.slot&&p.side==null)p.sideBank+=q.n
- else addReserve(q.slot?p.main:p.side,q.n)
+ else addReserve(q.slot?p.main:p.side,Math.round(q.n*(p.ammoSkill||1)))
  if(q.fromContainer)revealLoot({...q,n:Math.round(q.n*10)/10})
  playFX(q.kind==='cash'?'coin':'snap',.24)
 }

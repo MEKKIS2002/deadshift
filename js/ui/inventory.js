@@ -149,6 +149,8 @@ function packIcon(q){
  }
  return t.toDataURL()
 }
+// Everything sells for 10-50 coins; the Haggler skill adds on top.
+function sellPrice(n){return Math.round(Math.min(50,Math.max(10,n))*(p.haggle||1))}
 function inventory(trade=false,focus=null){
  let list=[]
  function cell(tag,q,name,detail,cost,remove,tint='#a2b1bc',badge=''){
@@ -161,19 +163,19 @@ function inventory(trade=false,focus=null){
  let i=p[s],tag=j?'Sidearm':'Primary'
  if(i==null)return cell(tag)
  let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i]}
- return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:[230,440,850,1520,2350][rarities.indexOf(r)],other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
+ return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:sellPrice([10,18,26,36,50][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
  let g=p.kit[s]
- return !g?cell(s):cell(s,g,g.name,wearLabel(g),Math.ceil((g.basic?60:240+280*g.tier)*g.life/g.max),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
+ return !g?cell(s):cell(s,g,g.name,wearLabel(g),sellPrice(g.basic?10:Math.max(10,(14+9*g.tier)*g.life/g.max)),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
  }).join('')
  let m=p.melee,h=m&&meleeGear[m.index]
- let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',Math.ceil((190+h.tier*180)*m.uses/h.life),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
+ let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',sellPrice(Math.max(10,(12+8*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
  p.bag.map((n,i)=>n?cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],0,()=>{p.bag[i]--;p.aimItem=false},items[i][3],'×'+n):'').join('')+
  [...p.cellKeys].map(code=>cell('Cell',{type:'key',code},'Key '+code,'Unlocks police holding cell '+code+'.',0,()=>p.cellKeys.delete(code),'#e4b96a')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
- let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+q.price+' coins.',q.price,()=>p.valuables.splice(i,1),q.color,q.price+' ◈')).join('')
+ let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
  }).join('')
@@ -184,7 +186,7 @@ function inventory(trade=false,focus=null){
  <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'DEALER':'ITEM DETAILS'}</h5><div id="details"></div>
- ${trade?'<div class="note">CREW DECK<br>Recruit Scout, Kite and Axle, or improve their abilities.<br><br><button onclick="crewPage(true)">Browse companions →</button></div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
+ ${trade?'<div class="note">DEALER<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Select an item, then confirm its sale. Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
  function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.valuables,[...p.cellKeys]])}
@@ -207,7 +209,7 @@ function inventory(trade=false,focus=null){
  function release(i,sale){
  if(!trade&&state!==snapshot())return inventory();let v=list[i];if(!v?.remove||sale&&!v.cost)return
  v.remove()
- if(sale)p.coins+=v.cost
+ if(sale){p.coins+=v.cost;p.sold=(p.sold||0)+1}
  else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.ignored=36+16*p.magnet}
  else putOnFloor({...v.q,...dropSpot(),angle:-.3})
  playFX('snap',.35);inventory(trade)

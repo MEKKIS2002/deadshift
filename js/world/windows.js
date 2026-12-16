@@ -132,6 +132,7 @@ function vaultSpot(a=vaultDirection()){
    gate=g
   }
   if(!gate&&!(solidsBetween(p,q)&4))return null
+  if(!gate&&(+p.vault||0)<2)return null
   if(z.some(m=>m.h>0&&!m.hidden&&dist(m,q)<(m.heavy?30:contactSize[m.k]-4)))return null
   return {from:{x:p.x,y:p.y},x,y,t:0,over:true,gate,time:gate?.36:.26+r/360}
  }
@@ -158,7 +159,7 @@ function advanceVault(dt){
   playFX('step',.5,p,.82);shake=Math.max(shake,.8);return
  }
  if(!vaultClear(v)){Object.assign(p,v.from);return}
- clearSillCrowd(v);if(!lab.f0&&p.h>0){p.peace=0;p.h=Math.max(1,p.h-10);p.hit=Math.max(p.hit,.16)}
+ clearSillCrowd(v);if(!lab.f0&&p.h>0){p.peace=0;p.h=Math.max(1,p.h-(+p.vault>=3?5:10));p.hit=Math.max(p.hit,.16)}
  playFX('step',.62,p,.75);playFX('flesh',.25,p,1.12);shake=Math.max(shake,1.6)
 }
 function climbFrame(m,dt){

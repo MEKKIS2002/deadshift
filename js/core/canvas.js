@@ -22,7 +22,9 @@ function glow(x,y,r,col){
 function rot(x,y,a,fn){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(a);fn();ctx.restore()}
 function label(t,x,y,size,col='#f8f6e2',align='left',font='Consolas'){ctx.fillStyle=col;ctx.font=(font==='Impact'?'':'bold ')+size+'px '+font;ctx.textAlign=align;ctx.fillText(t,x,y)}
 let gates=[]
-const OX=400,OY=2560,X=12000,Y=5820,lime='#c2f347',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
+// Map dimensions are swapped by useMap() when another map (the safehouse) is active.
+let OX=400,OY=2560,X=12000,Y=5820
+const lime='#c2f347',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
 const floor=document.createElement('canvas');floor.width=X;floor.height=Y;ctx=floor.getContext('2d');ctx.translate(OX,OY)
 function rect(x,y,w,h){walls.push({x,y,w,h})}
 function furnitureRect(x,y,w,h){walls.push({x,y,w,h,low:true})}

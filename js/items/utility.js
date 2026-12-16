@@ -64,7 +64,7 @@ function swingWeapon(){
 function meleeTick(dt){
  if(p.swing!=null&&time-p.swing>=.09&&!p.struck){
  p.struck=true
- let hits=0,tool=p.swingTool,gear=tool&&meleeGear[tool.index],force=gear?.damage||14
+ let hits=0,tool=p.swingTool,gear=tool&&meleeGear[tool.index],force=(gear?.damage||14)*(p.meleeSkill||1)
 p.peace=0
  for(let g of [...doors,...buses.flatMap(b=>b.panes)])if(g.glass&&!g.h&&dist(p,g)<(gear?.reach||47)+10&&Math.cos(Math.atan2(g.y-p.y,g.x-p.x)-p.arc)>.38&&line(p,g,0,eyeLevel)){g.swingsLeft??=1+Math.floor(rnd(3));damagePane(g,Math.ceil(g.paneHP/g.swingsLeft--));hits++;break}
  for(let m of z){

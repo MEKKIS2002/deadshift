@@ -14,7 +14,7 @@ function collision(r){
  for(let j=0;j<Y;j+=160){let data=ctx.getImageData(0,j,X,Math.min(160,Y-j)).data;for(let i=0;i<data.length/4;i++)a[j*X+i]=data[i*4+3]>128?(r||data[i*4]>127?1:4):0}
  ctx=c;return a
 }
-const solids=collision(0),pads=collision(10),nodes=[];mask.width=1
+let solids=collision(0),pads=collision(10);const nodes=[];mask.width=1
 // Collision bits: structure 1, car 2, furniture 4. Walking checks all three.
 const eyeLevel=1|2|8
 function highBlocked(x,y){

@@ -14,7 +14,7 @@ function world(t){
  glow(0,0,32,q.col+(tick%4?'4f':'25'))
  })
  if(mode!=='home'){c.save();clipView();drawBodies();drawBloodySteps();c.restore();debris()}drawStreetSets(t);openedFurniture();traffic(t);busGlass();cover()
- bankDraw(t)
+ bankDraw(t);drawExtraction(t)
  for(let q of stations)if(q.type!=='crate'&&mode!=='home'&&dist(p,q)<610*view()&&!q.used)faded(q,seenAlpha(q,20),()=>rot(q.x,q.y,0,()=>{
  let type=q.type||'loot',[title,col,sym]=info[type]
  

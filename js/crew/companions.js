@@ -32,7 +32,7 @@ function crewPage(shop=false,note=''){
  b?`<div class="brief">${b.post?'Stationed at '+(b.post.home.name||'assigned building')+' · '+Math.round(dist(p,b))+' px away':row.slice(1).filter((q,k)=>b[k+1]).map(q=>q[0]).join('  /  ')||'Base abilities'}</div>${actions.map(([id,title,text])=>{
  let off=id==='fortify'&&!home
  return `<button class="order" aria-pressed="${current===id}" onclick="issueOrder(${i},'${id}')" ${off?'disabled':''}><span>${title} <b>${current===id?'●':'○'}</b></span><small>${off?(b.post?'Active until recalled.':'Enter a building to assign a post.'):text}</small></button>`
- }).join('')}`:`<div class="unhired">${row[0][2]}<br><br>Recruit at the Night Exchange<br>◈ ${money(row[0][1])}</div>`}
+ }).join('')}`:`<div class="unhired">${row[0][2]}<br><br>Hire at the safehouse quartermaster</div>`}
  </div>`
  }
  screen(shop?'trade':'inventory',`<div class="locker operations">
@@ -73,6 +73,7 @@ function equipCrew(i){
 }
 function recruit(i,k){
  let [name,cost]=recruits[i][k],b=p.crewBots[i]||p.benchCrew?.[i]
+ // Companions are now hired in the safehouse (see meta/safehouse.js).
  if(mode!=='trade'||p.coins<cost||(k?!b||b[k]:!!b))return
  p.coins-=cost
  if(!k){for(let j=0;j<p.crewBots.length;j++)if(p.crewBots[j])benchCrew(j);b=joinCrew(i)}

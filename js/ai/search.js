@@ -70,7 +70,7 @@ function windowDelay(g,m,d){
 // About 23 units per metre: roughly 10 m while sneaking, 20 m otherwise.
 // A zombie already locked on keeps you a little longer so sight does not flicker at the edge.
 // Sneaking in an unlit room (a blacked-out building) hides you much better.
-function sightRange(m){return (keys.shift?(p&&darkAt(p.x,p.y)?125:230)*(p?.lean>.5?.72:1):460)*(m?.tracking?1.15:1)}
+function sightRange(m){return (p?.ghost||1)*(keys.shift?(p&&darkAt(p.x,p.y)?125:230)*(p?.lean>.5?.72:1):460)*(m?.tracking?1.15:1)}
 // Infected cannot peer through boards, barricades or closed doors at all, and only
 // see through a window when both they and you are right next to it.
 function throughOpenings(m){
@@ -87,6 +87,9 @@ function throughOpenings(m){
  return true
 }
 function infectedSight(m){
+ // Called by a nearby infected that saw you: it knows where you are for 6 s.
+ if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
+ m.calledNow=false
  let d=dist(p,m)
  // Your raised torch gives you away to anything it lands on, even past normal sight,
  // within 0.5-0.8 s. Sneaking lowers it and only normal sight applies.
@@ -112,7 +115,7 @@ function senseHunts(){
  if(m.h<=0)continue
  let seen=infectedSight(m)
  if(!!m.tracking!==seen){
- if(seen&&time>=(m.nextCry||0))cries.push(m)
+ if(seen&&!m.calledNow&&time>=(m.nextCry||0))cries.push(m)
  m.goal=null;m.rethink=0;m.detour=null;m.setup=null
  if(m.stalker&&!seen&&!m.pounce?.blind){m.pounce=null;m.plan=0;if(!m.climb)m.lift=0}
  }

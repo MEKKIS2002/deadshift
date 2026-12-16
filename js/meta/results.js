@@ -1,0 +1,84 @@
+// Extraction results: a score per category, revealed one by one, then a grade.
+// Score / 100 becomes exp. Coins from selling are kept, and valuables carried out
+// are converted at half their value (75% with the Appraiser skill).
+const grades=[['F-',0],['F',800],['F+',1500],['D-',2300],['D',3200],['D+',4200],['C-',5400],['C',6800],['C+',8400],['B-',10200],['B',12200],['B+',14500],['A-',17000],['A',20000],['A+',24000]]
+function gradeFor(score){let g=grades[0][0];for(let [n,s] of grades)if(score>=s)g=n;return g}
+function gradeColor(g){return {A:'#c2f347',B:'#6fd6ff',C:'#ffd166',D:'#ff9a52',F:'#ff4a3a'}[g[0]]}
+function runScore(){
+ let rows=[]
+ let mins=Math.floor(time/60)
+ rows.push(['Waves survived',wave+' waves',wave*300])
+ rows.push(['Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
+ rows.push(['Infected killed',kills+' kills',kills*12])
+ let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
+ rows.push(['Loot collected','$'+(p.cash||0)+' · '+p.valuables.length+' valuables · '+(p.sold||0)+' sold',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
+ let gear=0,parts=0
+ for(let i of [p.main,p.side])if(i!=null){gear+=(rarities.indexOf(rarity(i))+1)*260;parts+=p.mods[i].length}
+ for(let g of Object.values(p.kit))gear+=g.basic?60:(g.tier+1)*170
+ if(p.melee)gear+=(meleeGear[p.melee.index].tier+1)*110
+ gear+=parts*55
+ rows.push(['Gear carried out',[p.main,p.side].filter(i=>i!=null).map(i=>guns[i][0]).join(' + ')+(parts?' · '+parts+' parts':''),gear])
+ rows.push(['Police cells looted',(p.cellsLooted||0)+' cells',(p.cellsLooted||0)*350])
+ rows.push(['Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
+ let ranks=Object.values(p.ranks).reduce((a,b)=>a+b,0),built=p.built.reduce((a,l)=>a+l.length,0)
+ rows.push(['Upgrades purchased',ranks+' perks · '+built+' parts',(ranks+built)*90])
+ let total=rows.reduce((a,r)=>a+r[2],0)
+ return {rows,total,grade:gradeFor(total),exp:Math.floor(total/100),coins:(p.coins||0)+Math.floor(valuables*skill.appraise())}
+}
+function extracted(){
+ heliLevel(0)
+ let r=runScore()
+ if(!lab.used){
+  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
+  if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
+  profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now()});profile.history.length=Math.min(12,profile.history.length)
+  saveProfile()
+ }
+ playFX('staticBurst',.5);playFX('siren',.25,null,1.4)
+ showResults(r)
+}
+function showResults(r){
+ screen('results',`<section class="results">
+ <div class="stamp">EXTRACTED SUCCESSFULLY</div>
+ <div class="k">BLACKWATER / EVAC CONFIRMED${lab.used?' · TEST RUN, NOTHING SAVED':''}</div>
+ <div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
+ <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div>
+ <div class="gradeBox"><div class="grade" id="grade"></div></div>
+ <div class="rewards"><div class="reward" id="rExp"><small>EXPERIENCE</small><b>+0</b></div><div class="reward coin" id="rCoin"><small>COINS</small><b>+0</b></div></div>
+ <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button>
+ </section>`)
+ let rows=[...layer.querySelectorAll('.srow')],totalEl=layer.querySelector('#totalPts'),running=0,step=0
+ function count(el,from,to,ms,prefix='',done){
+  let t0=performance.now()
+  function f(now){let k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=prefix+Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f);else done?.()}
+  requestAnimationFrame(f)
+ }
+ function next(){
+  if(mode!=='results')return
+  if(step<rows.length){
+   let row=rows[step++],b=row.querySelector('b'),pts=+b.dataset.pts
+   row.classList.add('show');playFX('snap',.35,null,1.2)
+   count(b,0,pts,520,'',()=>{if(pts)playFX('coin',.4,null,.9+step*.05);row.classList.add('done')})
+   count(totalEl,running,running+pts,520);running+=pts
+   return setTimeout(next,700)
+  }
+  setTimeout(()=>{
+   if(mode!=='results')return
+   let g=layer.querySelector('#grade');g.textContent=r.grade;g.style.setProperty('--tone',gradeColor(r.grade));g.classList.add('slam')
+   playFX('stomp0',.55);playFX('iron',.4,null,.8);layer.querySelector('.results').classList.add('shake')
+   setTimeout(()=>{
+    if(mode!=='results')return
+    let e=layer.querySelector('#rExp'),k=layer.querySelector('#rCoin')
+    e.classList.add('show');count(e.querySelector('b'),0,r.exp,900,'+');playFX('coin',.5,null,1.3)
+    setTimeout(()=>{k.classList.add('show');count(k.querySelector('b'),0,r.coins,900,'+');playFX('coin',.5,null,.8)},350)
+    setTimeout(()=>layer.querySelector('#toBase')?.classList.add('show'),1300)
+   },900)
+  },450)
+ }
+ setTimeout(next,1100)
+}
+// Death: the run's loot, exp and coins are lost.
+function runLost(){
+ heliLevel(0)
+ if(!lab.used){profile.runs++;saveProfile()}
+}

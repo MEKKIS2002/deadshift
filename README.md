@@ -9,11 +9,24 @@ Play: https://mekkis2002.github.io/deadshift/ (or open `index.html` locally; it 
 - Shift: sneak / crouch (lean on walls, peek round corners)
 - E interact, F loot, R reload, Space vault, Tab inventory, F2 admin panel
 
+## How a session works
+1. **Safehouse** (a separate map): spend coins at the quartermaster (starting weapons, armor,
+   supplies, companions), spend exp in the skill tree (combat, healing, movement, looting),
+   test every weapon and attachment at the range, then board the truck and pick a map.
+2. **Raid**: survive, loot, sell finds at the Night Exchange (10-50 coins each).
+3. **Extract**: hold a landing zone (far west or far east) for 30 seconds. Every infected
+   on the map comes for you while you hold it.
+4. **Results**: score per category, a grade from A+ to F-, score / 100 as exp, and coins
+   (sales plus valuables at half value). Dying loses everything from the run.
+
+Progress is saved in the browser (localStorage key `deadshiftProfile`).
+
 ## Project structure
 
 ```
 index.html        page shell; loads the stylesheet and every script in order
 css/style.css     menus, HUD panels, inventory, workbench, admin panel
+css/meta.css      safehouse menus, skill tree, armory, extraction results
 js/
   core/           canvas helpers (box, dot, glow, oval, seeded), collision masks
   world/          map building: roads, blocks, homes, precinct, bank, harbor,
@@ -33,6 +46,8 @@ js/
   ui/             HUD, GPS, menus, inventory, shop
   audio/          sound engine
   game/           run flow, tick, interaction, loadout, perks
+  meta/           maps (map switching), profile and skill trees, extraction
+                  runtime, results screen, safehouse map, safehouse menus, armory
   dev/            admin / test panel and the startup call
 ```
 
@@ -43,3 +58,7 @@ listed in `index.html`. Functions can call anything from any file once the game
 is running. Only code that runs **while the page loads** (building the map, the
 navigation graph and so on) has to use functions from the same file or an
 earlier one. Add new files to `index.html` in a fitting place.
+
+New maps: give the map its own collision raster (`rasterMap`), register it in `maps`, and
+place its coordinates far from the others (the safehouse lives around x/y 50 000).
+`useMap(name)` swaps the raster and dimensions.

@@ -355,7 +355,7 @@ function stalkerEntrance(m,door){
  return false
 }
 let nextHideRoute=0,nextLoudCry=0
-const cryRadius=460
+const cryRadius=460,callRadius=15*23
 function cryOut(m){
  // A crowded street still gets one clear lead voice above the chorus.
  let loud=time>=nextLoudCry
@@ -365,6 +365,8 @@ function cryOut(m){
  for(let n of z){
   if(n===m||n.h<=0||n.rise>0||n.tracking||n.group&&n.group.leader!==n)continue
   let d=dist(n,m)
+  // Anything within 15 m is told where you are and reacts after 0.5-1 s.
+  if(d<=callRadius&&!n.stalker&&!(n.callAlert>time-6))n.callAlert=time+.5+rnd(.5)
   if(d>cryRadius||n.heardCry&&n.heardCry.distance<=d)continue
   n.heardCry={x:m.x,y:m.y,distance:d,at:time,house:inside(m.x,m.y)}
  }

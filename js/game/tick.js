@@ -2,9 +2,9 @@ function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
  p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return;meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
- let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*mobilityFactor(p.gun)*(keys.shift?.48:1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
+ let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
  if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
- let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}
+ let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);if(!inBase()){vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}}
 let i=p.gun,w=guns[i]
  if(p.re>0){p.re=Math.max(0,p.re-dt);if(!p.re){let n=Math.min(cap(i)-p.ammo[i],p.reserve[i]);p.ammo[i]+=n;p.reserve[i]-=n;sound(720)}}
  if(!p.aimItem&&!p.ammo[i]){
@@ -20,17 +20,17 @@ let i=p.gun,w=guns[i]
  let vol={hits:new Map()}
  for(let j=0;j<count;j++){let a=shotAngle(i,j,count)
  shots.push({x:p.x+(p.peekX||0),y:p.y+(p.peekY||0),ox:p.x,oy:p.y,vol,v:Math.cos(a)*3900,u:Math.sin(a)*3900,i,hit:[]})}}
- bankTick(dt)
+ if(inBase())baseTick(dt);else{bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
 // Any combat event resets p.peace. After 30 calm seconds, slowly recover up to 25 HP.
 if(p.peace<(p.peaceSeen??0))p.calm=0
 p.calm=(p.calm||0)+dt
 p.peace+=dt;if(p.peace>=10){p.peace-=10;p.h=Math.min(p.max,p.h+p.heal+(active('Parasite')?1:0))}
-if(p.calm>=30&&p.h>0&&p.h<25)p.h=Math.min(25,p.h+dt/6)
+if(p.calm>=30&&p.h>0&&p.h<(p.regenCap||25))p.h=Math.min(p.regenCap||25,p.h+dt/6*(p.regenSkill||1))
 p.peaceSeen=p.peace
- companionTick(dt)
-flow();supplyTick(dt);if(!lab.f4){packFrame(dt);senseHunts()}lodFrame=(lodFrame+1)%3;for(let m of z){if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
+ if(!inBase()){companionTick(dt)
+flow();supplyTick(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame+1)%3;for(let m of z){if(m.dummy)continue;if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
  // Far from you and unaware: think every third step with the combined time.
  if(!m.tracking&&!m.trip&&!m.climb&&!m.flight&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800)){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
  chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}

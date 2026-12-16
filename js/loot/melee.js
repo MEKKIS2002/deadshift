@@ -89,7 +89,7 @@ const floorGuns=[],gunTiles=[]
 function putOnFloor(q){floorGuns.push({...q,since:wave})}
 const valuableNames=['Silver crown','Old compass','Amber brooch','Gold watch','Ruby seal','Star sapphire']
 function treasure(i=Math.floor(Math.pow(rnd(1),2)*valuableNames.length)){
- return {type:'treasure',name:valuableNames[i],color:['#bbc6cf','#8ac5b3','#ed8835','#fcdc74','#f0585e','#79afff'][i],angle:rnd(1),price:[200,380,650,950,1450,2000][i]}
+ return {type:'treasure',name:valuableNames[i],color:['#bbc6cf','#8ac5b3','#ed8835','#fcdc74','#f0585e','#79afff'][i],angle:rnd(1),price:[10,16,22,30,40,50][i]}
 }
 function comparison(q){
  if(!q)return

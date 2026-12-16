@@ -8,7 +8,7 @@ function compatible(a,i){
  return !a[5]||a[5]==='long'||Array.isArray(a[5])&&a[5].includes(i)
 }
 function has(id,i=p.gun){return p.mods[i].includes(id)}
-function reserveMax(i){return Math.round(packs[i]*(sidearm(i)?Math.max(3,420/packs[i]):1)*tune(i,10)*(1+(sidearm(i)?0:p.kit.vest?.extra||0)/100))}
+function reserveMax(i){return Math.round(packs[i]*(sidearm(i)?Math.max(3,420/packs[i]):1)*tune(i,10)*(1+(sidearm(i)?0:p.kit.vest?.extra||0)/100)*(p.reserveSkill||1))}
 function addReserve(i,n){p.reserve[i]=Math.min(reserveMax(i),p.reserve[i]+n)}
 function cap(i){return Math.round(guns[i][2]*tune(i,1))}
 function delay(i){return guns[i][4]*tune(i,2)/(p.rate+(active('Overclock')?.22:0))}
@@ -19,7 +19,7 @@ function softLimit(k,start,floor){
  let span=start-floor
  return floor+span*span/(span+start-k)
 }
-function kickScale(i){return softLimit(tune(i,4),.72,.51)}
+function kickScale(i){return softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
 // Original side elevations for the workshop, drawn in local design coordinates.
 function profileFront(i){
  return sidearm(i)?([13,15].includes(i)?383:[14,17,20,22].includes(i)?292:330):([1,12,6].includes(i)?237:i===8?116:165+i%4*12)
@@ -451,7 +451,7 @@ function workTable(){
  glow(0,-28,40,'#64eaff45');label('BENCH',0,-21,8,cyan,'center')
 }
 
-const vaultPerk=['Vault','Press Space to vault over furniture, low cover and barricaded doorways. Zombies still have to break barricades.',()=>p.vault=true,1,20]
+const vaultPerk=['Vault','Press Space to vault over furniture, low cover and barricaded doorways. Zombies still have to break barricades.',()=>p.vault=Math.max(2,+p.vault||0),1,20]
 const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pouch++,3],
  ['Magnet','Extend pickup radius by 16 px.',()=>p.magnet++,4],
  ['Loot drop','Choose one free ammo drop upgrade.',()=>lootMenu(true),8],

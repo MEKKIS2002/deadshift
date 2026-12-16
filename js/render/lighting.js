@@ -216,11 +216,37 @@ function beamDistance(angle){
  }
  return lo
 }
+// Infected standing in the flashlight cone block a little of it: a soft shadow
+// falls behind each body, fading with distance.
+function zombieShadows(){
+ if(spectating())return
+ let lamp=has('lamp'),reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
+ c.save()
+ for(let m of z){
+  if(m.h<=0||m.hidden||m.rise>.8||!m.visible)continue
+  let {u,d}=beamSpace(m)
+  if(d<26||d>reach||u<d*(lamp?.86:.9))continue
+  let dd=Math.hypot(m.x-p.x,m.y-p.y)||1,dx=(m.x-p.x)/dd,dy=(m.y-p.y)/dd,nx=-dy,ny=dx,r=(m.heavy?22:10)*(m.k===2?.7:1),L=Math.min(170,reach*1.2-dd+40)
+  let x0=m.x+dx*4,y0=m.y+dy*4,x1=m.x+dx*L,y1=m.y+dy*L,w1=r*(dd+L)/dd*1.1
+  let g=c.createLinearGradient(x0,y0,x1,y1),k=.6*(1-d/reach*.5)
+  g.addColorStop(0,'rgba(1,5,15,'+k.toFixed(3)+')');g.addColorStop(1,'rgba(1,5,15,0)')
+  c.fillStyle=g;c.beginPath();c.moveTo(x0+nx*r,y0+ny*r);c.lineTo(x1+nx*w1,y1+ny*w1);c.lineTo(x1-nx*w1,y1-ny*w1);c.lineTo(x0-nx*r,y0-ny*r);c.closePath();c.fill()
+ }
+ c.restore()
+}
 function aimBeam(){
  if((!has('laser')&&!has('blink'))||p.aimItem||p.re>0)return
  let a=Math.atan2(mouse.y-270,mouse.x-480),d=beamDistance(a);let blue=has('blink')
  // Sneaking points the laser at the floor just ahead, like the torch.
  d=Math.min(d,d*(1-lampDown())+lampDown()*48)
+ // The beam stops on the first infected body in its path.
+ let u=Math.cos(a),v=Math.sin(a)
+ for(let m of z){
+  if(m.h<=0||m.hidden||m.rise>.8)continue
+  let dx=m.x-p.x,dy=m.y-p.y,along=dx*u+dy*v,r=m.heavy?22:11
+  if(along<16||along-r>d||Math.abs(dx*v-dy*u)>r)continue
+  d=Math.max(16,along-Math.sqrt(Math.max(0,r*r-(dx*v-dy*u)**2)))
+ }
  c.save();clipView();c.translate(p.x,p.y);c.rotate(a)
  if(d>16){
  c.globalCompositeOperation='lighter'

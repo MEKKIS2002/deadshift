@@ -1,4 +1,5 @@
 function draw(t){
+ if(inBase())return drawBase(t)
  let spec=spectating(),realX=p.x,realY=p.y,peek=!spec&&Math.hypot(p.peekX||0,p.peekY||0)>.5
  if(peek){p.x+=p.peekX;p.y+=p.peekY}
  if(spec){p.x=spectate.x;p.y=spectate.y}
@@ -23,7 +24,7 @@ function draw(t){
 if(!title)drawCompanions(t)
  c.restore()
  mist(t)
- drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness()}lootEdges()
+ drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()}lootEdges()
 if(dist(p,broker)<520&&clearSight(broker)){
  rot(4800,3080,0,()=>{
  let dy=Math.sin(t*2)*.6
@@ -53,7 +54,7 @@ if(dist(p,broker)<520&&clearSight(broker)){
  if(spec||peek){p.x=realX;p.y=realY}
  if(mode==='home')return
  if(spec){label('SPECTATOR · WASD fly · Shift fast · wheel zoom · F2 to exit',480,520,12,'#ffca80','center');return}
- dangerVignette();hud();if(mode!=='atlas'){compass();hitCross()}}
+ dangerVignette();hud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
 let last=0
 function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);dt*=lab.speed
  while(dt>0&&worldRunning()){tick(Math.min(dt,.012));dt-=.012}

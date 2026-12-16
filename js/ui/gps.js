@@ -81,6 +81,7 @@ for(let type of ['shop','bench','field']){
  }
 }
 function mapPins(s){
+ for(let q of extractSites){let x=q.x*s,y=q.y*s;dot(x,y,13,'#08121c');dot(x,y,11,'#ff3b2a');label('EX',x,y+4,11,'#fff2e0','center')}
  for(let {q,path} of guide.routes){
  let x=q.x*s,y=q.y*s,[name,col,sym]=info[q.type]
  if(!path.length)col='#949ca4'

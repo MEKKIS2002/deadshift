@@ -40,7 +40,7 @@ function upgrade(){
  let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>!(p.convert&&['Reclaim','Reserve swap'].includes(a[0]))&&rank(a)<a[3]&&wave>=(a[4]||0))
  if(pool.length<3)pool.push(...reserves.filter(a=>a[0]!=='Bandages'||p.h<p.max))
  choices=Array.from({length:3},()=>pool.splice(Math.floor(rnd(pool.length)),1)[0])
- if(!risk&&wave===vaultPerk[4]&&!p.vault&&!choices.includes(vaultPerk))choices[2]=vaultPerk
+ if(!risk&&wave===vaultPerk[4]&&(+p.vault||0)<2&&!choices.includes(vaultPerk))choices[2]=vaultPerk
  screen('perk',`<section><div class=k>WAVE ${wave} CLEARED / ${risk?'TRADE-OFF FOR WAVES '+(wave+1)+'–'+(wave+5):'FIELD PERK'}</div><h2>${risk?'Choose a trade-off':'Choose one upgrade'}</h2><div class=row>${choices.map((a,i)=>`<article>${perkSymbol(a)}<div class=k>${risk?'5 WAVES':a[3]?'RANK '+(rank(a)+1)+' / '+a[3]:'ONE USE'}</div><h3>${a[0]}</h3><p>${perkText(a)}</p>${risk?'<p style="color:#ff967b">'+a[2]+'</p>':''}<button onclick="choose(${i})">[${i+1}] Select</button></article>`).join('')}</div></section>`)
 }
 function loadout(){
@@ -82,19 +82,22 @@ window.onkeydown=e=>{
  if(mode==='admin'){if(e.key==='Escape')play();return}
  let k=e.key.toLowerCase();if(k==='tab')e.preventDefault();keys[k]=true;if(e.repeat)return
 if(mode==='atlas'&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
-if(k==='tab'&&['play','atlas'].includes(mode)&&!p.vaulting)return inventory()
+if(k==='tab'&&['play','atlas'].includes(mode)&&!p.vaulting&&!inBase())return inventory()
 if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k))play();return}
  if(k==='m'){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
- if(mode==='home'&&k==='enter')return start()
+ if(mode==='home'&&k==='enter')return enterBase()
+ if(mode==='hub'&&['e','escape'].includes(k))return play()
+ if(mode==='results'&&k==='enter'&&layer.querySelector('#toBase.show'))return enterBase()
  if(mode==='settings'&&k==='escape')return backOptions()
  if(['stats','help','quit'].includes(mode)&&k==='escape')return pause()
  if(mode==='perk'&&['1','2','3'].includes(k))return choose(+k-1)
  if(mode==='lootperk'&&['1','2'].includes(k))return boostLoot(+k-1,true)
- if(mode==='end'&&k==='enter')return start()
+ if(mode==='end'&&k==='enter')return enterBase()
  if(mode==='rolling'&&k===' '){layer.querySelector('.receipt button')?.click();return}
  if(mode==='pause'&&k==='escape'||['shop','bench','field','crate','offer'].includes(mode)&&['e','escape'].includes(k))return play()
  if(mode!=='play')return
  if(k==='escape')return pause()
+ if(inBase()){if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
  if(p.vaulting)return
  if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
  if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$'+bonus);return}
@@ -111,7 +114,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
 
  if(k==='e'&&!tearing)interact()
 }
-function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Shift over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><button class=go onclick="start()">Try again</button><button onclick="home()">Menu</button></section>`)}
+function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Shift over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this run is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
 function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
 
 window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}
@@ -136,7 +139,7 @@ function hurt(m,d,passive=false,shot=null){
  else budget.remaining--
  }
  if(d<=0)return
- m.h-=d;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
+ m.hMax??=m.h;m.h-=d;if(p.execute&&m.h>0&&m.h<m.hMax*p.execute&&!m.dummy)m.h=0;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
  if(m.h<=0){if(m.official)bankThumb(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
 if(shot?.i!=null){
  let i=sidearm(shot.i)?p.main:p.side

@@ -35,7 +35,8 @@ function labSpot(x,y,room,limit=200){
 }
 function labPanel(note=''){
  let tab=lab.tab,i=p.gun
- let values=(id,list,index)=>'<select aria-label="'+id+'" id="lab-'+id+'">'+list.map((name,j)=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+name+'</option>').join('')+'</select>'
+ // Every dropdown lists its options A-Z; values keep their original index.
+ let values=(id,list,index)=>'<select aria-label="'+id+'" id="lab-'+id+'">'+list.map((name,j)=>[name,j]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'en',{numeric:true})).map(([name,j])=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+name+'</option>').join('')+'</select>'
  let num=(id,n,min=0,max=999999999)=>'<input aria-label="'+id+'" id="lab-'+id+'" type=number min="'+min+'" max="'+max+'" value="'+n+'">'
  let btn=(cmd,title,arg=0,cl='',off=false)=>'<button class="'+cl+'" '+(off?'disabled':'')+' onclick="testRun(\''+cmd+'\','+arg+')">'+title+'</button>'
  let row=(...els)=>'<div class=line>'+els.join('')+'</div>'
@@ -50,12 +51,12 @@ function labPanel(note=''){
  '<hr>'+title('Spawn infected')+row(values('enemy',['Walker','Runner','Crawler','Jumper','Horde','Stalker','Wrecker','Officer','Riot officer','Inmate','Screamer'],lab.kind),num('count',lab.count,1,100),btn('spawn','Spawn'))+
  '<small>1–100 nearby infected or one horde of 15–50. '+hordeQueue.length+' scheduled hordes remaining.</small><hr>'+title('Simulation speed')+row(...[.25,.5,1,2,4].map(v=>btn('speed',v+'×',v,'wide '+(lab.speed===v?'on':''))))
  }else if(tab===1){
- l=title('Weapon rack')+row(values('weapon',guns.map((g,j)=>(sidearm(j)?'Side':'Main')+' · '+g[0]+' / '+rarity(j).name),i),btn('gun','Give'))+
+ l=title('Weapon rack')+row(values('weapon',guns.map((g,j)=>g[0]+' · '+(sidearm(j)?'Sidearm':'Primary')+' / '+rarity(j).name),i),btn('gun','Give'))+
  row('<img '+gunImg(i)+'>','<div>'+guns[i][0]+'<br><b>'+p.ammo[i]+' / '+p.reserve[i]+'</b></div>',btn('ammo','Refill',0,'wide'))+
  row(btn('swap','Swap slots',0,'wide',p.main==null||p.side==null),num('ammo',p.reserve[i]),btn('reserve','Set reserve'))+
  '<hr>'+title('Utility · '+carried()+' carried')+row('<span>Quantity</span>',num('amount',lab.amount,1,999),btn('empty','Empty bag'))+
  pair(items.map((a,j)=>btn('item',a[0]+'<i>×'+p.bag[j]+'</i>',j)))+'<small>Test grants can exceed normal carrying capacity.</small>'
- r=title('Attachments / '+guns[i][0])+pair(parts.map((a,j)=>btn('mod',a[1]+'<i>'+(has(a[0])?'ON':'+')+'</i>',j,has(a[0])?'on':'',!compatible(a,i))))+row(btn('kit','Fit full kit',0,'wide'),btn('strip','Remove all',0,'wide'))+'<small>Only compatible parts can be fitted. Select again to remove.</small>'
+ r=title('Attachments / '+guns[i][0])+pair(byName(parts.map((a,j)=>j),j=>parts[j][1]).map(j=>{let a=parts[j];return btn('mod',a[1]+'<i>'+(has(a[0])?'ON':'+')+'</i>',j,has(a[0])?'on':'',!compatible(a,i))}))+row(btn('kit','Fit full kit',0,'wide'),btn('strip','Remove all',0,'wide'))+'<small>Only compatible parts can be fitted. Select again to remove.</small>'
  }else if(tab===2){
  l=title('Field perks · add a rank')+perks.map((a,j)=>a[0]==="Loot drop"?'':btn('perk',a[0]+'<span>'+rank(a)+' / '+a[3]+'</span>',j,'perk',rank(a)>=a[3]||p.convert&&['Reclaim','Reserve swap'].includes(a[0]))).join('')
  r=title('Ammo drops')+row(btn('bonus','Chance '+p.luck+'/4',0,'wide',p.luck>=4),btn('bonus','Quantity '+p.yieldBonus+'/4',1,'wide',p.yieldBonus>=4))+
@@ -89,6 +90,8 @@ function labPanel(note=''){
  '<small>Toggle any upgrade to recruit its companion for free. Reset timers to test abilities when their conditions are met.</small><hr>'+title('Abilities')+
  recruits.map(rowData=>'<small><b>'+rowData[0][0]+'</b> · '+rowData.slice(1).map(x=>x[1]&&x[0]+' — '+x[2]).join(' ')+'</small>').join('')
 
+ }else if(tab===6){
+ l=armoryHTML()
  }else{
  l=title('Fast travel')+row(values('place',labPlaces().map(a=>a[0]),lab.place),btn('travel','Go'))+
  row(num('x',Math.round(p.x),-OX,X-OX-1),num('y',Math.round(p.y),-OY,Y-OY-1),btn('coords','Go to XY'))+
@@ -100,7 +103,7 @@ function labPanel(note=''){
  '<small>Broken doors stay broken.</small><hr>'+title('Remote access')+row(btn('remote','Workbench',0,'wide'),btn('remote','Supply shop',1,'wide'),btn('remote','Field gear',2,'wide'))
  }
  let old=mode==='admin'&&layer.dataset.page===String(tab)?[...layer.querySelectorAll('.bank')].map(q=>q.scrollTop):[]
- screen('admin','<section class=dev><header><div>'+title('Dead Shift / '+(lab.used?'Test run':'Paused'))+'<h2>Admin panel</h2></div><div class=sum>WAVE '+wave+' &nbsp; '+z.length+' ACTIVE &nbsp; '+queuedInfected()+' QUEUED<br>'+Math.ceil(p.h)+' HP &nbsp; $'+p.cash+' &nbsp; '+p.scrap+' SCRAP &nbsp; ◈ '+p.coins+'</div><button class=resume onclick="play()">Resume [F2]</button></header><nav>'+['Run & waves','Loadout','Upgrades','World','Gear & loot','Companions'].map((a,j)=>btn('tab',a,j,j===tab?'on':'')).join('')+'</nav><div class=sheet><div class=bank>'+l+'</div><div class=bank>'+r+'</div></div><div class=foot><b>'+note+'</b><span class=tag>'+(lab.used?'Test run · best wave disabled':'Using a control disables best wave for this run')+'</span></div></section>')
+ screen('admin','<section class=dev><header><div>'+title('Dead Shift / '+(lab.used?'Test run':'Paused'))+'<h2>Admin panel</h2></div><div class=sum>WAVE '+wave+' &nbsp; '+z.length+' ACTIVE &nbsp; '+queuedInfected()+' QUEUED<br>'+Math.ceil(p.h)+' HP &nbsp; $'+p.cash+' &nbsp; '+p.scrap+' SCRAP &nbsp; ◈ '+p.coins+'</div><button class=resume onclick="play()">Resume [F2]</button></header><nav>'+['Run & waves','Loadout','Upgrades','World','Gear & loot','Companions','Armory'].map((a,j)=>btn('tab',a,j,j===tab?'on':'')).join('')+'</nav>'+(tab===6?'<div class="sheet wide"><div class=bank>'+l+'</div></div>':'<div class=sheet><div class=bank>'+l+'</div><div class=bank>'+r+'</div></div>')+'<div class=foot><b>'+note+'</b><span class=tag>'+(lab.used?'Test run · best wave disabled':'Using a control disables best wave for this run')+'</span></div></section>')
  layer.dataset.page=tab
  if(old.length)layer.querySelectorAll('.bank').forEach((q,j)=>q.scrollTop=old[j])
 }
