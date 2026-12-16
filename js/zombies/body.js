@@ -362,5 +362,7 @@ function backHit(m,x,y,mult=6){
  let dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy)||1
  if((Math.cos(m.a||0)*dx+Math.sin(m.a||0)*dy)/d>-.5)return 1
  burst(m.x,m.y,'#ffd36a',6);marker=Math.max(marker,.12)
+ // Hit from behind: it freezes for a moment before turning around (at most once every 3 s).
+ if(time>=(m.nextStartle??-9)){m.startled=time+.6+rnd(.35);m.nextStartle=time+3}
  return mult
 }

@@ -170,7 +170,7 @@ function applyProfile(){
  p.max+=skill.maxHp();p.h=p.max;p.regenSkill=skill.regen();p.medic=skill.medic();p.risk*=skill.armor();p.regenCap=skill.regenCap();p.secondWind=!!skillLevel('h_wind')
  p.speed*=skill.speed();p.sneakSkill=skill.sneak();p.vault=skill.vault();p.loadSkill=skill.load();p.ghost=skill.ghost()
  p.ammoSkill=skill.ammo();p.cashSkill=skill.cash();p.scrapSkill=skill.scrap();p.haggle=skill.haggle();if(skillLevel('l_pouch'))p.pouch++
- p.reserve[0]=reserveMax(0)
+ p.reserve[0]=Math.min(90,reserveMax(0))
  let kit=profile.kit
  // Owned weapons and armor leave the stash for this raid. They only come back if you extract with them.
  p.bought={main:kit.main,side:kit.side}
