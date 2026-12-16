@@ -192,3 +192,5 @@
 .askBox button{font:400 1.25cqw var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:.8cqw 1.4cqw;background:var(--p2);color:var(--t);border:var(--bw) solid var(--l2);cursor:pointer}
 .askBox button.go{background:var(--a);border-color:var(--a);color:var(--ink);clip-path:var(--stair)}
 .askBox button:hover{border-color:var(--a)}
+.assembly .choice.gone{opacity:.38;cursor:not-allowed}
+.assembly .choice.gone span{color:#ff927d}

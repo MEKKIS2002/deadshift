@@ -24,13 +24,23 @@ function nearPrecinct(){
 function precinctAlarm(){
  if(!wave||rest||time<p.nextPatrol||!nearPrecinct()||waveCleared())return
  let first=p.raid!==wave
+ // Like the bank, the precinct comes in surges with short quiet breaks between them, and it
+ // never keeps more than 50 of its own infected alive at once.
+ let alive=z.reduce((n,m)=>n+Number(m.precinctSpawn&&!m.bankSpawn&&m.h>0),0)
+ if(alive>=50){p.nextPatrol=time+1;return}
+ let P=p.precinctWave??={surgeEnd:0,lullEnd:0}
+ if(!first){
+  if(time<P.lullEnd)return
+  if(P.surgeEnd&&time>P.surgeEnd){P.surgeEnd=0;P.lullEnd=time+9+rnd(5);say('Police HQ  /  It goes quiet');return}
+  if(!P.surgeEnd){P.surgeEnd=time+22+rnd(8);playFX('rasp',.55,null,.6);say('Police HQ  /  More of them coming')}
+ }else P.surgeEnd=time+22+rnd(8)
  let sites=[]
  if(rnd(1)<.14&&!(p.x>=precinct.x&&p.x<precinct.x+930&&p.y>=precinct.y&&p.y<precinct.y+490))for(let i of [Math.floor(rnd(3))*2])sites.push([i*150+90,100,true])
  for(let u of [75,465,820,1075,1380,1620,1880,2280])sites.push([u,548,false])
  for(let u of [208,640,985,1425,1830,2210])sites.push([u,816,false],[u,707,false])
  let options=sites.map(([u,v,cell])=>({x:precinct.x+u,y:precinct.y+v,cell,street:true})).filter(q=>dist(p,q)>225&&(!clearSight(q)||dist(p,q)>590*view())&&!blocked(q.x,q.y,10)&&!z.some(m=>dist(m,q)<36))
  for(let site of options)site.order=dist(p,site)+rnd(680)-(site.cell?80:0)
- let batch=options.sort((a,b)=>a.order-b.order).slice(0,first?Math.min(17,7+Math.floor(wave/3)):Math.min(4,2+Math.floor(wave/12)))
+ let batch=options.sort((a,b)=>a.order-b.order).slice(0,Math.min(50-alive,first?Math.min(17,7+Math.floor(wave/3)):Math.min(6,3+Math.floor(wave/10))))
  let spawned=[],firstGuard=true
  for(let q of batch){
  let officer=!q.cell&&(firstGuard||rnd(1)<.93)
@@ -41,7 +51,7 @@ function precinctAlarm(){
  spawned.push(m)
  }
  if(!spawned.length){p.nextPatrol=time+.65;return}
- p.raid=wave;p.nextPatrol=time+Math.max(3,5-wave*.08)+rnd(.9)
+ p.raid=wave;p.nextPatrol=time+Math.max(2.5,4.2-wave*.06)+rnd(.9)
  {
  assignHunts()
  for(let m of spawned)if(m.party)rememberHunt(m.party,{x:p.x,y:p.y,house:inside(p.x,p.y)})

@@ -30,7 +30,7 @@ if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){
  if(q.type==='wear')return takeWear(q)
  if(q.type==='key')return keyPickup(q)
  if(q.type==='melee')return takeMelee(q);if(q.type==='dropped')return recoverWeapon(q)
- if(q.type==='ammo')return collect(q);if(q.type)return q.type==='shop'?shop(q):q.type==='field'?fieldGear(q):q.type==='bench'?bench():q.type==='wall'?offer(q.i,false,q.price):crate(q)
+ if(q.type==='ammo')return collect(q);if(q.type)return q.type==='shop'?shop(q):q.type==='field'?fieldGear(q):q.type==='bench'?bench(q):q.type==='wall'?offer(q.i,false,q.price):crate(q)
  if(q.h==null)return openBox(q)
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return
  if(needsSpace(q)||q.reinforced&&q.h>=gateMax(q))return

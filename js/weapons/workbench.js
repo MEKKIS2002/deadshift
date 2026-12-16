@@ -178,19 +178,6 @@ function assemblyArt(i,real){
  if(real.some(id=>slotOfPart(id)==='Trigger'))r(grip-49,285,8,17,'#d6ad71')
  opticArt()
  if(has('offset')){r(600,196,23,23,'steel');r(603,199,17,13,'glass')}
- if(has('lamp')||has('laser')||has('blink')||has('nv')){
- let lamp=has('lamp')||has('nv'),color=has('nv')?'#7dff8a':lamp?'#ffe8a1':has('blink')?'#44b4ff':'#ff4537'
- let mount=front+8
- r(mount+8,243,82,28,'black');screw(mount+82,257)
- if(lamp){
- r(mount-8,245,75,24,'steel');r(mount-18,241,29,32,'alloy');texture(mount-15,244,23,25,7)
- r(mount-22,244,6,26,color);texture(mount+25,247,35,20,9)
- }else{
- r(mount,247,68,20,'steel');r(mount-4,249,15,16,'black')
- r(mount-6,252,6,10,color);r(mount+44,252,12,7,color);texture(mount+15,248,22,17,5)
- line(mount-6,257,mount-70,257,color,2.5)
- }
- }
  // Profile overlays for specialist parts.
  if(has('fold')){r(648,227,29,52,'alloy');screw(662,239,7);screw(662,268,7);r(683,230,134,8,'black')}
  if(has('buffer')){r(259,284,85,16,'alloy');r(273,300,57,38,'black',8);rep(4,j=>r(278,304+j*8,46,4,'coat'))}
@@ -222,6 +209,22 @@ function assemblyArt(i,real){
  if(has('bull')&&!pistol){r(640,284,54,74,'black',5);rep(4,j=>r(646,292+j*15,42,4,'steel',1))}
  if(has('cyl')&&pistol){add('<circle cx="560" cy="250" r="30" fill="url(#steel)" stroke="#0b0f12" stroke-width="3"/>');rep(6,j=>{let a=j*pi/3;add('<circle cx="'+(560+Math.cos(a)*17)+'" cy="'+(250+Math.sin(a)*17)+'" r="6" fill="#151a1d"/>')})}
  if(has('longslide')&&pistol){r(front-66,224,72,42,'steel',4);texture(front-58,228,40,34,6)}
+ // Rail gear goes on last so built-in shrouds never hide it; on a fat bore it clamps on top.
+ group(has('fatbore')?'translate(0 -44)':'',()=>{
+ if(has('lamp')||has('laser')||has('blink')||has('nv')){
+ let lamp=has('lamp')||has('nv'),color=has('nv')?'#7dff8a':lamp?'#ffe8a1':has('blink')?'#44b4ff':'#ff4537'
+ let mount=front+8
+ r(mount+8,243,82,28,'black');screw(mount+82,257)
+ if(lamp){
+ r(mount-8,245,75,24,'steel');r(mount-18,241,29,32,'alloy');texture(mount-15,244,23,25,7)
+ r(mount-22,244,6,26,color);texture(mount+25,247,35,20,9)
+ }else{
+ r(mount,247,68,20,'steel');r(mount-4,249,15,16,'black')
+ r(mount-6,252,6,10,color);r(mount+44,252,12,7,color);texture(mount+15,248,22,17,5)
+ line(mount-6,257,mount-70,257,color,2.5)
+ }
+ }
+ })
 
 
 
@@ -239,7 +242,16 @@ const partById=new Map(parts.map(a=>[a[0],a]))
 function reloadTime(i){return guns[i][6]*(active('Overclock')?1.2:1)/p.quick*softLimit(tune(i,6),.84,.75)}
 let draft,slotName,benchDrafts,compareStock=false
 const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy energy','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG']
-function bench(){
+// Each workbench stocks most parts; every part has a 20% chance to be missing at a given
+// bench (rolled once per bench per raid). Parts you already built for a gun stay available.
+let benchStation=null
+function benchStock(id){
+ if(!id||!benchStation)return true
+ benchStation.missing??=new Set(parts.filter(()=>rnd(1)<.2).map(a=>a[0]))
+ return !benchStation.missing.has(id)||p.built[p.gun]?.includes(id)
+}
+function bench(q){
+ if(q)benchStation=q
  benchDrafts=new Map();compareStock=false;openBuild(p.gun)
 }
 function openBuild(i){
@@ -262,7 +274,7 @@ function resetBuild(){
 function slotOfPart(id){return partById.get(id)[3]}
 function draftCost(){return draft.reduce((n,id)=>n+(p.built[p.gun].includes(id)?0:partById.get(id)[2]),0)}
 function previewPart(id){
- if(mode!=='bench'||id&&(!compatible(partById.get(id),p.gun)||slotOfPart(id)!==slotName))return
+ if(mode!=='bench'||id&&(!compatible(partById.get(id),p.gun)||slotOfPart(id)!==slotName||!benchStock(id)))return
  if((draft.find(k=>slotOfPart(k)===slotName)||'')===id)return;benchDrafts.get(p.gun).undo.push({slot:slotName,mods:draft})
  draft=draft.filter(k=>slotOfPart(k)!==slotName)
  if(id)draft.push(id)
@@ -393,7 +405,8 @@ function showBench(){
  let cards=choices.map(([id,name,n,s,note])=>{
  if(id==='heavyRound'&&rarity(i)===rarities[0])note='+5% damage · +16% recoil'
  let fitted=id?current.includes(id):!current.some(k=>slotOfPart(k)===s),selected=id?draft.includes(id):!draft.some(k=>slotOfPart(k)===s)
- return '<button class="choice '+(selected?'sel':'')+'" data-id="'+id+'" onclick="previewPart(\''+id+'\')"><div>'+name+'<span>'+(fitted?'FITTED':!id?'FREE':own.includes(id)?'OWNED':amount('scrap',n))+'</span></div><small>'+note+'</small></button>'
+ let stock=benchStock(id)
+ return '<button class="choice '+(selected?'sel':'')+(stock?'':' gone')+'" data-id="'+id+'" '+(stock?'':'disabled ')+'onclick="previewPart(\''+id+'\')"><div>'+name+'<span>'+(fitted?'FITTED':!id?'FREE':!stock?'NOT IN STOCK':own.includes(id)?'OWNED':amount('scrap',n))+'</span></div><small>'+note+'</small></button>'
  }).join('')
  screen('bench',`<section class="assembly">
  <header><strong><i>///</i> WORKBENCH</strong>${[p.main,p.side].map((id,k)=>'<button class="'+(id===i?'sel':'')+'" '+(id==null?'disabled':'onclick="openBuild('+id+')"')+'>'+['Primary','Secondary'][k]+' &nbsp; / &nbsp; '+(id==null?'Empty':guns[id][0])+'</button>').join('')}<b>${amount('scrap',p.scrap)}</b><button onclick="play()">Exit &nbsp; [E]</button></header>
