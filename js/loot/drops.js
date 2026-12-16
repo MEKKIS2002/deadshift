@@ -91,7 +91,7 @@ function showFinds(){
  let x=480-60*cards.length
  for(let q of cards){
  let age=time-q.t,rise=Math.max(0,1-age*6)**2
- let color=q.kind==='utility'?items[q.slot][3]:{Cash:'#bcef82',Scrap:'#f0c08b',Health:'#ff887b',Main:'#ffb172',Sidearm:'#84d7f4'}[q.type]
+ let color=q.kind==='utility'?items[q.slot][3]:{Cash:TONE.cash,Scrap:TONE.scrap,Health:'#ff887b',Main:'#ffb172',Sidearm:'#84d7f4'}[q.type]
  rot(x,441+rise*10,0,()=>{
  c.globalAlpha*=clamp((2.2-age)*3,0,1)
  box(0,0,116,40,'#061015ed');box(0,0,2,40,color)

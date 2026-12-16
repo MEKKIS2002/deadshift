@@ -56,7 +56,7 @@ const FH="'Jersey 10',monospace"
 // Jersey 10 is built on a grid of 75/1400 em, so it is pixel-exact at 18.667 px (capitals 10 px tall)
 // and whole multiples of that. Canvas text snaps to 1x, 2x or 3x so every letter stays on the pixel grid.
 const FONT_UNIT=1400/75
-function fontScale(size){return size<=17?1:size<=30?2:3}
+function fontScale(size){return size<=24?1:size<=40?2:3}
 function fontPx(size){return FONT_UNIT*fontScale(size)}
 function gameFont(size){return fontPx(size).toFixed(3)+'px '+FH}
 const textSprites=new Map()
