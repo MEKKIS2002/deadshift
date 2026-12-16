@@ -128,7 +128,7 @@ function cityThumb(){
  let c0=maps.city||{OX,OY,X,Y},w=640,h=Math.round(w*c0.Y/c0.X),k=document.createElement('canvas');k.width=w;k.height=h
  let g=k.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
  for(let q of extractSites){let x=Math.round((q.x+c0.OX)/c0.X*w),y=Math.round((q.y+c0.OY)/c0.Y*h)
-  g.fillStyle='#000';g.fillRect(x-5,y-5,10,10);g.fillStyle=q.col;g.fillRect(x-4,y-4,8,8);g.fillStyle='#000';g.fillRect(x-1,y-1,2,2)
+  g.fillStyle='#000';g.fillRect(x-5,y-5,10,10);g.fillStyle=q.risk;g.fillRect(x-4,y-4,8,8);g.fillStyle='#000';g.fillRect(x-1,y-1,2,2)
   let t=q.name.toUpperCase(),tw=textSprite(t,9,'#fff').w,tx=x+8+tw>w-4?x-10-tw:x+8,ty=y>h-70?y-14:y;g.fillStyle='#000c';g.fillRect(tx-2,ty-9,tw+5,13);pixText(g,t,tx,ty+2,9,'#fff')}
  return mapThumb=k.toDataURL()
 }
@@ -136,7 +136,7 @@ function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
  let loadout=[kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small></button>`).join('')
- let exits=m.id==='city'?extractSites.map(q=>`<div class="exit" style="--tone:${q.col}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
+ let exits=m.id==='city'?extractSites.map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  hubFrame('Deployment','NORTHLINE TRUCK',`<div class="deploy"><nav class="maplist">${list}</nav>
  <div class="mapView">${m.open?`<img src="${cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
  <aside class="detail"><div class="dHead"><small>EXTRACTION POINTS</small><b>Ways out</b></div><div class="exits">${exits||'<p class="dNote">Unknown.</p>'}</div>

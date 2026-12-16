@@ -125,20 +125,21 @@ function drawGps(cv2){
  // Extraction points: always shown, with their reward modifier. Inside the map as a
  // pin, otherwise as an arrow on the edge pointing the way.
  for(let q of extractSites){
-  let open=wave>=q.wave,col=open?q.col:'#8a949a',x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
-  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',line=q.name.toUpperCase()+' '+Math.round(dist(q,p)/23)+'m',tag=open?mod:'WAVE '+q.wave
-  let inside=x>18&&y>18&&x<W-18&&y<H-18,tx=x,ty=y
-  if(inside){box(x-7,y-7,14,14,'#08121c');box(x-5,y-5,10,10,col);box(x-1,y-1,2,2,'#08121c');ty=y+18}
+  // Each exit is a small flag coloured by danger (green quiet, yellow some extra infected,
+  // red loud) with its reward change beside it; grey until it opens.
+  let open=wave>=q.wave,col=open?q.risk:'#6d767c',x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
+  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%'
+  let inside=x>12&&y>12&&x<W-12&&y<H-12,ix,iy
+  if(inside){ix=Math.round(x)-4;iy=Math.round(y)-4}
   else{
-   let a=Math.atan2(y-H/2,x-W/2),r=Math.min((W/2-15)/Math.abs(Math.cos(a)||1e-6),(H/2-15)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*r,ay=H/2+Math.sin(a)*r
-   rot(ax,ay,a,()=>poly([[13,0],[-8,-10],[-4,0],[-8,10]],col,'#08121c',2.5))
-   tx=ax-Math.cos(a)*44;ty=ay-Math.sin(a)*20
+   let a=Math.atan2(y-H/2,x-W/2),r=Math.min((W/2-9)/Math.abs(Math.cos(a)||1e-6),(H/2-9)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*r,ay=H/2+Math.sin(a)*r
+   rot(ax,ay,a,()=>poly([[6,0],[-4,-5],[-2,0],[-4,5]],col,'#08121c',1.5))
+   ix=Math.round(ax-Math.cos(a)*14)-4;iy=Math.round(ay-Math.sin(a)*14)-4
   }
-  // One compact line per exit: name, distance, then the reward change (or the wave it opens).
-  let w1=textSprite(line,11,'#fff').w,w2=textSprite(tag,11,'#fff').w,w=w1+w2+14
-  tx=Math.round(clamp(tx,w/2+3,W-w/2-3));ty=Math.round(clamp(ty,14,H-16))
-  box(tx-w/2,ty-11,w,15,'#08121cdd');box(tx-w/2,ty-11,2,15,col)
-  label(line,tx-w/2+5,ty+1,11,'#eef3f0');label(tag,tx+w/2-3,ty+1,11,open?(q.mult<1?'#ffb19a':'#ffd27a'):'#8a949a','right')
+  let tw=textSprite(mod,11,'#fff').w,bw=tw+16
+  ix=clamp(ix,3,W-bw-3);iy=clamp(iy,3,H-12)
+  box(ix-2,iy-2,bw,13,'#08121ccc');pixIcon(ctx,'flag',ix,iy,col)
+  label(mod,ix+10,iy+9,11,open?'#eef3f0':'#8a949a')
  }
  // You, facing where you aim.
  rot(W/2,H/2,Math.atan2(mouse.y-270,mouse.x-480),()=>{g.beginPath();g.moveTo(10,0);g.lineTo(-6,-6.5);g.lineTo(-3,0);g.lineTo(-6,6.5);g.closePath();g.fillStyle='#09111b';g.lineWidth=4;g.strokeStyle='#09111b';g.stroke();g.fillStyle='#ffffff';g.fill()})
