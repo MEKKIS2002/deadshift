@@ -149,7 +149,7 @@ if(shot?.i!=null){
  let i=sidearm(shot.i)?p.main:p.side
  if(i!=null){
  if(i===p.main&&rnd(100)<p.kickback)addReserve(i,1)
- if(p.relay&&(m.k||m.heavy||m.stalker||m.officer)){let n=Math.min(p.reserve[i],cap(i)-p.ammo[i]);p.reserve[i]-=n;p.ammo[i]+=n}
+ if(p.relay&&(m.heavy||m.screamer)){let n=Math.min(p.reserve[i],cap(i)-p.ammo[i]);p.reserve[i]-=n;p.ammo[i]+=n}
  }}
 
  if(p.nova&&kills%10===0){burst(m.x,m.y,cyan,38);for(let n of z)if(n!==m&&dist(n,m)<90&&line(m,n,0))hurt(n,52*.30,false,budget?{blastBudget:budget,v:n.x-m.x,u:n.y-m.y}:null)}

@@ -66,10 +66,19 @@ function screamerTick(m,d,dt){
   else if(time-(m.lastTrack??time)>30){m.screamed=false;m.s=42;m.roam=null}
   return false
  }
- if(m.tracking){
-  m.screamed=true;m.screaming=time+1.6;m.lastTrack=time;m.s=152;m.goal=null;m.rethink=0
-  screamAlert(m);return true
+ // It only screams once it is close. Seen from afar it closes in first; among the last
+ // 15 infected of a wave it runs straight at you to get its scream off.
+ let rush=wave&&!rest&&p.waveRemaining<15
+ if(m.tracking||rush){
+  if(d<240&&(m.tracking||clearSight(m))){
+   m.screamed=true;m.screaming=time+1.6;m.lastTrack=time;m.s=152;m.goal=null;m.rethink=0
+   screamAlert(m);return true
+  }
+  m.s=rush?150:70;m.searching=false;m.shamble=0
+  let to=routeTo(m,p)||p;m.a=Math.atan2(to.y-m.y,to.x-m.x);steer(m,to,dt,d)
+  return true
  }
+ m.s=42
  if(time>=m.nextSob){m.nextSob=time+1.6+rnd(1.7);if(d<560)playFX('sob'+Math.floor(rnd(2)),.2,m,.9+rnd(.16))}
  // Always drifts toward you; once within 150 m it wanders slowly around you.
  const R=3450
@@ -148,25 +157,20 @@ function skidTick(q,dt){
  }
  if(r.age>r.dust){r.dust+=.084;grindDust(q,-r.x*q.rx,-r.y*q.ry)}
 }
+// A wrecker grabs any car or loose object within reach, whichever side it is on, swings it
+// round in front of itself and hurls it at you.
 function findRam(m,focus=p){
- let best=138,choice=null
+ let best=Infinity,choice=null
  for(let q of [...cars,...movers]){
- if(q.launch||Math.abs(m.x-q.x)>190||Math.abs(m.y-q.y)>190)continue
- let d=dist(q,focus)
- if(d> (q.kind?204:182)||d<20)continue
- let ux=(focus.x-q.x)/d,uy=(focus.y-q.y)/d
- let gap=edgeDistance(q,ux,uy)
- // The shove starts behind the object, with a clear lane on the opposite side.
- let approach=edgeDistance(q,ux,uy,22)
- let at={x:q.x-ux*approach,y:q.y-uy*approach},front={x:q.x+ux*(gap+2),y:q.y+uy*(gap+2)}
- let travel=dist(m,at)
- if(d<gap+11||travel>best||blocked(at.x,at.y,10)||!line(m,at)||!clearRoute(m,at))continue
- if(!line(front,focus,0)||!clearRoute(front,focus))continue
- choice={q,at,ox:q.x,oy:q.y};best=travel
+  if(q.launch||Math.abs(m.x-q.x)>190||Math.abs(m.y-q.y)>190)continue
+  let reach=dist(m,q)-Math.max(q.rx,q.ry),d=dist(q,focus)
+  if(reach>48||dist(m,focus)>330||d<40)continue
+  if(reach<best){best=reach;choice={q,ox:q.x,oy:q.y,lift:true}}
  }
  return choice
 }
 function restWrecker(m,seconds){
+ if(m.ram?.q)m.ram.q.holder=null
  m.ram=m.setup=null;m.braced=0;m.stunned=time+seconds;m.nextRam=time+4.6+rnd(1.8)
  m.goal=null;m.rethink=0;m.sx=m.sy=0
 }
@@ -177,9 +181,21 @@ function wreck(m,d,dt,focus=p){
  m.a=Math.atan2(r.y,r.x)
  if(r.wind>0){
  r.wind-=dt;m.braced=clamp(1-r.wind/r.delay,0,1)
+ // Lift: drag the object round to the front of the wrecker and turn it as it comes.
+ if(q&&!q.launch){
+  // Swing it round the wrecker along an arc rather than dragging it through its body.
+  let reach=Math.max(q.rx,q.ry)+18,cur=Math.atan2(q.y-m.y,q.x-m.x),want=Math.atan2(r.y,r.x),diff=Math.atan2(Math.sin(want-cur),Math.cos(want-cur))
+  let ang=cur+clamp(diff,-dt*5.5,dt*5.5),fx=m.x+Math.cos(ang)*reach,fy=m.y+Math.sin(ang)*reach,k=1
+  let turn=r.turned<.6?Math.min(.6-r.turned,dt*1.4):0;r.turned+=turn
+  // Held off the ground, so it only has to clear walls, not the wrecker or other infected.
+  let nx=q.x+(fx-q.x)*k,ny=q.y+(fy-q.y)*k
+  q.holder=m;carMask(q,false)
+  if(!blocked(nx,ny,Math.min(q.rx,q.ry)*.6)&&clearRoute(q,{x:nx,y:ny})){q.x=nx;q.y=ny;q.turn=(q.turn||0)+turn;q.moved=true;lastShadow='';guide=streetGrid=null;lampRevision++;changedBodies.add(q)}
+  carMask(q,true)
+ }
  if(r.wind>0)return true
  if(q){
- if(!q.launch&&dist(m,q)<Math.hypot(q.rx,q.ry)+39&&Math.hypot(q.x-r.ox,q.y-r.oy)<16){
+ if(!q.launch&&dist(m,q)<Math.hypot(q.rx,q.ry)+70){
  q.dx=q.dy=0
  q.launch={x:r.x,y:r.y,speed:q.kind?475:393,duration:q.kind?.96:.98,age:0,dust:0};let face=bodyFace(q,m);q.spin=clamp(((face.x-q.x)*r.y-(face.y-q.y)*r.x)*q.mass*q.launch.speed/q.inertia,-3,3)
  playFX('iron',.93,q,.57);playFX('drag',.9,q,.7);grindDust(q,-r.x*q.rx,-r.y*q.ry)
@@ -209,6 +225,11 @@ function wreck(m,d,dt,focus=p){
  if(d<1000){shake=Math.max(shake,4+15*(1-d/1000));if(d<520)vibration(.95,260)}
  restWrecker(m,2.25);return true
  }
+ // The charge bowls over any infected in its path, throwing them aside.
+ for(let n of zombiesNear(to.x,to.y))if(n!==m&&n.h>0&&!n.heavy&&!n.thrown&&dist(n,to)<30){
+  let side=Math.sign((n.x-to.x)*-r.y+(n.y-to.y)*r.x)||1,ux=r.x*.6-r.y*side,uy=r.y*.6+r.x*side,l=Math.hypot(ux,uy)
+  knockDown(n,Math.atan2(uy,ux));n.shove=.34;n.px=ux/l;n.py=uy/l;playFX('flesh',.3,n,.8)
+ }
  m.x=to.x;m.y=to.y;m.stepTime+=step/65;r.left-=step;distance-=step
  }
  if(r.left<.01)restWrecker(m,1.55)
@@ -225,14 +246,12 @@ function wreck(m,d,dt,focus=p){
  }
  let q=m.setup?.q
  if(q){
- let t=m.setup
- if(q.launch||time>t.until||dist(q,focus)>230||Math.hypot(q.x-t.ox,q.y-t.oy)>14||!line(m,t.at)||!clearRoute(m,t.at)){
- m.setup=null;return false
- }
- if(dist(m,t.at)>6){steer(m,t.at,dt,d);return true}
+ if(q.launch||time>m.setup.until||dist(m,q)-Math.max(q.rx,q.ry)>60){m.setup=null;return false}
  }else if(!breach&&(d<92||d>209||!line(m,focus)||!clearRoute(m,focus)))return false
- let origin=q||m,len=dist(origin,focus)||1,delay=q?.83:.92
- m.ram={q,x:(focus.x-origin.x)/len,y:(focus.y-origin.y)/len,ox:origin.x,oy:origin.y,wind:delay,delay,left:len+170}
+ let origin=m,len=dist(origin,focus)||1,delay=q?1.05:.92
+ // A thrown object is aimed with a little scatter.
+ let aim=Math.atan2(focus.y-origin.y,focus.x-origin.x)+(q?rnd(.16)-.08:0)
+ m.ram={q,x:Math.cos(aim),y:Math.sin(aim),ox:origin.x,oy:origin.y,wind:delay,delay,left:len+170,turned:0}
  m.a=Math.atan2(m.ram.y,m.ram.x)
  playFX('voice21',.86,m,.63);playFX(q?'iron':'drag',.63,origin,.68,.18)
  return true

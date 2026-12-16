@@ -46,7 +46,7 @@ for(let b of shots){
  b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
  if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
  if(b.i===4){explode(b,122,power(b.i));b.dead=true;break}
- if(b.i===11)explode(b,94,power(b.i)*.65)
+ if(b.i===11)explode(b,94,power(b.i)*.22,false,false)
 let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  if(b.hit.length>base||b.hit.length===base&&rnd(100)>=(has("pierceRound",b.i)?18:0)){b.dead=true;break}
  }}

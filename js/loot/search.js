@@ -44,9 +44,9 @@ function rummage(q){
  let hp=Math.min(p.max-p.h,4+Math.floor(rnd(6)))
  spill(q,'hp',hp)
  }else if(n<.59&&!f.police)spill(q,'ammo',7+Math.floor(rnd(8)),p.main!=null&&rnd(1)<.57?1:0)
- // Cash and scrap from searching are half and 60% as likely as they used to be.
- else if(n<.695)spill(q,'cash',4+Math.floor(rnd(10)))
- else if(n<.815)spill(q,'scrap',1)
+ // Cash turns up as often as before but in smaller amounts; scrap is 60% as likely.
+ else if(n<.8)spill(q,'cash',2+Math.floor(rnd(5)))
+ else if(n<.92)spill(q,'scrap',1)
  containerGear(q);queueRefill(f);utilityDrop(q,.005)
 
 }

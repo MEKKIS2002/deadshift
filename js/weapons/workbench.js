@@ -175,7 +175,8 @@ function assemblyArt(i,real){
   // Traditional swept wood rifle/shotgun stock
   shape('M590 250l90-14 235-4v98l-24 3-135-48-145-10Z','coat')
   r(906,230,18,102,'black',5);rep(12,j=>line(912,238+j*7,920,238+j*7,'#888e9244',2))
-  if(has('loop')){r(734,238,88,42,'black');rep(5,j=>{r(739+16*j,242,13,34,'#884136');r(739+16*j,240,13,8,'#c6a577')})}
+  // Shell loops: on a pistol-sized gun they wrap the frame above the grip instead of floating behind it.
+  if(has('loop')){if(pistol){r(548,270,70,26,'black',3);rep(5,j=>{r(552+13*j,273,10,20,'#884136');r(552+13*j,271,10,6,'#c6a577')})}else{r(734,238,88,42,'black');rep(5,j=>{r(739+16*j,242,13,34,'#884136');r(739+16*j,240,13,8,'#c6a577')})}}
   return
  }
  if(i===26&&!has('steady')&&!has('hollow')){
@@ -790,7 +791,7 @@ const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pou
 ['Reclaim','Trade 2 sidearm rounds for 1 primary in Tab. Locks out Reserve swap.',()=>p.convert=1,1],
  ['Reserve swap','Trade 2 primary rounds for 1 sidearm in Tab. Locks out Reclaim.',()=>p.convert=-1,1],
  ['Kickback','Sidearm kills have a 1% chance per rank to return one primary round.',()=>p.kickback=(p.kickback||0)+1,3],
- ['Relay','Special kills refill the other magazine from its reserves.',()=>p.relay=true,1],
+ ['Relay','Killing a wrecker or screamer refills the other magazine from its reserves.',()=>p.relay=true,1],
  ['Salvage','+2 percentage points to scrap drop chance.',()=>p.salvage+=2,2],
  ['Ice rounds','Hits slow by 22% for 0.65 s. Stronger frost takes priority.',()=>p.frost=true,1],
  ['Overload','Every 10th kill shocks nearby infected for 30% of a walker’s max HP within 90 px.',()=>p.nova=true,1],

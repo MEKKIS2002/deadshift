@@ -2,7 +2,8 @@
 // Score / 800 becomes exp. Coins from selling are kept, and valuables carried out
 // are converted at half their value (75% with the Appraiser skill).
 // Score needed for 1 exp.
-const EXP_PER_POINT=800
+// 150% more XP than before: 800 points per XP became 320.
+const EXP_PER_POINT=320
 // Share of sales and valuables that turns into banked coins.
 const COIN_RATE=.6
 const grades=[['F-',0],['F',800],['F+',1500],['D-',2300],['D',3200],['D+',4200],['C-',5400],['C',6800],['C+',8400],['B-',10200],['B',12200],['B+',14500],['A-',17000],['A',20000],['A+',24000]]

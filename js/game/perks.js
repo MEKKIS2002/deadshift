@@ -27,11 +27,13 @@ function repairWave(){
  g.h=Math.min(max,g.h+Math.round(max*p.crew/100))
  }
 }
-function thinning(n){return Math.round(10*n/(1+Math.max(0,wave-6)*.045))/10} // Drop chances: cash is half and scrap 60% of the old rates.
-function cashChance(){return thinning((20+p.bounty+(active('Blood money')?10:0))*.5)}
+function thinning(n){return Math.round(10*n/(1+Math.max(0,wave-6)*.045))/10} // Cash drops as often as it always did but each drop is about half the size; scrap is 60% as likely.
+function cashChance(){return thinning(20+p.bounty+(active('Blood money')?10:0))}
 function scrapChance(){return thinning((5+p.salvage)*.6)}
 function rewards(m){
- if(rnd(100)<cashChance())scatter(m,'cash',10+m.k*5)
+ // Police station and bank infected only ever drop ammo.
+ if(m.precinctSpawn||m.bankSpawn)return
+ if(rnd(100)<cashChance())scatter(m,'cash',Math.max(2,Math.round((10+m.k*5)*.5*(.7+rnd(.6)))))
  if(rnd(100)<scrapChance())scatter(m,'scrap',1)
 
 }

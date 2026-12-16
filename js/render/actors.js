@@ -14,7 +14,14 @@ function drawZSpr(cv,x,y,a){
  c.restore()
 }
 function actor(m,hero,t){
- if(hero)return drawHero(m,t)
+ if(hero){
+  // In cover the survivor sits in shadow: leaning on a wall, or crouched right up against
+  // a wall, car or crate, he is drawn darker.
+  let tight=(p.crouch||0)>.5&&[0,1,2,3,4,5,6,7].some(j=>blocked(m.x+Math.cos(j*pi/4)*24,m.y+Math.sin(j*pi/4)*24,0))
+  m.shade=(m.shade||0)+((Math.max(p.lean>.4?1:0,tight?1:0))-(m.shade||0))*.12
+  if(m.shade>.03&&'filter' in c){c.save();c.filter='brightness('+(1-.38*m.shade).toFixed(3)+')';drawHero(m,t);c.restore();return}
+  return drawHero(m,t)
+ }
  let a=hero?Math.atan2(mouse.y-270,mouse.x-480):m.a
  let k=m.k||0,r=hero?null:design(m),q=hero?null:pose(m,t),scale=hero?1:q.scale
  let cycle=hero?m.stride:q.cycle

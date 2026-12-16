@@ -88,7 +88,9 @@ p.peace=0
  pushBody(m,m.px*f,m.py*f);m.shove-=dt
  }
 }
-function explode(q,radius,damage,vehicle=false){
+// Explosions hurt only close to the blast but throw infected around much further out.
+// knock:false (the XM-29 Frag shells) keeps the full damage radius and pushes nobody.
+function explode(q,radius,damage,vehicle=false,knock=true){
  let budget=q.blastBudget
  let a={x:q.x,y:q.y},d=dist(p,a)
  function visible(t){
@@ -107,12 +109,20 @@ function explode(q,radius,damage,vehicle=false){
   if(g.h>0){g.h=g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time;g.repairAfter=time+4;g.protectedUntil=0;g.reinforced=false;burst(g.x,g.y,'#8a6a48',16);playFX('break',.7,g,.8)}
  }
  lampRevision++;lastShadow=''
- let targets=budget?z.filter(m=>m.h>0&&dist(a,m)<radius).sort((u,v)=>dist(u,a)-dist(v,a)):z
+ let hurtR=knock?radius*.55:radius,pushR=knock?radius*1.6:0,reach=Math.max(hurtR,pushR)
+ let targets=budget?z.filter(m=>m.h>0&&dist(a,m)<reach).sort((u,v)=>dist(u,a)-dist(v,a)):z
  for(let m of targets){
  let r=dist(a,m)
- if(r>=radius||!visible(m))continue
- let hit=damage*(1-.65*r/radius)
- hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})
+ if(r>=reach||m.h<=0||!visible(m))continue
+ if(r<hurtR){
+  let hit=damage*(1-.65*r/hurtR)
+  hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})
+ }
+ if(r<pushR&&m.h>0){
+  let s=1-r/pushR,len=r||1,ux=(m.x-a.x)/len,uy=(m.y-a.y)/len
+  if(!m.heavy&&s>.4)knockDown(m,Math.atan2(uy,ux))
+  m.shove=m.heavy?.05*s:.1+.32*s;m.px=ux;m.py=uy
+ }
  }
  if(!lab.f0&&vehicle&&d<radius&&visible(p)){p.h=Math.max(0,p.h-absorbHit(Math.ceil(42*(1-d/radius))));p.hit=.66;if(!p.h&&worldRunning())end()}
  let f=clamp(1-d/740,0,1)

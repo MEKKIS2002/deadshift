@@ -113,7 +113,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
 
 
  let r=q.launch,fast=r&&Math.hypot(q.vx,q.vy)>58
- for(let m of z)if(m.h>0&&hit(m)){
+ for(let m of z)if(m.h>0&&m!==q.holder&&hit(m)){
  if(fast)hurt(m,86,false,{v:q.vx,u:q.vy,force:86,blast:true})
  if(m.h>0)return false
  }
