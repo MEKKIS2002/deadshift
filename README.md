@@ -16,7 +16,7 @@ Play: https://mekkis2002.github.io/deadshift/ (or open `index.html` locally; it 
 2. **Raid**: survive, loot, sell finds at the Night Exchange (10-50 coins each).
 3. **Extract**: hold an extraction point. Fishing boat in the west harbour (from wave 2,
    15 s, quiet, −50% rewards), west landing zone (from wave 7, 30 s, some hordes, −20%),
-   evac pad in the north-east lot (45 s, very loud, +15%).
+   evac pad in the north-east lot (from wave 13, 45 s, very loud, +15%).
 4. **Results**: score per category, a grade from A+ to F-, score / 100 as exp, and coins
    (sales plus valuables at half value). Dying loses everything from the run.
 

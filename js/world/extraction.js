@@ -6,7 +6,7 @@ const extractSites=[
   note:'Quiet: no extra infected · −50% exp and coins'},
  {id:'west',name:'West landing zone',short:'WEST',x:-40,y:745,r:115,wave:7,time:30,loud:.6,mult:.8,col:'#ff4a32',
   note:'Some extra infected · −20% exp and coins'},
- {id:'east',name:'Evac pad',short:'EVAC',x:11300,y:-690,r:120,wave:1,time:45,loud:1.6,mult:1.15,col:'#7dff9a',
+ {id:'east',name:'Evac pad',short:'EVAC',x:11300,y:-690,r:120,wave:13,time:45,loud:1.6,mult:1.15,col:'#7dff9a',
   note:'Very loud: big hordes · +15% exp and coins'}
 ]
 function sandbags(x,y,w,h){
