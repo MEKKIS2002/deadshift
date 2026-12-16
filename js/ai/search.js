@@ -29,9 +29,29 @@ function searchSector(a,spot){
  }
  return false
 }
+// Buildings near the spot where the survivor vanished, nearest first, skipping ones this party
+// already went through.
+function hidingPlaces(a,spot,range=420){
+ a.searched??=new Set()
+ return blocks.filter(b=>!a.searched.has(b)&&b.zones?.length!==0&&Math.hypot(spot.x-clamp(spot.x,b.x,b.x+b.w),spot.y-clamp(spot.y,b.y,b.y+b.h))<range)
+  .map(b=>[b,Math.hypot(spot.x-clamp(spot.x,b.x,b.x+b.w),spot.y-clamp(spot.y,b.y,b.y+b.h))+rnd(120)]).sort((u,v)=>u[1]-v[1]).map(u=>u[0])
+}
 function nextSweep(a){
  let seen=a.lastSeen
- if(seen&&time-seen.seenAt<24&&searchSector(a,seen))return
+ // Lost sight of you: most searchers go through the nearby buildings room by room rather
+ // than walking the streets. A shot or another infected's cry replaces this search.
+ if(seen&&time-seen.seenAt<45){
+  a.lostAt??=time
+  if(!a.rooms?.length&&rnd(1)<.85){
+   let near=hidingPlaces(a,seen).filter(b=>b!==seen.house||!a.searched.has(b))
+   if(seen.house&&!a.searched.has(seen.house))near.unshift(seen.house)
+   let b=near[Math.min(near.length-1,Math.floor(rnd(1)*rnd(1)*3))]
+   if(b){a.house=b;a.searched.add(b);a.rooms=roomSweep(b)}
+  }
+  let goal=a.rooms?.pop()
+  if(goal){a.target=goal;a.deadline=time+10+dist(a.lead,goal)/30;a.retry=0;a.path=null;for(let m of a.members)m.rethink=0;return}
+  if(searchSector(a,seen))return
+ }
  let center=a.memory
  if(!a.rooms)a.rooms=a.house?roomSweep(a.house).filter(r=>dist(r,a.memory)>35):[]
  if(!a.rooms.length){
@@ -146,6 +166,7 @@ function senseHunts(){
   }
   if(m.tracking)a.sighting=spot
   else if(!a.sighting){
+   // Another infected's cry replaces any building search this party was doing.
    a.split=true;a.lastSeen=null;a.contact=false
    rememberHunt(a,m.heardCry)
    m.goal=null;m.rethink=0;m.alertUntil=time+6

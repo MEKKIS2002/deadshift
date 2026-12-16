@@ -196,7 +196,7 @@ function rememberHunt(a,spot){
  a.path=null;a.retry=0
  for(let m of a.members)m.rethink=0
  }
- a.target=a.memory=spot;a.rooms=null;a.house=spot.house;a.deadline=time+14+dist(a.lead,spot)/30;a.memAt=time
+ a.target=a.memory=spot;a.rooms=null;a.house=spot.house;a.lostAt=null;a.searched=null;a.deadline=time+14+dist(a.lead,spot)/30;a.memAt=time
 }
 function reportNoise(q,r,exact=false){
  let fromPlayer=q===p||exact,alerted=[]
@@ -221,6 +221,8 @@ function reportNoise(q,r,exact=false){
   let spot={x,y,house:inside(x,y),at:time}
   rememberHunt(a,spot);a.contact=true
   if(fromPlayer){
+   // A shot is fresher news than where they last saw you: any building search is dropped.
+   a.lastSeen=null
    a.heardPlayer=time
    // An unsilenced shot is heard across the city: everyone breaks off and runs.
    if(r===Infinity)for(let m of a.members){
