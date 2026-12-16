@@ -49,10 +49,10 @@ function quartermaster(cat){
   <div class="dBuy">${own?`<button onclick="refundKit('${qmCat}')">Sell back · ◈ ${Math.floor(gunPrice(i)/2)}</button><button class="go" disabled>Owned</button>`:`<span class="price">◈ ${gunPrice(i)}</span><button class="go" ${profile.coins+back<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">Purchase</button>`}</div>`
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'
-  for(let s of armorSlots)for(let t=0;t<3;t++){let g=armorPiece(s,t),own=kit.armor[s]===t+1;tiles.push(tile(`qmPick('${s}:${t}')`,qmSel===s+':'+t,rarities[t].color,`<img src="${gearIcon(g).toDataURL()}">`,g.model,own?'OWNED':'◈ '+armorPrices[t],own))}
+  for(let s of armorSlots)for(let t=0;t<3;t++){let g=armorPiece(s,t),own=kit.armor[s]===t+1;tiles.push(tile(`qmPick('${s}:${t}')`,qmSel===s+':'+t,rarities[t].color,`<img class="spr" src="${gearIcon(g).toDataURL()}">`,g.model,own?'OWNED':'◈ '+armorPrices[t],own))}
   let [s,t]=qmSel.split(':');t=+t;let g=armorPiece(s,t),own=kit.armor[s]===t+1,had=kit.armor[s],back=had&&!own?Math.floor(armorPrices[had-1]/2):0
   detail=`<div class="dHead" style="--tone:${rarities[t].color}"><small>${rarities[t].name.toUpperCase()} · ${s.toUpperCase()}</small><b>${g.model}</b></div>
-  <div class="dArt" style="--tone:${rarities[t].color}"><img src="${gearIcon(g).toDataURL()}"></div>
+  <div class="dArt" style="--tone:${rarities[t].color}"><img class="spr" src="${gearIcon(g).toDataURL()}"></div>
   <div class="dStats">${bar('Protection',g.guard/9,g.guard.toFixed(1))}${bar('Durability',g.max/1000,Math.round(g.max))}${bar('Tier',(t+1)/3,'T'+(t+1))}</div>
   <p class="dNote">Worn from the first second of every raid. Extract wearing it and it comes back fully repaired.${had&&!own?`<br><br>Replaces your ${rarities[had-1].name.toLowerCase()} ${s} (◈ ${back} back).`:''}</p>
   <div class="dBuy">${own?'<button class="go" disabled>Owned</button>':`<span class="price">◈ ${armorPrices[t]}</span><button class="go" ${profile.coins+back<armorPrices[t]?'disabled':''} onclick="buyArmor('${s}',${t})">Purchase</button>`}</div>`
@@ -68,10 +68,10 @@ function quartermaster(cat){
  }else{
   qmSel??=0
   let crew=profile.crew
-  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+crewPrices[i][0],crew.owned.includes(i)))
+  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img class="spr" src="${crewIcon(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+crewPrices[i][0],crew.owned.includes(i)))
   let i=qmSel,row=recruits[i],owned=crew.owned.includes(i),perks=crew.perks[i]||[false,false],eq=crew.equipped===i,tone=['#ffc378','#74dfd5','#adc7ff'][i]
   detail=`<div class="dHead" style="--tone:${tone}"><small>${['RETRIEVER','AIR SUPPORT','ENGINEER'][i]} · COMPANION</small><b>${row[0][0]}</b></div>
-  <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
+  <div class="dArt" style="--tone:${tone}"><img class="spr" src="${crewIcon(i)}"></div>
   <p class="dNote">${row[0][2]}</p>
   <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${crewPrices[i][k]}</button>`}</div>`).join('')}</div>
   <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`

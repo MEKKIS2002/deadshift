@@ -1,17 +1,5 @@
 function pickModel(slot,tier){let list=gearModels[slot][clamp(tier,0,4)];return list[Math.floor(rnd(list.length))]}
-const gearIcons=new Map()
-function gearIcon(q){
- let key=q.slot+':'+(q.model||'')+':'+q.tier+':'+(q.basic?1:0)+':'+Math.round(q.max||0)%7
- if(gearIcons.has(key))return gearIcons.get(key)
- let t=document.createElement('canvas');t.width=80;t.height=64
- c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,80,64);c.translate(40,32);c.scale(2.5,2.5);c.rotate(-pi/2)
- if(q.slot==='helmet')helmetArt(q)
- else if(q.slot==='boots'){bootArt(q,-2,-1.2);bootArt(q,2,1.2)}
- else if(q.slot==='gloves'){gloveArt(q,2,-7,-1);gloveArt(q,2,7,1)}
- else{c.translate(6,0);vestArt(q)}
- c.restore();t.getContext('2d').drawImage(cv,0,0,80,64,0,0,80,64)
- gearIcons.set(key,t);return t
-}
+// gearIcon() and gearGround() live in gear/icons.js.
 function helmetArt(q){
  let m=q.model||'',edge=kitEdge(q)
  if(m==='Bike helmet'){

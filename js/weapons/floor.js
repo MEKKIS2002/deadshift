@@ -39,7 +39,7 @@ function recoverWeapon(q){
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
 if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(productArt(q.slot),-12,-11,24,22);else{oval(0,4,12,6,'#0b0e18aa');box(-6,-6,12,13,'#734022');box(-5,-5,10,10,'#f2bd59');box(-3,-3,6,6,q.color);box(-4,-4,5,2,'#fff4cd')}});continue}
- if(q.type==='wear'){rot(q.x,q.y,q.angle,()=>{oval(0,4,16,7,'#090e17bb');c.drawImage(gearIcon(q),-18,-14,36,29);box(-5,11,10,2,rarities[q.tier].color)});continue}
+ if(q.type==='wear'){rot(q.x,q.y,q.angle,()=>{c.imageSmoothingEnabled=false;c.drawImage(gearGround(q),-17,-17,34,34);box(-5,16,10,2,rarities[q.tier].color)});continue}
  if(q.type==='key'){keyArt(q);continue}
  if(q.type==='note'){noteArt(q);continue}
  if(q.type==='thumb'){thumbArt(q);continue}
