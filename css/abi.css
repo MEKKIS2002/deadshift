@@ -182,3 +182,13 @@
 #layer .night .won img{filter:brightness(1) drop-shadow(0 calc(var(--px)*3) 0 #000)}
 #layer .night .receipt{color:#b48f4a}
 #layer .night .receipt p{color:#c7b99c}
+
+/* confirm box for browser keys (reload, F1) */
+.askBox{position:absolute;inset:0;display:grid;place-items:center;background:#030405d8 var(--dither);z-index:50;font:500 1.3cqw var(--fb);color:var(--t)}
+.askBox>div{background:var(--p1);border:var(--bw) solid var(--l2);box-shadow:inset 0 calc(var(--px)*2) var(--a);padding:2.2cqw 2.8cqw;text-align:center;max-width:46cqw;clip-path:var(--notch)}
+.askBox b{display:block;font:400 3cqw var(--fd);letter-spacing:.06em;color:var(--t);margin-bottom:.8cqw;text-transform:uppercase}
+.askBox p{color:var(--t2);margin:0}
+.askBox nav{display:flex;gap:.8cqw;justify-content:center;margin-top:1.6cqw}
+.askBox button{font:400 1.25cqw var(--fh);letter-spacing:.06em;text-transform:uppercase;padding:.8cqw 1.4cqw;background:var(--p2);color:var(--t);border:var(--bw) solid var(--l2);cursor:pointer}
+.askBox button.go{background:var(--a);border-color:var(--a);color:var(--ink);clip-path:var(--stair)}
+.askBox button:hover{border-color:var(--a)}

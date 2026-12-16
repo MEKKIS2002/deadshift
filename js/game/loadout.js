@@ -55,22 +55,26 @@ function reload(){if(!p.re&&p.reserve[p.gun]>0&&p.ammo[p.gun]<cap(p.gun)){p.re=r
 let reloadOK=false,reloadAsk=null
 function runActive(){return wave>0&&!['home','end'].includes(mode)}
 window.addEventListener('beforeunload',e=>{if(runActive()&&!reloadOK){e.preventDefault();e.returnValue=''}})
-function askReload(){
+// One small "are you sure?" box for browser keys that would throw you out of the game.
+function askConfirm(title,text,yes,onYes){
  if(reloadAsk)return
  let was=mode;if(worldRunning())pause()
- reloadAsk=document.createElement('div')
- reloadAsk.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#02070bcc;z-index:50;font:600 1.3cqw var(--fb);color:#f2f1df'
- reloadAsk.innerHTML='<div style="background:#101a20;border:.2cqw solid #ffc378;padding:2.4cqw 3cqw;text-align:center;max-width:44cqw"><div style="font:700 3cqw var(--fh);letter-spacing:.08cqw;color:#ffc378;margin-bottom:1cqw">RELOAD THE GAME?</div>Your current raid on wave '+wave+' will be lost.<div style="display:flex;gap:1.2cqw;justify-content:center;margin-top:1.8cqw"><button data-k="stay" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#c2f347;color:#0c1418;border:0;cursor:pointer">Keep playing [Esc]</button><button data-k="go" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#1d2b30;color:#e6efea;border:1px solid #536164;cursor:pointer">Reload [Enter]</button></div></div>'
+ reloadAsk=document.createElement('div');reloadAsk.className='askBox'
+ reloadAsk.innerHTML='<div><b>'+title+'</b><p>'+text+'</p><nav><button data-k="stay" class="go">Keep playing [Esc]</button><button data-k="go">'+yes+' [Enter]</button></nav></div>'
  document.querySelector('main').appendChild(reloadAsk)
- let close=go=>{reloadAsk.remove();reloadAsk=null;if(go){reloadOK=true;location.reload()}else if(worldRunning(was)&&mode==='pause')play()}
+ let close=go=>{reloadAsk.remove();reloadAsk=null;if(go)onYes();else if(worldRunning(was)&&mode==='pause')play()}
  reloadAsk.querySelector('[data-k=stay]').onclick=()=>close(false)
  reloadAsk.querySelector('[data-k=go]').onclick=()=>close(true)
  reloadAsk.close=close
 }
+function askReload(){askConfirm('Reload the game?','Your current raid on wave '+wave+' will be lost.','Reload',()=>{reloadOK=true;location.reload()})}
+// F1 normally opens the browser's help page in a new window.
+function askHelp(){askConfirm('Open browser help?','F1 opens your browser\'s help page in a new window.','Open help',()=>window.open('https://support.google.com/chrome','_blank'))}
 window.onkeydown=e=>{
  let reloadKey=e.key==='F5'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'
- if(reloadAsk){e.preventDefault();if(e.key==='Escape')reloadAsk.close(false);else if(e.key==='Enter'||reloadKey)reloadAsk.close(true);return}
+ if(reloadAsk){e.preventDefault();if(e.key==='Escape')reloadAsk.close(false);else if(e.key==='Enter'||reloadKey||e.key==='F1')reloadAsk.close(true);return}
  if(reloadKey&&runActive()){e.preventDefault();askReload();return}
+ if(e.key==='F1'){e.preventDefault();askHelp();return}
 
  if(e.key==="Shift")shiftHeld=true
  if(e.key==='F2'||e.code==='Backquote'){
