@@ -15,7 +15,7 @@ function runScore(){
  rows.push(['Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
  rows.push(['Infected killed',kills+' kills',kills*12])
  let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
- rows.push(['Loot collected','$'+(p.cash||0)+' · '+p.valuables.length+' valuables · '+(p.sold||0)+' sold',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
+ rows.push(['Loot collected','$ '+(p.cash||0)+' · '+p.valuables.length+' valuables · '+(p.sold||0)+' sold',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
  let gear=0,parts=0
  for(let i of [p.main,p.side])if(i!=null){gear+=(rarities.indexOf(rarity(i))+1)*260;parts+=p.mods[i].length}
  for(let g of Object.values(p.kit))gear+=g.basic?60:(g.tier+1)*170
@@ -44,7 +44,7 @@ function extracted(site=extractSites[2]){
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
-  profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.short});profile.history.length=Math.min(12,profile.history.length)
+  profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.name});profile.history.length=Math.min(12,profile.history.length)
  }
  profile.activeRun=false
  saveProfile()
@@ -53,13 +53,13 @@ function extracted(site=extractSites[2]){
 }
 function showResults(r){
  screen('results',`<section class="results">
- <div class="rTop"><div><div class="k">RAID SUMMARY · BLACKWATER · ${r.site.name.toUpperCase()}${lab.used?' · TEST RUN, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
+ <div class="rTop"><div><div class="k">RAID SUMMARY · BLACKWATER · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
  <div class="rLeft"><div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
  <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><div class="grade" id="grade"></div></div>
- <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% exp and coins</div>
+ <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP and coins</div>
  <div class="kept">${r.kept.length?'Back to the stash: '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
- <div class="rewards"><div class="reward" id="rExp"><small>EXPERIENCE</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
+ <div class="rewards"><div class="reward" id="rExp"><small>XP</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)
  let rows=[...layer.querySelectorAll('.srow')],totalEl=layer.querySelector('#totalPts'),running=0,step=0
@@ -92,7 +92,7 @@ function showResults(r){
  }
  setTimeout(next,1100)
 }
-// Death: the run's loot, exp and coins are lost.
+// Death: the raid's loot, XP and coins are lost.
 function runLost(){
  heliLevel(0)
  if(profile.activeRun){profile.activeRun=false;profile.runs++;saveProfile()}

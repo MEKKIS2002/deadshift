@@ -140,7 +140,7 @@ function home(){if(profile.activeRun)runLost();useMap('city');heliLevel(0);reset
  <p class="pitch">Gear up in the safehouse, raid the drowned city, and get out before the night takes you.</p>
  <nav class="mmNav"><button class="go" onclick="enterBase()">Enter safehouse <small>▶</small></button><button onclick="settings()">Settings <small>AUDIO · CONTROLS</small></button></nav></div>
  <aside class="mmCard"><div class="k">OPERATOR PROFILE</div><div class="who">Survivor · Day 47</div><dl>
- <dt>COINS</dt><dd class="cn">◈ ${profile.coins.toLocaleString('en-US')}</dd><dt>EXPERIENCE</dt><dd class="xpv">${profile.exp.toLocaleString('en-US')} XP</dd>
+ <dt>COINS</dt><dd class="cn">${amount('coin',profile.coins)}</dd><dt>XP</dt><dd class="xpv">${amount('xp',profile.exp)}</dd>
  <dt>EXTRACTIONS</dt><dd>${profile.extractions} / ${profile.runs}</dd><dt>BEST GRADE</dt><dd style="color:${profile.bestGrade?gradeColor(profile.bestGrade):'var(--t)'}">${profile.bestGrade||'—'}</dd>
  <dt>BEST WAVE</dt><dd>${best}</dd>${last?`<dt>LAST RAID</dt><dd>${last.grade} · ${last.site||'EVAC'}</dd>`:''}</dl></aside>`+controls)}
 const controls='<footer>'+['WASD Move','Mouse Aim','LMB Fire','R Reload','E Interact','F Loot','Q Swap','Tab Inventory','Esc Pause'].map(s=>'<span><kbd>'+s.split(' ')[0]+'</kbd> '+s.split(' ')[1]+'</span>').join('')+'</footer>'

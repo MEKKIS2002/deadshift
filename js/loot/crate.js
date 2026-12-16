@@ -5,11 +5,11 @@ function take(i,cost,material='cash',rolled=false){
  leaveWeapon(slotOf(i))
  installWeapon(i,cap(i),packs[i]);play();say(guns[i][0]+' equipped')
 }
-const head=title=>`<section><div class=k>BLACKWATER &nbsp; / &nbsp; $${p.cash} &nbsp; / &nbsp; ${p.scrap} SCRAP</div><h2>${title}</h2>`
+const head=title=>`<section><div class=k>BLACKWATER &nbsp; / &nbsp; $ ${p.cash} &nbsp; / &nbsp; ⚙ ${p.scrap}</div><h2>${title}</h2>`
 const closeStation='<button class=go onclick="play()">Leave &nbsp; [E]</button></section>'
 function offer(i,rolled,price){
  let [name,cost,,,d,n,,desc]=guns[i];if(price!=null)cost=price
- screen('offer',head(name)+`<div class=k>${badge(i)} &nbsp; / &nbsp; ${rolled?'NIGHT CRATE / PAID':'WALL WEAPON / $'+cost}</div><p>${desc}<br>${power(i).toFixed(1)}${n>1?' × '+n:''} DMG · ${cap(i)} MAG · ${(1/delay(i)).toFixed(1)} shots/sec</p><p>${swapText(i)}<br>${rolled?'Leaving forfeits this roll.':'Upgrades stay with the weapon for this run.'}</p><div class=row><button ${!rolled&&(p[slotOf(i)]===i||p.cash<cost)?'disabled':''} onclick="take(${i},${rolled?0:cost},'cash',${!!rolled})">${rolled?'Take weapon':p[slotOf(i)]===i?'Already owned':'Buy · $'+cost}</button><button onclick="play()">Leave</button></div></section>`)
+ screen('offer',head(name)+`<div class=k>${badge(i)} &nbsp; / &nbsp; ${rolled?'NIGHT CRATE / PAID':'WALL WEAPON / $ '+cost}</div><p>${desc}<br>${power(i).toFixed(1)}${n>1?' × '+n:''} DMG · ${cap(i)} MAG · ${(1/delay(i)).toFixed(1)} shots/sec</p><p>${swapText(i)}<br>${rolled?'Leaving forfeits this roll.':'Upgrades stay with the weapon for this raid.'}</p><div class=row><button ${!rolled&&(p[slotOf(i)]===i||p.cash<cost)?'disabled':''} onclick="take(${i},${rolled?0:cost},'cash',${!!rolled})">${rolled?'Take weapon':p[slotOf(i)]===i?'Already owned':'Buy · $ '+cost}</button><button onclick="play()">Leave</button></div></section>`)
 }
 let currentCase
 function moveCase(q,initial=false){
@@ -47,7 +47,7 @@ function fieldTile(night,variant=0){
  }
  r(x-2,y-3,3,1,'#e2dcc9')
  }
- function textAt(str,x,y,size,col){g.font='bold '+size+'px monospace';g.fillStyle=col;g.fillText(str,x,y)}
+ function textAt(str,x,y,size,col){g.font=gameFont(size);g.fillStyle=col;g.fillText(str,x,y)}
  let edge=night?'#7d8594':'#acaf84',base=night?'#242936':'#454c36'
  let nickel=finish(119,32,'#ccd0c8','#737c81','#333d45','#8d9291','#37393b')
  panel(0,3,288,153,13,'#0b0e12')
@@ -210,7 +210,7 @@ function ticket(i){
  return '<div class="ticket" style="--tone:'+r.color+'"><small>'+r.name+'</small><img '+gunImg(i)+'><span>'+guns[i][0]+'</span></div>'
 }
 function nightPanel(content){
- return '<section class="night"><div class="nr">BLACKWATER &nbsp; // &nbsp; AFTER HOURS <span>$'+p.cash+'</span></div><h2>Night Crate</h2>'+content+'</section>'
+ return '<section class="night"><div class="nr">BLACKWATER &nbsp; // &nbsp; AFTER HOURS <span>$ '+p.cash+'</span></div><h2>Night Crate</h2>'+content+'</section>'
 }
 function crate(q){
  if(!q||q.type!=='crate'||!stations.includes(q))return
@@ -253,6 +253,6 @@ function roll(){
 const items=[
  ['Grenade',145,'Burst damage in a small area.','#cfce87'],
  ['Smoke grenade',95,'Confuses nearby infected for 7 seconds.','#adccda'],
- ['Energy drink',80,'Move 30% faster for 10 seconds.','#c2f347'],
+ ['Energy drink',80,'Move 30% faster for 10 seconds.','#f0c24a'],
  ['Pipe bomb',950,'Lures infected for 5 seconds, then blasts the crowd.','#ff8765']]
 let deployed=[],blasts=[]

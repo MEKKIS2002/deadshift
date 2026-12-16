@@ -6,6 +6,7 @@
  --t:#ecebe6;--t2:#b7bcbf;--d:#80888d;
  --p0:#0a0c0e;--p1:#111417;--p2:#171b1f;--p3:#1e2328;--l1:#252b30;--l2:#343b42;--l3:#4a535b;
  --red:#e0533c;--blue:#5aa6d6;
+ --hp:#eceee6;--cash:#e9d9a6;--scrap:#d9a46a;--coin:#f2b33d;--xp:#5aa6d6;
  --fh:'Barlow Condensed','Bahnschrift','DIN Condensed','Roboto Condensed','Arial Narrow',sans-serif;
  --fb:'Barlow','Segoe UI','Helvetica Neue',Arial,sans-serif;
 }
@@ -100,3 +101,10 @@
 #layer:is(.inventory,.trade) .unit .brief,#layer:is(.inventory,.trade) .unit button small{font-family:var(--fb)}
 #layer:is(.inventory,.trade) .locker .unit button{background:var(--p1);border-color:var(--l1)}
 #layer:is(.inventory,.trade) .locker .unit button.hire:enabled{background:var(--accent);color:var(--ink)}
+
+/* shared resource colours (same as TONE in core/canvas.js) */
+.r-hp{color:var(--hp)}.r-cash{color:var(--cash)}.r-scrap{color:var(--scrap)}.r-coin,.wCoin,.cn{color:var(--coin)!important}.r-xp,.wXp,.xpv{color:var(--xp)!important}
+.pArt{width:5cqw;height:4cqw;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 .3cqw .3cqw #000a)}
+.pArt.big{width:12cqw;height:9cqw}
+.pxWord.plain{display:inline;font-family:var(--fh);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.assembly .pxWord.plain{font-size:1.1em}

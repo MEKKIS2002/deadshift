@@ -6,7 +6,7 @@ const armorPrices=[60,130,240],armorSlots=['helmet','vest','gloves','boots']
 const supplyPrices=[12,8,6,25],supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
- {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: a quiet fishing boat (wave 2), the west landing zone (wave 7) and the evac pad in the north-east (wave 13).',open:true},
+ {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
  {id:'isle',name:'Harbor Isle',sub:'Container port',text:'Cranes, ships and a fog that never lifts.',open:false},
  {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',text:'Three floors, one generator and a lot of dark stores.',open:false}
 ]
@@ -17,7 +17,7 @@ function byName(list,name){return list.slice().sort((a,b)=>name(a).localeCompare
 function hubFrame(title,tag,body,tabs=''){
  screen('hub',`<section class="hub"><header class="hbar"><div class="hTitle"><small>NORTHLINE FREIGHT · ${tag}</small><b>${title}</b></div>
  <nav class="hTabs">${tabs}</nav>
- <div class="hWallet"><span class="wCoin" title="Coins"><i>◈</i>${money(profile.coins)}</span><span class="wXp" title="Experience"><i>XP</i>${money(profile.exp)}</span><button class="esc" onclick="play()">ESC</button></div></header>
+ <div class="hWallet"><span class="wCoin" title="Coins">${amount('coin',profile.coins)}</span><span class="wXp" title="XP">${amount('xp',profile.exp)}</span><button class="esc" onclick="play()">ESC</button></div></header>
  <div class="hubBody">${body}</div></section>`)
 }
 const tabBtn=(on,label,call)=>`<button class="${on?'on':''}" onclick="${call}">${label}</button>`
@@ -45,7 +45,7 @@ function quartermaster(cat){
   let i=qmSel,r=rarity(i),own=kit[qmCat]===i,old=kit[qmCat],back=old!=null&&old!==i?Math.floor(gunPrice(old)/2):0
   detail=`<div class="dHead" style="--tone:${r.color}"><small>${r.name.toUpperCase()} · ${qmCat==='side'?'SIDEARM':'PRIMARY'}</small><b>${guns[i][0]}</b></div>
   <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i)}></div><div class="dStats">${gunStats(i)}</div>
-  <p class="dNote">${own?'You own this weapon. It comes with you every run and stays yours as long as you extract carrying it.':'Owned weapons come with you every run. Extract carrying it and you keep it; lose it and it is gone. Attachments never come back.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
+  <p class="dNote">${own?'You own this weapon. It comes with you every raid and stays yours as long as you extract carrying it.':'Owned weapons come with you every raid. Extract carrying it and you keep it; lose it and it is gone. Attachments never come back.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
   <div class="dBuy">${own?`<button onclick="refundKit('${qmCat}')">Sell back · ◈ ${Math.floor(gunPrice(i)/2)}</button><button class="go" disabled>Owned</button>`:`<span class="price">◈ ${gunPrice(i)}</span><button class="go" ${profile.coins+back<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">Purchase</button>`}</div>`
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'
@@ -54,16 +54,16 @@ function quartermaster(cat){
   detail=`<div class="dHead" style="--tone:${rarities[t].color}"><small>${rarities[t].name.toUpperCase()} · ${s.toUpperCase()}</small><b>${g.model}</b></div>
   <div class="dArt" style="--tone:${rarities[t].color}"><img src="${gearIcon(g).toDataURL()}"></div>
   <div class="dStats">${bar('Protection',g.guard/9,g.guard.toFixed(1))}${bar('Durability',g.max/1000,Math.round(g.max))}${bar('Tier',(t+1)/3,'T'+(t+1))}</div>
-  <p class="dNote">Worn from the first second of every run. Extract wearing it and it comes back fully repaired.${had&&!own?`<br><br>Replaces your ${rarities[had-1].name.toLowerCase()} ${s} (◈ ${back} back).`:''}</p>
+  <p class="dNote">Worn from the first second of every raid. Extract wearing it and it comes back fully repaired.${had&&!own?`<br><br>Replaces your ${rarities[had-1].name.toLowerCase()} ${s} (◈ ${back} back).`:''}</p>
   <div class="dBuy">${own?'<button class="go" disabled>Owned</button>':`<span class="price">◈ ${armorPrices[t]}</span><button class="go" ${profile.coins+back<armorPrices[t]?'disabled':''} onclick="buyArmor('${s}',${t})">Purchase</button>`}</div>`
  }else if(qmCat==='supply'){
   qmSel??=0
-  tiles=items.map((a,j)=>tile(`qmPick(${j})`,qmSel===j,a[3],`<i class="itemDot" style="--tone:${a[3]}">${["✹","☁","⚡","✷"][j]}</i>`,a[0],'◈ '+supplyPrices[j],false,kit.bag[j]?'×'+kit.bag[j]:''))
+  tiles=items.map((a,j)=>tile(`qmPick(${j})`,qmSel===j,a[3],`<img class="pArt" src="${productArt(j).toDataURL()}">`,a[0],'◈ '+supplyPrices[j],false,kit.bag[j]?'×'+kit.bag[j]:''))
   let j=qmSel,a=items[j]
-  detail=`<div class="dHead" style="--tone:${a[3]}"><small>CONSUMABLE · ONE RUN</small><b>${a[0]}</b></div>
-  <div class="dArt" style="--tone:${a[3]}"><i class="itemDot big" style="--tone:${a[3]}">${["✹","☁","⚡","✷"][j]}</i></div>
+  detail=`<div class="dHead" style="--tone:${a[3]}"><small>CONSUMABLE · ONE RAID</small><b>${a[0]}</b></div>
+  <div class="dArt" style="--tone:${a[3]}"><img class="pArt big" src="${productArt(j).toDataURL()}"></div>
   <div class="dStats">${bar('Packed',kit.bag[j]/supplyMax,kit.bag[j]+' / '+supplyMax)}</div>
-  <p class="dNote">${a[2]}<br><br>Goes in your pouch for the next run and is used up.</p>
+  <p class="dNote">${a[2]}<br><br>Goes in your pouch for the next raid and is used up.</p>
   <div class="dBuy"><span class="price">◈ ${supplyPrices[j]}</span><button class="go" ${kit.bag[j]>=supplyMax||profile.coins<supplyPrices[j]?'disabled':''} onclick="buySupply(${j})">Purchase</button></div>`
  }else{
   qmSel??=0
@@ -74,7 +74,7 @@ function quartermaster(cat){
   <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
   <p class="dNote">${row[0][2]}</p>
   <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${crewPrices[i][k]}</button>`}</div>`).join('')}</div>
-  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next run</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
+  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
  let side=qmCats.map(([id,name])=>`<button class="${qmCat===id?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')
  hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`)
@@ -116,7 +116,7 @@ function skillPage(note=''){
  <div class="ranks">${Array.from({length:s.max},(_,k)=>`<div class="${k<lv?'done':k===lv?'next':''}"><span>${k+1}</span><p>${skillText(s,k)}</p><b>${k<lv?'✓':s.cost[k]+' XP'}</b></div>`).join('')}</div>
  ${locked?`<p class="dNote">Requires <b>${skillById.get(s.req[0]).name}</b> rank ${s.req[1]}.</p>`:''}
  <div class="dBuy">${maxed?'<button class="go" disabled>Mastered</button>':`<span class="price xp">${cost} XP</span><button class="go" ${locked||profile.exp<cost?'disabled':''} onclick="learnSkill('${s.id}')">Learn</button>`}</div>`
- hubFrame('Skill tree','SURVIVAL NOTES',`<div class="skills"><div class="trees">${skillTrees.map(col).join('')}</div><aside class="detail">${detail}</aside></div><p class="foot">${note||'Experience comes from extractions: '+EXP_PER_POINT+' points of score = 1 XP. Skills are permanent.'}</p>`)
+ hubFrame('Skill tree','SURVIVAL NOTES',`<div class="skills"><div class="trees">${skillTrees.map(col).join('')}</div><aside class="detail">${detail}</aside></div><p class="foot">${note||'XP comes from extractions: '+EXP_PER_POINT+' points of score = 1 XP. Skills are permanent.'}</p>`)
 }
 function skPick(id){skSel=id;playFX('snap',.2,null,1.4);skillPage()}
 function learnSkill(id){if(buySkill(id)){playFX('rack',.4,null,1.2);playFX('coin',.35,null,1.4);skillPage(skillById.get(id).name+' improved.')}}
@@ -126,7 +126,7 @@ function cityThumb(){
  if(mapThumb)return mapThumb
  let c0=maps.city||{OX,OY,X,Y},w=640,h=Math.round(w*c0.Y/c0.X),k=document.createElement('canvas');k.width=w;k.height=h
  let g=k.getContext('2d');g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
- for(let q of extractSites){let x=(q.x+c0.OX)/c0.X*w,y=(q.y+c0.OY)/c0.Y*h;g.fillStyle='#000';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle=q.col;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.font='bold 13px Arial';g.fillStyle='#fff';g.fillText(q.short,x+11,y+4)}
+ for(let q of extractSites){let x=(q.x+c0.OX)/c0.X*w,y=(q.y+c0.OY)/c0.Y*h;g.fillStyle='#000';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle=q.col;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.font=gameFont(13);g.fillStyle='#fff';g.fillText(q.name.toUpperCase(),x+11,y+4)}
  return mapThumb=k.toDataURL()
 }
 function truckPage(){
@@ -138,7 +138,7 @@ function truckPage(){
  <div class="mapView">${m.open?`<img src="${cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
  <aside class="detail"><div class="dHead"><small>EXTRACTION POINTS</small><b>Ways out</b></div><div class="exits">${exits||'<p class="dNote">Unknown.</p>'}</div>
  <div class="dHead"><small>LOADOUT</small><b>Going with you</b></div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
- <p class="dNote">If you die, everything from the run is lost.</p>
+ <p class="dNote">If you die, everything from the raid is lost.</p>
  <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">Deploy ▶</button></div></aside></div>`)
 }
 function deploy(id){
@@ -169,7 +169,7 @@ function applyProfile(){
  p.ammoSkill=skill.ammo();p.cashSkill=skill.cash();p.scrapSkill=skill.scrap();p.haggle=skill.haggle();if(skillLevel('l_pouch'))p.pouch++
  p.reserve[0]=reserveMax(0)
  let kit=profile.kit
- // Owned weapons and armor leave the stash for this run. They only come back if you extract with them.
+ // Owned weapons and armor leave the stash for this raid. They only come back if you extract with them.
  p.bought={main:kit.main,side:kit.side}
  for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];if(s==='side'&&p.side===0){delete p.ammo[0];delete p.reserve[0];p.side=null}installWeapon(i,cap(i),packs[i])}
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=wearable(s,kit.armor[s]-1);p.kit[s].bought=true}

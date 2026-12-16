@@ -181,12 +181,12 @@ function inventory(trade=false,focus=null){
  }).join('')
  let tabs=trade?'Night Exchange':'Inventory'
  screen(trade?'trade':'inventory',`<div class="locker">
- <div class="rail"><strong>${tabs}</strong><span>✚ ${Math.ceil(p.h)} / ${p.max}</span><span>$ ${p.cash}</span><span>⚙ ${p.scrap}</span><span style="color:#ffd178">◈ ${p.coins}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
+ <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
  <div class="rack"><div><h5>01 &nbsp; EQUIPPED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
  <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
- <div><h5>03 &nbsp; ${trade?'DEALER':'ITEM DETAILS'}</h5><div id="details"></div>
- ${trade?'<div class="note">DEALER<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
+ <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
+ ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Select an item, then confirm its sale. Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
  function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.valuables,[...p.cellKeys]])}
@@ -202,7 +202,7 @@ function inventory(trade=false,focus=null){
  let v=list[i]
  if(!v)return
  let fix=!trade&&v.q.type==='wear'&&p.kit[v.q.slot]===v.q&&v.q.life<v.q.max?repairCost(v.q):0
- details.innerHTML=`${trade&&v.cost?`<button id="sell">Sell for ${v.cost} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${fix} ⚙ scrap</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
+ details.innerHTML=`${trade&&v.cost?`<button id="sell">Sell for ${v.cost} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
  if(details.querySelector('#sell'))details.querySelector('#sell').onclick=()=>release(i,true)
  if(details.querySelector('#fix'))details.querySelector('#fix').onclick=()=>{repairWear(v.q);inventory(false,v.q)}
  }

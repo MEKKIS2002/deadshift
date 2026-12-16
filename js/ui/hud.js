@@ -1,7 +1,7 @@
 function wallet(){
  for(let [i,key] of ['cash','scrap'].entries()){
  let x=938-i*87,a=p.receipts[key],u=a?(time-a.t)/.85:1
- let col=i?'#e4be8c':'#c7e787',pulse=u<1?Math.sin(Math.min(1,u*3.4)*pi):0
+ let col=i?TONE.scrap:TONE.cash,pulse=u<1?Math.sin(Math.min(1,u*3.4)*pi):0
  rot(x,29,0,()=>{
  c.scale(1+pulse*.11,1+pulse*.11)
  let amount=String(p[key]),w=amount.length*8.5
@@ -79,7 +79,7 @@ function hurtPace(){
 function hud(){
  if(mode==='atlas'){radar();wallet();return}
  if(lab.used)label('F2 / TEST'+(lab.f0?' · GOD':'')+(lab.f4?' · FROZEN':'')+(lab.f5?' · SPAWNS OFF':''),16,26,11,'#ffca80')
- let i=p.gun,q=interactable(),find=interactable(true),tone=p.h>p.max*.3?lime:'#ff735c'
+ let i=p.gun,q=interactable(),find=interactable(true),tone=p.h>p.max*.3?'#eceee6':'#ff735c'
  if(p.hit>.25)box(0,0,960,540,'#ff291520')
  c.save();c.shadowColor='#03070b';c.shadowBlur=4;c.shadowOffsetY=1
  if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].join('  '),21,lab.used?47:29,12,'#ebc770')
@@ -92,7 +92,7 @@ function hud(){
  label(p.ammo[i],883,519,26,low?'#ff996f':rarity(i).color,'right')
  if(empty)label((p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'),939,480,12,'#ff9974','right')
  else if(time-p.switched<1.4)label(guns[i][0],939,480,12,rarity(i).color,'right')
- if(rest>0)label('[N] Start wave  +$'+Math.ceil(rest*.8),480,ttl>0?72:49,12,'#c6d6cc','center')
+ if(rest>0)label('[N] Start wave  +$ '+Math.ceil(rest*.8),480,ttl>0?72:49,12,'#c6d6cc','center')
  else if(!left){let n=activeWaveCount()+alarmQueue;if(n&&n<=5)label(n+' left',480,ttl>0?72:49,12,'#c6d6cc','center')}
  if(pin)routeArrow()
  label('/ '+p.reserve[i],891,518,15,'#d0d9d4')
@@ -107,7 +107,7 @@ function hud(){
  if(find?.type!=="wear"&&q&&!tearing&&!(q.reinforced&&q.h>=gateMax(q)))parts.push('[E] '+promptFor(q))
  if(find?.type!=="wear"&&openSill(q)&&!tearing&&!p.vaulting)parts.push('[Space] Vault -10 HP')
  else if(hop)parts.push('[Space] Vault '+(hop.gate?'barricade':'over'))
- if(find?.type!=="wear"&&gate)parts.push('Hold [V] Dismantle'+(refund(gate)?' +$'+refund(gate):''))
+ if(find?.type!=="wear"&&gate)parts.push('Hold [V] Dismantle'+(refund(gate)?' +$ '+refund(gate):''))
  let msg=parts.join('   '),w=Math.min(606,msg.length*7.3+20)
  if(tearing)box(480-w/2,517,w*tearTime,3,lime)
  if(msg.length>78)msg=msg.replace(' barricade','').replace('Dismantle','Remove')

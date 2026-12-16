@@ -56,10 +56,10 @@ function openVendor(type,q){
  el.querySelector('b').textContent=n?'×'+n:'OUT'
  el.setAttribute('aria-disabled',!!vendOffer(q,ids[j]).blocked)
  })
- root.querySelector('.vWallet').innerHTML='<span>$ '+p.cash+'</span><span>'+p.scrap+' SCRAP</span><span>'+carried()+'/'+bagSize()+' BAG</span>'
+ root.querySelector('.vWallet').innerHTML='<span>'+amount('cash',p.cash)+'</span><span>'+amount('scrap',p.scrap)+'</span><span>'+carried()+' / '+bagSize()+' BAG</span>'
  root.querySelector('.vScreen').innerHTML='<div class="vMeta">'+code(k)+' &nbsp; / &nbsp; '+(q.stock[i]?q.stock[i]+' IN STOCK':'REFILL IN '+wait+' WAVE'+(wait===1?'':'S'))+'</div>'+
  '<div class="vName">'+px(o.name)+'</div><div class="vStatus">'+o.status+'</div><div class="vDesc">'+o.desc+'</div>'+
- '<div class="vPrice">'+(o.cost?'$'+o.cost+(o.scrap?' + '+o.scrap+' SCRAP':''):'—')+'</div><div class="vHint '+(o.blocked?'denied':'')+'">'+(o.blocked||'Click item to buy')+'</div>'
+ '<div class="vPrice">'+(o.cost?amount('cash',o.cost)+(o.scrap?' + '+amount('scrap',o.scrap):''):'—')+'</div><div class="vHint '+(o.blocked?'denied':'')+'">'+(o.blocked||'Click item to buy')+'</div>'
  }
  slots.forEach((el,k)=>{
  el.onmouseenter=el.onfocus=()=>select(k)

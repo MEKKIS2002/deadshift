@@ -36,10 +36,10 @@ section.hub{width:92cqw;height:52cqw;display:flex;flex-direction:column;text-ali
 .sbar b{text-align:right;color:var(--t)!important;font:700 1cqw var(--fh)}
 .dNote{font-size:.95cqw!important;line-height:1.45;color:var(--t2)!important;margin:0!important}
 .dBuy{margin-top:auto;display:flex;align-items:center;gap:.6cqw;padding-top:.8cqw;border-top:1px solid var(--l1)}
-.dBuy .price{flex:1;font:700 2cqw var(--fh);color:var(--a);letter-spacing:.03em}
+.dBuy .price{flex:0 0 auto;min-width:6cqw;white-space:nowrap;font:700 2cqw var(--fh);color:var(--a);letter-spacing:.03em}
 .dBuy .price.xp{color:var(--blue)}
 #layer.hub .dBuy button{padding:.8cqw 1.4cqw;font-size:1.3cqw}
-#layer.hub .dBuy button.go{flex:1}
+#layer.hub .dBuy button.go{flex:1;min-width:0}
 #layer.hub .dBuy button.big{font-size:1.9cqw;padding:1.1cqw}
 
 /* ---------------------------------------------------------------- market */
@@ -128,7 +128,7 @@ section.hub{width:92cqw;height:52cqw;display:flex;flex-direction:column;text-ali
 .panel table{width:100%;border-collapse:collapse;font:600 .95cqw var(--fh);letter-spacing:.05em}
 .panel th{text-align:left;color:var(--d);font-weight:600;letter-spacing:.2em;font-size:.75cqw;padding:.3cqw;border-bottom:1px solid var(--l2)}
 .panel td{padding:.32cqw;border-bottom:1px solid var(--l1);color:var(--t)}
-.saveBox textarea{height:4cqw;background:#07090b;color:var(--t);border:1px solid var(--l1);font:.8cqw Consolas,monospace;user-select:text;resize:none;padding:.4cqw}
+.saveBox textarea{height:4cqw;background:#07090b;color:var(--t);border:1px solid var(--l1);font:500 .8cqw var(--fb);user-select:text;resize:none;padding:.4cqw}
 .saveBox .row{justify-content:flex-start;margin:0;gap:.5cqw}.saveBox em{color:var(--a);font-size:1cqw;align-self:center}
 #layer.hub .saveBox button{padding:.5cqw 1cqw;font-size:1.05cqw}
 

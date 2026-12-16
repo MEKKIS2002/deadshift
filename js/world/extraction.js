@@ -1,13 +1,13 @@
 // Extraction points. Each has its own look, opening wave, hold time, how loud it is
-// (extra hordes) and a reward multiplier on exp and coins. Built with the city so
-// the cover is part of the collision maps; the runtime lives in meta/extraction.js.
+// (extra hordes) and a reward multiplier on XP and coins. Built with the city so
+// the cover is part of the collision maps; the raidtime lives in meta/extraction.js.
 const extractSites=[
- {id:'boat',name:'Fishing boat',short:'BOAT',x:2648,y:2650,r:100,bx:2728,by:2652,wave:2,time:15,loud:0,mult:.5,col:'#ffc66a',
-  note:'Quiet: no extra infected · −50% exp and coins'},
- {id:'west',name:'West landing zone',short:'WEST',x:-40,y:745,r:115,wave:7,time:30,loud:.6,mult:.8,col:'#ff4a32',
-  note:'Some extra infected · −20% exp and coins'},
- {id:'east',name:'Evac pad',short:'EVAC',x:11300,y:-690,r:120,wave:13,time:45,loud:2.4,runners:3,mult:1.15,col:'#6ec3ff',
-  note:'Very loud: big hordes · +15% exp and coins'}
+ {id:'boat',name:'Fishing Boat',x:2648,y:2650,r:100,bx:2728,by:2652,wave:2,time:15,loud:0,mult:.5,col:'#ffc66a',
+  note:'Quiet: no extra infected · −50% XP and coins'},
+ {id:'west',name:'West Landing',x:-40,y:745,r:115,wave:7,time:30,loud:.6,mult:.8,col:'#ff4a32',
+  note:'Some extra infected · −20% XP and coins'},
+ {id:'east',name:'Evac Pad',x:11300,y:-690,r:120,wave:13,time:45,loud:2.4,runners:3,mult:1.15,col:'#6ec3ff',
+  note:'Very loud: big hordes · +15% XP and coins'}
 ]
 function sandbags(x,y,w,h){
  furnitureRect(x,y,w,h)

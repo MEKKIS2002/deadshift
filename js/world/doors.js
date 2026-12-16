@@ -3,7 +3,7 @@ function repairDoor(){
  let g=interactable()
  if(!g?.wood||g.leaf<=0||g.leaf>=gateMax(g))return
  let cost=doorPrice(g)
- if(p.cash<cost)return say('Need $'+(cost-p.cash)+' more')
+ if(p.cash<cost)return say('Need $ '+(cost-p.cash)+' more')
  p.cash-=cost;g.leaf=gateMax(g);if(g.h)g.h=g.leaf
  playFX('wood1',.5,g);playFX('snap',.42,g,1,.13)
  burst(g.x,g.y,'#deb985',9)

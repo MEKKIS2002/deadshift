@@ -27,7 +27,7 @@ function world(t){
  box(-19,-13,38,3,'#2c3338');box(-17,-12,34,2,col)
  box(2,-22,4,5,'#1a1f23');dot(4,-20,1.1,'#ff4a3a')
  box(-10,-9,20,5,'#d6d0b6');box(-10,-9,20,1,col)
- title=guns[q.i][0]+' · $'+q.price
+ title=guns[q.i][0]+' · $ '+q.price
  }else{
 
 

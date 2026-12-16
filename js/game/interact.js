@@ -3,7 +3,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
  if(q.cell)return cellPrompt(q);if(q.type==='key')return 'Take cell key '+q.code;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'
- if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)?'  [T] Repair $'+doorPrice(q):'')
+ if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)?'  [T] Repair $ '+doorPrice(q):'')
  if(q.type==='search'&&q.target.kind==='generator')return bank.power?'Shut down generator':'Restart generator'
  if(q.type==='search')return q.target.kind==='lantern'?(q.target.on?'Switch off work light':'Switch on work light'):q.target.kind==='radio'?'Play radio · lure infected':'Search '+q.name
  if(q.type==='melee'){
@@ -11,12 +11,12 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  return (p.melee?'Swap · ':'')+rarities[t.tier].name+' '+t.name+' · '+t.damage+' DMG · '+t.reach+' reach · '+q.uses+'/'+t.life
  }
  if(q.type==='dropped')return (p[slotOf(q.i)]==null?'Pick up ':'Swap for ')+guns[q.i][0]+' · '+q.loaded+' / '+q.reserve
- if(q.type==='ammo')return 'Open ammo crate';if(q.type)return q.type==='wall'?rarity(q.i).name+' · '+guns[q.i][0]+'  $'+q.price:info[q.type][0]
+ if(q.type==='ammo')return 'Open ammo crate';if(q.type)return q.type==='wall'?rarity(q.i).name+' · '+guns[q.i][0]+'  $ '+q.price:info[q.type][0]
  if(q.h==null)return 'Search supplies'
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return 'Window blocked'
  if(needsSpace(q))return 'Step back to build'
- if(q.window&&!q.h)return 'Barricade window  $'+price(q)
- return q.h>=gateMax(q)&&q.reinforced?'Fully reinforced':(!q.h?'Build':q.h<gateMax(q)?'Repair':'Reinforce')+' barricade  $'+price(q)+' · '+Math.ceil(q.h)+'/'+gateMax(q)
+ if(q.window&&!q.h)return 'Barricade window  $ '+price(q)
+ return q.h>=gateMax(q)&&q.reinforced?'Fully reinforced':(!q.h?'Build':q.h<gateMax(q)?'Repair':'Reinforce')+' barricade  $ '+price(q)+' · '+Math.ceil(q.h)+'/'+gateMax(q)
 }
 function interact(looting=false){
  let q=interactable(looting)
@@ -34,7 +34,7 @@ if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){
  if(q.h==null)return openBox(q)
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return
  if(needsSpace(q)||q.reinforced&&q.h>=gateMax(q))return
- if(p.cash<price(q))return say('Need $'+price(q))
+ if(p.cash<price(q))return say('Need $ '+price(q))
  let cost=price(q)
  if(!q.h)q.paid=cost
  p.cash-=cost;if(q.h>=gateMax(q))q.reinforced=true;lampRevision++

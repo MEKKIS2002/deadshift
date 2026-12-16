@@ -164,7 +164,7 @@ function assemblyArt(i,real){
  else{rails(x,212,21);r(412,277,82,24,'black');r(415,292,77,8,'steel')}
  for(let u of [x+15,rear-23,560])screw(u,279,4)
  r(512,271,32,10,'black');screw(537,275,3)
- add('<text x="'+(pistol?412:479)+'" y="261" font-family="monospace" font-size="8" fill="#d4dada" letter-spacing="1.4">DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase()+'</text>')
+ add('<text x="'+(pistol?412:479)+'" y="261" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="9" fill="#d4dada" letter-spacing="1.4">DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase()+'</text>')
  if(pistol&&tech){
  r(front+2,218,94,13,'black');rep(6,j=>r(front+10+j*13,221,9,6,tone))
  r(front+5,257,76,9,'black');line(front+9,260,front+74,260,tone,3)
@@ -284,7 +284,11 @@ function ratings(i,mods){
 const benchSymbols={
  '0':'0e11131519110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e',
  '.':'00000000000606','-':'0000001f000000','+':'0004041f040400','/':'01010204081010','%':'19190204081313','[':'0e08080808080e',']':'0e02020202020e','·':'00000004000000','°':'06090600000000','&':'0c12140815120d','→':'0004021f020400','⚙':'04150e1b0e1504'}
+// Pixel lettering is switched off so the workbench and the vending machines use the same
+// Barlow typeface as every other screen. Set to true to bring the bitmap letters back.
+const PIXEL_TEXT=false
 function pixelWords(t){
+ if(!PIXEL_TEXT){let span=document.createElement('span');span.className='pxWord plain';span.textContent=t;return span}
  let str=t.toUpperCase().replace(/−/g,'-').replace(/×/g,'X').replace(/\s+/g,' ').trim(),d='',x=0
  for(let ch of str){
  let code=glyphs[ch]||benchSymbols[ch]
@@ -381,10 +385,10 @@ function showBench(){
  let cards=choices.map(([id,name,n,s,note])=>{
  if(id==='heavyRound'&&rarity(i)===rarities[0])note='+5% damage · +16% recoil'
  let fitted=id?current.includes(id):!current.some(k=>slotOfPart(k)===s),selected=id?draft.includes(id):!draft.some(k=>slotOfPart(k)===s)
- return '<button class="choice '+(selected?'sel':'')+'" data-id="'+id+'" onclick="previewPart(\''+id+'\')"><div>'+name+'<span>'+(fitted?'FITTED':!id?'FREE':own.includes(id)?'OWNED':n+' SCRAP')+'</span></div><small>'+note+'</small></button>'
+ return '<button class="choice '+(selected?'sel':'')+'" data-id="'+id+'" onclick="previewPart(\''+id+'\')"><div>'+name+'<span>'+(fitted?'FITTED':!id?'FREE':own.includes(id)?'OWNED':amount('scrap',n))+'</span></div><small>'+note+'</small></button>'
  }).join('')
  screen('bench',`<section class="assembly">
- <header><strong><i>///</i> WORKBENCH</strong>${[p.main,p.side].map((id,k)=>'<button class="'+(id===i?'sel':'')+'" '+(id==null?'disabled':'onclick="openBuild('+id+')"')+'>'+['Primary','Secondary'][k]+' &nbsp; / &nbsp; '+(id==null?'Empty':guns[id][0])+'</button>').join('')}<b>⚙ ${p.scrap} SCRAP</b><button onclick="play()">Exit &nbsp; [E]</button></header>
+ <header><strong><i>///</i> WORKBENCH</strong>${[p.main,p.side].map((id,k)=>'<button class="'+(id===i?'sel':'')+'" '+(id==null?'disabled':'onclick="openBuild('+id+')"')+'>'+['Primary','Secondary'][k]+' &nbsp; / &nbsp; '+(id==null?'Empty':guns[id][0])+'</button>').join('')}<b>${amount('scrap',p.scrap)}</b><button onclick="play()">Exit &nbsp; [E]</button></header>
  <div class="studio"><div class="model"><div><strong>${guns[i][0]}</strong> ${badge(i)}  / ${gunFamilies[i]}</div><span>${draft.length} / ${Object.keys(anchors).filter(s=>list.some(a=>a[3]===s)).length} SLOTS</span><button class="${compareStock?'sel':''}" onclick="compareStock=!compareStock;showBench()">${compareStock?'VS STOCK':'VS FITTED'}</button></div>
  <div class="schematic"><svg viewBox="0 0 1000 560" class="hero">${assemblyArt(i,draft)}${lines}</svg>${slots}</div></div>
  <aside><label>ATTACHMENTS &nbsp; / &nbsp; ${String(choices.length-1).padStart(2,'0')}</label><strong>${slotName==='Grip'&&!small?'Lower mount':slotName==='Rail'?'Side rail':slotName}</strong><div class="choices">${cards}</div><div class="owned">Free refits · Diminishing returns</div></aside>
@@ -465,7 +469,7 @@ const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pou
  ['Relay','Special kills refill the other magazine from its reserves.',()=>p.relay=true,1],
  ['Salvage','+2 percentage points to scrap drop chance.',()=>p.salvage+=2,2],
  ['Ice rounds','Hits slow by 22% for 0.65 s. Stronger frost takes priority.',()=>p.frost=true,1],
- ['Overload','Every 10th kill shocks nearby zombies for 30% of a walker’s max HP within 90 px.',()=>p.nova=true,1],
+ ['Overload','Every 10th kill shocks nearby infected for 30% of a walker’s max HP within 90 px.',()=>p.nova=true,1],
  ['Razor wire','Barricades deal 5 damage per second to each attacker.',()=>p.spikes+=5,2],
  ['Phase shift','Add 0.1 s of immunity after a hit.',()=>p.guard+=.1,2],
  ['Echo shot','Every 10th shot fires a second full volley for free.',()=>p.echo=true,1],

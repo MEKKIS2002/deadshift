@@ -20,11 +20,17 @@ function glow(x,y,r,col){
  ctx.drawImage(glowSprite(col),x-r,y-r,r*2,r*2);ctx.imageSmoothingEnabled=smooth
 }
 function rot(x,y,a,fn){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(a);fn();ctx.restore()}
-function label(t,x,y,size,col='#f8f6e2',align='left',font='Consolas'){ctx.fillStyle=col;ctx.font=(font==='Impact'?'':'bold ')+size+'px '+font;ctx.textAlign=align;ctx.fillText(t,x,y)}
+// One icon and one colour per resource, shared by the HUD, the safehouse and every menu.
+const ICON={hp:'✚',cash:'$',scrap:'⚙',coin:'◈',xp:'XP'},TONE={hp:'#eceee6',cash:'#e9d9a6',scrap:'#d9a46a',coin:'#f2b33d',xp:'#5aa6d6'}
+function amount(k,n){n=(+n||0).toLocaleString('en-US');return k==='xp'?n+' XP':ICON[k]+' '+n}
+// One typeface for every word drawn on the canvas: the same Barlow Condensed the menus use.
+const FH="'Barlow Condensed','Arial Narrow',sans-serif"
+function gameFont(size,w=700){return w+' '+Math.round(size*1.12)+'px '+FH}
+function label(t,x,y,size,col='#f8f6e2',align='left',font){ctx.fillStyle=col;ctx.font=gameFont(size,font==='Impact'?800:700);ctx.textAlign=align;ctx.fillText(t,x,y)}
 let gates=[]
 // Map dimensions are swapped by useMap() when another map (the safehouse) is active.
 let OX=400,OY=2560,X=12000,Y=5820
-const lime='#c2f347',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
+const lime='#f2b33d',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
 const floor=document.createElement('canvas');floor.width=X;floor.height=Y;ctx=floor.getContext('2d');ctx.translate(OX,OY)
 function rect(x,y,w,h){walls.push({x,y,w,h})}
 function furnitureRect(x,y,w,h){walls.push({x,y,w,h,low:true})}

@@ -52,7 +52,7 @@ const skillTrees=[
   {id:'m_vault',name:'Vault',text:['Permanent: vault over barricades','Permanent: vault over furniture and objects','Permanent: window vaults cost half the health'],max:3,cost:[90,170,260],req:['m_speed',2],perm:true},
   {id:'m_load',name:'Light load',text:'−8% weapon weight slowdown',max:3,cost:[30,55,85],req:['m_sneak',2]},
   {id:'m_ghost',name:'Ghost',text:'Permanent: infected spot you 15% later',max:1,cost:[300],req:['m_vault',2],perm:true}]},
- {id:'looting',name:'Looting',col:'#ffd166',icon:'◈',skills:[
+ {id:'looting',name:'Looting',col:'#ffd166',icon:'▣',skills:[
   {id:'l_search',name:'Scavenger',text:'+8% ammo picked up',max:5,cost:[20,35,55,80,110]},
   {id:'l_cash',name:'Treasure hunter',text:'+10% cash picked up',max:5,cost:[20,35,55,80,110],req:['l_search',1]},
   {id:'l_scrap',name:'Salvager',text:'+10% scrap picked up',max:5,cost:[20,35,55,80,110],req:['l_search',1]},

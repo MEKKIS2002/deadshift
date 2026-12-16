@@ -126,7 +126,7 @@ function drawGps(cv2){
  // pin, otherwise as an arrow on the edge pointing the way.
  for(let q of extractSites){
   let open=wave>=q.wave,col=open?q.col:'#8a949a',x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
-  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',lines=[q.short+' '+Math.round(dist(q,p)/23)+'m',open?mod+' exp & coins':'opens wave '+q.wave]
+  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',lines=[q.name.toUpperCase()+' '+Math.round(dist(q,p)/23)+'m',open?mod+' XP & coins':'opens wave '+q.wave]
   let inside=x>18&&y>18&&x<W-18&&y<H-18,tx=x,ty=y
   if(inside){dot(x,y,11,'#08121c');dot(x,y,9,col);label('EX',x,y+4,9,'#08121c','center');ty=y+26}
   else{
@@ -134,7 +134,7 @@ function drawGps(cv2){
    rot(ax,ay,a,()=>poly([[13,0],[-8,-10],[-4,0],[-8,10]],col,'#08121c',2.5))
    tx=ax-Math.cos(a)*48;ty=ay-Math.sin(a)*26
   }
-  g.font='bold 11px Consolas';let w=Math.max(...lines.map(l=>g.measureText(l).width))+10
+  g.font=gameFont(11);let w=Math.max(...lines.map(l=>g.measureText(l).width))+10
   tx=clamp(tx,w/2+4,W-w/2-4);ty=clamp(ty,18,H-30)
   box(tx-w/2,ty-12,w,30,'#08121cdd');box(tx-w/2,ty-12,3,30,col)
   label(lines[0],tx+2,ty+1,11,'#eef3f0','center');label(lines[1],tx+2,ty+14,9,open?(q.mult<1?'#ffb19a':'#9dffb0'):'#8a949a','center')

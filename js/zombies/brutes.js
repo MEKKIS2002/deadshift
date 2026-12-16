@@ -189,7 +189,7 @@ function wreck(m,d,dt,focus=p){
  }
  playFX('voice00',.66,m,.63)
  }
- // Shoulder rush. It can bend the run slightly toward you, never turn around.
+ // Shoulder rush. It can bend the raid slightly toward you, never turn around.
  // Running into masonry stuns it and shakes the ground.
  if(!q&&focus===p){
   let want=Math.atan2(p.y-m.y,p.x-m.x),cur=Math.atan2(r.y,r.x),diff=((want-cur)%(2*pi)+3*pi)%(2*pi)-pi

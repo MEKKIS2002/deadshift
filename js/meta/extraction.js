@@ -47,7 +47,7 @@ function extractTick(dt){
  }
  if(e.site!==q){
   e.site=q;e.t=0;e.horde=time+3;e.call=0;e.runner=time+1.5
-  say(q.short+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
+  say(q.name.toUpperCase()+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
  }
  e.t+=dt
  let k=Math.min(1,e.t/q.time),boat=q.id==='boat'

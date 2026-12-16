@@ -45,12 +45,12 @@ function upgrade(){
 }
 function loadout(){
  let owned=perks.filter(a=>rank(a)>0),r=deals.find(a=>active(a[0]))
- screen('stats',head('Run upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'}</p>
+ screen('stats',head('Raid upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'}</p>
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw;width:76cqw;text-align:left">${owned.map(a=>'<div style="padding:.65cqw;background:#172427"><b>'+a[0]+'</b> &nbsp; '+rank(a)+' / '+a[3]+'</div>').join('')}</div>
  <div style="font-size:1.1cqw">${Object.values(p.kit).map(g=>wearLabel(g)).join("<br>")}</div><p>Cash drop &nbsp; ${cashChance()}% &nbsp; · &nbsp; Scrap drop &nbsp; ${thinning(5+p.salvage)}% &nbsp; · &nbsp; Pickup range &nbsp; ${24+p.magnet*16} px<br>Ammo &nbsp; ${dropChance()}% per type &nbsp; · &nbsp; ${1+p.yieldBonus}–${4+p.yieldBonus} rounds per drop<br>Barricades &nbsp; ${p.wall} / ${2*p.wall} HP &nbsp; · &nbsp; Wave repair &nbsp; ${p.crew}%</p><button onclick="pause()">Back &nbsp; [Esc]</button></section>`)
 }
 function reload(){if(!p.re&&p.reserve[p.gun]>0&&p.ammo[p.gun]<cap(p.gun)){p.re=reloadTime(p.gun);sound(590)}}
-// Guard against an accidental Ctrl+R / F5 during a run. The browser's own leave-page
+// Guard against an accidental Ctrl+R / F5 during a raid. The browser's own leave-page
 // prompt covers the toolbar button and closing the tab.
 let reloadOK=false,reloadAsk=null
 function runActive(){return wave>0&&!['home','end'].includes(mode)}
@@ -59,8 +59,8 @@ function askReload(){
  if(reloadAsk)return
  let was=mode;if(worldRunning())pause()
  reloadAsk=document.createElement('div')
- reloadAsk.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#02070bcc;z-index:50;font:bold 1.3cqw Consolas,monospace;color:#f2f1df'
- reloadAsk.innerHTML='<div style="background:#101a20;border:.2cqw solid #ffc378;padding:2.4cqw 3cqw;text-align:center;max-width:44cqw"><div style="font:3cqw Impact;letter-spacing:.08cqw;color:#ffc378;margin-bottom:1cqw">RELOAD THE GAME?</div>Your current run on wave '+wave+' will be lost.<div style="display:flex;gap:1.2cqw;justify-content:center;margin-top:1.8cqw"><button data-k="stay" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#c2f347;color:#0c1418;border:0;cursor:pointer">Keep playing [Esc]</button><button data-k="go" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#1d2b30;color:#e6efea;border:1px solid #536164;cursor:pointer">Reload [Enter]</button></div></div>'
+ reloadAsk.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#02070bcc;z-index:50;font:600 1.3cqw var(--fb);color:#f2f1df'
+ reloadAsk.innerHTML='<div style="background:#101a20;border:.2cqw solid #ffc378;padding:2.4cqw 3cqw;text-align:center;max-width:44cqw"><div style="font:700 3cqw var(--fh);letter-spacing:.08cqw;color:#ffc378;margin-bottom:1cqw">RELOAD THE GAME?</div>Your current raid on wave '+wave+' will be lost.<div style="display:flex;gap:1.2cqw;justify-content:center;margin-top:1.8cqw"><button data-k="stay" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#c2f347;color:#0c1418;border:0;cursor:pointer">Keep playing [Esc]</button><button data-k="go" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#1d2b30;color:#e6efea;border:1px solid #536164;cursor:pointer">Reload [Enter]</button></div></div>'
  document.querySelector('main').appendChild(reloadAsk)
  let close=go=>{reloadAsk.remove();reloadAsk=null;if(go){reloadOK=true;location.reload()}else if(worldRunning(was)&&mode==='pause')play()}
  reloadAsk.querySelector('[data-k=stay]').onclick=()=>close(false)
@@ -100,7 +100,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
  if(inBase()){if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
  if(p.vaulting)return
  if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
- if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$'+bonus);return}
+ if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
  if(keys.tab&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
  if(k==='r'){p.aimItem=false;reload()}
  if(k==='g')equipUtility()
@@ -114,7 +114,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
 
  if(k==='e'&&!tearing)interact()
 }
-function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Shift over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this run is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
+function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
 function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
 
 window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}
