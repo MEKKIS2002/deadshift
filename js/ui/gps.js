@@ -180,6 +180,7 @@ ctx.restore();ctx.save();ctx.translate(OX*s,OY*s);for(let g of doors)if(g.h&&dis
  label('A  Ammo crate',a,331,13,'#82f6b8')
  label('● You',0,h+33,13,'white');label('● Infected',79,h+33,13,'#ff6654');label('■ Bus',195,h+33,13,'#e4b766')
  label('● No open route',274,h+33,13,'#949ca4')
+ label('EX Extraction',410,h+33,13,'#ffc66a')
  label('1 / 2 / 3   Toggle route   ·   Approach from below',0,h+65,14,'#c6d4d8')
  label('Tab · kit / Esc · close',a,391,14,lime)
 

@@ -126,20 +126,10 @@ function drawExtraction(t){
   }
  }
 }
-// Minimal HUD: small chevrons at the screen edge and a slim hold bar.
+// Minimal HUD: only a slim hold bar. The points themselves are on the map.
 function extractHud(t){
  if(!inRun()||mode!=='play'&&mode!=='atlas')return
- let e=p.extract,v=view()
- for(let q of extractSites){
-  let dx=(q.x-p.x)/v,dy=(q.y-p.y)/v
-  if(Math.abs(dx)<440&&Math.abs(dy)<240)continue
-  let a=Math.atan2(dy,dx),s=Math.min(440/Math.abs(Math.cos(a)||1e-6),232/Math.abs(Math.sin(a)||1e-6)),x=480+Math.cos(a)*s,y=270+Math.sin(a)*s
-  let open=siteOpen(q)
-  c.save();c.globalAlpha=open?.7:.35
-  rot(x,y,a,()=>poly([[7,0],[-4,-5],[-2,0],[-4,5]],open?q.col:'#8a949a'))
-  label(open?q.short+' '+Math.round(dist(q,p)/23)+'m':q.short+' · W'+q.wave,x-Math.cos(a)*24,y-Math.sin(a)*12+3,8,open?'#e8eef0':'#8a949a','center')
-  c.restore()
- }
+ let e=p.extract
  if(!e?.site)return
  let q=e.site,k=Math.min(1,e.t/q.time)
  box(410,84,140,3,'#ffffff22');box(410,84,140*k,3,q.col)
