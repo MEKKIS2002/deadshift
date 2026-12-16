@@ -314,14 +314,14 @@ function drawBase(t){
  for(let b of shots){c.strokeStyle='#ffdf99cc';c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.v*.012,b.y-b.u*.012);c.stroke()}
  c.restore()
  for(let q of dummyPops){let a=(time-q.t)/.9;c.save();c.globalAlpha=1-a;label(q.n+'',q.x,q.y-a*30,14,'#ffe08a','center');c.restore()}
- if(basePrompt){let s=basePrompt;c.save();c.globalAlpha=.6+.4*Math.sin(t*5);c.strokeStyle='#c2f347';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,16,0,pi*2);c.stroke();c.restore()}
+ if(basePrompt){let s=basePrompt;c.save();c.globalAlpha=.6+.4*Math.sin(t*5);c.strokeStyle='#f2b33d';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,16,0,pi*2);c.stroke();c.restore()}
  c.restore()
  // Vignette and HUD.
  let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
- box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#c2f347');label('NORTHLINE FREIGHT · DAY 47',26,52,9,'#9fb0aa')
+ box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE FREIGHT · DAY 47',26,52,9,'#9fb0aa')
  box(686,14,260,46,'#0a1014cc');label('◈ '+profile.coins.toLocaleString('en-US'),700,42,18,'#ffd178');label('EXP '+profile.exp.toLocaleString('en-US'),820,42,16,'#8fe3ff')
  if(basePrompt){box(280,470,400,34,'#0a1014dd');label('[E]  '+basePrompt.label,480,492,12,'#f3f0dc','center')}
- if(p.gun!=null&&p.ammo[p.gun]!=null){label(guns[p.gun][0],940,500,13,'#f3f0dc','right');label(p.ammo[p.gun]+' / '+p.reserve[p.gun],940,522,16,'#c2f347','right')}
+ if(p.gun!=null&&p.ammo[p.gun]!=null){label(guns[p.gun][0],940,500,13,'#f3f0dc','right');label(p.ammo[p.gun]+' / '+p.reserve[p.gun],940,522,16,'#f2b33d','right')}
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
  if(mode==='play'){
   hitCross?.()

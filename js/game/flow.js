@@ -135,7 +135,14 @@ let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
 function start(){useMap('city');ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
 function home(){if(profile.activeRun)runLost();useMap('city');heliLevel(0);reset(false);mouse={x:690,y:167}
  for(let [x,y,k] of [[315,-70,0],[184,-33,1],[212,98,0],[291,153,0],[10,111,0],[-95,-84,0],[-180,80,2],[-40,162,1],[50,-93,0],[98,33,3]])z.push({x:x+p.x,y:y+p.y,k,a:Math.atan2(-y,-x)})
- screen('home',`<div style="margin-bottom:4cqw"><div class=k>/// &nbsp; BLACKWATER &nbsp; / &nbsp; SURVIVAL</div><h1>DEAD<br><em>SHIFT</em></h1><p>Raid the city. Survive the downpour.<br>Find weapons and hold the streets.</p><button class=go onclick="enterBase()">Enter safehouse &nbsp; ▶</button> <button onclick="settings()">Settings</button>  <span style="font-size:1cqw">BEST &nbsp; <b>WAVE ${best}</b></span></div>`+controls)}
+ let last=profile.history[0]
+ screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>DEAD<em>SHIFT</em></h1>
+ <p class="pitch">Gear up in the safehouse, raid the drowned city, and get out before the night takes you.</p>
+ <nav class="mmNav"><button class="go" onclick="enterBase()">Enter safehouse <small>▶</small></button><button onclick="settings()">Settings <small>AUDIO · CONTROLS</small></button></nav></div>
+ <aside class="mmCard"><div class="k">OPERATOR PROFILE</div><div class="who">Survivor · Day 47</div><dl>
+ <dt>COINS</dt><dd class="cn">◈ ${profile.coins.toLocaleString('en-US')}</dd><dt>EXPERIENCE</dt><dd class="xpv">${profile.exp.toLocaleString('en-US')} XP</dd>
+ <dt>EXTRACTIONS</dt><dd>${profile.extractions} / ${profile.runs}</dd><dt>BEST GRADE</dt><dd style="color:${profile.bestGrade?gradeColor(profile.bestGrade):'var(--t)'}">${profile.bestGrade||'—'}</dd>
+ <dt>BEST WAVE</dt><dd>${best}</dd>${last?`<dt>LAST RAID</dt><dd>${last.grade} · ${last.site||'EVAC'}</dd>`:''}</dl></aside>`+controls)}
 const controls='<footer>'+['WASD Move','Mouse Aim','LMB Fire','R Reload','E Interact','F Loot','Q Swap','Tab Inventory','Esc Pause'].map(s=>'<span><kbd>'+s.split(' ')[0]+'</kbd> '+s.split(' ')[1]+'</span>').join('')+'</footer>'
 
 // Scrap-only, run-local attachment inventory. One fitted item per socket.

@@ -115,7 +115,7 @@ h2{font-size:4.6cqw;margin:1cqw 0 1.5cqw}h3{font-size:2cqw;margin:.65cqw 0}secti
 .cmd button:last-child:not(.go):hover{color:#152126}
 #layer.settings .console{width:49cqw}
 .setting{height:4.3cqw;display:flex;align-items:center;border-bottom:1px solid #344247;color:#d6e5df;cursor:pointer}
-.setting input,.setting select{accent-color:#c2f347;cursor:pointer;margin-left:auto;width:16cqw}
+.setting input,.setting select{accent-color:#f2b33d;cursor:pointer;margin-left:auto;width:16cqw}
 .setting input[type=checkbox]{width:1.65cqw;height:1.65cqw}
 .setting b{text-align:right;width:5cqw}
 .setting select{font:inherit;color:#eef4de;background:#101920;border:1px solid #617572;padding:.44cqw}
@@ -189,7 +189,7 @@ button:focus-visible{outline:2px solid ivory;outline-offset:3px}
 .dev nav button{flex:1;font:1.52cqw Impact,sans-serif;letter-spacing:.06em}
 .dev button,.dev input,.dev select{font:bold 1.15cqw Consolas,monospace;padding:.69cqw .8cqw;color:#eef5e6;min-width:0;margin:0;border:1px solid #496163;background:#1d3034;line-height:1.2}
 .dev input,.dev select{background:#081519;user-select:text;flex:1;width:8cqw;min-height:3cqw;color:#fff6da}
-.dev button.on,.dev .resume,.dev button:hover:enabled{background:#c2f347;border-color:#c2f347;color:#112122}
+.dev button.on,.dev .resume,.dev button:hover:enabled{background:#f2b33d;border-color:#f2b33d;color:#112122}
 .dev button.on:hover,.dev .resume:hover{background:#deff86}
 .dev .sheet{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw;margin:1.25cqw 0;flex:1;min-height:0}
 .dev .bank{background:#07141996;border:1px solid #35494e;padding:1.28cqw;overflow:auto;scrollbar-color:#506268 transparent;min-width:0}

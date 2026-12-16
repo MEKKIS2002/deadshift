@@ -39,7 +39,7 @@ const skillTrees=[
   {id:'c_rate',name:'Trigger discipline',text:'+3% fire rate',max:5,cost:[30,50,75,105,140],req:['c_reload',2]},
   {id:'c_belt',name:'Ammo belt',text:'Permanent: +20% reserve ammo for every gun',max:1,cost:[220],req:['c_rate',2],perm:true},
   {id:'c_exec',name:'Executioner',text:'Permanent: infected below 12% health die to any hit',max:1,cost:[320],req:['c_belt',1],perm:true}]},
- {id:'healing',name:'Healing',col:'#7cf29a',icon:'✚',skills:[
+ {id:'healing',name:'Healing',col:'#4fd1b5',icon:'✚',skills:[
   {id:'h_vital',name:'Vitality',text:'+5 max health',max:5,cost:[20,35,55,80,110]},
   {id:'h_regen',name:'Recovery',text:'+15% calm regeneration',max:5,cost:[20,35,55,80,110],req:['h_vital',1]},
   {id:'h_medic',name:'Field medic',text:'+10% healing from pickups',max:5,cost:[20,35,55,80,110],req:['h_vital',1]},

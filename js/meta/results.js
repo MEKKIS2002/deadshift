@@ -7,7 +7,7 @@ const EXP_PER_POINT=800
 const COIN_RATE=.6
 const grades=[['F-',0],['F',800],['F+',1500],['D-',2300],['D',3200],['D+',4200],['C-',5400],['C',6800],['C+',8400],['B-',10200],['B',12200],['B+',14500],['A-',17000],['A',20000],['A+',24000]]
 function gradeFor(score){let g=grades[0][0];for(let [n,s] of grades)if(score>=s)g=n;return g}
-function gradeColor(g){return {A:'#c2f347',B:'#6fd6ff',C:'#ffd166',D:'#ff9a52',F:'#ff4a3a'}[g[0]]}
+function gradeColor(g){return {A:'#f2c14e',B:'#5aa6d6',C:'#d6dadb',D:'#e8893a',F:'#e0533c'}[g[0]]}
 function runScore(){
  let rows=[]
  let mins=Math.floor(time/60)
@@ -53,15 +53,14 @@ function extracted(site=extractSites[2]){
 }
 function showResults(r){
  screen('results',`<section class="results">
- <div class="stamp">EXTRACTED SUCCESSFULLY</div>
- <div class="k">BLACKWATER / ${r.site.name.toUpperCase()}${lab.used?' · TEST RUN, RECORDS NOT KEPT':''}</div>
- <div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
- <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div>
- <div class="gradeBox"><div class="grade" id="grade"></div></div>
- <div class="kept">${r.kept.length?'Back to the stash: '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
+ <div class="rTop"><div><div class="k">RAID SUMMARY · BLACKWATER · ${r.site.name.toUpperCase()}${lab.used?' · TEST RUN, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
+ <div class="rLeft"><div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
+ <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
+ <div class="rRight"><div class="gradeBox"><div class="grade" id="grade"></div></div>
  <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% exp and coins</div>
- <div class="rewards"><div class="reward" id="rExp"><small>EXPERIENCE</small><b>+0</b></div><div class="reward coin" id="rCoin"><small>COINS</small><b>+0</b></div></div>
- <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button>
+ <div class="kept">${r.kept.length?'Back to the stash: '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
+ <div class="rewards"><div class="reward" id="rExp"><small>EXPERIENCE</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
+ <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)
  let rows=[...layer.querySelectorAll('.srow')],totalEl=layer.querySelector('#totalPts'),running=0,step=0
  function count(el,from,to,ms,prefix='',done){
@@ -80,7 +79,7 @@ function showResults(r){
   }
   setTimeout(()=>{
    if(mode!=='results')return
-   let g=layer.querySelector('#grade');g.textContent=r.grade;g.style.setProperty('--tone',gradeColor(r.grade));g.classList.add('slam')
+   let g=layer.querySelector('#grade');g.textContent=r.grade;g.style.setProperty('--tone',gradeColor(r.grade));g.parentNode.style.setProperty('--tone',gradeColor(r.grade));g.classList.add('slam')
    playFX('stomp0',.55);playFX('iron',.4,null,.8);layer.querySelector('.results').classList.add('shake')
    setTimeout(()=>{
     if(mode!=='results')return
