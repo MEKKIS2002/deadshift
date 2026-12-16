@@ -63,3 +63,8 @@ earlier one. Add new files to `index.html` in a fitting place.
 New maps: give the map its own collision raster (`rasterMap`), register it in `maps`, and
 place its coordinates far from the others (the safehouse lives around x/y 50 000).
 `useMap(name)` swaps the raster and dimensions.
+
+## Deploying
+
+GitHub Pages serves `index.html`. Run `python3 tools/stamp.py` before committing: it adds a
+version to every script and stylesheet link so players never get stale cached files.
