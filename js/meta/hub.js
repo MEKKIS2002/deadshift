@@ -3,7 +3,7 @@
 // Also applies the profile (skills, purchased kit, companion) when a run starts.
 const kitPrices={main:[45,90,160,260,400],side:[25,55,100,170,260]}
 const armorPrices=[60,130,240],armorSlots=['helmet','vest','gloves','boots']
-const supplyPrices=[35,25,20,70],supplyMax=3
+const supplyPrices=[12,8,6,25],supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
  {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: a quiet fishing boat (wave 2), the west landing zone (wave 7) and the evac pad in the north-east (wave 13).',open:true},
@@ -27,18 +27,18 @@ function quartermaster(tab=qmTab){
   let card=i=>{
    let side=sidearm(i),r=rarity(i),cost=kitPrices[side?'side':'main'][rarities.indexOf(r)],mine=kit[side?'side':'main']===i
    return `<div class="gunCard ${mine?'mine':''}" style="--tone:${r.color}"><img ${gunImg(i)}><b>${guns[i][0]}</b><small>${r.name} · ${side?'Sidearm':'Primary'}</small>
-   <button ${mine||profile.coins<cost?'disabled':''} onclick="buyKitGun(${i})">${mine?'Packed':'◈ '+cost}</button></div>`
+   <button ${mine||profile.coins<cost?'disabled':''} onclick="buyKitGun(${i})">${mine?'Owned':'◈ '+cost}</button></div>`
   }
   let ids=byName(guns.map((_,i)=>i).filter(i=>i>0),i=>guns[i][0])
-  body=`<p class="hint">Buy a weapon to start your next run with it. It is used up when you deploy. Your P1911 comes along unless you pack another sidearm.</p>
-  <div class="packed">${['main','side'].map(s=>kit[s]!=null?`<span>${s==='main'?'Primary':'Sidearm'}: <b>${guns[kit[s]][0]}</b> <button onclick="refundKit('${s}')">Refund</button></span>`:`<span>${s==='main'?'Primary':'Sidearm'}: <i>none packed</i></span>`).join('')}</div>
+  body=`<p class="hint">Weapons you buy come with you every run. Extract with one and you keep it (attachments are lost). Drop it, swap it or die, and it is gone. Buying another replaces the one you own (the old one sells back for half). Your P1911 comes along when you own no sidearm.</p>
+  <div class="packed">${['main','side'].map(s=>kit[s]!=null?`<span>${s==='main'?'Primary':'Sidearm'}: <b>${guns[kit[s]][0]}</b> <button onclick="refundKit('${s}')">Sell back · ◈ ${Math.floor(kitPrices[s][rarities.indexOf(rarity(kit[s]))]/2)}</button></span>`:`<span>${s==='main'?'Primary':'Sidearm'}: <i>none owned</i></span>`).join('')}</div>
   <h4>Primary weapons</h4><div class="gunGrid">${ids.filter(i=>!sidearm(i)).map(card).join('')}</div>
   <h4>Sidearms</h4><div class="gunGrid">${ids.filter(i=>sidearm(i)).map(card).join('')}</div>`
  }else if(tab===1){
   kit.armor??={}
-  body=`<p class="hint">Armor is worn from the first second of the next run. Supplies go in your pouch.</p><h4>Armor</h4><div class="shelf">`+
-  armorSlots.map(s=>`<div class="shelfItem"><img src="${gearIcon(wearable(s,Math.max(0,(kit.armor[s]||1)-1))).toDataURL()}"><b>${s[0].toUpperCase()+s.slice(1)}</b><small>${kit.armor[s]?rarities[kit.armor[s]-1].name+' packed':'Nothing packed'}</small><div>`+
-   armorPrices.map((c,t)=>`<button class="${kit.armor[s]===t+1?'on':''}" ${kit.armor[s]===t+1||profile.coins<c?'disabled':''} onclick="buyArmor('${s}',${t})" style="--tone:${rarities[t].color}">${rarities[t].name} · ◈ ${c}</button>`).join('')+`</div></div>`).join('')+
+  body=`<p class="hint">Armor you buy is worn every run. Extract wearing it and it comes back fully repaired; lose it and it is gone. Supplies are used up each run.</p><h4>Armor</h4><div class="shelf">`+
+  armorSlots.map(s=>`<div class="shelfItem"><img src="${gearIcon(wearable(s,Math.max(0,(kit.armor[s]||1)-1))).toDataURL()}"><b>${s[0].toUpperCase()+s.slice(1)}</b><small>${kit.armor[s]?rarities[kit.armor[s]-1].name+' owned':'None owned'}</small><div>`+
+   armorPrices.map((c,t)=>`<button class="${kit.armor[s]===t+1?'on':''}" ${kit.armor[s]===t+1||profile.coins+(kit.armor[s]?Math.floor(armorPrices[kit.armor[s]-1]/2):0)<c?'disabled':''} onclick="buyArmor('${s}',${t})" style="--tone:${rarities[t].color}">${rarities[t].name} · ◈ ${c}</button>`).join('')+`</div></div>`).join('')+
   `</div><h4>Supplies</h4><div class="shelf">`+items.map((a,j)=>`<div class="shelfItem"><i class="itemDot" style="--tone:${a[3]}">${["✹","☁","⚡","✷"][j]}</i><b>${a[0]}</b><small>${a[2]}</small><div><span class="count">${kit.bag[j]} / ${supplyMax}</span><button ${kit.bag[j]>=supplyMax||profile.coins<supplyPrices[j]?'disabled':''} onclick="buySupply(${j})">◈ ${supplyPrices[j]}</button></div></div>`).join('')+'</div>'
  }else{
   let crew=profile.crew
@@ -52,9 +52,12 @@ function quartermaster(tab=qmTab){
  hubFrame('Quartermaster','QUARTERMASTER',body,tabs)
 }
 function spend(n){if(profile.coins<n)return false;profile.coins-=n;playFX('coin',.5);saveProfile();return true}
-function buyKitGun(i){let s=sidearm(i)?'side':'main',cost=kitPrices[s][rarities.indexOf(rarity(i))];if(profile.kit[s]!=null)refundKit(s,true);if(spend(cost)){profile.kit[s]=i;saveProfile()}quartermaster(0)}
-function refundKit(s,quiet){let i=profile.kit[s];if(i==null)return;profile.coins+=kitPrices[s][rarities.indexOf(rarity(i))];profile.kit[s]=null;saveProfile();if(!quiet)quartermaster(0)}
-function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s];if(had)profile.coins+=armorPrices[had-1];if(spend(armorPrices[t]))a[s]=t+1;else if(had)profile.coins-=armorPrices[had-1];saveProfile();quartermaster(1)}
+// Owned weapons and armor live in profile.kit until a run takes them out.
+// Selling back or replacing returns half the price.
+function gunPrice(i){return kitPrices[sidearm(i)?'side':'main'][rarities.indexOf(rarity(i))]}
+function buyKitGun(i){let s=sidearm(i)?'side':'main',old=profile.kit[s],back=old!=null?Math.floor(gunPrice(old)/2):0;if(profile.coins+back<gunPrice(i))return;profile.coins+=back;profile.kit[s]=null;if(spend(gunPrice(i)))profile.kit[s]=i;saveProfile();quartermaster(0)}
+function refundKit(s){let i=profile.kit[s];if(i==null)return;profile.coins+=Math.floor(gunPrice(i)/2);profile.kit[s]=null;playFX('coin',.4);saveProfile();quartermaster(0)}
+function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?Math.floor(armorPrices[had-1]/2):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(spend(armorPrices[t]))a[s]=t+1;saveProfile();quartermaster(1)}
 function buySupply(j){if(profile.kit.bag[j]<supplyMax&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster(1)}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster(2)}
 function upgradeCompanion(i,k){if(spend(crewPrices[i][k])){(profile.crew.perks[i]??=[false,false])[k-1]=true;saveProfile()}quartermaster(2)}
@@ -103,8 +106,10 @@ function applyProfile(){
  p.ammoSkill=skill.ammo();p.cashSkill=skill.cash();p.scrapSkill=skill.scrap();p.haggle=skill.haggle();if(skillLevel('l_pouch'))p.pouch++
  p.reserve[0]=reserveMax(0)
  let kit=profile.kit
+ // Owned weapons and armor leave the stash for this run. They only come back if you extract with them.
+ p.bought={main:kit.main,side:kit.side}
  for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];if(s==='side'&&p.side===0){delete p.ammo[0];delete p.reserve[0];p.side=null}installWeapon(i,cap(i),packs[i])}
- for(let s of armorSlots)if(kit.armor?.[s])p.kit[s]=wearable(s,kit.armor[s]-1)
+ for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>p.bag[j]+=Math.min(n,Math.max(0,bagSize()-carried())))
  let eq=profile.crew.equipped
