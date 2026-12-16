@@ -1,0 +1,7 @@
+// Point-in-map queries (which building, drain or bus shelter a point is in)
+function inside(x,y){return blocks.find(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h&&onPlan(b,x,y)&&!(b.notch&&x>b.x+b.w-b.notch&&y<b.y+60))}
+function district(){if(p.x>park.x&&p.x<park.x+park.w&&p.y>park.y&&p.y<park.y+park.h)return "Memorial Park";return inside(p.x,p.y)?.name||(inDrain(p)?'Storm drains':p.x>2020&&p.x<2320?'Blackwater bridge':p.x>3200?'Highgate':p.x>2320?'East docks':p.y<600?'Old town':p.y<1200?'Neon mile':'South bank')}
+function inDrain(q){return q.y>2020&&q.y<2400&&q.x>0&&q.x<5200}
+function shelter(q){
+ return inside(q.x,q.y)||buses.find(b=>Math.abs(q.x-b.x)<(b.v?43:120)&&Math.abs(q.y-b.y)<(b.v?120:43))
+}

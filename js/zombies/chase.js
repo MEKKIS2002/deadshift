@@ -1,0 +1,196 @@
+function waveTick(dt){
+ if(alarmQueue&&(alarmDelay-=dt)<=0){spawnOne(false,true);alarmQueue--;alarmDelay=.46}
+ if(!left||(spawn-=dt)>0)return
+ // Hold excess arrivals in the queue until there is room. Never discard a scheduled horde.
+ let pack=hordeQueue.length&&wavePlan.regular-left>=hordeQueue[0].after
+ if(activeWaveCount()+(pack?wavePlan.size:1)>wavePlan.limit){spawn=.12;return}
+ if(pack){
+ let event=hordeQueue.shift()
+ // Respect single-front overrides from the test panel.
+ let side=fronts.includes(event.side)?event.side:fronts[0]
+ spawnHorde(wavePlan.size,ingress(true,false,side))
+ spawn=wave>=30?.16:.45
+ return
+ }
+let progress=1-left/wavePlan.regular;left-=1+stalkerCompanions(spawnOne());spawn=(.9+rnd(.2))*Math.pow(Math.max(.045,wavePlan.interval*.68),progress)
+
+
+
+}
+function compass(){
+ if(rest||time-waveStart>5.5)return
+ c.save();c.globalAlpha=clamp(5.5-time+waveStart,0,1)
+ for(let i of fronts){
+ let x=480+ax[i]*428,y=270+ay[i]*176
+ rot(x,y,i*pi/2,()=>{poly([[0,-17],[10,-8],[0,-11],[-10,-8]],'#ff8055','#231b1a',2)})
+ label(directions[i],x,y+6,15,'#ffd8ac','center')
+ }
+ c.restore()
+}
+
+const attackWindup=.15
+function charged(m,target,dt){
+ m.charging=target
+ if(m.lastTarget!==target)m.charge=0
+ if(m.recovery>0)return false
+ if(!m.charge)m.windup=.05+rnd(attackWindup-.05);m.charge=Math.min(m.windup,(m.charge||0)+dt)
+ if(m.charge+1e-9<m.windup)return false
+ m.charge=0;m.strike=time;m.recovery=target===p?.4:.35
+ return true
+}
+function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}damageFromZombie(m)}
+function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&p.hit<=0){p.hit=.55+p.guard;p.h-=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0)end()}return}
+// Wrecker throw: grab a nearby walker, hold it up for half a second, then hurl it
+// at where you are about to be. The thrown infected survives and gets back up.
+function tryThrow(m,d,dt){
+ if(m.throwing){
+  let w=m.throwing,v=w.victim;w.t+=dt
+  if(v.h<=0||m.stunned>time){v.held=false;v.lift=0;m.throwing=null;return false}
+  m.a=Math.atan2(p.y-m.y,p.x-m.x)
+  v.x=m.x-Math.cos(m.a)*7;v.y=m.y-Math.sin(m.a)*7;v.lift=12+6*Math.min(1,w.t/.55);v.heldAt=time;v.a=m.a+pi/2
+  if(w.t>=.55){
+   let far=dist(v,p),dur=clamp(far/430,.35,.95)
+   let tx=p.x+(p.velX||0)*dur,ty=p.y+(p.velY||0)*dur
+   if(blocked(tx,ty,10)){tx=p.x;ty=p.y}
+   v.thrown={x0:v.x,y0:v.y,x1:tx,y1:ty,t:0,dur,h:26+dur*40,hit:false}
+   v.held=false;m.throwing=null;m.nextThrow=time+7+rnd(5)
+   playFX('voice21',.8,m,.6);playFX('drag',.5,v,1.3)
+  }
+  return true
+ }
+ if(!m.tracking||time<(m.nextThrow||0)||d<110||d>440||m.stunned>time||m.ram)return false
+ if(!line(m,p,0,eyeLevel)||!clearRoute(m,p))return false
+ let v=z.find(n=>n!==m&&n.h>0&&!n.heavy&&!n.stalker&&!n.thrown&&!n.held&&!n.rise&&!n.climb&&!(n.flight>0)&&!n.pounce&&dist(n,m)<48)
+ if(!v){m.nextThrow=time+1;return false}
+ m.throwing={victim:v,t:0};v.held=true;v.heldAt=time;v.trip=null;v.goal=null
+ playFX('voice31',.6,m,.66)
+ return true
+}
+function thrownTick(m,dt){
+ let q=m.thrown;q.t+=dt
+ let f=clamp(q.t/q.dur,0,1)
+ // A good arm: the landing point tracks you for most of the flight; a late sidestep still works.
+ if(f<.7&&!blocked(p.x,p.y,10)){let k=Math.min(1,dt*3.2);q.x1+=(p.x+(p.velX||0)*(q.dur-q.t)*.6-q.x1)*k;q.y1+=(p.y+(p.velY||0)*(q.dur-q.t)*.6-q.y1)*k}
+ m.x=q.x0+(q.x1-q.x0)*f;m.y=q.y0+(q.y1-q.y0)*f;m.lift=Math.sin(pi*f)*q.h;m.a+=dt*11
+ // Slams into you on the way down.
+ if(!q.hit&&f>.6&&dist(m,p)<26&&p.h>0){q.hit=true;damageFromZombie(m,1.4);shake=Math.max(shake,6);impulse(Math.atan2(m.y-p.y,m.x-p.x),180)}
+ if(f>=1){
+  m.thrown=null;m.lift=0;m.stunned=time+1.1;m.goal=null;m.rethink=0
+  if(blocked(m.x,m.y,10))freeZombie(m)
+  playFX('tumble',.7,m,.8);if(dist(m,p)<480)burst(m.x,m.y,'#948779',7)
+ }
+ return true
+}
+function chase(m,dt){
+ // Only consecutive ticks in range of the same target count toward the attack.
+ m.lastTarget=m.charging;m.charging=null
+ m.recovery=Math.max(0,(m.recovery||0)-dt)
+ 
+ if(m.h<=0||m.shove>0||m.pushed>time)return
+ if(m.rise>0){
+ m.rise=Math.max(0,m.rise-dt)
+ if(!m.rise){let fromDrain=!m.source?.street;m.source=null;if(fromDrain&&(!m.group||m.slot===0)&&dist(m,p)<490)playFX('iron',.31,m,.88,.33)}
+ return
+ }
+ if(climbFrame(m,dt))return
+ if(m.thrown)return thrownTick(m,dt)
+ if(m.held){if(time-(m.heldAt??0)>.3){m.held=false;m.lift=0}else return}
+ if(!m.flight&&blocked(m.x,m.y,10))freeZombie(m)
+ else if(!m.flight&&!m.climb)unwedge(m)
+ m.stagger=(m.stagger||0)-dt;m.flash-=dt;m.slow-=dt
+ if(m.trip)return tripTick(m,dt)
+ if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
+ let d=dist(m,p)
+ if(m.screamer&&screamerTick(m,d,dt))return
+ if(m.official&&!m.tracking&&officialIdle(m,d,dt))return
+ if(m.bankIdle&&!m.tracking&&bankIdleTick(m,d,dt))return
+ let informed=m.party?.sighting||m.party?.contact||m.alertUntil>time||m.breachPlan||m.bashing
+ m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
+ m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
+let last=!m.precinctSpawn&&p.waveRemaining<=5&&!rest;if(catchup(m,last,d,dt))return
+ // Keep the final off-screen catch-up, but do not bypass sight or a fresh search nearby.
+ if(!m.tracking&&m.party&&(d<535||time-m.party.lastSeen?.seenAt<24))last=false
+ let follower=!last&&m.group&&m.group.leader!==m
+ if(!last&&m.group?.waiting&&!follower&&d>24)return
+ if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}
+ if(!follower&&deployed.length&&distracted(m,dt))return
+ let gate=m.bashing
+ if(gate&&(!gate.h||dist(m,gate)>(gate.span||48)+10||m.tracking&&clearRoute(m,p)&&line(m,p)))m.bashing=gate=null
+ let entry=gate||(m.breaker||m.breachPlan)&&time>=(m.noiseFocus||0)&&seekBreach(m,last)
+ if(entry){m.goal=entry;m.rethink=0}else if(!last&&!m.tracking&&m.holdUntil>time){
+ // Waiting for the rest of the wave: stand still and slowly look around.
+ m.goal={x:m.x,y:m.y};m.rethink=.3;m.a+=Math.sin(time*.5+(m.lodSeed||0)*9)*dt*.4
+ }else if(!last&&!follower&&!m.tracking&&m.patrol&&patrolStep(m)){
+ }else if(!last&&m.party&&!m.tracking&&!follower){
+ if(m.heavy&&tryThrow(m,d,dt))return
+ if(m.heavy&&(m.stunned>time||m.ram&&wreck(m,d,dt)))return
+ if(m.heavy&&m.party.target===m.party.memory&&m.party.memory!==patrolOrigin&&!m.party.memory.rumour&&wreck(m,dist(m,m.party.target),dt,m.party.target))return
+ if(m.k===3&&leap(m,d,dt))return
+ if(!m.heavy&&!m.stalker&&time>=(m.checkBroken||0)){m.checkBroken=time+.4;let t=m.party.target;let g=breachTarget(m,t);if(g){m.goal=g;m.rethink=.55}}
+ m.rethink=(m.rethink||0)-dt
+ if(!m.goal||m.rethink<=0){
+ m.goal=huntStep(m);m.rethink=.16+rnd(.1)
+ }
+ if(m.heavy&&m.nextRam<=time&&m.recovery<=0){
+ let len=dist(m,m.goal)
+ if(len>1&&len<=209&&ramTimber(m,m.goal)){
+ m.ram={x:(m.goal.x-m.x)/len,y:(m.goal.y-m.y)/len,wind:.92,delay:.92,left:len+170}
+ playFX('voice21',.86,m,.63);playFX('drag',.63,m,.68,.18);return
+ }
+ }
+ }else{
+ if(m.heavy){
+ if(tryThrow(m,d,dt))return
+ if(wreck(m,d,dt))return
+ }
+ if(m.stalker&&stalk(m,d,dt))return
+ if(m.k===3&&leap(m,d,dt))return;
+ m.rethink=(m.rethink||0)-dt
+ if(follower)m.goal=packTarget(m)
+ else if(!m.goal||m.rethink<=0||dist(m,m.goal)<2||m.goal===p&&!line(m,p)){
+ m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
+ }}
+ if(!m.goal)m.goal={x:m.x,y:m.y}
+ let target=m.goal,dx=target.x-m.x,dy=target.y-m.y
+ // Never snap or spin on a goal that is (almost) where it already stands.
+ if(dx*dx+dy*dy>1)m.a=Math.atan2(dy,dx)
+for(let g of doors)if((g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
+ let a=g.v?g.x-m.x:g.y-m.y,b=g.v?g.y-m.y:g.x-m.x
+ if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(g.v?dx:dy)>0||gate===g)){
+ if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}
+ if(g.window&&!g.h)return enterSash(m,g,a,dt)
+ if(m.stalker&&g.wood&&stalkerEntrance(m,g))return
+ if(!m.heavy&&(!m.stalker||g.wood&&occupiedDoor(g,inside(p.x,p.y))))m.bashing=g
+ if(!charged(m,g,dt))return
+ let previous=wearStage(g)
+ g.h=Math.max(0,g.h-(m.heavy?68:.5*(19+m.k*5)));g.hot=1;if(g.wood)g.leaf=g.h
+ g.repairAfter=time+4
+ woodHit(g,m,previous)
+ if(!g.wood&&p.spikes)hurt(m,.5*p.spikes,true)
+ if(g.thud<=0&&dist(g,p)<490){g.thud=.36+rnd(.18);playFX('wood'+Math.floor(rnd(3)),.8,g);if(g.reinforced)playFX('iron',.65,g,1,.02)}
+ if(!g.h){m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
+ return}}
+ if(m.tracking&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
+ if(follower&&target!==p&&Math.hypot(dx,dy)<.05){m.follow=null;return}
+ steer(m,target,dt,d)
+}
+function revealed(q){
+ return clearSight(q)
+}
+function clearSight(q){
+ if(!line(p,q,0,eyeLevel))return false
+
+
+
+
+
+
+ for(let g of doors)if(g.h>0){
+ let a=g.v?p.x-g.x:p.y-g.y,b=g.v?q.x-g.x:q.y-g.y
+ if(a*b>=0)continue
+ let t=a/(a-b),u=g.v?p.y+(q.y-p.y)*t-g.y:p.x+(q.x-p.x)*t-g.x
+ if(Math.abs(u)<(g.span||48)&&!openSlit(g,u*48/(g.span||48)))return false
+ }
+ return true
+}
+// Bake roof planes locally so tile courses don't have to be painted each frame.

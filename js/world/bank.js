@@ -1,0 +1,294 @@
+function buildBank(){
+ const B=bank,{x:X,y:Y,w,h}=B
+ blocks.push(B)
+ const at=(x,y)=>[X+x,Y+y]
+ // Pavement where the rooftops were cut back, plus the approach.
+ area(X-40,Y-40,w+80,h+40,'#4a5055',24)
+ area(10187,Y+h,202,282,'#4f565b',24)
+ for(let s of [-1,1]){dot(X+860+s*98,Y+h+26,7,'#101820');dot(X+860+s*98,Y+h+25,5,'#9aa0a0')}
+ // Floors.
+ let marble=(x,y,ww,hh)=>{
+  area(X+x,Y+y,ww,hh,'#7c776b',40)
+  for(let i=0;i<ww;i+=40)for(let j=0;j<hh;j+=40)if((i+j)/40%2)box(X+x+i+1,Y+y+j+1,Math.min(38,ww-i-1),Math.min(38,hh-j-1),'#88837633')
+  let R=seeded(x*7+y*3)
+  for(let k=0;k<ww*hh/2600;k++){let u=X+x+R()*ww,v=Y+y+R()*hh;for(let s=0;s<6;s++){box(u,v,2,1,'#5d584e55');u+=R()*4-1;v+=R()*3-1.5}}
+ }
+ marble(467,0,560,1000);marble(0,300,493,47)
+ for(let [x,y,ww,hh,col] of [[0,0,320,300,'#3d3746'],[320,0,147,140,'#3b3f42'],[320,140,147,160,'#5a5a55'],[0,347,200,413,'#6f7a7c'],[200,347,173,253,'#2f3a4a'],[373,347,120,253,'#3a3546'],[200,600,147,120,'#2c3236'],[347,600,146,120,'#3b3a36'],[0,760,213,240,'#45474a'],[213,720,280,280,'#34394a'],[493,827,200,173,'#3d3746'],[867,0,533,747,'#34394a'],[1173,0,227,200,'#2d3438']])area(X+x,Y+y,ww,hh,col,16)
+ for(let i=0;i<180;i+=12)for(let j=0;j<400;j+=12)box(X+i+12,Y+j+352,10,10,'#93a0a233')
+ area(X+1027,Y+747,373,253,'#3e464c',20)
+ for(let i=0;i<373;i+=20)for(let j=0;j<253;j+=20)box(X+1029+i,Y+749+j,2,2,'#7d878c66')
+ // Entrance stairs up into the lobby.
+ for(let j=0;j<9;j++){box(X+705,Y+850+j*16,310,12,j%2?'#7b7d78':'#8e8f88');box(X+705,Y+861+j*16,310,2,'#2b2f33')}
+ label('UP',X+860,Y+940,14,'#2a2d2f','center')
+ // Walls. Steel shutters and the round vault door are special doors.
+ function seg(v,x,y,n,open=[],outer=false){
+  let t=outer?18:12,prev=0
+  const panel=(a,b)=>{if(b<=a)return;let [u,d]=at(x+(v?0:a),y+(v?a:0));if(v)wall(u-t/2,d,t,b-a);else wall(u,d-t/2,b-a,t)}
+  for(let o of open){
+   let {c:center,span=37,steel,vault}=typeof o==='number'?{c:o}:o
+   panel(prev,center-span);prev=center+span
+   let [u,d]=at(x+(v?0:center),y+(v?center:0))
+   let g={x:u,y:d,v,a:v?pi/2:0,outer,span}
+   if(steel){g.steel=g.cell=g.bankGate=true;B.gates.push(g)}
+   if(vault){g.steel=g.cell=g.vault=true;B.vault=g}
+   doors.push(g)
+   rot(u,d,g.a,()=>{
+    if(steel||vault){box(-span-7,-12,span*2+14,24,'#11161a');box(-span-5,-9,10,18,'#3a4248');box(span-5,-9,10,18,'#3a4248');for(let k=-span;k<span;k+=10)box(k,-2,5,4,'#c8a23a66')}
+    else{box(-span,-4,span*2,8,'#262d36');box(-span,-3,span*2,2,'#8f8774')}
+   })
+  }
+  panel(prev,n)
+ }
+ const H=(...a)=>seg(false,...a),V=(...a)=>seg(true,...a)
+ // Glass partitions (the blue lines on the plan): low, see-through panes.
+ function glass(v,x,y,n,gaps=[]){
+  let prev=0
+  for(let [a,b] of [...gaps,[n,n]]){
+   if(a>prev){let [u,d]=at(x+(v?0:prev),y+(v?prev:0)),ww=v?6:a-prev,hh=v?a-prev:6
+    furnitureRect(u-(v?3:0),d-(v?0:3),ww,hh);box(u-(v?4:0),d-(v?0:4),v?8:ww,v?hh:8,'#0e1820');box(u-(v?2:0),d-(v?0:2),v?4:ww,v?hh:4,'#5e9bb4aa');box(u-(v?1:0),d-(v?0:1),v?1:ww,v?hh:1,'#d8f2ff88')}
+   prev=b
+  }
+ }
+ function prop(x,y,ww,hh,col,name){
+  let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh)
+  if(name){searchable(u,v,ww,hh,name,col);return furnitureLoot.at(-1)}
+ }
+ function chair(x,y,col='#2a2f36'){dot(X+x+1,Y+y+2,8,'#05090d88');dot(X+x,Y+y,7,'#0d1116');dot(X+x,Y+y,5.5,col);dot(X+x-1,Y+y-1,2.5,'#ffffff18')}
+ function armchair(x,y,col='#b79a3e'){let [u,v]=at(x-14,y-14);box(u-2,v-1,32,32,'#05090d88');box(u,v,28,28,'#2a2418');box(u+2,v+2,24,24,col);box(u+5,v+6,18,16,'#ffffff1c');furnitureRect(u,v,28,28)}
+ function desk(x,y,name='Desk'){
+  let f=prop(x,y,92,40,'#6a5240',name)
+  box(X+x+8,Y+y+5,30,15,'#131b24');box(X+x+10,Y+y+7,26,10,'#2c5a66');box(X+x+44,Y+y+8,22,16,'#d7d1bf');box(X+x+47,Y+y+11,16,1,'#77756c');box(X+x+47,Y+y+15,13,1,'#77756c')
+  box(X+x+70,Y+y+24,12,9,'#262b30');chair(x+46,y+56)
+  return f
+ }
+ function cabinet(x,y,vertical=false){
+  let ww=vertical?26:58,hh=vertical?58:26,f=prop(x,y,ww,hh,'#5d6870','Filing cabinet')
+  for(let k=1;k<3;k++)vertical?box(X+x+2,Y+y+k*19,22,1,'#1b2329'):box(X+x+k*19,Y+y+2,1,22,'#1b2329')
+  for(let k=0;k<3;k++)vertical?box(X+x+10,Y+y+8+k*19,6,2,'#c9cbc0'):box(X+x+7+k*19,Y+y+11,2,5,'#c9cbc0')
+  B.cabs.push(f);return f
+ }
+ function sofa(x,y,ww,hh,col){let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh);let hz=ww>hh;for(let k=0;k<3;k++)hz?box(u+4+k*(ww-8)/3,v+6,(ww-8)/3-2,hh-10,'#ffffff12'):box(u+6,v+4+k*(hh-8)/3,ww-10,(hh-8)/3-2,'#ffffff12')}
+ function pillar(x,y){let [u,v]=at(x,y);rect(u-15,v-15,30,30);box(u-18,v-15,40,38,'#04080d88');box(u-15,v-15,30,30,'#121417');box(u-13,v-13,26,26,'#3b3e42');box(u-13,v-13,26,3,'#6c7177')}
+ function genPad(x,y){
+  let [u,v]=at(x,y)
+  box(u-8,v-8,70,56,'#2f3336');box(u-6,v-6,66,52,'#585d5f');for(let k=0;k<66;k+=11)box(u-6+k,v-6,5,3,'#c8a23a88')
+  furnitureRect(u,v,54,40);searchable(u,v,54,40,'Generator','#6b7a3a')
+  let f=furnitureLoot.at(-1);f.gen=true;B.gens.push(f)
+ }
+ // ---- Walls, room by room, following the plan ----
+ H(0,0,w,[],true);H(0,h,w,[{c:860,span:47}],true);V(0,0,h,[],true);V(w,0,h,[],true)
+ // Manager suite, UPS and pantry along the top left, with a hallway below them.
+ V(320,0,300);H(320,140,147,[74]);V(467,0,300,[220]);H(0,300,467,[250,400])
+ // Hallway doors into dressing, conference and office B.
+ H(0,347,493,[100,290,440])
+ V(200,347,413);H(0,540,200,[100]);H(0,760,213,[165]);V(213,760,240,[120])
+ V(373,347,253);H(200,600,293);V(347,600,120);H(200,720,293,[80,220])
+ V(493,347,373,[150])
+ // B.M. office facing the entrance stairs.
+ H(493,827,200,[100]);V(693,827,173)
+ // Control room in the top right corner.
+ V(1173,0,200,[130]);H(1173,200,227)
+ // The vault wing (gym corner on the plan): security door, hall, round vault door.
+ H(1027,747,373);V(1027,747,253,[{c:130,span:40,steel:true}]);V(1220,747,253,[{c:125,span:40,vault:true}])
+ glass(true,867,0,600,[[85,155],[430,510]])
+ // Structural columns where the grid falls in open floor.
+ for(let [x,y] of [[693,347],[1027,347],[693,600],[1027,600]])pillar(x,y)
+ // Manager suite.
+ sofa(30,30,130,34,'#6b3d34');prop(70,92,64,36,'#4b3a2e');armchair(190,60,'#8a5a40')
+ desk(180,210,'Executive desk');cabinet(285,20,true);plant(X+300,Y+270)
+ // UPS and pantry.
+ genPad(345,40)
+ prop(330,160,28,100,'#7a6b58','Pantry cupboard');prop(425,150,34,28,'#c9cdc6','Fridge');area(X+380,Y+190,60,50,'#4a3c30',10)
+ // Waiting area: paired armchairs, a round rug and table, lounge chairs on the glass.
+ ctx.save();ctx.globalAlpha=.7;for(let r of [62,54])dot(X+627,Y+187,r,r>60?'#4b2d2a':'#6b3b33');ctx.restore()
+ for(let i=0;i<12;i++)rot(X+627,Y+187,i*pi/6,()=>box(22,-3,26,6,'#b7934f66'))
+ dot(X+627,Y+187,16,'#3a2a1f');dot(X+627,Y+187,12,'#6a4c35');furnitureRect(X+611,Y+171,32,32)
+ for(let [x,y] of [[540,40],[580,40],[680,40],[720,40],[520,140]])armchair(x,y)
+ for(let y of [40,220,280,360])armchair(830,y,'#a88b3a')
+ // Dressing room and toilets.
+ cabinet(20,440,true);prop(165,390,26,130,'#5d6870','Lockers');for(let k=0;k<3;k++){box(X+20+k*60,Y+560,4,70,'#8b9395');box(X+24+k*60,Y+560,50,4,'#8b9395');oval(X+50+k*60,Y+605,9,12,'#e5e7e2');oval(X+50+k*60,Y+605,5,8,'#a6b1b3')}
+ prop(20,700,100,24,'#c9cdc6','Sink counter')
+ // Conference.
+ prop(262,420,64,130,'#5b4433');for(let k=0;k<2;k++)chair(342,455+k*60);cabinet(340,360,true)
+ // Office B.
+ desk(385,430);cabinet(460,360,true)
+ // Server and safe rooms.
+ for(let k=0;k<2;k++){prop(270+k*40,612,32,18,'#20272c',k?null:'Server rack');for(let j=0;j<4;j++)box(X+274+k*40,Y+615+j*4,24,2,j%2?'#56ffb0':'#2f8f6a')}
+ genPad(205,655)
+ prop(440,612,44,40,'#3d4246','Office safe');dot(X+462,Y+632,8,'#6d7479');dot(X+462,Y+632,3,'#c9ccc6')
+ // Stairs.
+ {let [u,v]=at(15,780);box(u,v,100,200,'#1e2226');for(let k=0;k<200;k+=12){box(u+4,v+k,92,9,'#555a5e');box(u+4,v+k,92,2,'#80868a')}box(u+45,v,10,200,'#2a2e32')}
+ // Workstations.
+ desk(272,782);desk(388,782);desk(272,898);desk(388,898)
+ // B.M. office.
+ desk(560,900);cabinet(655,845,true);genPad(505,945)
+ // Lobby: curved teller counter bulging into the hall, tellers behind it.
+ {
+  let cx=X+500,cy=Y+620,r=140
+  ctx.lineCap='butt'
+  for(let [lw,col] of [[30,'#05090d99'],[26,'#14100d'],[22,'#5e4632'],[6,'#c9c2b0']]){ctx.beginPath();ctx.arc(cx,cy+(lw===30?4:0),r,-1.05,1.05);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.stroke()}
+  for(let a=-1.05;a<1.05;a+=.11){let u=cx+Math.cos(a)*r,v=cy+Math.sin(a)*r;furnitureRect(u-11,v-11,22,22)}
+  for(let a of [-.7,-.23,.23,.7]){let u=cx+Math.cos(a)*(r-26),v=cy+Math.sin(a)*(r-26);register(u,v);searchable(u-14,v-12,28,24,'Teller drawer','#5e4632');chair(u-X-24,v-Y)}
+ }
+ for(let y of [520,600,680])armchair(710,y,'#a88b3a')
+ prop(960,790,46,28,'#3b4650','ATM');box(X+968,Y+793,30,10,'#61d0c2');plant(X+520,Y+370);plant(X+1000,Y+700)
+ ctx.save();ctx.globalAlpha=.32;for(let rr of [56,50,34]){ctx.beginPath();ctx.arc(X+850,Y+480,rr,0,pi*2);ctx.lineWidth=3;ctx.strokeStyle='#d8c58a';ctx.stroke()}
+ label('B',X+850,Y+494,36,'#d8c58a','center','Impact');ctx.restore()
+ label('BLACKWATER  SAVINGS',X+850,Y+560,13,'#c9b98a66','center')
+ // Open-plan office and the control room.
+ desk(990,380);desk(1090,380);desk(990,480);desk(1090,480)
+ for(let y=260;y<=640;y+=60)armchair(1365,y,'#7c3b3b')
+ cabinet(1340,215,false);cabinet(900,660,false)
+ prop(1190,20,190,36,'#3c4248','Security desk')
+ for(let k=0;k<3;k++){box(X+1198+k*60,Y+24,50,20,'#0f171d');box(X+1201+k*60,Y+27,44,14,k%2?'#2f6b72':'#2a5560')}
+ for(let k=0;k<3;k++)chair(1220+k*60,74);genPad(1320,145)
+ // Vault hall: bench and keypad beside the vault door.
+ prop(1045,950,150,28,'#3d4247')
+ {let [u,v]=at(1200,795);box(u,v,14,22,'#0b1014');box(u+2,v+2,10,12,'#3d474f');for(let k=0;k<6;k++)box(u+3+(k%3)*3,v+4+Math.floor(k/3)*4,2,2,'#cfd5d0')}
+ // Vault: deposit box wall and the loot.
+ for(let y=760;y<990;y+=10){box(X+1378,Y+y,14,8,'#8c8f86');box(X+1380,Y+y+3,4,2,'#2e3234')}
+ furnitureRect(X+1376,Y+756,18,236)
+ for(let [x,y,ww,hh,name] of [[1240,768,62,42,'Cash pallet'],[1308,768,62,42,'Cash pallet'],[1240,938,60,40,'Gold bars'],[1308,938,60,40,'Coin sacks'],[1310,848,54,50,'Deposit boxes']]){
+  let [u,v]=at(x,y);box(u-3,v-3,ww+6,hh+8,'#05090d88');box(u,v,ww,hh,'#4a3c2c');for(let k=4;k<ww;k+=10)box(u+k,v,3,hh,'#2d241a')
+  furnitureRect(u,v,ww,hh);searchable(u,v,ww,hh,name,'#4a3c2c');let f=furnitureLoot.at(-1);f.vaultLoot=true;B.loot.push(f)
+ }
+ // Lighting. The vault wing runs on its own backup supply.
+ for(let [x,y] of [[160,150],[394,220],[630,180],[760,520],[620,700],[1100,300],[1100,600],[1290,100],[100,450],[100,650],[290,470],[433,470],[273,660],[350,860],[593,910],[860,910],[100,880],[250,323]]){lamp(X+x,Y+y,'#f3e3bd',150);lights.at(-1).bank=true}
+ lamp(X+1120,Y+870,'#f0d9a8',140);lamp(X+1310,Y+870,'#f0d9a8',150)
+ B.dark=[[9,9,305,285],[326,9,135,125],[326,146,135,148],[9,306,478,35],[473,9,388,338],[9,353,185,181],[9,546,185,208],[206,353,161,241],[379,353,108,241],[206,606,135,108],[353,606,134,108],[9,766,198,225],[219,726,268,265],[499,353,522,468],[499,833,188,158],[699,821,322,170],[873,9,294,732],[1179,206,212,535],[1179,9,212,185],[1021,600,6,147]].map(([x,y,ww,hh])=>({x:X+x,y:Y+y,w:ww,h:hh,bankRoom:true}))
+}
+// The bank block: a service lane and loading dock behind the bank, a strip of buildings
+// on the north side, a fenced transformer yard, and customer parking on the east side
+// with its own driveway onto the street.
+function buildBankBlock(){
+ const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#2b3136',48);let R=seeded(x+y);for(let k=0;k<w*h/900;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#1c2125aa':'#4a525855')}
+ const walk=(x,y,w,h)=>area(x,y,w,h,'#4a5055',24)
+ function fence(x,y,len,v,gaps=[]){
+  let prev=0
+  for(let [a,b] of [...gaps,[len,len]]){
+   if(a>prev){
+    let u=v?x:x+prev,d=v?y+prev:y,L=a-prev
+    furnitureRect(v?u-3:u,v?d:d-3,v?6:L,v?L:6)
+    box(v?u-1:u,v?d:d-1,v?2:L,v?L:2,'#59656c')
+    for(let k=0;k<L;k+=5)v?box(u-3,d+k,6,1,'#8e9aa044'):box(u+k,d-3,1,6,'#8e9aa044')
+    for(let k=0;k<=L;k+=40){let px=v?u:u+Math.min(k,L),py=v?d+Math.min(k,L):d;box(px-3,py-3,6,6,'#1a1f23');box(px-2,py-2,4,4,'#7b868c')}
+   }
+   prev=b
+  }
+ }
+ function bollard(x,y){dot(x+1,y+2,5,'#05090d88');dot(x,y,4,'#1a1f23');dot(x,y,3,'#c8a23a')}
+ function bench(x,y,v=false){let w=v?14:46,h=v?46:14;box(x-1,y,w+3,h+4,'#05090d88');box(x,y,w,h,'#3a2c22');for(let k=2;k<(v?h:w);k+=6)v?box(x+1,y+k,w-2,3,'#7a5a3e'):box(x+k,y+1,3,h-2,'#7a5a3e');furnitureRect(x,y,w,h)}
+ function planter(x,y,w,h){counter(x,y,w,h,'#5c5650');furnitureRect(x,y,w,h);box(x+3,y+3,w-6,h-6,'#2c2620');for(let k=0;k<w*h/120;k++){let R=seeded(x*3+y+k);dot(x+6+R()*(w-12),y+6+R()*(h-12),3+R()*3,R()<.5?'#3d4a32':'#56603e')}}
+ function post(x,y,a){lights.push({x:x+Math.cos(a)*25,y:y+Math.sin(a)*25,baseX:x,baseY:y,post:true,col:'#ffd9a0',radius:163,a})}
+ function building(pts,name,col='#c9b98a55'){
+  roof(pts)
+  let cx=pts.reduce((a,b)=>a+b[0],0)/pts.length,cy=pts.reduce((a,b)=>a+b[1],0)/pts.length
+  for(let k=0;k<2;k++){box(cx-60+k*80,cy-40,38,30,'#0e1822');box(cx-58+k*80,cy-38,34,26,'#525d66');dot(cx-41+k*80,cy-25,9,'#192532')}
+  if(name){box(cx-name.length*4-8,cy+12,name.length*8+16,20,'#0c131b');label(name,cx,cy+27,12,col,'center')}
+ }
+ // Ground: asphalt service lane and car park, pavement everywhere people walk.
+ walk(9380,-1900,2220,1525)
+ asphalt(9380,-1580,2220,110)
+ asphalt(10868,-1470,732,1095)
+ asphalt(10995,-376,202,216)
+ // Lane markings.
+ for(let x=9420;x<11580;x+=60)box(x,-1527,30,3,'#c9b65c88')
+ // North strip of buildings, facing the lane.
+ building([[9420,-1880],[10110,-1880],[10110,-1600],[9420,-1600]],'ARMORED TRANSPORT')
+ for(let k=0;k<4;k++){let x=9450+k*165;box(x,-1606,130,12,'#1a1f23');for(let j=0;j<130;j+=8)box(x+j,-1605,6,10,'#5a646b');box(x,-1596,130,3,'#c8a23a99')}
+ building([[10170,-1880],[10690,-1880],[10690,-1620],[10170,-1620]],'CITY RECORDS')
+ for(let x of [10230,10560]){box(x,-1626,70,10,'#20272c');box(x+4,-1624,62,6,'#3f4a52')}
+ building([[11170,-1880],[11580,-1880],[11580,-1630],[11170,-1630]],'PAWN & LOAN','#e0a05a88')
+ box(11240,-1636,200,8,'#1a1f23');for(let k=0;k<200;k+=10)box(11242+k,-1634,6,4,'#d8b067')
+ // Transformer yard: the street supply the bank generator stands in for.
+ area(10740,-1870,390,240,'#3a3f42',20)
+ for(let [x,y] of [[10790,-1820],[10910,-1820],[11030,-1820]]){
+  furnitureRect(x,y,70,90);box(x-3,y-2,76,98,'#05090d88');box(x,y,70,90,'#4e5a52');for(let k=4;k<70;k+=8)box(x+k,y+4,4,82,'#36403a')
+  for(let j=0;j<3;j++){dot(x+15+j*20,y+10,5,'#c9cbc0');dot(x+15+j*20,y+10,2,'#5a5f60')}
+ }
+ for(let k=0;k<3;k++)box(10780+k*120,-1700,1,60,'#111')
+ label('DANGER  HIGH VOLTAGE',10935,-1650,11,'#e3b23c','center')
+ fence(10740,-1870,390,false);fence(10740,-1870,240,true);fence(11130,-1870,240,true);fence(10740,-1630,390,false,[[170,230]])
+ // Loading dock behind the vault wing, with a parked armoured van and bins.
+ area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
+ car(10680,-1525,false,'#55605a')
+ for(let x of [9560,9620,10380]){counter(x,-1468,48,26,'#365a46');furnitureRect(x,-1468,48,26);box(x+4,-1465,40,4,'#22382c')}
+ // Customer car park: three bay columns, a central aisle to the driveway.
+ for(let [cx,face] of [[10960,1],[11172,-1],[11276,1],[11520,-1]]){
+  for(let y=-1440;y<=-560;y+=60){
+   box(cx-55,y,110,2,'#cfcab599')
+   let R=seeded(cx*7+y*3)
+   if(R()<.45)car(cx+face*2,y+30,false,['#995053','#bb903f','#576f81','#69807b','#7d7a72'][Math.floor(R()*5)])
+  }
+  box(cx-55,-500,110,2,'#cfcab599')
+ }
+ for(let y of [-1420,-1080,-740])for(let x of [11065,11385]){box(x-30,y,60,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
+ for(let [x,y] of [[11065,-1300],[11065,-900],[11065,-560],[11385,-1200],[11385,-760],[10900,-1520],[10100,-1520],[9700,-1520]]){dot(x,y,6,'#1a1f23');post(x,y,y<-1500?pi/2:0)}
+ // Fences: around the car park and along the east edge.
+ fence(10868,-1470,1000,true,[[430,520],[900,960]])
+ fence(11592,-1470,1090,true)
+ fence(10868,-470,127,false);fence(11197,-470,403,false)
+ // Security booth and barrier arm at the driveway.
+ rect(11205,-460,46,42);box(11200,-462,56,50,'#05090d88');box(11205,-460,46,42,'#2b3236');box(11208,-457,40,36,'#7c8a92');box(11210,-455,36,14,'#2b4f5e');box(11208,-424,40,3,'#c8a23a')
+ box(11030,-430,170,5,'#d9d4c4');for(let k=0;k<170;k+=20)box(11030+k,-430,10,5,'#b52b25');dot(11200,-428,6,'#1a1f23')
+ // Bank forecourt: planters, benches, bollards and two flagpoles.
+ for(let x of [9480,9800,10500,10760])planter(x,-352,80,30)
+ bench(9620,-346);bench(10600,-346)
+ for(let x=10140;x<=10440;x+=30)if(x<10190||x>10390)bollard(x,-385)
+ for(let x of [10200,10380]){dot(x,-410,5,'#1a1f23');dot(x,-410,3,'#c9cbc0')}
+ // West alley between the houses and the bank.
+ for(let y=-1430;y<-480;y+=140){counter(9386,y,30,40,'#4a3a2e');furnitureRect(9386,y,30,40)}
+}
+// North-east district around the bank: a proper terrace along the west side, two rows
+// of warehouses and workshops up to the map edge, and a high perimeter wall to the east.
+function flatRoof(x0,y0,x1,y1,tone,name,seed){
+ roof([[x0,y0],[x1,y0],[x1,y1],[x0,y1]])
+ let R=seeded(seed||x0*3+y0),w=x1-x0,h=y1-y0
+ box(x0,y0,w,h,'#070b10');box(x0+3,y0+3,w-6,h-6,tone);box(x0+3,y0+3,w-6,3,'#ffffff16');box(x0+3,y1-6,w-6,3,'#00000033')
+ // Parapet, membrane seams and grime.
+ box(x0+3,y0+3,w-6,1,'#8d969c55');for(let j=y0+20;j<y1-8;j+=26)box(x0+6,j,w-12,1,'#00000022')
+ for(let k=0;k<w*h/2200;k++)box(x0+6+R()*(w-16),y0+6+R()*(h-16),2+R()*10,1,R()<.5?'#0000002a':'#ffffff0d')
+ // Plant on the roof: ventilation, a skylight strip or a water tank.
+ let n=Math.max(1,Math.floor(w*h/30000))
+ for(let k=0;k<n;k++){
+  let u=x0+20+R()*Math.max(1,w-70),v=y0+20+R()*Math.max(1,h-60),pick=R()
+  if(pick<.4){box(u-2,v-2,40,30,'#05090d99');box(u,v,36,26,'#525d66');dot(u+18,v+13,9,'#192532');for(let j=0;j<4;j++)box(u+4,v+3+j*6,4,2,'#7b868c')}
+  else if(pick<.7&&w>90){for(let j=0;j<4;j++){box(u+j*16,v,13,22,'#0e1822');box(u+j*16+2,v+2,9,18,'#2f4a5a');box(u+j*16+2,v+2,9,3,'#6d93a3')}}
+  else{dot(u+16,v+16,17,'#05090d88');dot(u+14,v+14,16,'#3a3530');dot(u+14,v+14,12,'#57504a');dot(u+14,v+14,3,'#26221e')}
+ }
+ if(name){let wd=name.length*7+14;box(x0+w/2-wd/2,y1-26,wd,17,'#0c131b');label(name,x0+w/2,y1-13,11,'#c9b98a77','center')}
+}
+function buildNorthEast(){
+ const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#2b3136',48);let R=seeded(x*7+y);for(let k=0;k<w*h/900;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#1c2125aa':'#4a525855')}
+ // Ground under the north rows: service alleys between the buildings.
+ asphalt(9380,-2560,2220,660)
+ let rowA=[[9395,9890,'COLD STORAGE','#2b333b'],[9935,10420,'HARBOR TEXTILES','#34302f'],[10465,10995,'MERIDIAN PRINT','#2a3238'],[11040,11585,'DEPOT 7','#30353a']]
+ let rowB=[[9395,9770,null,'#2f3536'],[9815,10300,'LAUNDRY','#2c3340'],[10345,10760,null,'#33302c'],[10805,11150,'BODY SHOP','#2b3236'],[11195,11585,null,'#323337']]
+ for(let [a,b,name,tone] of rowA)flatRoof(a,-2560,b,-2215,tone,name)
+ for(let [a,b,name,tone] of rowB)flatRoof(a,-2165,b,-1915,tone,name)
+ for(let x=9420;x<11580;x+=60)box(x,-2192,28,2,'#c9b65c55')
+ // Bins and pallets in the gaps.
+ for(let [x,y] of [[9900,-2140],[10310,-2060],[10770,-2120],[11160,-2010],[10430,-2420],[11005,-2330]]){counter(x,y,26,40,'#365a46');furnitureRect(x,y,26,40)}
+ // West terrace: one continuous row of narrow town houses with party walls.
+ let cuts=[-2492,-2290,-2060,-1840,-1620,-1410,-1180,-960,-740,-560,-375]
+ for(let j=0;j<cuts.length-1;j++){
+  let a=cuts[j],b=cuts[j+1],tone=['#2c2a30','#30333a','#2a2f35','#33302f'][j%4]
+  flatRoof(9298,a,9381,b,tone,null,j*97+11)
+  box(9298,a,83,4,'#14181c')
+  // Chimney stacks on the party walls.
+  box(9330,a-6,20,12,'#3d342e');box(9333,a-4,6,8,'#120f0e');box(9341,a-4,6,8,'#120f0e')
+ }
+ // Forecourt in front of the bank, open all the way to the street.
+ area(9380,-376,2220,216,'#4a5055',24)
+ for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>10950&&x<11210)){counter(x,-300,46,22,'#5c5650');furnitureRect(x,-300,46,22);box(x+3,-297,40,16,'#2c2620');for(let k=0;k<5;k++)dot(x+8+k*8,-289,4,k%2?'#3d4a32':'#56603e')}
+ // East edge of the map: a high old perimeter wall, softened with ivy.
+ wall(11578,-2560,22,2400)
+ let R=seeded(1157)
+ for(let y=-2550;y<-170;y+=6){if(R()<.55){let l=4+R()*14;box(11572-l*.3,y,l,4,R()<.5?'#2f4a2c':'#3e5a34');if(R()<.3)dot(11574,y+2,2,'#56703f')}}
+}
+buildNorthEast()
+buildBankBlock()
+buildBank()
+
+

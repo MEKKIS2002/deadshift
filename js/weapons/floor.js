@@ -1,0 +1,55 @@
+function dropSpot(){
+ let aim=Math.atan2(mouse.y-270,mouse.x-480),best={x:p.x,y:p.y},score=-1
+ for(let radius of [36,26,16])for(let j=0;j<16;j++){
+ let angle=aim+(j+3)*pi/8,q={x:p.x+Math.cos(angle)*radius,y:p.y+Math.sin(angle)*radius}
+ if(blocked(q.x,q.y,10)||!line(p,q)||!clearRoute(p,q)||!clearSight(q))continue
+ let room=40
+ for(let item of [...floorGuns,...stations,...doors,...loot,...caches]){
+ if(!item.used)room=Math.min(room,dist(q,item))
+ }
+ let value=room+radius*.25+(lit(q)?8:0)
+ if(value>score){best=q;score=value}
+ if(value>=57)return best
+ }
+ return best
+}
+function leaveWeapon(slot,spot){
+ let i=p[slot]
+ if(i==null)return
+ putOnFloor({...(spot||dropSpot()),type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
+ delete p.ammo[i];delete p.reserve[i];p[slot]=null
+}
+function dropEquipped(){
+ let other=sidearm(p.gun)?p.main:p.side
+ if(other==null)return say('Keep one weapon equipped')
+ leaveWeapon(slotOf(p.gun));equip(other)
+}
+function installWeapon(i,loaded,reserve){
+ reserve+=Math.max(0,loaded-cap(i));loaded=Math.min(loaded,cap(i));let slot=slotOf(i),bank=slot==='main'?'bank':'sideBank'
+ p[slot]=i;p.ammo[i]=loaded;p.reserve[i]=Math.min(reserveMax(i),reserve+p[bank]);let overflow=reserve+p[bank]-p.reserve[i];p[bank]=0;if(overflow>0)spill(p,"ammo",overflow,sidearm(i)?0:1);p.re=0
+ equip(i)
+}
+function recoverWeapon(q){
+ let index=floorGuns.indexOf(q)
+ if(index<0)return
+ floorGuns.splice(index,1)
+ leaveWeapon(slotOf(q.i),{x:q.x,y:q.y})
+ installWeapon(q.i,q.loaded,q.reserve)
+}
+function drawFloorGuns(){
+ for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
+if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(productArt(q.slot),-12,-11,24,22);else{oval(0,4,12,6,'#0b0e18aa');box(-6,-6,12,13,'#734022');box(-5,-5,10,10,'#f2bd59');box(-3,-3,6,6,q.color);box(-4,-4,5,2,'#fff4cd')}});continue}
+ if(q.type==='wear'){rot(q.x,q.y,q.angle,()=>{oval(0,4,16,7,'#090e17bb');c.drawImage(gearIcon(q),-18,-14,36,29);box(-5,11,10,2,rarities[q.tier].color)});continue}
+ if(q.type==='key'){keyArt(q);continue}
+ if(q.type==='note'){noteArt(q);continue}
+ if(q.type==='thumb'){thumbArt(q);continue}
+ if(q.type==='melee'){oval(q.x+1,q.y+2,21,4,'#05090bab',q.angle);meleeArt(q.index,q.x,q.y,.96,q.angle);continue}
+ rot(q.x,q.y,q.angle,()=>{
+ oval(1,3,sidearm(q.i)?14:20,5,'#06091399')
+ // Lying on the floor: the same gun model you would hold, slightly larger.
+ let l=gunLength(q.i);c.save();c.scale(1.25,1.25);c.translate(-(l-16)/2,0);heldGunArt(q.i,l,gunTrim(q.i));c.restore()
+ if(q.prize)box(-8,10,16,2,rarities[3].color)
+ })
+ }
+ c.globalAlpha=1
+}

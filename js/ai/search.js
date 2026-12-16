@@ -1,0 +1,170 @@
+function roomSweep(b){
+ let rooms=[]
+ function add(x,y){
+ if(blocked(x,y,10)||inside(x,y)!==b||rooms.some(q=>Math.hypot(q.x-x,q.y-y)<65)||doors.some(g=>dist(g,{x,y})<45))return false
+ rooms.push({x,y,house:b});return true
+ }
+ for(let t of b.zones||[]){
+ for(let [u,v] of [[.5,.5],[.3,.3],[.7,.7],[.3,.7],[.7,.3]])if(add(t.x+t.w*u,t.y+t.h*v))break
+ }
+ if(!rooms.length)for(let t of b.rooms||[])add(t.x,t.y)
+ if(!rooms.length)for(let i=0;i<36&&rooms.length<6;i++)add(b.x+rnd(b.w),b.y+rnd(b.h))
+ for(let i=rooms.length-1;i>0;i--){
+ let j=Math.floor(rnd(i+1)),t=rooms[i];rooms[i]=rooms[j];rooms[j]=t
+ }
+ return rooms
+}
+// Sweep outward from a confirmed sighting, keeping each searcher in a different sector.
+function searchSector(a,spot){
+ a.bearing??=rnd(2*pi)
+ let radius=Math.min(235,70+(time-spot.seenAt)*8)
+ for(let j=0;j<16;j++){
+  let angle=a.bearing+j*2.4,r=radius*(.6+rnd(.6))
+  let q={x:spot.x+Math.cos(angle)*r,y:spot.y+Math.sin(angle)*r}
+  if(blocked(q.x,q.y,10)||inside(q.x,q.y)!==spot.house||!line(spot,q)||!clearRoute(spot,q))continue
+  a.bearing=angle+1.65+rnd(.85)
+  a.target=q;a.path=null;a.retry=0;a.deadline=time+6+dist(a.lead,q)/35
+  for(let m of a.members){m.rethink=0;m.goal=null}
+  return true
+ }
+ return false
+}
+function nextSweep(a){
+ let seen=a.lastSeen
+ if(seen&&time-seen.seenAt<24&&searchSector(a,seen))return
+ let center=a.memory
+ if(!a.rooms)a.rooms=a.house?roomSweep(a.house).filter(r=>dist(r,a.memory)>35):[]
+ if(!a.rooms.length){
+ let nearby=blocks.filter(b=>b!==a.house&&Math.hypot(center.x-clamp(center.x,b.x,b.x+b.w),center.y-clamp(center.y,b.y,b.y+b.h))<650)
+ if(nearby.length&&(!a.house||rnd(1)<.6)){
+ a.house=nearby[Math.floor(rnd(nearby.length))]
+ a.rooms=roomSweep(a.house)
+ }else a.house=null
+ }
+ let goal=a.rooms.pop()
+ if(!goal){
+ let streets=entrySites.filter(q=>Math.abs(q.x-center.x)<850&&Math.abs(q.y-center.y)<850&&!blocked(q.x,q.y,10))
+ let s=streets[Math.floor(rnd(streets.length))]||patrolOrigin
+if(a.bearing!=null&&streets.length){
+ let score=-Infinity
+ for(let v of streets){let n=Math.cos(Math.atan2(v.y-center.y,v.x-center.x)-a.bearing)-dist(center,v)/1250;if(n>score){s=v;score=n}}
+ a.bearing+=2.4
+ }
+ goal={x:s.x,y:s.y}
+ }
+ a.target=goal;a.deadline=time+12+dist(a.lead,goal)/30;a.retry=0;a.path=null
+ for(let m of a.members)m.rethink=0
+}
+// Window haze adds to the individual recognition time.
+function windowDelay(g,m,d){
+ let a=g.v?p.x-g.x:p.y-g.y,b=g.v?m.x-g.x:m.y-g.y
+ if(a*b>=0)return 0
+ let t=a/(a-b),u=g.v?p.y+(m.y-p.y)*t-g.y:p.x+(m.x-p.x)*t-g.x
+ if(Math.abs(u)>g.span)return 0
+ let depth=d*t,close=g.glass?58:74
+ if(depth<=close)return 0
+ let haze=(depth-close)/(g.glass?108:155)
+ if(haze>=1||d>sightRange(m)*(1-(g.glass?.78:.66)*Math.sqrt(haze)))return Infinity
+ return (g.glass?.36:.18)+haze*(g.glass?1.65:1)
+}
+// About 23 units per metre: roughly 10 m while sneaking, 20 m otherwise.
+// A zombie already locked on keeps you a little longer so sight does not flicker at the edge.
+// Sneaking in an unlit room (a blacked-out building) hides you much better.
+function sightRange(m){return (keys.shift?(p&&darkAt(p.x,p.y)?125:230)*(p?.lean>.5?.72:1):460)*(m?.tracking?1.15:1)}
+// Infected cannot peer through boards, barricades or closed doors at all, and only
+// see through a window when both they and you are right next to it.
+function throughOpenings(m){
+ let x0=Math.min(p.x,m.x)-50,x1=Math.max(p.x,m.x)+50,y0=Math.min(p.y,m.y)-50,y1=Math.max(p.y,m.y)+50
+ for(let g of doors){
+  if(!g.window&&!g.h||g.x<x0||g.x>x1||g.y<y0||g.y>y1)continue
+  let a=g.v?p.x-g.x:p.y-g.y,b=g.v?m.x-g.x:m.y-g.y
+  if(a*b>=0)continue
+  let t=a/(a-b),u=g.v?p.y+(m.y-p.y)*t-g.y:p.x+(m.x-p.x)*t-g.x
+  if(Math.abs(u)>(g.span||48))continue
+  if(g.h>0)return false
+  if(dist(p,g)>70||dist(m,g)>115)return false
+ }
+ return true
+}
+function infectedSight(m){
+ let d=dist(p,m)
+ // Your raised torch gives you away to anything it lands on, even past normal sight,
+ // within 0.5-0.8 s. Sneaking lowers it and only normal sight applies.
+ let beam=!keys.shift&&torchOn(m,d)
+ if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&d>82&&((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))<d*.92){m.exposure=null;return false}
+ let wait=0
+ for(let g of doors)if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
+ for(let bus of buses)if(Math.abs(bus.x-p.x)<d+125&&Math.abs(bus.y-p.y)<d+125)
+ for(let g of bus.panes)wait=Math.max(wait,windowDelay(g,m,d))
+ if(!isFinite(wait)){m.exposure=null;return false}
+ m.recognition??=.2+rnd(.6)
+ m.exposure??=time
+ if(beam)return !!m.tracking||time-m.exposure>=(m.beamRecognition??=.5+rnd(.3))
+ return !!m.tracking||time-m.exposure>=m.recognition+wait
+}
+
+function senseHunts(){
+ routeBudget=1
+ if(time<scanAt&&z.every(m=>m.party))return
+ scanAt=time+.065
+ let groups=assignHunts(),spot,spotters=[],cries=[]
+ for(let m of z){
+ if(m.h<=0)continue
+ let seen=infectedSight(m)
+ if(!!m.tracking!==seen){
+ if(seen&&time>=(m.nextCry||0))cries.push(m)
+ m.goal=null;m.rethink=0;m.detour=null;m.setup=null
+ if(m.stalker&&!seen&&!m.pounce?.blind){m.pounce=null;m.plan=0;if(!m.climb)m.lift=0}
+ }
+ m.tracking=seen
+ if(!seen&&m.stalker){
+ let remaining=p.waveRemaining
+ m.s=remaining<=2?153:remaining<=5?130:remaining<=10?107:84
+ }
+ if(seen&&m.party){
+ spotters.push(m)
+ spot??={x:p.x,y:p.y,house:inside(p.x,p.y),seenAt:time}
+ m.lastSeen=spot
+ }
+ }
+ for(let m of cries)if(!m.screamer)cryOut(m)
+ updateStalkerSearch(spotters)
+ // Separate witnesses and listeners so a party cannot relay exact coordinates.
+ for(let m of z)if(m.party&&(m.tracking||m.heardCry)){
+  let a=m.party
+  if(!m.group&&a.members.length>1){
+   a.members.splice(a.members.indexOf(m),1)
+   if(a.lead===m)a.lead=a.members[0]
+   a=m.party={lead:m,members:[m],split:true}
+   groups.add(a)
+  }
+  if(m.tracking)a.sighting=spot
+  else if(!a.sighting){
+   a.split=true;a.lastSeen=null;a.contact=false
+   rememberHunt(a,m.heardCry)
+   m.goal=null;m.rethink=0;m.alertUntil=time+6
+  }
+  m.heardCry=null
+ }
+ for(let m of z){
+  if(m.raiding&&time>m.raiding)m.raiding=0
+  if(m.mustReach){
+   if(m.wave?.phase==='gather'&&m.mustReach===m.wave.rally){}
+   else if(dist(m,m.mustReach)<90){m.alertUntil=time+12;m.mustReach=null}
+   else if(time>m.alertUntil)m.mustReach=null
+   else if(m.party&&m.party.target!==m.mustReach&&!m.party.sighting&&dist(m.party.target,m.mustReach)>250){rememberHunt(m.party,m.mustReach);m.party.contact=true}
+  }
+ }
+ waveTickAI()
+ organisePatrols()
+ for(let a of groups){
+ if(a.sighting){a.contact=true;a.lastSeen=a.chase=a.sighting;rememberHunt(a,a.sighting);a.sighting=null;continue}
+ // Lost sight: rush the exact spot where the survivor vanished before fanning out.
+ if(a.chase&&time-a.chase.seenAt<12&&!a.members.some(m=>dist(m,a.chase)<34)){a.contact=true;continue}
+ a.chase=null
+if(a.contact){a.contact=false;splitSearch(a);continue}
+ let t=a.target
+ if(time>a.deadline||a.members.some(m=>dist(m,t)<27&&line(m,t)&&clearRoute(m,t)))nextSweep(a)
+ }
+}
+// A separate A* route per search party. Never follow the player's live flow field here.

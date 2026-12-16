@@ -1,0 +1,150 @@
+function utilityDrop(q,chance,enemy=false){
+ if(rnd(1)>=chance)return
+ let roll=rnd(1),slot=roll<.4?2:roll<.72?1:roll<.97?0:3
+ if(enemy)scatter(q,'utility',1,slot)
+ else spill(q,'utility',1,slot)
+}
+
+function equip(i){
+ p.aimItem=false; if(i==null||p.ammo[i]==null||i===p.gun)return
+ if(p.bursts?.[p.gun])p.bursts[p.gun].push=0;p.manualZoom=null;p.swapFrom=p.gun;p.gun=i;p.re=0;p.switched=time;sound(530)
+}
+let wheelTime=-1
+cv.addEventListener('wheel',e=>{
+ if(mode!=='play'||keys.tab||!e.deltaY)return
+ e.preventDefault()
+if(spectating()){spectate.zoom=clamp(spectate.zoom*(1+Math.sign(e.deltaY)*.12),.6,6);return}
+p.manualZoom=clamp((p.manualZoom??view())+Math.sign(e.deltaY)*.09,.74,targetZoom())
+
+},{passive:false})
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointercancel=()=>fire=false
+cv.onpointerleave=()=>fire=false
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&worldRunning())pause()})
+
+let queue=[]
+function choose(j){
+ if(mode!=='perk'||!choices[j])return
+ playFX('snap',.48)
+ let a=choices[j]
+ if(a[0]==='Loot drop')return lootMenu(true)
+ if(deals.includes(a))setDeal(a[0])
+ else{
+ a[2]()
+ if(perks.includes(a))p.ranks[a[0]]=(p.ranks[a[0]]||0)+1
+ }
+ upgrade()
+}
+function upgrade(){
+ if(!queue.length)return play()
+ let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>!(p.convert&&['Reclaim','Reserve swap'].includes(a[0]))&&rank(a)<a[3]&&wave>=(a[4]||0))
+ if(pool.length<3)pool.push(...reserves.filter(a=>a[0]!=='Bandages'||p.h<p.max))
+ choices=Array.from({length:3},()=>pool.splice(Math.floor(rnd(pool.length)),1)[0])
+ if(!risk&&wave===vaultPerk[4]&&!p.vault&&!choices.includes(vaultPerk))choices[2]=vaultPerk
+ screen('perk',`<section><div class=k>WAVE ${wave} CLEARED / ${risk?'TRADE-OFF FOR WAVES '+(wave+1)+'–'+(wave+5):'FIELD PERK'}</div><h2>${risk?'Choose a trade-off':'Choose one upgrade'}</h2><div class=row>${choices.map((a,i)=>`<article>${perkSymbol(a)}<div class=k>${risk?'5 WAVES':a[3]?'RANK '+(rank(a)+1)+' / '+a[3]:'ONE USE'}</div><h3>${a[0]}</h3><p>${perkText(a)}</p>${risk?'<p style="color:#ff967b">'+a[2]+'</p>':''}<button onclick="choose(${i})">[${i+1}] Select</button></article>`).join('')}</div></section>`)
+}
+function loadout(){
+ let owned=perks.filter(a=>rank(a)>0),r=deals.find(a=>active(a[0]))
+ screen('stats',head('Run upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'}</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw;width:76cqw;text-align:left">${owned.map(a=>'<div style="padding:.65cqw;background:#172427"><b>'+a[0]+'</b> &nbsp; '+rank(a)+' / '+a[3]+'</div>').join('')}</div>
+ <div style="font-size:1.1cqw">${Object.values(p.kit).map(g=>wearLabel(g)).join("<br>")}</div><p>Cash drop &nbsp; ${cashChance()}% &nbsp; · &nbsp; Scrap drop &nbsp; ${thinning(5+p.salvage)}% &nbsp; · &nbsp; Pickup range &nbsp; ${24+p.magnet*16} px<br>Ammo &nbsp; ${dropChance()}% per type &nbsp; · &nbsp; ${1+p.yieldBonus}–${4+p.yieldBonus} rounds per drop<br>Barricades &nbsp; ${p.wall} / ${2*p.wall} HP &nbsp; · &nbsp; Wave repair &nbsp; ${p.crew}%</p><button onclick="pause()">Back &nbsp; [Esc]</button></section>`)
+}
+function reload(){if(!p.re&&p.reserve[p.gun]>0&&p.ammo[p.gun]<cap(p.gun)){p.re=reloadTime(p.gun);sound(590)}}
+// Guard against an accidental Ctrl+R / F5 during a run. The browser's own leave-page
+// prompt covers the toolbar button and closing the tab.
+let reloadOK=false,reloadAsk=null
+function runActive(){return wave>0&&!['home','end'].includes(mode)}
+window.addEventListener('beforeunload',e=>{if(runActive()&&!reloadOK){e.preventDefault();e.returnValue=''}})
+function askReload(){
+ if(reloadAsk)return
+ let was=mode;if(worldRunning())pause()
+ reloadAsk=document.createElement('div')
+ reloadAsk.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#02070bcc;z-index:50;font:bold 1.3cqw Consolas,monospace;color:#f2f1df'
+ reloadAsk.innerHTML='<div style="background:#101a20;border:.2cqw solid #ffc378;padding:2.4cqw 3cqw;text-align:center;max-width:44cqw"><div style="font:3cqw Impact;letter-spacing:.08cqw;color:#ffc378;margin-bottom:1cqw">RELOAD THE GAME?</div>Your current run on wave '+wave+' will be lost.<div style="display:flex;gap:1.2cqw;justify-content:center;margin-top:1.8cqw"><button data-k="stay" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#c2f347;color:#0c1418;border:0;cursor:pointer">Keep playing [Esc]</button><button data-k="go" style="font:bold 1.25cqw Consolas;padding:.8cqw 1.6cqw;background:#1d2b30;color:#e6efea;border:1px solid #536164;cursor:pointer">Reload [Enter]</button></div></div>'
+ document.querySelector('main').appendChild(reloadAsk)
+ let close=go=>{reloadAsk.remove();reloadAsk=null;if(go){reloadOK=true;location.reload()}else if(worldRunning(was)&&mode==='pause')play()}
+ reloadAsk.querySelector('[data-k=stay]').onclick=()=>close(false)
+ reloadAsk.querySelector('[data-k=go]').onclick=()=>close(true)
+ reloadAsk.close=close
+}
+window.onkeydown=e=>{
+ let reloadKey=e.key==='F5'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'
+ if(reloadAsk){e.preventDefault();if(e.key==='Escape')reloadAsk.close(false);else if(e.key==='Enter'||reloadKey)reloadAsk.close(true);return}
+ if(reloadKey&&runActive()){e.preventDefault();askReload();return}
+
+ if(e.key==="Shift")shiftHeld=true
+ if(e.key==='F2'||e.code==='Backquote'){
+ e.preventDefault();if(e.repeat)return
+ if(mode==='admin')play()
+ else if(mode==='play'||mode==='pause')labPanel()
+ return
+ }
+ if(mode==='admin'){if(e.key==='Escape')play();return}
+ let k=e.key.toLowerCase();if(k==='tab')e.preventDefault();keys[k]=true;if(e.repeat)return
+if(mode==='atlas'&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
+if(k==='tab'&&['play','atlas'].includes(mode)&&!p.vaulting)return inventory()
+if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k))play();return}
+ if(k==='m'){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
+ if(mode==='home'&&k==='enter')return start()
+ if(mode==='settings'&&k==='escape')return backOptions()
+ if(['stats','help','quit'].includes(mode)&&k==='escape')return pause()
+ if(mode==='perk'&&['1','2','3'].includes(k))return choose(+k-1)
+ if(mode==='lootperk'&&['1','2'].includes(k))return boostLoot(+k-1,true)
+ if(mode==='end'&&k==='enter')return start()
+ if(mode==='rolling'&&k===' '){layer.querySelector('.receipt button')?.click();return}
+ if(mode==='pause'&&k==='escape'||['shop','bench','field','crate','offer'].includes(mode)&&['e','escape'].includes(k))return play()
+ if(mode!=='play')return
+ if(k==='escape')return pause()
+ if(p.vaulting)return
+ if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
+ if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$'+bonus);return}
+ if(keys.tab&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
+ if(k==='r'){p.aimItem=false;reload()}
+ if(k==='g')equipUtility()
+ if(k==='1')equip(p.main)
+ if(k==='2')equip(p.side)
+ if(k==='x'&&!tearing){p.aimItem=false;dropEquipped()}
+ if(k==='t'&&!tearing)repairDoor()
+ if(k==='v'&&!e.repeat){tearing=nearbyBarricade();tearTime=0;if(!tearing)swingWeapon()}
+ if(k==='q')equip(p.gun===p.main?p.side:p.main)
+ if(k==='f'&&!tearing)interact(true)
+
+ if(k==='e'&&!tearing)interact()
+}
+function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Shift over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><button class=go onclick="start()">Try again</button><button onclick="home()">Menu</button></section>`)}
+function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
+
+window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}
+window.onblur=()=>{shiftHeld=false;if(worldRunning())pause()}
+cv.onpointermove=e=>{if(mode!=='play')return;let r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*960/r.width;mouse.y=(e.clientY-r.top)*540/r.height}
+cv.onpointerdown=e=>{
+ if(mode!=='play'||keys.tab||p.vaulting)return
+ cv.onpointermove(e)
+ if(e.button===2)return sendItem(true)
+ if(e.button!==0)return
+ if(p.aimItem)return sendItem(false)
+ fire=true
+}
+window.onpointerup=()=>fire=false
+function burst(x,y,col,n){for(let i=0;i<n;i++)fx.push({x,y,col,v:rnd(200)-100,u:rnd(200)-100,t:.1+rnd(.25)})}
+function hurt(m,d,passive=false,shot=null){
+ if(m.h<=0||m.rise>1)return
+ // The direct hit, splash and any triggered Overload shocks share a projectile budget.
+ let budget=shot?.blastBudget
+ if(budget&&d>=m.h){
+ if(!budget.remaining)d=Math.max(0,m.h-1)
+ else budget.remaining--
+ }
+ if(d<=0)return
+ m.h-=d;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
+ if(m.h<=0){if(m.official)bankThumb(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
+if(shot?.i!=null){
+ let i=sidearm(shot.i)?p.main:p.side
+ if(i!=null){
+ if(i===p.main&&rnd(100)<p.kickback)addReserve(i,1)
+ if(p.relay&&(m.k||m.heavy||m.stalker||m.officer)){let n=Math.min(p.reserve[i],cap(i)-p.ammo[i]);p.reserve[i]-=n;p.ammo[i]+=n}
+ }}
+
+ if(p.nova&&kills%10===0){burst(m.x,m.y,cyan,38);for(let n of z)if(n!==m&&dist(n,m)<90&&line(m,n,0))hurt(n,52*.30,false,budget?{blastBudget:budget,v:n.x-m.x,u:n.y-m.y}:null)}
+ }
+}

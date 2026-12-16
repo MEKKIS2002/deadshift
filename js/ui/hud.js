@@ -1,0 +1,174 @@
+function wallet(){
+ for(let [i,key] of ['cash','scrap'].entries()){
+ let x=938-i*87,a=p.receipts[key],u=a?(time-a.t)/.85:1
+ let col=i?'#e4be8c':'#c7e787',pulse=u<1?Math.sin(Math.min(1,u*3.4)*pi):0
+ rot(x,29,0,()=>{
+ c.scale(1+pulse*.11,1+pulse*.11)
+ let amount=String(p[key]),w=amount.length*8.5
+ label(amount,0,0,14,pulse>.1?'#ffffde':'#f1f2df','right')
+ if(i){
+ rot(-w-10,-5,-.45,()=>{
+ for(let j=0;j<6;j++)rot(0,0,j*pi/3,()=>box(4,-1.5,3,3,col))
+ dot(0,0,5.2,col);dot(0,0,2.3,'#22252a')})
+ }else label('$',-w-3,0,15,col,'right')
+ })
+ if(u<1){c.save();c.globalAlpha=Math.min(1,(1-u)*2);label('+'+a.n,x,50-8*u,13,col,'right');c.restore()}
+ }
+}
+
+let heartPhase=0
+// Wounded screen: fades in below 50 HP. Dark edges, blood and veins creeping inward,
+// a heartbeat pulse, and brief blackouts when almost dead.
+const bloodEdge=(()=>{
+ let t=document.createElement('canvas');t.width=480;t.height=270
+ let g=t.getContext('2d'),R=Math.random
+ for(let i=0;i<520;i++){
+  let side=Math.floor(R()*4),u=R(),d=Math.pow(R(),2.2)*70
+  let x=side===0?u*480:side===1?480-d:side===2?u*480:d,y=side===0?d:side===1?u*270:side===2?270-d:u*270
+  let r=4+R()*16*(1-d/90),gr=g.createRadialGradient(x,y,0,x,y,r)
+  let tone=R()<.6?'110,0,6':'60,0,4'
+  gr.addColorStop(0,'rgba('+tone+','+(.35+R()*.45)+')');gr.addColorStop(1,'rgba('+tone+',0)')
+  g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)
+ }
+ g.lineCap='round'
+ for(let i=0;i<46;i++){
+  let side=Math.floor(R()*4),u=R(),x=side===1?480:side===3?0:u*480,y=side===0?0:side===2?270:u*270
+  let a=Math.atan2(135-y,240-x)+(R()-.5)*.9,len=20+R()*70,w=1.6
+  g.strokeStyle='rgba(70,0,5,.55)'
+  for(let j=0;j<len;j+=3){
+   let nx=x+Math.cos(a)*3,ny=y+Math.sin(a)*3
+   g.lineWidth=w*(1-j/len)+.3;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke()
+   x=nx;y=ny;a+=(R()-.5)*.5
+   if(R()<.06){let b=a+(R()<.5?.8:-.8),bx=x,by=y;for(let k=0;k<6;k++){let ux=bx+Math.cos(b)*3,uy=by+Math.sin(b)*3;g.lineWidth=.5;g.beginPath();g.moveTo(bx,by);g.lineTo(ux,uy);g.stroke();bx=ux;by=uy;b+=(R()-.5)*.6}}
+  }
+ }
+ return t
+})()
+function hurtLevel(){return p.h>0?clamp((50-p.h)/50,0,1):0}
+function dangerVignette(){
+ let s=hurtLevel()
+ if(s<=0)return
+ s=s*s*(3-2*s)
+ let beat=(.5+.5*Math.cos(heartPhase))**3
+ c.save()
+ // Tunnel vision: the edges sink into darkness.
+ c.translate(480,270);c.scale(480,270)
+ let dim=c.createRadialGradient(0,0,.35-.15*s,0,0,1.25)
+ dim.addColorStop(0,'#00000000');dim.addColorStop(.55,'rgba(4,0,2,'+(.25*s)+')');dim.addColorStop(1,'rgba(2,0,1,'+(.55+.3*s)+')')
+ c.fillStyle=dim;c.fillRect(-1,-1,2,2)
+ let rim=c.createRadialGradient(0,0,.55,0,0,1.3)
+ rim.addColorStop(0,'#5a000600');rim.addColorStop(.7,'rgba(120,0,10,'+(.18*s+.18*s*beat)+')');rim.addColorStop(1,'rgba(170,4,18,'+(.35*s+.3*s*beat)+')')
+ c.fillStyle=rim;c.fillRect(-1,-1,2,2)
+ c.restore()
+ // Blood and veins creep further in as health drops, swelling with each beat.
+ c.save();c.globalAlpha=Math.min(1,s*(.55+.45*beat));c.imageSmoothingEnabled=false
+ let grow=1+.1*(1-s)
+ c.translate(480,270);c.scale(grow,grow);c.drawImage(bloodEdge,-480,-270,960,540);c.restore()
+ // Near death: the world briefly goes black.
+ if(p.h<15){
+  let k=(15-p.h)/15,flick=Math.max(0,Math.sin(time*1.3)*Math.sin(time*3.7+1))
+  if(flick>.55){c.save();c.globalAlpha=Math.min(.85,(flick-.55)*2.6*k);c.fillStyle='#000';c.fillRect(0,0,960,540);c.restore()}
+ }
+}
+// Wounds slow you down and make you limp from 50 HP; strongest below 10 HP.
+function limp(){return p.h>0?clamp((50-p.h)/40,0,1):0}
+function hurtPace(){
+ let h=p.h,slow=h<=10?.3:h<=30?.1+(30-h)*.01:h<40?(40-h)*.01:0
+ return (1-slow)*(1-.28*limp()*Math.max(0,Math.sin(p.stride||0)))
+}
+function hud(){
+ if(mode==='atlas'){radar();wallet();return}
+ if(lab.used)label('F2 / TEST'+(lab.f0?' · GOD':'')+(lab.f4?' · FROZEN':'')+(lab.f5?' · SPAWNS OFF':''),16,26,11,'#ffca80')
+ let i=p.gun,q=interactable(),find=interactable(true),tone=p.h>p.max*.3?lime:'#ff735c'
+ if(p.hit>.25)box(0,0,960,540,'#ff291520')
+ c.save();c.shadowColor='#03070b';c.shadowBlur=4;c.shadowOffsetY=1
+ if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].join('  '),21,lab.used?47:29,12,'#ebc770')
+ label(rest?'NEXT IN '+Math.ceil(rest):'WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center','Impact')
+ box(21,501,14,4,tone);box(26,496,4,14,tone)
+ label(Math.max(0,Math.ceil(p.h)),43,510,20,'#fff9eb')
+ box(21,517,120,4,'#0a1017');box(21,517,120*p.h/p.max,4,tone)
+ wearHUD()
+ let low=p.ammo[i]<=Math.ceil(cap(i)*.2),empty=!p.ammo[i]&&!p.reserve[i]
+ label(p.ammo[i],883,519,26,low?'#ff996f':rarity(i).color,'right')
+ if(empty)label((p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'),939,480,12,'#ff9974','right')
+ else if(time-p.switched<1.4)label(guns[i][0],939,480,12,rarity(i).color,'right')
+ if(rest>0)label('[N] Start wave  +$'+Math.ceil(rest*.8),480,ttl>0?72:49,12,'#c6d6cc','center')
+ else if(!left){let n=activeWaveCount()+alarmQueue;if(n&&n<=5)label(n+' left',480,ttl>0?72:49,12,'#c6d6cc','center')}
+ if(pin)routeArrow()
+ label('/ '+p.reserve[i],891,518,15,'#d0d9d4')
+ if(p.re){let duration=reloadTime(i);box(851,487,88,3,'#0d1720');let progress=clamp(1-p.re/duration,0,1)
+ box(851,487,88*progress,3,lime)
+ c.save();c.lineWidth=2;c.strokeStyle=lime;c.beginPath();c.arc(mouse.x,mouse.y,16,-pi/2,progress*pi*2-pi/2);c.stroke();c.restore()}
+ wallet();showFinds();bankHUD()
+ let gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot();bagHud(q||gate||find)
+ if(q||gate||find||hop){
+ let parts=[]
+ if(find&&!tearing)parts.push('[F] '+promptFor(find))
+ if(find?.type!=="wear"&&q&&!tearing&&!(q.reinforced&&q.h>=gateMax(q)))parts.push('[E] '+promptFor(q))
+ if(find?.type!=="wear"&&openSill(q)&&!tearing&&!p.vaulting)parts.push('[Space] Vault -10 HP')
+ else if(hop)parts.push('[Space] Vault '+(hop.gate?'barricade':'over'))
+ if(find?.type!=="wear"&&gate)parts.push('Hold [V] Dismantle'+(refund(gate)?' +$'+refund(gate):''))
+ let msg=parts.join('   '),w=Math.min(606,msg.length*7.3+20)
+ if(tearing)box(480-w/2,517,w*tearTime,3,lime)
+ if(msg.length>78)msg=msg.replace(' barricade','').replace('Dismantle','Remove')
+ box(480-w/2,492,w,25,'#061015cc');label(msg,480,509,12,find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
+comparison(find||q)
+ }
+ if(ttl>0)label(notice,480,52,12,'#f7f6e8','center')
+ c.restore()
+ for(let j=0;j<4;j++)rot(mouse.x,mouse.y,j*pi/2,()=>{let gap=4+Math.min(37,spread(i)*34)+p.kick*.88;box(gap,-2,8,4,'#111');box(gap+1,-1,6,2,p.ammo[i]?sights[prefs.reticle]:'#ff8066')})
+}
+const guns=[
+ ['P1911',0,12,29,.23,1,1,'Reliable single shots'],
+ ['UMP45',380,32,15,.10,1,1.35,'Rapid automatic fire'],
+ ['S1897',400,7,15,.64,7,1.6,'Seven pellets per shot'],
+ ['Mk14 EBR',18,20,59,.17,1,1.4,'Pierces four targets'],
+ ['M79',22,10,104,.32,1,1.7,'Blasts nearby enemies'],
+ ['M416',850,30,27,.13,1,1.25,'Assault rifle · +20% view'],
+ ['DBS',360,18,17,.26,3,1.45,'Three-way spread'],
+ ['M249',1450,70,32,.10,1,2.65,'Heavy assault rifle'],
+ ['AWM',1350,6,154,.63,1,1.6,'Sniper · Pierces four · +50% view'],
+ ['AUG A3',950,24,22,.105,1,1.3,'Slows targets on hit'],
+ ['FAMAS',0,36,16,.11,3,1.45,'Triple volley with narrow spread'],
+ ['Panzerfaust',0,8,196,.40,1,1.85,'Compact implosion · up to 3 kills per shot'],
+ ['P90',0,40,38,.09,1,1.35,'Chains to two nearby targets']]
+const rarities=[
+ {name:'Common',color:'#bcc3c8',odds:70,ids:[1,2,6]},
+ {name:'Uncommon',color:'#82d88d',odds:18,ids:[5,9]},
+ {name:'Rare',color:'#69baff',odds:8,ids:[7,8]},
+ {name:'Epic',color:'#cb94ff',odds:3,ids:[3,4,10]},
+ {name:'Legendary',color:'#ffbd52',odds:1,ids:[11,12]}
+]
+// Each sidearm adds its own spread, reserve and sound profile to the shared weapon tables.
+const pistols=[
+ ['P92',320,16,25,.18,1,.86,'Fast reload',0,.019,.345,192,.57],
+ ['Desert Eagle',340,8,43,.31,1,1.05,'Heavy single shots',0,.014,.293,160,.94],
+ ['Skorpion',620,21,19,.105,1,1.12,'Rapid automatic fire',1,.038,.435,210,.51],
+ ['Beretta 93R',640,12,24,.27,2,1.08,'Paired shots',1,.063,.395,168,.78],
+ ['R45',980,8,75,.32,1,1.2,'Pierces two targets',2,.007,.218,120,1.12],
+ ['P18C',990,15,38,.17,1,1.22,'Slows targets on hit',2,.017,.303,180,.69],
+ ['Sawed-off',0,12,26,.28,3,1.18,'Three-shot fan',3,.079,.41,144,.86],
+ ['Colt Python',0,10,90,.32,1,1.08,'Pierces three targets',3,.006,.186,120,1.18],
+ ['Five-seveN',0,18,49,.135,1,1.13,'Chains to one nearby target',4,.011,.247,198,.74],
+ ['Mateba 6',0,8,128,.36,1,1.24,'Slows and pierces two targets',4,.008,.21,112,1.25]
+]
+const firstSide=guns.length
+for(let entry of pistols){
+ let id=guns.length
+ guns.push(entry.slice(0,8));rarities[entry[8]].ids.push(id)
+ patterns.push(entry.slice(9,11));packs.push(entry[11])
+}
+// Five extra primaries after the sidearms: name, cost, mag, damage, delay, pellets, reload,
+// description, rarity tier, spread pattern, reserve, sound mass, family.
+const extras=[
+ ['Micro UZI',300,25,13,.085,1,1.25,'Very fast fire · short range',0,.042,.46,300,.6,'SMG'],
+ ['S686',420,2,13,.22,8,1.7,'Two barrels · eight pellets each',0,.15,.66,60,1.22,'Shotgun'],
+ ['Mini14',900,20,48,.22,1,1.55,'Light marksman rifle',1,.006,.2,120,.9,'Marksman'],
+ ['AKM',880,30,31,.115,1,1.45,'Hard-hitting assault rifle',1,.026,.38,240,1.05,'Assault rifle'],
+ ['Vector',800,25,16,.065,1,1.2,'Blistering fire rate',1,.03,.42,300,.7,'SMG']]
+const firstExtra=guns.length
+for(let entry of extras){
+ let id=guns.length
+ guns.push(entry.slice(0,8));rarities[entry[8]].ids.push(id)
+ patterns.push(entry.slice(9,11));packs.push(entry[11])
+}

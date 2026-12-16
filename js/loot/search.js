@@ -1,0 +1,51 @@
+function resetRooms(){
+ lampRevision++
+ shells.length=0
+ for(let b of buses)for(let g of b.panes){g.swingsLeft=null;g.glass=true;g.paneHP=120}
+ for(let f of furnitureLoot)f.looted=false
+ for(let g of doors){
+ let building=blocks.find(b=>g.x>=b.x-2&&g.x<=b.x+b.w+2&&g.y>=b.y-2&&g.y<=b.y+b.h+2)
+ if(g.window){g.swingsLeft=null;g.glass=true;g.paneHP=120}
+ g.wood=!g.window&&!!building&&!g.h;g.leaf=g.wood?gateMax(g):0
+ if(g.wood&&rnd(1)<(g.outer?.14:.44))g.h=g.leaf
+ g.changed=-1
+ }
+}
+function searches(){
+ let choices=[]
+ for(let q of [...furnitureLoot,...movers.filter(canSearch)]){
+ if(q.looted||Math.abs(q.x-p.x)>(q.rx?frameOf(q).w:q.w/2)+46||Math.abs(q.y-p.y)>(q.rx?frameOf(q).h:q.h/2)+46||q.cache&&!clearSight(q))continue
+ let x=clamp(p.x,q.x-q.w/2-2,q.x+q.w/2+2),y=clamp(p.y,q.y-q.h/2-2,q.y+q.h/2+2);if(q.rx)({x,y}=bodyFace(q))
+ if(Math.hypot(x-p.x,y-p.y)<41)choices.push({x,y,type:'search',name:q.name,target:q})
+ }
+ for(let q of cars)if(!q.looted&&!q.wreck&&dist(q,p)<100){
+ let a=carFace(q,true)
+ if(dist(a,p)<42)choices.push({...a,type:'search',name:q.police?'Patrol trunk':'Trunk',target:q})
+ }
+ return choices
+}
+function rummage(q){
+ let f=q.target
+ if(f.kind==='lantern'){f.on=!f.on;playFX('snap',.45,f);return}
+ if(f.kind==='generator'){setBankPower(!bank.power);return}
+ if(f.kind==='radio'){
+ if(!f.playing){f.playing=true;deployed.push({x:f.x,y:f.y,live:true,i:3,age:0,pulse:0,radio:f})}
+ return
+ }
+ if(f.looted)return
+ if(f.cache)return openCellCache(q)
+ f.travel=null;f.looted=true;f.openedAt=time;f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi);playFX('rack',.35,null,/Locker|Toolbox|Washer|Cooler/.test(f.name)?1.18:.72+rnd(.14));if(f.name&&f.name!=='Vase')playFX('snap',.16,null,.82,.21)
+ if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();floorGuns.push({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}
+ if(f.vaultLoot)return vaultLoot(q)
+ if(f.empty&&cars.includes(f)){say('Empty');return}
+ let n=rnd(1)
+ if(f.police){spill(q,'ammo',15+Math.floor(rnd(11)),0);spill(q,'ammo',19+Math.floor(rnd(13)),1)}
+ if(n<.21&&p.h<p.max){
+ let hp=Math.min(p.max-p.h,4+Math.floor(rnd(6)))
+ spill(q,'hp',hp)
+ }else if(n<.59&&!f.police)spill(q,'ammo',7+Math.floor(rnd(8)),p.main!=null&&rnd(1)<.57?1:0)
+ else if(n<.8)spill(q,'cash',4+Math.floor(rnd(10)))
+ else spill(q,'scrap',1)
+ containerGear(q);queueRefill(f);utilityDrop(q,.005)
+
+}

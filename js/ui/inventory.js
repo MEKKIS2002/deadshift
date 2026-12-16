@@ -1,0 +1,233 @@
+function convertRounds(){
+ let i=p.convert===1?p.side:p.main,j=p.convert===1?p.main:p.side
+ if(!p.convert||i==null||j==null)return
+ let n=Math.min(10,Math.floor(p.reserve[i]/2),reserveMax(j)-p.reserve[j])
+ if(n>0){p.reserve[i]-=2*n;addReserve(j,n);inventory()}
+}
+// Inventory-only overlays. Keep prize and ground sprites independent of the player's build.
+function equippedIcon(i){
+ let mods=p.mods[i]
+ if(!mods.length)return prizes[i]??=prizeArt(i)
+ let tile=prizeArt(i,true),g=tile.getContext('2d'),side=sidearm(i),j=i-firstSide
+ let x=side?14-j%3:0,end=side?x+29+j%4*3:[2,7,8].includes(i)?61:i===1?51:58
+ let start=side?x:i===1?11:4,y=side?12:14
+ let slot=name=>mods.find(k=>slotOfPart(k)===name)
+ let ink='#0b111b',dark='#273244',mid='#647381',rim='#b8c6c8',gold='#e6ac57',tone=rarity(i).color
+ function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+ function plate(a,b,w,h,t=mid){
+ r(a,b,w,h,ink);r(a+1,b+1,w-2,h-2,t);r(a+1,b+1,w-2,1,rim)
+ }
+ let sight=slot('Sight'),muzzle=slot('Muzzle'),mag=slot('Magazine'),rail=slot('Rail'),grip=slot('Grip'),stock=slot('Stock'),bag=slot('Storage')
+ // Draw the fitted sight in place of the stock silhouette.
+ if(sight){
+ let a=side?x+6:26,h=side?7:10
+ g.clearRect(0,0,64,h)
+ r(a-5,h-1,16,2,ink)
+ if(['scope','scout','range'].includes(sight)){
+ let w=sight==='range'?24:sight==='scope'?20:16
+ plate(a-4,h-5,10,5,dark);plate(a-7,h-8,w,5,dark)
+ plate(a-8,h-9,5,7,mid);plate(a+w-12,h-9,6,7,dark)
+ r(a+w-7,h-8,1,5,'#74cee1');r(a,h-10,4,3,ink);r(a+1,h-10,2,1,gold)
+ }else if(sight==='iron'){
+ r(a-4,h-4,3,4,ink);r(a+12,h-3,2,3,ink);r(a-4,h-4,2,1,gold)
+ }else{
+ let w=sight==='halo'?12:sight==='split'?10:8
+ plate(a-3,h-6,w,6,dark);r(a-1,h-4,w-4,3,'#375e72');r(a+1,h-3,2,2,sight==='dot'?'#ff6758':'#65ffee')
+ if(sight==='split')r(a+2,h-6,1,5,ink)
+ }
+ }
+ if(slot('Offset')){plate(33,8,6,5,dark);r(35,10,2,2,'#ff613e')}
+ if(stock){
+ g.clearRect(0,10,18,12);plate(1,11,19,8,stock==='ridge'?'#977053':mid)
+ r(0,11,4,11,ink);r(1,12,2,8,rim)
+ if(stock==='hollow'||stock==='fold'){g.clearRect(5,14,9,3);r(stock==='fold'?14:8,13,2,6,dark)}
+ if(stock==='steady')plate(4,9,13,5)
+ if(stock==='focus')r(4,10,10,3,tone)
+ }
+ if(mag){
+ let a=side?x+1:29,h=side?25:18
+ if(mag==='drum'){
+ let b=side?22:18
+ r(a-3,b+2,14,8,ink);r(a-1,b,10,12,ink)
+ r(a-2,b+3,12,6,mid);r(a,b+1,8,10,mid);r(a,b+3,8,6,dark);r(a+2,b+4,4,4,tone)
+ }else if(mag==='box'){plate(a-4,h,16,10,dark);for(let k=0;k<4;k++)r(a-2+3*k,h+3,1,5,mid)}
+ else if(side){r(a-2,25,12,5,ink);r(a-1,26,10,mag==='pad'?2:3,mag==='quick'?gold:mid);r(a,26,6,1,rim)}
+ else{plate(a,h,8,mag==='ext'?12:9,dark);r(a+2,h+2,2,5,mid);r(a+1,mag==='ext'?27:24,6,2,mag==='quick'?gold:tone)}
+ }
+ if(grip){
+ if(side){
+ for(let k=0;k<3;k++)r(x+4-k,17+3*k,grip==='slim'?5:8,2,grip==='wrap'?'#bc8b56':dark)
+ if(grip==='fork')r(x+10,21,9,2,mid)
+ }else if(grip==='tube'){plate(39,16,21,8,dark);r(55,16,4,8,mid);for(let k=41;k<52;k+=3)r(k,18,1,5,mid)}
+ else if(grip==='angle'||grip==='vector'){
+ for(let k=0;k<7;k++)r(42+(grip==='angle'?k:-k),17+k,6,1,ink)
+ r(40,17,12,2,mid);r(44,19,4,2,rim)
+ }else if(grip==='rest'){for(let k=0;k<9;k++){r(44-k,17+k,3,1,mid);r(44+k,17+k,3,1,mid)}}
+ else{plate(41,16,grip==='brace'?9:6,grip==='buffer'?7:11,dark);r(42,20,4,2,grip==='wrap'?gold:mid)}
+ }
+ if(rail){
+ let a=side?end-14:41,b=side?16:8
+ plate(a,b,13,5,dark);r(a+10,b+1,3,3,rail==='blink'?'#4daaff':rail==='laser'?'#ff4c3b':'#fff1b2')
+ if(rail==='lamp')r(a+9,b,2,5,rim)
+ }
+ if(bag){
+ let a=side?x+1:4,h=side?13:15
+ plate(a,h,12,7,'#68594b')
+ for(let k=0;k<3;k++)r(a+2+3*k,h+2,2,4,bag==='loop'?gold:bag==='bank'?'#65c8dc':bag==='rig'?rim:bag==='link'?tone:mid)
+ }
+ if(slot('Ammo'))r(side?x+17:28,side?12:14,5,2,({heavyRound:'#ff8854',pierceRound:'#83edff',tightRound:'#97da83',matchRound:'#f3d671'})[slot('Ammo')])
+ if(slot('Trigger'))r(side?x+14:25,side?18:19,3,3,({rapid:'#ff8b51',race:'#fff187',control:'#62dcbb'})[slot('Trigger')])
+ if(!muzzle)return tile.toDataURL()
+ let w=({silencer:16,comp:8,iris:10,helix:11,veil:13,vent:10,tight:6,fan:7})[muzzle]||9
+ let full=document.createElement('canvas');full.width=Math.max(64,end+w+1);full.height=30
+ g=full.getContext('2d');g.drawImage(tile,0,0)
+ let h=muzzle==='tight'?4:muzzle==='fan'?10:6
+ plate(end-1,y-h/2,w+1,h,muzzle==='veil'?'#516879':dark)
+ if(['vent','comp','helix'].includes(muzzle))for(let k=1;k<w-1;k+=3)r(end+k,y-2,1,4,ink)
+ if(muzzle==='iris')r(end+w-3,y-2,2,4,'#78cbe7')
+ r(end+1,y-2,1,4,mid);r(end+w-2,y-2,1,4,mid)
+ return full.toDataURL()
+}
+
+// Inventory weapons reuse the workbench assembly drawing and its pixel pass,
+// cropped to the weapon so it fills the slot. Rendered once per weapon and fitted parts.
+const gunPortraits=new Map()
+function benchIcon(i,mods){
+ let key=i+':'+mods.join(',')
+ let hit=gunPortraits.get(key)
+ if(typeof hit==='string')return {src:hit,key}
+ if(!hit){
+  gunPortraits.set(key,'pending')
+  let im=new Image()
+  im.onload=()=>{
+   let w=160,h=90,t=document.createElement('canvas');t.width=w;t.height=h
+   let g=t.getContext('2d');g.drawImage(im,0,0,w,h)
+   let img=g.getImageData(0,0,w,h),a=img.data,x0=w,y0=h,x1=0,y1=0
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let k=(y*w+x)*4
+    if(a[k+3]<21){a[k+3]=0;continue}
+    let bias=((x^y)&1)?2:-2
+    if(a[k+3]<200)a[k+3]=a[k+3]<85?125:255
+    for(let j=0;j<3;j++)a[k+j]=Math.round((a[k+j]+bias)/14)*14
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y
+   }
+   g.putImageData(img,0,0)
+   if(x1<x0){gunPortraits.delete(key);return}
+   // Upscale by whole pixels so the browser never smooths the sprite.
+   let cw=x1-x0+3,ch=y1-y0+3,out=document.createElement('canvas');out.width=cw*4;out.height=ch*4
+   let og=out.getContext('2d');og.imageSmoothingEnabled=false
+   og.drawImage(t,x0-1,y0-1,cw,ch,0,0,cw*4,ch*4)
+   let url=out.toDataURL();gunPortraits.set(key,url)
+   for(let e of layer.querySelectorAll('img[data-gun="'+key+'"]'))e.src=url
+  }
+  im.onerror=()=>gunPortraits.delete(key)
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="640" height="360">'+assemblyArt(i,mods)+'</svg>'
+  svg=svg.replace(/<use\b[^>]*\/>|<use\b[^>]*>.*?<\/use>/gs,'').replace(/<filter\b.*?<\/filter>/gs,'')
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ }
+ return {src:equippedIcon(i),key}
+}
+function packIcon(q){
+ if(q.type==='wear')return gearIcon(q).toDataURL()
+ if(q.type==='packed')return productArt(q.art??q.slot).toDataURL()
+ if(q.type==='dropped')return equippedIcon(q.i)
+ let t=document.createElement('canvas');t.width=44;t.height=32;let g=t.getContext('2d')
+ function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+ if(q.type==='melee'){
+ c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,44,32);meleeArt(q.index,22,16,.95,-.42);g.drawImage(cv,0,0);c.restore()
+ }else if(q.type==='note'||q.type==='thumb'){
+ c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,44,32)
+ if(q.type==='note')stickyNote(22,16,28,-.06);else{c.translate(22,16);c.scale(2,2);thumbArt({x:0,y:0,angle:-.3})}
+ g.drawImage(cv,0,0,44,32,0,0,44,32);c.restore()
+ }else if(q.type==='key'){
+ r(7,8,13,14,'#a67732');r(10,11,7,8,'#23313b');r(18,13,20,5,'#e2ae55');r(18,13,20,2,'#ffe48d');r(30,17,3,5,'#d39036');r(35,17,3,4,'#ecb96b')
+ }else if(q.type==='reserve'){
+ for(let i=0;i<5;i++){let x=6+i*6;r(x,9,5,16,'#a8723f');r(x,9,2,15,'#d8b477');r(x+1,5,3,5,'#9e5b39');r(x,22,5,1,'#5b3827')}
+ }else{
+ for(let y=-11;y<=11;y++){let w=Math.min(11,16-Math.abs(y));r(22-w,16+y,w*2,1,y<-8?'#fff2c6':'#845026');r(23-w,16+y,w*2-2,1,'#deb357')}
+ r(14,8,16,16,'#51372c');r(15,9,14,14,q.color);r(16,10,11,3,'#ffffff88');r(17,10,3,6,'#fff8df');r(18,20,10,3,'#00000055')
+ }
+ return t.toDataURL()
+}
+function inventory(trade=false,focus=null){
+ let list=[]
+ function cell(tag,q,name,detail,cost,remove,tint='#a2b1bc',badge=''){
+ if(!q)return `<div class="slot vacant"><small>${tag}</small>＋</div>`
+ let id=list.push({q,name,detail,cost,remove,tint})-1
+ let art=q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
+ return `<div class="slot" tabindex="0" data-id="${id}" draggable="${!!remove&&!trade}" style="--tone:${tint}"><small>${tag}</small><img draggable="false" ${art.key?`data-gun="${art.key}"`:''} src="${art.src}"><b>${name}</b><em>${trade&&cost?cost+' ◈':badge}</em></div>`
+ }
+ let weapons=['main','side'].map((s,j)=>{
+ let i=p[s],tag=j?'Sidearm':'Primary'
+ if(i==null)return cell(tag)
+ let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i]}
+ return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:[230,440,850,1520,2350][rarities.indexOf(r)],other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
+ }).join('')
+ let armor=['helmet','vest','gloves','boots'].map(s=>{
+ let g=p.kit[s]
+ return !g?cell(s):cell(s,g,g.name,wearLabel(g),Math.ceil((g.basic?60:240+280*g.tier)*g.life/g.max),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
+ }).join('')
+ let m=p.melee,h=m&&meleeGear[m.index]
+ let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',Math.ceil((190+h.tier*180)*m.uses/h.life),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
+ p.bag.map((n,i)=>n?cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],0,()=>{p.bag[i]--;p.aimItem=false},items[i][3],'×'+n):'').join('')+
+ [...p.cellKeys].map(code=>cell('Cell',{type:'key',code},'Key '+code,'Unlocks police holding cell '+code+'.',0,()=>p.cellKeys.delete(code),'#e4b96a')).join('')+
+ (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
+ (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
+ let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+q.price+' coins.',q.price,()=>p.valuables.splice(i,1),q.color,q.price+' ◈')).join('')
+ let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
+ return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
+ }).join('')
+ let tabs=trade?'Night Exchange':'Inventory'
+ screen(trade?'trade':'inventory',`<div class="locker">
+ <div class="rail"><strong>${tabs}</strong><span>✚ ${Math.ceil(p.h)} / ${p.max}</span><span>$ ${p.cash}</span><span>⚙ ${p.scrap}</span><span style="color:#ffd178">◈ ${p.coins}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
+ <div class="rack"><div><h5>01 &nbsp; EQUIPPED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
+ <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
+ ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
+ <div><h5>03 &nbsp; ${trade?'DEALER':'ITEM DETAILS'}</h5><div id="details"></div>
+ ${trade?'<div class="note">CREW DECK<br>Recruit Scout, Kite and Axle, or improve their abilities.<br><br><button onclick="crewPage(true)">Browse companions →</button></div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
+ </div></div>
+ <div class="dropzone">${trade?'Select an item, then confirm its sale. Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
+ function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.valuables,[...p.cellKeys]])}
+ let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
+ if(!trade)refreshPanel=()=>{
+  let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+p.coins]
+  fields.forEach((s,i)=>{if(rail[i].textContent!==s)rail[i].textContent=s})
+  if(drag<0&&state!==snapshot())inventory()
+  let gps=layer.querySelector('#gps');if(gps)drawGps(gps)
+ }
+ let locked=false,details=layer.querySelector('#details'),drag=-1
+ function inspect(i){
+ let v=list[i]
+ if(!v)return
+ let fix=!trade&&v.q.type==='wear'&&p.kit[v.q.slot]===v.q&&v.q.life<v.q.max?repairCost(v.q):0
+ details.innerHTML=`${trade&&v.cost?`<button id="sell">Sell for ${v.cost} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${fix} ⚙ scrap</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
+ if(details.querySelector('#sell'))details.querySelector('#sell').onclick=()=>release(i,true)
+ if(details.querySelector('#fix'))details.querySelector('#fix').onclick=()=>{repairWear(v.q);inventory(false,v.q)}
+ }
+ function release(i,sale){
+ if(!trade&&state!==snapshot())return inventory();let v=list[i];if(!v?.remove||sale&&!v.cost)return
+ v.remove()
+ if(sale)p.coins+=v.cost
+ else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.ignored=36+16*p.magnet}
+ else putOnFloor({...v.q,...dropSpot(),angle:-.3})
+ playFX('snap',.35);inventory(trade)
+ }
+ for(let e of layer.querySelectorAll('[data-id]')){
+ let i=+e.dataset.id
+ // Details follow the clicked item only, not hover.
+ e.onclick=()=>{locked=trade;inspect(i);for(let o of layer.querySelectorAll('.slot.picked'))o.classList.remove('picked');e.classList.add('picked')}
+ e.ondragstart=ev=>{drag=i;ev.dataTransfer.setData('text/plain','gear');layer.classList.add('drag')}
+ e.ondragend=()=>{drag=-1;layer.classList.remove('drag')}
+ }
+
+ layer.ondragover=e=>{if(drag>=0)e.preventDefault()}
+ layer.ondrop=e=>{e.preventDefault();if(mode==='inventory'&&drag>=0&&(e.target===layer||e.target.closest('.dropzone')))release(drag,false);drag=-1}
+ let start=focus?list.findIndex(o=>o.q===focus):0;start=start<0?0:start;inspect(start);layer.querySelector('[data-id="'+start+'"]')?.classList.add('picked')
+}
+
+const recruits=[
+ [['Scout',6500,'A dog that retrieves nearby cash, scrap, ammo and healing.'],['Dig',5200,'Finds a needed supply every 40–85 seconds.'],['Scent',3000,'Expands collection range from 130 to 225.']],
+ [['Kite',9500,'A hovering escort that fires at visible infected.'],['Decoy',7200,'Drops a short, non-explosive lure near a crowd.'],['Overdrive',5800,'Reduces shot interval from 1.3 to 0.85 seconds.']],
+ [['Axle',8000,'Wheeled builder. Patrols rooms and slowly repairs nearby doors and barricades.'],['Bulwark',8500,'Protects one nearby barricade for 60 seconds. Three-minute cooldown.'],['Restoration',6900,'Occasionally rebuilds a destroyed door nearby.']]
+]
+const teamImages=[]

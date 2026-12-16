@@ -1,0 +1,256 @@
+function clipView(){if(spectating())return;c.translate(viewX,viewY);c.clip(viewPath);c.translate(-viewX,-viewY)}
+function glimpse(m){
+ if(Math.abs(m.x-p.x)>480*view()||Math.abs(m.y-p.y)>270*view())return false
+ let x=m.x-viewX,y=m.y-viewY-(m.lift||0)
+ for(let j of [0,-6,6,-11,11])for(let i of [0,-6,6,-11,11]){
+ if(i*i+j*j<=160&&sc.isPointInPath(viewPath,x+i,y+j))return true
+ }
+ return false
+}
+const cloud=document.createElement('canvas');cloud.width=480;cloud.height=246
+let fog=cloud.getContext('2d')
+for(let j=0;j<165;j++){
+ let x=rnd(330)+75,y=rnd(126)+60,r=21+rnd(53)
+ let a=.064*Math.pow(Math.sin((x-75)*pi/330),.6)*Math.sin((y-60)*pi/126)
+ let grad=fog.createRadialGradient(x,y,0,x,y,r)
+ grad.addColorStop(0,'rgba(153,191,202,'+a+')');grad.addColorStop(1,'rgba(91,134,155,0)')
+ fog.fillStyle=grad;fog.fillRect(x-r,y-r,2*r,2*r)
+}
+// Clip each pool of light to the nearby geometry. Reuse rays while the street is still.
+let lampRevision=0
+function lightShape(l,r,x=l.x,y=l.y){
+ let id=lampRevision+':'+x+':'+y+':'+r
+ if(l.lightKey===id)return l.shadowPath
+ let gates=doors.filter(g=>g.h&&Math.abs(g.x-x)<r+50&&Math.abs(g.y-y)<r+50)
+ let path=new Path2D()
+ for(let i=0;i<176;i++){
+ let a=i*pi/88,u=Math.cos(a),v=Math.sin(a),limit=r
+ for(let g of gates){
+ let s=(g.v?g.x-x:g.y-y)/(g.v?u:v)
+ if(s>0&&s<limit&&Math.abs(g.v?y+s*v-g.y:x+s*u-g.x)<(g.span||48))limit=s
+ }
+ for(let d=3;d<limit;d+=3)if(highBlocked(x+u*d,y+v*d)){limit=d;break}
+ path.lineTo(x+u*limit,y+v*limit)
+ }
+ path.closePath();l.lightKey=id;return l.shadowPath=path
+}
+let torchMap
+// Light vision: the same cone, faintly green. Used for the visible glow only.
+let greenMap
+function greenTorch(){
+ if(greenMap)return greenMap
+ let t=document.createElement('canvas');t.width=370;t.height=314;let g=t.getContext('2d')
+ g.drawImage(torch(),0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(90,255,120,.55)';g.fillRect(0,0,370,314)
+ return greenMap=t
+}
+function torch(){
+ if(torchMap)return torchMap
+ let canvas=document.createElement('canvas');canvas.width=370;canvas.height=314
+ let g=canvas.getContext('2d'),im=g.createImageData(370,314)
+ for(let x=1;x<370;x++)for(let j=0;j<314;j++){
+ let y=j-157,r=Math.hypot(x,y),u=Math.abs(y)/(x+5)
+ let edge=clamp((.45-u)/.22,0,1),end=clamp((356-r)/146,0,1)
+ let beam=edge*edge*(3-2*edge)*end*end*(3-2*end)
+ let hot=Math.exp(-u*u*28),k=(j*370+x)*4
+ im.data[k]=255;im.data[k+1]=248;im.data[k+2]=220
+ im.data[k+3]=255*beam*(.62+.37*hot)*(.96+.04*Math.cos(u*47))
+ }
+ g.putImageData(im,0,0);return torchMap=canvas
+}
+
+function atmosphere(t,title){
+ c.save()
+ box(p.x-920,p.y-530,1840,1060,'#04102660')
+ c.globalCompositeOperation='lighter'
+ for(let l of lights)if(dist(l,p)<680*view()){
+ let {x,y,col,radius}=l,phase=t*1.7+x*.17+y
+ if(!title&&(inside(x,y)||inside(p.x,p.y))&&!clearSight(l))continue
+ c.globalAlpha=.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0)
+ if(inDrain(l))c.globalAlpha*=current(l)
+ if(l.post){
+ c.globalAlpha*=current(l);c.save();c.clip(lightShape(l,radius*1.25))
+ glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
+ continue
+ }
+ glow(x,y,radius*1.52,col+'37');glow(x,y,58,col+'50');glow(x,y,13,col+'9a')
+ rot(x,y,0,()=>{c.scale(1,3.9);glow(0,13,25,col+'23')})
+ }
+ c.globalAlpha=1
+ for(let q of movers)if(q.on&&dist(q,p)<750&&clearSight(q)){
+ c.save();c.clip(lightShape(q,165));glow(q.x,q.y,162,'#ffac5363');glow(q.x,q.y,42,'#ffedb35a');c.restore()
+ }
+ if(!title)clipView()
+ let a=Math.atan2(mouse.y-270,mouse.x-480)
+ rot(p.x,p.y,a,()=>{
+ c.scale(view(),view())
+ if(has('lamp'))c.scale(1.3,1.9);lampScale(c)
+ c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(has('nv')?greenTorch():torch(),0,-157);c.globalAlpha=1
+
+
+
+ glow(0,0,87,'#ffe6b52a')
+ if(p.flare>0)glow(40,0,165,'#ff9b3849')
+ })
+ c.restore()
+}
+function mist(t){
+ if(p.y>2310)return
+ c.save();c.beginPath();c.rect(-OX,-OY,X,2020+OY)
+ for(let b of blocks){
+ let {x,y,w,h,notch:n}=b
+ if(b.shape){b.shape.forEach(([u,v],i)=>i?c.lineTo(x+u,y+v):c.moveTo(x+u,y+v));c.closePath();continue}
+ c.moveTo(x,y);c.lineTo(x+w-(n||0),y);if(n){c.lineTo(x+w-n,y+60);c.lineTo(x+w,y+60)}
+ c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()
+ }
+ for(let b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
+ c.clip('evenodd');c.globalCompositeOperation='screen'
+ for(let j=0;j<185;j++){
+ let x=(j*547+t*(9+(j%7)*2.7))%(X+860)-430-OX,y=(j*263)%(2050+OY)-OY+Math.sin(j+t*.23)*42
+ if(Math.abs(x-p.x)>1020||Math.abs(y-p.y)>540)continue
+ c.globalAlpha=.28+.125*Math.sin(t*.5+j)
+ rot(x,y,.26*Math.cos(j*6.17+t*.11),()=>c.drawImage(cloud,-390,-154,780,308))
+ }
+ c.restore()
+}
+let lastShadow=''
+function prepareView(){
+ let id=view()+','+Math.round(p.x)+','+Math.round(p.y)+','+doors.map(gateState).join(',')+','+(shelter(p)?.x||0)
+ if(id!==lastShadow){
+ lastShadow=id
+ let here=shelter(p),obs=[]
+ function obstacle(x,y,w,h){
+ if(x>p.x+905||x+w<p.x-905||y>p.y+525||y+h<p.y-525)return
+ obs.push([x-p.x,y-p.y,x+w-p.x,y+h-p.y])
+ }
+
+ for(let g of doors)if(g.h>0){
+ if(Math.abs(g.x-p.x)>910||Math.abs(g.y-p.y)>530)continue
+ if(g.v&&Math.abs(p.x-g.x)<2||!g.v&&Math.abs(p.y-g.y)<2)continue
+ for(let [a,b] of slits(g)){a*=(g.span||48)/48;b*=(g.span||48)/48;
+ if(g.v)obstacle(g.x-.16,g.y+a,.32,b-a)
+ else obstacle(g.x+a,g.y-.16,b-a,.32)
+ }
+ }
+ sc.globalCompositeOperation='source-over';sc.fillStyle='#020713';sc.fillRect(0,0,900,522)
+ viewPath=new Path2D();viewX=p.x;viewY=p.y
+ sc.globalCompositeOperation='destination-out';sc.beginPath()
+ for(let [u,v] of rays){
+ let a=1/(u||1e-9),b=1/(v||1e-9),d=view()*Math.min(Math.abs(496*a),Math.abs(286*b))
+ for(let o of obs){
+ let x1=o[0]*a,x2=o[2]*a,y1=o[1]*b,y2=o[3]*b
+ let start=Math.max(Math.min(x1,x2),Math.min(y1,y2))
+ if(start>=0&&start<d&&start<=Math.min(Math.max(x1,x2),Math.max(y1,y2))){
+ d=Math.min(d,start)
+ }
+ }
+ for(let l=1;l<d;l+=2){
+ let x=Math.floor(p.x+u*l),y=Math.floor(p.y+v*l)
+ if(x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids[x+OX+(y+OY)*X]&eyeLevel)){d=l;break}
+ }
+ viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
+ }
+ viewPath.closePath();sc.closePath();sc.fill()
+ }
+}
+function roomOcclusion(){
+ let home=inside(p.x,p.y)
+ if(!home)return
+ // Apply after lighting and effects so no outlines, flashes or furniture bleed through.
+ c.save()
+ c.translate(viewX,viewY)
+ let hidden=new Path2D(viewPath)
+ hidden.rect(-1000,-600,2000,1200)
+ c.clip(hidden,'evenodd')
+ box(-1000,-600,2000,1200,'#050b13')
+ c.translate(-viewX,-viewY)
+ // Keep the lit edge of solid walls legible, without drawing hidden props.
+ // Reveal walls piece by piece: only the stretches whose face you can actually see,
+ // drawn from the same baked texture as the rest of the city so corners still meet.
+ // Seen slices are joined across short gaps and grown a little at the ends, so a wall
+ // reads as one continuous run; each slice fades in and out instead of popping.
+ let now=performance.now(),fdt=Math.min(.1,(now-(roomOcclusion.t??now))/1000);roomOcclusion.t=now
+ for(let r of walls){
+ if(r.low||Math.abs(r.x+r.w/2-p.x)>r.w/2+915||Math.abs(r.y+r.h/2-p.y)>r.h/2+525)continue
+ if(r.w>18&&r.h>18)continue
+ let hz=r.w>=r.h,len=hz?r.w:r.h,step=14,n=Math.ceil(len/step)
+ if(!r.seen||r.seen.length!==n)r.seen=new Float32Array(n)
+ let vis=new Uint8Array(n),first=-1,last=-1
+ for(let k=0;k<n;k++){
+  let a=k*step,b=Math.min(len,a+step),x0=hz?r.x+a:r.x,y0=hz?r.y:r.y+a,w0=hz?b-a:r.w,h0=hz?r.h:b-a
+  if(Math.abs(x0+w0/2-p.x)>930||Math.abs(y0+h0/2-p.y)>540)continue
+  // Probe just off the face that looks toward you, at both ends and the middle.
+  for(let f of [.15,.5,.85]){
+   let q=hz?{x:x0+w0*f,y:p.y<r.y?r.y-3:r.y+r.h+3}:{x:p.x<r.x?r.x-3:r.x+r.w+3,y:y0+h0*f}
+   if(clearSight(q)){vis[k]=1;break}
+  }
+  if(vis[k]){if(first<0)first=k;if(last>=0&&k-last>1&&k-last<=6)for(let j=last+1;j<k;j++)vis[j]=1;last=k}
+ }
+ if(first>=0){for(let j=Math.max(0,first-2);j<first;j++)vis[j]=1;for(let j=last+1;j<=Math.min(n-1,last+2);j++)vis[j]=1}
+ let any=false
+ for(let k=0;k<n;k++){let s=r.seen[k];s+=(vis[k]-s)*Math.min(1,fdt*(vis[k]?11:2.8));r.seen[k]=s<.01?0:s;if(r.seen[k])any=true}
+ if(!any)continue
+ let ex=hz?1:0,ey=hz?0:1
+ for(let k=0;k<n;k++){
+  let s=r.seen[k];if(!s)continue
+  // Merge runs with the same fade level into one draw so there are no seams.
+  let j=k;while(j+1<n&&Math.abs(r.seen[j+1]-s)<.04)j++
+  let a=k*step,b=Math.min(len,(j+1)*step),x0=hz?r.x+a:r.x,y0=hz?r.y:r.y+a,w0=hz?b-a:r.w,h0=hz?r.h:b-a
+  c.globalAlpha=s
+  c.drawImage(floor,x0-ex+OX,y0-ey+OY,w0+2*ex,h0+2*ey,x0-ex,y0-ey,w0+2*ex,h0+2*ey)
+  box(x0,y0,w0,h0,'#09132240')
+  k=j
+ }
+ c.globalAlpha=1
+ }
+ c.restore()
+ for(let g of doors)if(g.h&&dist(p,g)<600*view())faded(g,fadeSeen(g,doorSeen(g),'_fo'),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
+}
+function beamDistance(angle){
+ let u=Math.cos(angle),v=Math.sin(angle),limit=Math.min(485*view()/Math.abs(u),275*view()/Math.abs(v))
+ // The visibility polygon includes vehicle roofs, doors and individual board gaps.
+ let lo=0,hi=limit
+ for(let i=0;i<13;i++){
+ let mid=(lo+hi)/2
+ if(sc.isPointInPath(viewPath,mid*u,mid*v))lo=mid
+ else hi=mid
+ }
+ return lo
+}
+function aimBeam(){
+ if((!has('laser')&&!has('blink'))||p.aimItem||p.re>0)return
+ let a=Math.atan2(mouse.y-270,mouse.x-480),d=beamDistance(a);let blue=has('blink')
+ // Sneaking points the laser at the floor just ahead, like the torch.
+ d=Math.min(d,d*(1-lampDown())+lampDown()*48)
+ c.save();clipView();c.translate(p.x,p.y);c.rotate(a)
+ if(d>16){
+ c.globalCompositeOperation='lighter'
+ stroke(16,0,d,0,2.4*view(),blue?'#276eff31':'#ff1e1519')
+ stroke(16,0,d,0,.8*view(),blue?'#369bffff':'#ff3830bf')
+ glow(d-1,0,7*view(),blue?'#1684ffd9':'#ff2c209e')
+ dot(d-1,0,1.6*view(),blue?'#a6eaff':'#ff614b')
+ }
+ c.restore()
+}
+
+// The sight shadow is blurred at its own (half) resolution, then scaled up:
+// the same soft edge for a quarter of the pixels.
+const softShade=document.createElement('canvas'),ssc=softShade.getContext('2d')
+softShade.width=900;softShade.height=522
+// The part of a player-centred layer (w×h world units, scale px per unit) that
+// can reach the screen this frame, in whole layer pixels. Off-screen parts of
+// the light and shadow layers are skipped; on-screen pixels are unchanged.
+function screenPatch(w,h,scale=1,pad=0){
+ let v=view(),jitter=(Math.abs(cameraX)+Math.abs(cameraY)+Math.abs(stompOffset())+shake)*Math.max(1,prefs.shake/100)+32
+ let hx=(480+jitter)*v*scale+pad,hy=(270+jitter)*v*scale+pad
+ let x0=Math.max(0,Math.floor(w*scale/2-hx)),y0=Math.max(0,Math.floor(h*scale/2-hy))
+ let x1=Math.min(w*scale,Math.ceil(w*scale/2+hx)),y1=Math.min(h*scale,Math.ceil(h*scale/2+hy))
+ return {x:x0,y:y0,w:Math.max(0,x1-x0),h:Math.max(0,y1-y0)}
+}
+function shadows(){
+ let r=screenPatch(1800,1044,.5,8)
+ ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(1.5px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
+ let q=screenPatch(1800,1044,.5,1)
+ c.save();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
+}
+
+const shells=[]

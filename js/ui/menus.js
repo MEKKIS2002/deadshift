@@ -1,0 +1,64 @@
+function wallPrice(i){let t=rarities.indexOf(rarity(i));return Math.round(([1200,1900,3000][t]+guns[i][1]*.5)/50)*50}
+function stockWalls(){
+ for(let q of wallStations){let k=stations.indexOf(q);if(k>=0)stations.splice(k,1)}
+ let spots=[...wallStations].sort(()=>rnd(1)-.5).slice(0,8)
+ for(let q of spots){
+  let roll=rnd(1),tier=roll<.55?0:roll<.87?1:2,pool=rarities[tier].ids
+  q.i=pool[Math.floor(rnd(pool.length))];q.price=wallPrice(q.i);q.used=false
+  stations.push(q)
+ }
+}
+for(let [x,y] of [[330,235],[988,170],[1440,664],[2450,322],[3056,510],[155,794],[1160,856],[1900,828],[2440,1030],[3030,828],[120,1370],[1292,1500],[1838,1660],[2490,1374],[3080,1470],[166,2150],[840,2302],[1520,2120],[2140,2310],[2650,2140]])loot.push({x,y})
+const prefs={volume:78,rain:100,shake:80,rumble:true,auto:false,reticle:'Ivory'}
+try{
+ let saved=JSON.parse(localStorage.shiftOptions||'{}')
+ for(let key of Object.keys(prefs))if(typeof saved[key]===typeof prefs[key])prefs[key]=saved[key]
+}catch{}
+const sights={Ivory:'#fffdd3',Lime:'#c2f347',Cyan:'#62ecff',Pink:'#ff93c6'}
+let returnTo='home'
+function setOption(key,value){
+ prefs[key]=value
+ if(key==='volume')muted=false
+ if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.02)
+ try{localStorage.shiftOptions=JSON.stringify(prefs)}catch{}
+}
+function settings(){
+ returnTo=mode
+ screen('settings',`<section class="console">
+ <div class=k>BLACKWATER &nbsp; / &nbsp; PREFERENCES</div><h2>Settings</h2>
+ ${[['volume','Master volume'],['rain','Rain volume'],['shake','Camera shake']].map(([key,title])=>`<label class=setting>${title}<input type=range min=0 max=100 value="${prefs[key]}" oninput="setOption('${key}',+this.value);this.nextElementSibling.textContent=this.value+'%'"><b>${prefs[key]}%</b></label>`).join('')}
+ <label class=setting>Crosshair<select onchange="setOption('reticle',this.value)">${Object.keys(sights).map(k=>'<option '+(k===prefs.reticle?'selected':'')+'>'+k+'</option>').join('')}</select></label>
+ ${[['rumble','Vibration on supported devices'],['auto','Swap when completely out of ammo']].map(([k,title])=>`<label class=setting>${title}<input type=checkbox ${prefs[k]?'checked':''} onchange="setOption('${k}',this.checked)"></label>`).join('')}
+ <div class=cmd><button class=go onclick="backOptions()">Back &nbsp; [Esc]</button></div></section>`)
+}
+function backOptions(){returnTo==='home'?home():pause()}
+function pause(){
+ screen('pause',`<section class="console">
+ <div class=k>WAVE ${wave} &nbsp; / &nbsp; ${kills} KILLS &nbsp; / &nbsp; ${clock()}</div><h2>Shift paused</h2>
+ <div class=slots>${[p.main,p.side].map((i,k)=>`<div class=slot style="--tint:${i==null?'#647276':rarity(i).color}"><small>0${k+1} &nbsp; ${k?'SIDEARM':'MAIN'} ${i===p.gun?' · EQUIPPED':''}</small>${i==null?'<h3>Empty</h3>':'<img '+gunImg(i)+'><h3>'+guns[i][0]+'</h3>'+p.ammo[i]+' / '+p.reserve[i]}</div>`).join('')}</div>
+ <div class=guideKeys>${[['WASD','Move'],['Shift','Sneak'],['Mouse','Aim & fire'],['R','Reload'],['Q','Swap'],['Wheel','Zoom'],['X','Drop equipped'],['E','Interact'],['F','Loot / pick up'],['T','Repair door'],['Hold V','Dismantle'],['Tab','Inventory / map'],['N','Skip break'],['G','Cycle utility'],['V','Melee'],['M','Mute']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')}</div>
+ <div class=cmd><button class=go onclick="play()">Resume &nbsp; [Esc]</button><button onclick="loadout()">Run upgrades</button><button onclick="settings()">Settings</button><button onclick="fieldGuide()">Field guide</button><button onclick="labPanel()">Admin [F2]</button><button onclick="quitCheck()">End shift</button></div></section>`)
+}
+function quitCheck(){
+ screen('quit',head('End this shift?')+'<p>This run will be lost.</p><button class=go onclick="pause()">Keep playing</button> <button onclick="home()">End shift</button></section>')
+}
+function fieldGuide(){
+ screen('help',`<section class="console"><div class=k>BLACKWATER &nbsp; / &nbsp; SURVIVAL</div><h2>Field guide</h2>
+ <p><b>Aim</b> farther from your character for tighter shots. Head hits deal double damage. Wreckers smash doors and boards. Dodge their charge near a solid wall to stun them. Shoulder hits deal half and can sever arms, slowing infected permanently. Red eyes in your beam reveal a Stalker. Listen for scraping claws or a sharp breath. Turn toward it before it lunges. It rushes after a minute without a strike, much sooner with ten or fewer infected left.</p>
+ <p><b>Scavenge</b> automatically as you walk near cash, scrap and ammo. Aim and press F to search storage, trunks and crates or pick up dropped weapons. Replaced weapons stay on the ground for the whole run. Blinking cars can trigger alarms.</p>
+ <p><b>Tab</b> shows a local GPS beside your kit. Green machines upgrade loot and pouch capacity. Approach from below. Blue benches fit weapon parts. Red machines sell supplies and healing.</p>
+ <p><b>E</b> toggles doors. Repair with T. Aim at a broken window and press Space to vault. Lose 10 HP, down to a minimum of 1. Board up openings with E. Hold V to dismantle. Your boards refund 20% above half health. Press V to swing. Found melee gear wears once per hit swing. Containers refill after 5–10 waves.</p>
+ <p><b>G</b> cycles utility. Left-click to use it, or right-click with a launcher to fire the selected throwable. Press 1 or 2 to return to a weapon. X drops your equipped weapon.</p>
+ <p><b>Compass arrows</b> show incoming waves. Press N during a break for up to $20. Gunfire alerts the map. Silencers limit sound to nearby groups. Hold Shift to sneak. Stay out of reach and outside their forward view. Push a corner to turn a cart or car.</p>
+ <div class=cmd><button class=go onclick="pause()">Back &nbsp; [Esc]</button></div></section>`)
+}
+
+// Guns remain in the city for the whole run. Ammo belongs to each copy,
+// while the upgrade machine tracks mods by model for this run.
+const meleeGear=[
+ ['Kitchen knife',50,21,15,'knife'],['Loose plank',55,16,12,'plank'],['Claw hammer',52,19,18,'hammer'],
+ ['Hunting knife',57,27,23,'knife'],['Oak bat',62,23,20,'bat'],['Tire iron',60,25,25,'bar'],
+ ['Crowbar',66,32,34,'bar'],['Aluminum bat',70,29,31,'bat'],['Machete',64,35,28,'blade'],
+ ['Fire axe',74,44,43,'axe'],['Steel maul',72,47,39,'hammer'],['Hockey stick',78,38,37,'stick'],
+ ['Nightfall saber',84,56,56,'blade'],['Breaker bat',81,52,65,'bat'],['Harbor axe',86,54,60,'axe']
+].map(([name,reach,damage,life,shape],i)=>({name,reach,damage:Math.round(damage*1.15),life:life*2,shape,tier:Math.floor(i/3)}))

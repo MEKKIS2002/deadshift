@@ -1,0 +1,64 @@
+function tick(dt){
+ if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
+ else heartPhase=0
+ p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return;meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
+ let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*mobilityFactor(p.gun)*(keys.shift?.48:1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
+ if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
+ let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}
+let i=p.gun,w=guns[i]
+ if(p.re>0){p.re=Math.max(0,p.re-dt);if(!p.re){let n=Math.min(cap(i)-p.ammo[i],p.reserve[i]);p.ammo[i]+=n;p.reserve[i]-=n;sound(720)}}
+ if(!p.aimItem&&!p.ammo[i]){
+ if(p.reserve[i])reload()
+ else if(prefs.auto&&fire&&p.cd<=0){
+ let other=sidearm(i)?p.main:p.side
+ if(other!=null&&(p.ammo[other]||p.reserve[other]))equip(other)
+ }
+ }
+ if(!p.vaulting&&fire&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&time-(p.switched??-9)>=.2){
+ if(!lab.f1)p.ammo[i]--;p.cd=delay(i)+Math.max(-dt,p.cd);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
+ let count=w[5]*(p.echo&&p.count%10===0?2:1)
+ let vol={hits:new Map()}
+ for(let j=0;j<count;j++){let a=shotAngle(i,j,count)
+ shots.push({x:p.x+(p.peekX||0),y:p.y+(p.peekY||0),ox:p.x,oy:p.y,vol,v:Math.cos(a)*3900,u:Math.sin(a)*3900,i,hit:[]})}}
+ bankTick(dt)
+ if(!lab.f5){precinctAlarm();waveTick(dt)}
+ p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
+// Any combat event resets p.peace. After 30 calm seconds, slowly recover up to 25 HP.
+if(p.peace<(p.peaceSeen??0))p.calm=0
+p.calm=(p.calm||0)+dt
+p.peace+=dt;if(p.peace>=10){p.peace-=10;p.h=Math.min(p.max,p.h+p.heal+(active('Parasite')?1:0))}
+if(p.calm>=30&&p.h>0&&p.h<25)p.h=Math.min(25,p.h+dt/6)
+p.peaceSeen=p.peace
+ companionTick(dt)
+flow();supplyTick(dt);if(!lab.f4){packFrame(dt);senseHunts()}lodFrame=(lodFrame+1)%3;for(let m of z){if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
+ // Far from you and unaware: think every third step with the combined time.
+ if(!m.tracking&&!m.trip&&!m.climb&&!m.flight&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800)){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
+ chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
+for(let b of shots){
+ let sx=b.x,sy=b.y,segments=Math.ceil(dt*3900/3)
+ for(let j=0;j<segments&&!b.dead;j++){
+ let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
+ if(hitTimber(b,x,y)){b.dead=true;break}
+ if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));contactFX(b,x,y);b.dead=true;break}
+ b.x=x;b.y=y
+ for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
+ let zone=hitZone(m,b);if(!zone)continue
+ b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
+ if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
+ if(b.i===4||b.i===11)explode(b,b.i===4?60:94,power(b.i)*.65)
+let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
+ if(b.hit.length>base||b.hit.length===base&&rnd(100)>=(has("pierceRound",b.i)?18:0)){b.dead=true;break}
+ }}
+ if(lit(b)&&clearSight(b)&&Math.hypot(sx-b.x,sy-b.y)>5){
+ traces.push({x:sx,y:sy,u:b.x,v:b.y,col:[3,9,12,18,21].includes(b.i)?'#99edff':'#ffdf99',start:time,life:.052})
+ if(traces.length>96)traces.shift()
+ }
+ }
+ shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100);z=z.filter(m=>m.h>0)
+ fx=fx.filter(f=>{f.x+=f.v*dt;f.y+=f.u*dt;return(f.t-=dt)>0})
+ if(!worldRunning())return
+ if(!lab.f5&&waveCleared()){if(!rest){rest=25;repairWave();refillSupply();if(wave%5===0)setDeal(null);
+p.cash+=45;if(wave%2===0)queue.push(false);if(wave%5===0)queue.push(true);if(queue.length)upgrade()}else if((rest-=dt)<=0)next()}
+}
+
+let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
