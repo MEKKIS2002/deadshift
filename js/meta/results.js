@@ -1,6 +1,8 @@
 // Extraction results: a score per category, revealed one by one, then a grade.
-// Score / 100 becomes exp. Coins from selling are kept, and valuables carried out
+// Score / 500 becomes exp. Coins from selling are kept, and valuables carried out
 // are converted at half their value (75% with the Appraiser skill).
+// Score needed for 1 exp.
+const EXP_PER_POINT=500
 const grades=[['F-',0],['F',800],['F+',1500],['D-',2300],['D',3200],['D+',4200],['C-',5400],['C',6800],['C+',8400],['B-',10200],['B',12200],['B+',14500],['A-',17000],['A',20000],['A+',24000]]
 function gradeFor(score){let g=grades[0][0];for(let [n,s] of grades)if(score>=s)g=n;return g}
 function gradeColor(g){return {A:'#c2f347',B:'#6fd6ff',C:'#ffd166',D:'#ff9a52',F:'#ff4a3a'}[g[0]]}
@@ -23,7 +25,7 @@ function runScore(){
  let ranks=Object.values(p.ranks).reduce((a,b)=>a+b,0),built=p.built.reduce((a,l)=>a+l.length,0)
  rows.push(['Upgrades purchased',ranks+' perks · '+built+' parts',(ranks+built)*90])
  let total=rows.reduce((a,r)=>a+r[2],0)
- return {rows,total,grade:gradeFor(total),exp:Math.floor(total/100),coins:(p.coins||0)+Math.floor(valuables*skill.appraise())}
+ return {rows,total,grade:gradeFor(total),exp:Math.floor(total/EXP_PER_POINT),coins:(p.coins||0)+Math.floor(valuables*skill.appraise())}
 }
 function extracted(site=extractSites[2]){
  heliLevel(0)

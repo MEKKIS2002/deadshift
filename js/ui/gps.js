@@ -122,6 +122,23 @@ function drawGps(cv2){
   if(x<10||y<10||x>W-10||y>H-10)continue
   dot(x,y,9.5,'#08121c');dot(x,y,8,col);label(sym,x,y+4,12,'#08121c','center')
  }
+ // Extraction points: always shown, with their reward modifier. Inside the map as a
+ // pin, otherwise as an arrow on the edge pointing the way.
+ for(let q of extractSites){
+  let open=wave>=q.wave,col=open?q.col:'#8a949a',x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
+  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',lines=[q.short+' '+Math.round(dist(q,p)/23)+'m',open?mod+' exp & coins':'opens wave '+q.wave]
+  let inside=x>18&&y>18&&x<W-18&&y<H-18,tx=x,ty=y
+  if(inside){dot(x,y,11,'#08121c');dot(x,y,9,col);label('EX',x,y+4,9,'#08121c','center');ty=y+26}
+  else{
+   let a=Math.atan2(y-H/2,x-W/2),r=Math.min((W/2-15)/Math.abs(Math.cos(a)||1e-6),(H/2-15)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*r,ay=H/2+Math.sin(a)*r
+   rot(ax,ay,a,()=>poly([[13,0],[-8,-10],[-4,0],[-8,10]],col,'#08121c',2.5))
+   tx=ax-Math.cos(a)*48;ty=ay-Math.sin(a)*26
+  }
+  g.font='bold 11px Consolas';let w=Math.max(...lines.map(l=>g.measureText(l).width))+10
+  tx=clamp(tx,w/2+4,W-w/2-4);ty=clamp(ty,18,H-30)
+  box(tx-w/2,ty-12,w,30,'#08121cdd');box(tx-w/2,ty-12,3,30,col)
+  label(lines[0],tx+2,ty+1,11,'#eef3f0','center');label(lines[1],tx+2,ty+14,9,open?(q.mult<1?'#ffb19a':'#9dffb0'):'#8a949a','center')
+ }
  // You, facing where you aim.
  rot(W/2,H/2,Math.atan2(mouse.y-270,mouse.x-480),()=>{g.beginPath();g.moveTo(10,0);g.lineTo(-6,-6.5);g.lineTo(-3,0);g.lineTo(-6,6.5);g.closePath();g.fillStyle='#09111b';g.lineWidth=4;g.strokeStyle='#09111b';g.stroke();g.fillStyle='#ffffff';g.fill()})
  // North marker and a 10 m scale bar (about 23 units per metre).

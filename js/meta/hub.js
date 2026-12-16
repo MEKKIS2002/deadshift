@@ -69,7 +69,7 @@ function skillPage(note=''){
   <small>${maxed?skillText(s,s.max-1):skillText(s,lv)}${!Array.isArray(s.text)&&s.max>1?' · now '+lv+'/'+s.max:''}</small>
   <button ${maxed||locked||profile.exp<cost?'disabled':''} onclick="learnSkill('${s.id}')">${maxed?'Mastered':locked?need:'Learn · '+cost+' EXP'}</button></div>`
  }).join('')+'</div>'
- hubFrame('Skill tree','SURVIVAL NOTES',`<p class="hint">${note||'Exp comes from extractions: every 100 points of score is 1 exp. Skills last forever.'}</p><div class="trees">${skillTrees.map(col).join('')}</div>`)
+ hubFrame('Skill tree','SURVIVAL NOTES',`<p class="hint">${note||'Exp comes from extractions: every '+EXP_PER_POINT+' points of score is 1 exp. Skills last forever.'}</p><div class="trees">${skillTrees.map(col).join('')}</div>`)
 }
 function learnSkill(id){if(buySkill(id)){playFX('rack',.4,null,1.2);playFX('coin',.35,null,1.4);skillPage(skillById.get(id).name+' improved.')}}
 // ------------------------------------------------------------------ truck / map select

@@ -126,12 +126,8 @@ function drawExtraction(t){
   }
  }
 }
-// Minimal HUD: only a slim hold bar. The points themselves are on the map.
+// No screen HUD: the ring around the zone shows the hold time, and the points are on the map.
 function extractHud(t){
  if(!inRun()||mode!=='play'&&mode!=='atlas')return
- let e=p.extract
- if(!e?.site)return
- let q=e.site,k=Math.min(1,e.t/q.time)
- box(410,84,140,3,'#ffffff22');box(410,84,140*k,3,q.col)
- label(q.short+'  '+Math.ceil(q.time-e.t)+'s',480,79,10,'#e8eef0cc','center')
+// The progress ring around the zone is the only timer.
 }
