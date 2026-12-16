@@ -68,10 +68,10 @@ function quartermaster(cat){
  }else{
   qmSel??=0
   let crew=profile.crew
-  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img class="spr" src="${crewIcon(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+crewPrices[i][0],crew.owned.includes(i)))
+  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+crewPrices[i][0],crew.owned.includes(i)))
   let i=qmSel,row=recruits[i],owned=crew.owned.includes(i),perks=crew.perks[i]||[false,false],eq=crew.equipped===i,tone=['#ffc378','#74dfd5','#adc7ff'][i]
   detail=`<div class="dHead" style="--tone:${tone}"><small>${['RETRIEVER','AIR SUPPORT','ENGINEER'][i]} · COMPANION</small><b>${row[0][0]}</b></div>
-  <div class="dArt" style="--tone:${tone}"><img class="spr" src="${crewIcon(i)}"></div>
+  <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
   <p class="dNote">${row[0][2]}</p>
   <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${crewPrices[i][k]}</button>`}</div>`).join('')}</div>
   <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`

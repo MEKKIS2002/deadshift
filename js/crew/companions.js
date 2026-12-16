@@ -15,7 +15,7 @@ function crewPage(shop=false,note=''){
  function card(row,i){
  let bench=p.benchCrew?.[i]
  if(!shop&&bench)return `<div class="unit" style="--accent:${['#ffc378','#74dfd5','#adc7ff'][i]}">
- <div class="unitArt"><span>0${i+1} / ${['Retriever','Air support','Engineer'][i]}</span><img class="spr" src="${crewIcon(i)}"></div>
+ <div class="unitArt"><span>0${i+1} / ${['Retriever','Air support','Engineer'][i]}</span><img src="${crewPortrait(i)}"></div>
  <div class="unitName">${row[0][0]}<b>Benched</b></div><div class="brief">Only one companion can be out with you at a time.</div>
  <button class="order" style="flex:0 0 auto;height:auto" onclick="equipCrew(${i})"><span>Equip ${row[0][0]} <b>○</b></span><small>Sends the current companion back to base.</small></button></div>`
  let b=p.crewBots[i]||(shop?bench:null),name=row[0][0],current=b?.order||'auto'
@@ -26,7 +26,7 @@ function crewPage(shop=false,note=''){
  }
  let status=shop?(b?'Recruited':'Available'):!b?'Not recruited':actions.find(q=>q[0]===current)[1]
  return `<div class="unit" style="--accent:${['#ffc378','#74dfd5','#adc7ff'][i]}">
- <div class="unitArt"><span>0${i+1} / ${['Retriever','Air support','Engineer'][i]}</span><img class="spr" src="${crewIcon(i)}"></div>
+ <div class="unitArt"><span>0${i+1} / ${['Retriever','Air support','Engineer'][i]}</span><img src="${crewPortrait(i)}"></div>
  <div class="unitName">${name}<b>${status}</b></div>
  ${shop?`<div class="brief">${row[0][2]}</div>${button(0)}${button(1)}${button(2)}`:
  b?`<div class="brief">${b.post?'Stationed at '+(b.post.home.name||'assigned building')+' · '+Math.round(dist(p,b))+' px away':row.slice(1).filter((q,k)=>b[k+1]).map(q=>q[0]).join('  /  ')||'Base abilities'}</div>${actions.map(([id,title,text])=>{

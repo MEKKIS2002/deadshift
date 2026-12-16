@@ -197,7 +197,7 @@ section.results.shake{animation:shake .35s}
 @keyframes fadeUp{0%{opacity:0;transform:translateY(1cqw)}100%{opacity:1;transform:none}}
 p.lost{color:#ff9f8a}
 /* small pixel sprites (armor, supplies) scale up to fill their frame like the guns do */
-.tArt img.spr{width:auto;height:100%;max-width:100%;object-fit:contain}
-.dArt img.spr{width:auto;height:85%;object-fit:contain}
+.tArt img.spr{width:auto;height:72%;max-width:80%;object-fit:contain}
+.dArt img.spr{width:auto;height:70%;object-fit:contain}
 .unitArt img.spr{width:auto;height:10.6cqw;image-rendering:pixelated}
 .pArt{object-fit:contain}

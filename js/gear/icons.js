@@ -27,12 +27,16 @@ function pixSheet(w,h){
   // Same as part() but from a rectangle with optionally clipped corners.
   box(x,y,ww,hh,base,cut=0,o){let rows=[];for(let j=0;j<hh;j++){let c=Math.max(0,cut-Math.min(j,hh-1-j));rows.push([y+j,x+c,x+ww-1-c])}S.part(rows,base,o)},
   mirror(){for(let y=0;y<h;y++)for(let x=0;x<w/2;x++)px[y*w+w-1-x]=px[y*w+x]},
-  canvas(shadow){let t=document.createElement('canvas');t.width=w;t.height=h;let g=t.getContext('2d')
+  canvas(shadow,mute=0){let t=document.createElement('canvas');t.width=w;t.height=h;let g=t.getContext('2d')
+   if(mute)for(let k=0;k<px.length;k++)if(px[k])px[k]=muteHex(px[k],mute)
    if(shadow)for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]&&!px[(y+1)*w+x+1]&&y+1<h&&x+1<w){g.fillStyle='#00000066';g.fillRect(x+1,y+1,1,1)}
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[y*w+x]){g.fillStyle=px[y*w+x];g.fillRect(x,y,1,1)}
    return t}}
  return S
 }
+// Pull a colour toward grey and a little darker: worn, realistic gear rather than toy colours.
+function muteHex(hex,f){let n=parseInt(hex.slice(1,7),16),r=n>>16,g=n>>8&255,b=n&255,l=.3*r+.59*g+.11*b
+ let k=v=>clamp(Math.round((v+(l-v)*f)*(1-f*.18)),0,255).toString(16).padStart(2,'0');return '#'+k(r)+k(g)+k(b)}
 const hashOf=q=>Math.abs(Math.sin((q.max||1)*12.9898))*1e4%1
 
 // ---- looks per model: base colour, accent and a few flags
@@ -167,7 +171,12 @@ function gearIcon(q){
  else if(q.slot==='boots')bootIcon(S,q)
  else if(q.slot==='gloves')gloveIcon(S,q)
  else vestIcon(S,q)
- let t=S.canvas(true);gearIcons.set(key,t);return t
+ // Trim to the drawing and centre it on a 40 x 32 canvas so every icon sits in the middle.
+ let full=S.canvas(true,.42),g=full.getContext('2d'),d=g.getImageData(0,0,40,32).data,x0=40,y0=32,x1=-1,y1=-1
+ for(let y=0;y<32;y++)for(let x=0;x<40;x++)if(d[(y*40+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ let t=document.createElement('canvas');t.width=40;t.height=32
+ if(x1>=0)t.getContext('2d').drawImage(full,x0,y0,x1-x0+1,y1-y0+1,Math.floor((40-(x1-x0+1))/2),Math.floor((32-(y1-y0+1))/2),x1-x0+1,y1-y0+1)
+ gearIcons.set(key,t);return t
 }
 
 // ---- lying on the ground (top-down, 40 x 40): a different pose from the icon
@@ -234,7 +243,7 @@ function gearGround(q){
  else if(q.slot==='boots')bootGround(S,q)
  else if(q.slot==='gloves')gloveGround(S,q)
  else vestGround(S,q)
- let t=S.canvas(true);gearIcons.set(key,t);return t
+ let t=S.canvas(true,.42);gearIcons.set(key,t);return t
 }
 
 // ---- companion icons for menus (48 x 32), same shaded pixel style as the armour
