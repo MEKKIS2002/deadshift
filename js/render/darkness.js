@@ -70,8 +70,9 @@ function bounce(g){
  grad.addColorStop(0,'rgba(255,255,255,'+(.2*k).toFixed(3)+')');grad.addColorStop(.55,'rgba(255,255,255,'+(.09*k).toFixed(3)+')');grad.addColorStop(1,'rgba(255,255,255,0)')
  g.save();g.globalAlpha=1;g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
 }
-function nvVision(){return !!(p?.kit?.helmet?.nv&&p.kit.helmet.life>0)}
-function nvTint(){return nvVision()&&!p.nvOff}
+function nvEquipped(){return !!(p?.kit?.helmet?.nv&&p.kit.helmet.life>0)}
+function nvVision(){return nvEquipped()&&!p.nvOff}
+function nvTint(){return nvVision()}
 // You stand in real darkness: an unlit room with no light spilling in from a doorway.
 function playerInDark(){let room=unlit.find(r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h);return !!room&&spillAt(room,p)<=.24}
 function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)}

@@ -30,7 +30,7 @@ function repairWear(g){
 // Only found in the police station and in patrol car trunks.
 function nightVisionHelmet(){
  let gear=wearable('helmet',3)
- Object.assign(gear,{model:'Night vision helmet',name:'Night vision helmet',nv:true,sight:0,max:110,life:110,guard:3,perk:'Night vision · [T] green tint',basic:false})
+ Object.assign(gear,{model:'Night vision helmet',name:'Night vision helmet',nv:true,sight:0,max:110,life:110,guard:3,perk:'Night vision · [T] toggle',basic:false})
  return gear
 }
 function wearDrop(police){
@@ -43,7 +43,7 @@ function takeWear(q){
  let old=p.kit[q.slot]
  floorGuns.splice(i,1)
  if(old)putOnFloor({...old,x:q.x,y:q.y,angle:q.angle})
- p.kit[q.slot]=q;checkReserve();playFX('rack',.45)
+ p.kit[q.slot]=q;if(q.nv)p.nvOff=false;checkReserve();playFX('rack',.45)
  say(wearLabel(q))
 }
 function checkReserve(){

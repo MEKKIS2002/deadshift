@@ -29,7 +29,7 @@ function labEquipModel(j){
  g.life=Math.max(1,Math.round(g.max*(lab.condition??100)/100))
  let old=p.kit[item.slot]
  if(old)putOnFloor({...old,...dropSpot(),angle:-.3})
- p.kit[item.slot]=g;checkReserve()
+ p.kit[item.slot]=g;if(g.nv)p.nvOff=false;checkReserve()
  return rarities[item.tier].name+' '+g.name
 }
 function labEquip(j){
