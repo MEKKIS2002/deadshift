@@ -50,6 +50,13 @@ function pixIcon(g,k,x,y,col,s=1){let b=PIXICON[k];if(!b)return;g.fillStyle=col
  b.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='#')g.fillRect(Math.round(x)+i*s,Math.round(y)+j*s,s,s)})}
 // Menus get pixel icons in place of text glyphs and text amounts with the shared icon.
 function amount(k,n){n=(+n||0).toLocaleString('en-US');return k==='xp'?n+' XP':ICON[k]+' '+n}
+// 5x7 bitmap font for small canvas text (capitals, digits and signs); each row is two hex digits.
+const glyphs={
+ A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110f',H:'1111111f111111',I:'1f04040404041f',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191915131311',O:'0e11111111110e',P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'1111111515150a',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f'}
+ Object.assign(glyphs,{
+ '0':'0e11131519110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e',
+ '.':'00000000000606','-':'0000001f000000','+':'0004041f040400','/':'01010204081010','%':'19190204081313','[':'0e08080808080e',']':'0e02020202020e','·':'00000004000000','°':'06090600000000','&':'0c12140815120d','→':'0004021f020400','⚙':'04150e1b0e1504'})
+ Object.assign(glyphs,{'$':'040f140e051e04',':':'00040000000400',',':'00000000000408','!':'04040404040004','?':'0e110102040004','(':'02040808080402',')':'08040202020408',"'":'04040000000000','"':'0a0a0000000000','=':'00001f001f0000','<':'02040810080402','>':'08040201020408','#':'0a0a1f0a1f0a0a','_':'0000000000001f','*':'0004150e150400','×':'00110a040a1100','.':'00000000000404','-':'0000000e000000','+':'0004040e040400','/':'01010204081010','%':'19190204081313','·':'00000004000000','&':'0c12140815120d','[':'0e08080808080e',']':'0e02020202020e','°':'06090600000000'})
 // Canvas text is pixel art too: each string is drawn once in the pixel font, every
 // antialiased edge is snapped fully on or off, and the sprite is cached and tinted.
 const FH="'Jersey 10',monospace"
@@ -64,6 +71,14 @@ function textSprite(t,size,col){
  t=String(t);let key=t+'|'+size+'|'+col,sp=textSprites.get(key)
  if(sp)return sp
  if(textSprites.size>900)textSprites.clear()
+ if(size<=13){
+  // Small text uses the 5x7 bitmap capitals: 6 px per letter, 7 px tall, sharp at any scale.
+  let s=t.toUpperCase().replace(/[−–—]/g,'-'),m=document.createElement('canvas'),g=m.getContext('2d')
+  m.width=Math.max(1,s.length*6);m.height=9;g.fillStyle=col
+  ;[...s].forEach((ch,n)=>{let code=glyphs[ch];if(!code)return
+   for(let y=0;y<7;y++){let bits=parseInt(code.slice(y*2,y*2+2),16);for(let j=0;j<5;j++)if(bits&(16>>j))g.fillRect(n*6+j+1,y+1,1,1)}})
+  sp={c:m,w:s.length*6-1,base:8,small:true};textSprites.set(key,sp);return sp
+ }
  let m=document.createElement('canvas'),g=m.getContext('2d'),font=gameFont(size)
  g.font=font;let w=Math.max(1,Math.ceil(g.measureText(t).width)+2),px=fontPx(size),h=Math.ceil(px*1.3)+2
  m.width=w;m.height=h;g.font=font;g.textBaseline='alphabetic';g.fillStyle='#fff';let base=Math.ceil(px*.95)+1;g.fillText(t,1,base)
@@ -77,9 +92,9 @@ function pixText(g,t,x,y,size,col='#f8f6e2',align='left'){
  if(glyphRe.test(t)){
   // Icon glyphs inside a string are drawn as pixel icons between the text runs.
   let k=fontScale(size),parts=t.split(new RegExp('('+glyphRe.source+')')).filter(Boolean)
-  let ws=parts.map(q=>GLYPH_ICON[q]?PIXICON[GLYPH_ICON[q]][0].length*k:textSprite(q,size,col).w),tot=ws.reduce((a,b)=>a+b,0)
+  let ws=parts.map(q=>GLYPH_ICON[q]?PIXICON[GLYPH_ICON[q]][0].length*k+1:textSprite(q,size,col).w),tot=ws.reduce((a,b)=>a+b,0)
   let cx=x-(align==='center'?tot/2:align==='right'?tot:0)
-  parts.forEach((q,i)=>{if(GLYPH_ICON[q]){let b=PIXICON[GLYPH_ICON[q]];pixIcon(g,GLYPH_ICON[q],cx,y-Math.round((10+b.length)/2)*k,col,k)}else pixText(g,q,cx,y,size,col);cx+=ws[i]})
+  parts.forEach((q,i)=>{if(GLYPH_ICON[q]){let b=PIXICON[GLYPH_ICON[q]];pixIcon(g,GLYPH_ICON[q],cx,size<=13?y-b.length:y-Math.round((10+b.length)/2)*k,col,k)}else pixText(g,q,cx,y,size,col);cx+=ws[i]})
   return
  }
  let sp=textSprite(t,size,col),ox=align==='center'?sp.w/2:align==='right'?sp.w:0

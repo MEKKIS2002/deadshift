@@ -106,10 +106,10 @@ function comparison(q){
  // Compact card: rarity-coloured title and edge, stat rows with held vs new.
  tone=tone||'#f2f2ea'
  let tw=w=>textSprite(String(w),12,'#fff').w,nameW=Math.max(...rows.map(r=>tw(r[0]))),colW=Math.max(28,...rows.flatMap(r=>[tw(r[2]??'–'),tw(r[1])+8]))
- let W=Math.max(tw(title)+colW*2+30,nameW+colW*2+22),H=20+rows.length*13
+ let W=Math.max(tw(title)+colW*2+30,nameW+colW*2+22),H=19+rows.length*10
  let x=Math.round(clamp(mouse.x+20,6,960-W-6)),y=Math.round(clamp(mouse.y-H-12,40,470-H))
- box(x,y,W,H,'#071015ee');box(x,y,2,H,tone);box(x,y,W,1,tone)
- label(title,x+7,y+13,12,tone)
- label('HELD',x+W-6-colW-6,y+13,12,'#7f8b92','right');label('NEW',x+W-6,y+13,12,'#7f8b92','right')
- rows.forEach(([name,n,b],i)=>{let v=y+27+i*13;label(name,x+7,v,12,'#d6dcd8');label(b??'–',x+W-6-colW-6,v,12,'#9aa6ad','right');label((n>(b||0)?'↑':n<b?'↓':'')+n,x+W-6,v,12,n>(b||0)?'#ffd27a':n<b?'#ff846a':'#f2f2ea','right')})
+ box(x,y,W,H,'#071015ee');box(x,y,2,H,tone);box(x,y,W,1,tone);box(x+2,y+14,W-2,1,'#ffffff12')
+ label(title,x+6,y+10,12,tone)
+ label('HELD',x+W-6-colW-6,y+10,12,'#7f8b92','right');label('NEW',x+W-6,y+10,12,'#7f8b92','right')
+ rows.forEach(([name,n,b],i)=>{let v=y+24+i*10;label(name,x+6,v,12,'#d6dcd8');label(b??'–',x+W-6-colW-6,v,12,'#9aa6ad','right');label((n>(b||0)?'↑':n<b?'↓':'')+n,x+W-6,v,12,n>(b||0)?'#ffd27a':n<b?'#ff846a':'#f2f2ea','right')})
 }
