@@ -93,10 +93,10 @@ function mapPins(s){
 
 // Local GPS: north-up, about 40 m around you. Only what you can currently see is marked.
 function drawGps(cv2){
- let W=cv2.width,H=cv2.height,s=.165,R=W/2/s+60,old=ctx,g=cv2.getContext('2d')
+ let W=cv2.width,H=cv2.height,s=.165*W/320,R=W/2/s+60,old=ctx,g=cv2.getContext('2d')
  let near=(x,y,pad=0)=>Math.abs(x-p.x)<R+pad&&Math.abs(y-p.y)<R+pad
  ctx=g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H)
- g.save();g.beginPath();g.roundRect(0,0,W,H,14);g.clip()
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip()
  box(0,0,W,H,'#1d2a33')
  g.save();g.translate(Math.round(W/2-p.x*s),Math.round(H/2-p.y*s))
  for(let a of streets){let len=Math.hypot(a.u-a.x,a.v-a.y);if(near((a.x+a.u)/2,(a.y+a.v)/2,len/2+a.r))rot(a.x*s,a.y*s,Math.atan2(a.v-a.y,a.u-a.x),()=>box(0,-a.r*s,len*s,2*a.r*s,'#485662'))}
@@ -126,26 +126,27 @@ function drawGps(cv2){
  // pin, otherwise as an arrow on the edge pointing the way.
  for(let q of extractSites){
   let open=wave>=q.wave,col=open?q.col:'#8a949a',x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
-  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',lines=[q.name.toUpperCase()+' '+Math.round(dist(q,p)/23)+'m',open?mod+' XP & coins':'opens wave '+q.wave]
+  let mod=(q.mult<1?'−':'+')+Math.round(Math.abs(q.mult-1)*100)+'%',line=q.name.toUpperCase()+' '+Math.round(dist(q,p)/23)+'m',tag=open?mod:'WAVE '+q.wave
   let inside=x>18&&y>18&&x<W-18&&y<H-18,tx=x,ty=y
-  if(inside){dot(x,y,11,'#08121c');dot(x,y,9,col);label('EX',x,y+4,9,'#08121c','center');ty=y+26}
+  if(inside){box(x-7,y-7,14,14,'#08121c');box(x-5,y-5,10,10,col);box(x-1,y-1,2,2,'#08121c');ty=y+18}
   else{
    let a=Math.atan2(y-H/2,x-W/2),r=Math.min((W/2-15)/Math.abs(Math.cos(a)||1e-6),(H/2-15)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*r,ay=H/2+Math.sin(a)*r
    rot(ax,ay,a,()=>poly([[13,0],[-8,-10],[-4,0],[-8,10]],col,'#08121c',2.5))
-   tx=ax-Math.cos(a)*48;ty=ay-Math.sin(a)*26
+   tx=ax-Math.cos(a)*44;ty=ay-Math.sin(a)*20
   }
-  g.font=gameFont(11);let w=Math.max(...lines.map(l=>g.measureText(l).width))+10
-  tx=clamp(tx,w/2+4,W-w/2-4);ty=clamp(ty,18,H-30)
-  box(tx-w/2,ty-12,w,30,'#08121cdd');box(tx-w/2,ty-12,3,30,col)
-  label(lines[0],tx+2,ty+1,11,'#eef3f0','center');label(lines[1],tx+2,ty+14,9,open?(q.mult<1?'#ffb19a':'#9dffb0'):'#8a949a','center')
+  // One compact line per exit: name, distance, then the reward change (or the wave it opens).
+  let w1=textSprite(line,11,'#fff').w,w2=textSprite(tag,11,'#fff').w,w=w1+w2+14
+  tx=Math.round(clamp(tx,w/2+3,W-w/2-3));ty=Math.round(clamp(ty,14,H-16))
+  box(tx-w/2,ty-11,w,15,'#08121cdd');box(tx-w/2,ty-11,2,15,col)
+  label(line,tx-w/2+5,ty+1,11,'#eef3f0');label(tag,tx+w/2-3,ty+1,11,open?(q.mult<1?'#ffb19a':'#ffd27a'):'#8a949a','right')
  }
  // You, facing where you aim.
  rot(W/2,H/2,Math.atan2(mouse.y-270,mouse.x-480),()=>{g.beginPath();g.moveTo(10,0);g.lineTo(-6,-6.5);g.lineTo(-3,0);g.lineTo(-6,6.5);g.closePath();g.fillStyle='#09111b';g.lineWidth=4;g.strokeStyle='#09111b';g.stroke();g.fillStyle='#ffffff';g.fill()})
  // North marker and a 10 m scale bar (about 23 units per metre).
- dot(W-20,20,11,'#08121ccc');label('N',W-20,25,13,lime,'center')
+ box(W-30,10,20,20,'#08121ccc');label('N',W-20,25,13,lime,'center')
  box(14,H-18,230*s,3,'#e8eddc');box(14,H-22,2,8,'#e8eddc');box(14+230*s-2,H-22,2,8,'#e8eddc');label('10 m',20+230*s,H-12,12,'#e8eddc')
  g.restore()
- g.lineWidth=2;g.strokeStyle='#4c6168';g.beginPath();g.roundRect(1,1,W-2,H-2,14);g.stroke()
+ g.lineWidth=2;g.strokeStyle='#4c6168';g.strokeRect(1,1,W-2,H-2)
  ctx=old
 }
 function radar(){

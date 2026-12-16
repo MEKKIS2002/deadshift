@@ -47,7 +47,7 @@ function fieldTile(night,variant=0){
  }
  r(x-2,y-3,3,1,'#e2dcc9')
  }
- function textAt(str,x,y,size,col){g.font=gameFont(size);g.fillStyle=col;g.fillText(str,x,y)}
+ function textAt(str,x,y,size,col){pixText(g,str,x,y,size,col)}
  let edge=night?'#7d8594':'#acaf84',base=night?'#242936':'#454c36'
  let nickel=finish(119,32,'#ccd0c8','#737c81','#333d45','#8d9291','#37393b')
  panel(0,3,288,153,13,'#0b0e12')

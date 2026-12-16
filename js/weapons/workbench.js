@@ -164,7 +164,7 @@ function assemblyArt(i,real){
  else{rails(x,212,21);r(412,277,82,24,'black');r(415,292,77,8,'steel')}
  for(let u of [x+15,rear-23,560])screw(u,279,4)
  r(512,271,32,10,'black');screw(537,275,3)
- add('<text x="'+(pistol?412:479)+'" y="261" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="9" fill="#d4dada" letter-spacing="1.4">DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase()+'</text>')
+ add(stampPath('DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase(),pistol?412:479,254,'#d4dada'))
  if(pistol&&tech){
  r(front+2,218,94,13,'black');rep(6,j=>r(front+10+j*13,221,9,6,tone))
  r(front+5,257,76,9,'black');line(front+9,260,front+74,260,tone,3)
@@ -284,9 +284,15 @@ function ratings(i,mods){
 const benchSymbols={
  '0':'0e11131519110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e',
  '.':'00000000000606','-':'0000001f000000','+':'0004041f040400','/':'01010204081010','%':'19190204081313','[':'0e08080808080e',']':'0e02020202020e','·':'00000004000000','°':'06090600000000','&':'0c12140815120d','→':'0004021f020400','⚙':'04150e1b0e1504'}
-// Pixel lettering is switched off so the workbench and the vending machines use the same
-// Barlow typeface as every other screen. Set to true to bring the bitmap letters back.
+// Pixel lettering from the bitmap table is off so the workbench and the vending machines use
+// the same pixel font as every other screen. Set to true to bring the bitmap letters back.
 const PIXEL_TEXT=false
+// Serial stamp on the gun art, spelled with the same 5x7 bitmap letters so it stays pixel art.
+function stampPath(t,x0,y0,col){let d='',x=x0
+ for(let ch of t.toUpperCase()){let code=glyphs[ch]||benchSymbols[ch];if(!code){x+=4;continue}
+  for(let y=0;y<7;y++){let bits=parseInt(code.slice(y*2,y*2+2),16);for(let j=0;j<5;j++)if(bits&(16>>j))d+='M'+(x+j)+' '+(y0+y)+'h1v1h-1Z'}
+  x+=6}
+ return '<path fill="'+col+'" d="'+d+'"/>'}
 function pixelWords(t){
  if(!PIXEL_TEXT){let span=document.createElement('span');span.className='pxWord plain';span.textContent=t;return span}
  let str=t.toUpperCase().replace(/−/g,'-').replace(/×/g,'X').replace(/\s+/g,' ').trim(),d='',x=0

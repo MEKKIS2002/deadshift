@@ -186,7 +186,7 @@ function inventory(trade=false,focus=null){
  <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
- ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="320" height="320"></canvas>`}
+ ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Select an item, then confirm its sale. Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
  function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.valuables,[...p.cellKeys]])}

@@ -168,7 +168,7 @@ function exchangeYacht(){
  oval(4800,3085,20,13,'#0b1520',0,ctx);box(4787,3070,26,28,'#77452c')
  for(let s of [-1,1]){box(4795+s*14,3064,10,21,'#49332f');dot(4800+s*14,3066,5,'#be8660')}
  dot(4800,3080,10,'#cc956a');box(4791,3078,18,10,'#29232a');box(4790,3075,20,6,'#3c484a');box(4793,3074,14,1,'#ffdc99')
- ctx.save();ctx.fillStyle='#efc57e';ctx.font=gameFont(15);ctx.textAlign='center';ctx.fillText('◈   NIGHT EXCHANGE   ◈',4800,3027);ctx.restore()
+ label('NIGHT EXCHANGE',4800,3027,15,'#efc57e','center');{let w=textSprite('NIGHT EXCHANGE',15,'#efc57e').w;pixIcon(ctx,'coin',4800-w/2-20,3016,'#efc57e',2);pixIcon(ctx,'coin',4800+w/2+6,3016,'#efc57e',2)}
  lamp(4732,3050,'#f3aa60',138);lamp(4868,3050,'#ffbd68',144);lamp(4560,2830,'#76d5d1',140)
  for(let x of [4220,4380,4560,4800,5150,5330])dockNodes.push([x,2972],[x,2811])
  dockNodes.push([4800,3010],[4560,2890],[5330,2860])

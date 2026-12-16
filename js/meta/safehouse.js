@@ -111,7 +111,7 @@ function paintBase(){
  box(386,594,210,144,'#05080a88');box(380,588,210,144,'#c9c6b8');box(384,592,202,136,'#dcd8c8')
  for(let x=392;x<586;x+=12)box(x,592,2,136,'#bdb9aa')
  label('NORTHLINE',485,664,17,'#2b4b6e','center');label('FREIGHT',485,680,10,'#2b4b6e','center')
- g.save();g.font=gameFont(15,800);g.fillStyle='#d23a2a';g.translate(470,710);g.rotate(-.08);g.fillText('KEEP OUT',-34,0);g.restore()
+ g.save();g.translate(470,710);g.rotate(-.08);pixText(g,'KEEP OUT',-34,0,15,'#d23a2a');g.restore()
  // Rear doors swung open, ramp with grip stripes, cargo floor visible.
  box(586,596,6,62,'#b7b3a3');rot(592,598,-1.25,()=>box(0,-3,60,6,'#c9c6b8'));rot(592,724,1.25,()=>box(0,-3,60,6,'#c9c6b8'))
  box(590,628,52,64,'#4a4e50');for(let x=594;x<640;x+=6)box(x,630,2,60,'#6b7073')
@@ -164,13 +164,13 @@ function paintBase(){
  g.beginPath();g.moveTo(1127,950);g.bezierCurveTo(1150,800,1150,620,1180,470);g.stroke()
  // Notice board corner: tally marks, list of names, a calendar.
  box(658,980,40,50,'#3a2a1c');box(660,982,36,46,'#7a5a3a')
- g.save();g.font=gameFont(13,800);g.fillStyle='#d8d0b8cc'
+ g.save()
  for(let i=0;i<9;i++){for(let j=0;j<4;j++)box(300+i*26+j*4,1018,2,14,'#d8d0b8aa');g.strokeStyle='#d8d0b8aa';g.lineWidth=2;g.beginPath();g.moveTo(298+i*26,1030);g.lineTo(316+i*26,1020);g.stroke()}
- g.fillText('DAY 47',300,1012);g.restore()
- g.save();g.translate(720,1046);g.font=gameFont(11);g.fillStyle='#e8e0c8aa'
- ;['MARA','JONAS  x','EVIE','TOR  x','SAM'].forEach((n,i)=>g.fillText(n,-30+i*30,0));g.restore()
+ pixText(g,'DAY 47',300,1012,13,'#d8d0b8cc');g.restore()
+ g.save();g.translate(720,1046)
+ ;['MARA','JONAS  x','EVIE','TOR  x','SAM'].forEach((n,i)=>pixText(g,n,-30+i*30,0,11,'#e8e0c8aa'));g.restore()
  // Spray paint on the hall floor near the truck: a warning from someone who left.
- g.save();g.translate(800,560);g.rotate(-.05);g.font=gameFont(30,800);g.fillStyle='#b8322a55';g.fillText('THEY HEAR ENGINES',-120,0);g.restore()
+ g.save();g.translate(800,560);g.rotate(-.05);pixText(g,'THEY HEAR ENGINES',-120,0,30,'#b8322a55');g.restore()
  // Locked doors: radio room (north wall of the bay) and infirmary (south wall).
  function locked(x,y,w,h,name){
   box(x,y,w,h,'#2a3236');box(x+3,y+3,w-6,h-6,'#46535a');box(x+w/2-8,y+h/2-6,16,12,'#c9a23f');dot(x+w/2,y+h/2-8,4,'#c9a23f')
@@ -214,8 +214,8 @@ function paintBase(){
  box(52,610,16,120,'#3a4248');for(let y=614;y<728;y+=8)box(54,y,12,2,'#6b767c');O(60,668,6,6,'#c9a23f');O(60,668,3,3,'#3a3a3a')
  for(let s of [-1,1])for(let x=70;x<WH.x;x+=8)box(x,660+s*48+Math.sin(x*.07)*3,5,8,'#0d1013aa')
  // Graffiti on the outside of the plates and a crude sign by the gate.
- g.save();g.font=gameFont(22,800);g.fillStyle='#c23a2a88';g.translate(1200,206);g.fillText('ALIVE INSIDE',0,0);g.restore()
- g.save();g.font=gameFont(16,800);g.fillStyle='#e6dcc088';g.translate(20,600);g.rotate(-pi/2);g.fillText('KNOCK 3x',-60,0);g.restore()
+ pixText(g,'ALIVE INSIDE',1200,206,22,'#c23a2a88')
+ g.save();g.translate(20,600);g.rotate(-pi/2);pixText(g,'KNOCK 3x',-60,0,16,'#e6dcc088');g.restore()
  // ---- baked light: night outside, warm bulbs inside, a cold tube over the range.
  let dark=document.createElement('canvas');dark.width=SW;dark.height=SH;let d=dark.getContext('2d')
  d.fillStyle='rgba(3,7,16,.66)';d.fillRect(0,0,SW,SH);d.clearRect(WH.x,WH.y,WH.w,WH.h);d.fillStyle='rgba(4,8,14,.5)';d.fillRect(WH.x,WH.y,WH.w,WH.h)

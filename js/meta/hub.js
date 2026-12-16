@@ -124,9 +124,12 @@ function learnSkill(id){if(buySkill(id)){playFX('rack',.4,null,1.2);playFX('coin
 let mapSel='city',mapThumb=null
 function cityThumb(){
  if(mapThumb)return mapThumb
+ // Drawn at roughly one pixel per screen pixel of the game, then shown with hard pixel edges.
  let c0=maps.city||{OX,OY,X,Y},w=640,h=Math.round(w*c0.Y/c0.X),k=document.createElement('canvas');k.width=w;k.height=h
- let g=k.getContext('2d');g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
- for(let q of extractSites){let x=(q.x+c0.OX)/c0.X*w,y=(q.y+c0.OY)/c0.Y*h;g.fillStyle='#000';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle=q.col;g.beginPath();g.arc(x,y,7,0,7);g.fill();g.font=gameFont(13);g.fillStyle='#fff';g.fillText(q.name.toUpperCase(),x+11,y+4)}
+ let g=k.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
+ for(let q of extractSites){let x=Math.round((q.x+c0.OX)/c0.X*w),y=Math.round((q.y+c0.OY)/c0.Y*h)
+  g.fillStyle='#000';g.fillRect(x-5,y-5,10,10);g.fillStyle=q.col;g.fillRect(x-4,y-4,8,8);g.fillStyle='#000';g.fillRect(x-1,y-1,2,2)
+  let t=q.name.toUpperCase(),tw=textSprite(t,9,'#fff').w,tx=x+8+tw>w-4?x-10-tw:x+8,ty=y>h-70?y-14:y;g.fillStyle='#000c';g.fillRect(tx-2,ty-9,tw+5,13);pixText(g,t,tx,ty+2,9,'#fff')}
  return mapThumb=k.toDataURL()
 }
 function truckPage(){
