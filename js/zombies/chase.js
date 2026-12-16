@@ -108,9 +108,8 @@ function chase(m,dt){
  let informed=m.party?.sighting||m.party?.contact||m.alertUntil>time||m.breachPlan||m.bashing
  m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
  m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
-let last=!m.precinctSpawn&&p.waveRemaining<=5&&!rest;if(catchup(m,last,d,dt))return
- // Keep the final off-screen catch-up, but do not bypass sight or a fresh search nearby.
- if(!m.tracking&&m.party&&(d<535||time-m.party.lastSeen?.seenAt<24))last=false
+// With fewer than 15 infected left in the wave, every one of them knows exactly where you are.
+let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))return
  let follower=!last&&m.group&&m.group.leader!==m
  if(!last&&m.group?.waiting&&!follower&&d>24)return
  if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}
