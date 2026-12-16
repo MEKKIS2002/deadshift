@@ -57,9 +57,9 @@ function extractTick(dt){
   if(time>=e.horde){
    e.horde=time+Math.max(4,(9-wave*.15)/q.loud)
    let at=extractSpawnPoint(q)
-   if(at&&z.length<240)spawnHorde(Math.min(45,Math.round((8+wave*1.2+rnd(6))*Math.min(1.4,q.loud))),at)
+   if(at&&z.length<240)spawnHorde(Math.min(50,Math.round((8+wave*1.2+rnd(6))*Math.min(1.6,q.loud))),at)
   }
-  if(time>=e.runner){e.runner=time+2.6/q.loud;if(z.length<260)try{let at=extractSpawnPoint(q);if(at)spawnOne(false,true,1,at)}catch{}}
+  if(time>=e.runner){e.runner=time+2.6/q.loud;for(let j=0;j<(q.runners||1)&&z.length<280;j++)try{let at=extractSpawnPoint(q);if(at)spawnOne(false,true,1,at)}catch{}}
  }
  if(e.t>=q.time)extracted(q)
 }

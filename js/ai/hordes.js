@@ -27,8 +27,14 @@ function scheduleHordes(){
 function queuedInfected(){return left+hordeQueue.length*(wavePlan?.size||0)}
 
 
-function spawnHorde(count=hordeSize(wave),origin){
- let first=spawnOne(true,false,0,origin),q=first.source
+// From wave 8 a horde can be all runners or all jumpers: 0% up to wave 7,
+// rising evenly to 20% at wave 20 and staying there.
+function hordeVariant(){
+ if(wave<=7)return 0
+ return rnd(1)<Math.min(.2,(wave-7)/13*.2)?(rnd(1)<.5?1:3):0
+}
+function spawnHorde(count=hordeSize(wave),origin,kind=hordeVariant()){
+ let first=spawnOne(true,false,kind,origin),q=first.source
  first.h=Math.round(first.h*hordeRules.health);first.damage=hordeRules.damage
  let group={leader:first,trail:[{x:q.x,y:q.y}],ready:time+.65+(count-1)*.03,pace:first.s*hordeRules.speed}
  q.hold=(count-1)*.085
