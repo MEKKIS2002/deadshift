@@ -168,6 +168,17 @@ function startTrip(m,hit,cause=hit?'shot':'step',depth=0){
  tripRig(m.trip)
  m.charge=0;m.charging=null
 }
+// A melee blow can knock an infected flat: it is thrown back away from the player, lies there a
+// moment longer than a stumble and then gets up. Heavy infected and ones mid-leap are not affected.
+function knockDown(m,a){
+ if(m.h<=0||m.heavy||m.trip||m.k===2||m.rise>0||m.climb||m.flight>0||m.hidden)return false
+ let style=tripStyles[Math.floor(rnd(tripStyles.length))],pitch=style[5]*(.8+rnd(.2)),run=.08,land=run+pitch
+ m.trip={t:0,fall:true,side:rnd(1)<.5?-1:1,style,cause:'melee',depth:0,pitch,scan:0,checked:new WeakSet(),turn:style[0]*.5,skid:0,steps:1,run,land,down:0,lean:0,sway:0,beat:0,
+  heading:a,pace:150,riseAt:land+1.1+rnd(.6),step:0,hit:true}
+ tripRig(m.trip)
+ m.charge=0;m.charging=null;m.pounce=null;m.shove=0
+ return true
+}
 function tripTick(m,dt){
  let f=m.trip
  f.t+=dt

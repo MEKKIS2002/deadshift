@@ -481,6 +481,7 @@ const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pou
  ['Echo shot','Every 10th shot fires a second full volley for free.',()=>p.echo=true,1],
  ['Last stand','+25% direct damage below 35% HP.',()=>p.fury=true,1],
  ['Field crew','Repair 9% of each standing barricade’s max HP after every wave.',()=>p.crew+=9,2],
+ ['Knockout','+10 percentage points to melee knockdown chance.',()=>{},3],
  ['Courier','+4% of base movement speed.',()=>p.speed+=188*.04,3],
  ['Bounty','+4 percentage points to cash drop chance.',()=>p.bounty+=4,3],
  ['Fast hands','+9% of base reload speed.',()=>p.quick+=.09,3]]
