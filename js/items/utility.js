@@ -71,7 +71,7 @@ p.peace=0
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
  if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0)||!clearRoute(p,m))continue
  m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=m.heavy?.065:.27;m.px=x;m.py=y
- hurt(m,force,false,{v:x,u:y,force});hits++
+ hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force});hits++
  }
  if(hits&&tool){
  if((!p.kit.gloves?.save||rnd(100)>=p.kit.gloves.save)&&--tool.uses<=0){if(p.melee===tool)p.melee=null;else{let j=floorGuns.indexOf(tool);if(j>=0)floorGuns.splice(j,1)}

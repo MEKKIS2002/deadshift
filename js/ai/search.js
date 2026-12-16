@@ -93,8 +93,11 @@ function infectedSight(m){
  let d=dist(p,m)
  // Your raised torch gives you away to anything it lands on, even past normal sight,
  // within 0.5-0.8 s. Sneaking lowers it and only normal sight applies.
- let beam=!keys.shift&&torchOn(m,d)
- if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&d>82&&((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))<d*.92){m.exposure=null;return false}
+ // Sneaking: an infected only sees you if you are in front of it or your torch is on it
+ // (lowered while sneaking, so only up close). Light vision never gives you away.
+ let beam=torchOn(m,d)
+ let front=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.6
+ if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&!front&&!beam){m.exposure=null;return false}
  let wait=0
  for(let g of doors)if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
  for(let bus of buses)if(Math.abs(bus.x-p.x)<d+125&&Math.abs(bus.y-p.y)<d+125)

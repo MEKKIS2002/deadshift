@@ -262,7 +262,7 @@ function directHit(m,b,zone){
  }
  m.wounded|=zone
  }
- hurt(m,dmg,false,b)
+ hurt(m,dmg*backHit(m,b.ox??p.x,b.oy??p.y),false,b)
  startTrip(m,true)
 }
 // Only bit 2 of the padded collision map represents movable cover.
@@ -337,3 +337,11 @@ function clearRoute(a,b,ignore=null){
  return true
 }
 // Test spawn positions against the final collision map, including vending machines.
+
+// Shots and melee from behind (more than 120° off where the infected is facing) do 6× damage.
+function backHit(m,x,y){
+ let dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy)||1
+ if((Math.cos(m.a||0)*dx+Math.sin(m.a||0)*dy)/d>-.5)return 1
+ burst(m.x,m.y,'#ffd36a',6);marker=Math.max(marker,.12)
+ return 6
+}
