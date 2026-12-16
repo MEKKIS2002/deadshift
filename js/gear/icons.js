@@ -63,7 +63,7 @@ const gearLook={
  'Leather gloves':{c:'#3a2a20',a:'#5a4232'},
  'Tactical gloves':{c:'#2c3133',a:'#596066'},
  'Armored gloves':{c:'#2b2f33',a:'#868e95'},
- 'Hi-vis vest':{c:'#c6e03a',a:'#e6e8e0'},
+ 'Hi-vis vest':{c:'#98a64a',a:'#cdd2c8'},
  'Fishing vest':{c:'#8a8364',a:'#6b6550'},
  'Hunting vest':{c:'#d6602a',a:'#2c2a26'},
  'Police vest':{c:'#1f2b3b',a:'#e8e8e8'},
@@ -76,90 +76,208 @@ function lookOf(q){
  return {c,a:L.a,m:q.model||''}
 }
 
-// ---- menu / HUD icons (40 x 32, side or front view)
+// ---- menu / HUD icons (40 x 32, 3/4 front-right view)
 function helmetIcon(S,q){
- let {c,a,m}=lookOf(q),full=m==='Motorcycle helmet'
- // dome in profile, facing right
- let dome=[]
- for(let y=5;y<=22;y++){let t=(22.5-y)/17.5,hw=Math.round(13.5*Math.sqrt(Math.max(0,1-t*t)))+(y>17?1:0);dome.push([y,19-hw,19+hw+(y>12?1:0)])}
- if(full)for(let y=23;y<=27;y++)dome.push([y,6+(y-23),32-(y-23)*2])
- else dome.push([23,4,34])
- S.part(dome,c)
- if(m==='Hard hat'){S.box(1,22,38,3,c,1);S.rect(18,5,4,17,shadeHex(c,.25));S.rect(18,5,1,17,shadeHex(c,.45));S.box(9,13,6,5,'#e9e4d0');S.rect(10,15,4,1,'#c0392b')}
- else if(m==='Bike helmet'){for(let k=0;k<5;k++)S.rect(10+k*4,7+Math.abs(2-k)*2,2,6,'#14181c');S.rect(24,21,10,2,a);S.rect(12,24,1,5,'#1b2026');S.rect(12,28,8,1,'#1b2026')}
- else if(full){S.box(20,12,14,9,'#11161b',1);S.rect(21,13,11,1,'#7fa9bd');S.rect(21,14,6,1,'#4c6f80');S.rect(7,15,13,1,a);S.rect(7,17,13,1,a)}
- else if(m==='Riot helmet'){S.rect(7,16,16,2,a);for(let y=9;y<27;y++)S.rect(27+Math.max(0,4-Math.floor((y-9)/2)),y,7-Math.max(0,4-Math.floor((y-9)/2)),1,'#9cc7d8');for(let y=9;y<27;y++)S.set(27+Math.max(0,4-Math.floor((y-9)/2)),y,'#cfe8f0');S.rect(26,26,9,1,'#3a4b5c')}
- else if(m==='Police helmet'){S.box(29,20,9,3,shadeHex(c,-.2),1);S.box(16,10,5,6,a,1);S.rect(17,12,3,2,shadeHex(a,-.4));S.rect(6,19,26,1,shadeHex(c,.2))}
- else if(m==='Ballistic helmet'){S.box(8,17,20,3,a);for(let k=0;k<6;k++)S.rect(9+k*3,18,1,1,'#555c62');S.box(28,9,6,6,'#1a1d20',1);S.box(13,7,7,5,'#6b6b52',1)}
- else if(m==='Military helmet'){let R=seeded(7);for(let k=0;k<26;k++){let x=7+Math.floor(R()*25),y=6+Math.floor(R()*15);if(S.get(x,y)&&S.get(x,y+1))S.rect(x,y,2,1,R()<.5?a:'#7a7b52')}S.rect(5,19,29,2,shadeHex(c,-.45));S.rect(10,24,1,5,'#2c3020');S.rect(10,28,10,1,'#2c3020')}
- else if(m==='Tactical helmet'){S.box(8,16,24,3,'#1a1d1f');for(let k=0;k<7;k++)S.rect(9+k*3,17,2,1,'#4a5054');S.box(28,7,5,7,'#16191b',1);S.box(32,5,6,4,'#232729',1);S.box(32,10,6,4,'#232729',1);S.set(37,6,a);S.set(37,11,a)}
- else{S.rect(7,19,26,2,shadeHex(c,-.3))}
- if(q.sight&&m!=='Tactical helmet'){S.box(27,9,5,5,'#171e23',1);S.set(31,11,'#a1eee6')}
+ let {c,a,m}=lookOf(q)
+ let tone=muteHex(c,.18),ink='#0b0f14',rim='#191f26',pad='#252c34',strap='#1c2229'
+ let hi=shadeHex(tone,.34),dk=shadeHex(tone,-.32)
+ if(m==='Bike helmet'){
+  // 3/4 aerodynamic shell facing down-right with visible foam rim, 4 angled vents and Y-strap.
+  let dome=[
+   [5,14,25],[6,11,28],[7,9,30],[8,7,32],[9,6,33],[10,5,34],
+   [11,5,34],[12,5,35],[13,5,35],[14,6,35],[15,7,34],[16,8,33],[17,11,30]
+  ]
+  S.part(dome,tone,{light:.36,dark:-.32,line:-.76})
+  // Dark EPS foam inner rim underneath front & bottom edge
+  S.rect(8,16,24,2,rim);S.rect(10,18,18,2,pad);S.rect(12,19,12,1,ink)
+  // Bold angled airflow vents across the top & brow
+  for(let [vx,vy,vw,vh] of [[11,8,5,2],[18,7,6,2],[26,9,5,2],[13,12,6,2],[22,12,6,2]])S.rect(vx,vy,vw,vh,'#12161b')
+  S.rect(15,10,9,1,hi)
+  // White front reflector & rear red safety LED
+  S.rect(32,14,3,2,'#eef4f8');S.rect(5,12,2,2,'#ff4d3d')
+  // Y-chin strap + grey buckle
+  S.rect(12,19,1,5,strap);S.rect(22,19,1,5,strap);S.rect(13,24,9,1,strap);S.rect(15,24,3,2,'#858e96');S.rect(16,26,5,2,strap);S.rect(19,27,5,1,strap)
+ }else if(m==='Hard hat'){
+  // 3/4 construction hard hat with raised center crest, full wraparound brim & front visor peak.
+  let dome=[[5,15,24],[6,12,27],[7,10,29],[8,9,30],[9,8,31],[10,8,31],[11,7,32],[12,7,32],[13,7,32],[14,7,32],[15,7,32],[16,7,32],[17,7,32],[18,7,32]]
+  S.part(dome,tone,{light:.36,dark:-.28,line:-.76})
+  // Diagonal center ridge running toward the front-right brow
+  for(let k=0;k<12;k++){S.rect(18+Math.floor(k*.55),5+k,4,2,dk);S.rect(19+Math.floor(k*.55),5+k,2,2,hi)}
+  // Wraparound brim + projecting front-right peak
+  S.box(5,18,30,3,tone,1,{light:.28,dark:-.34,line:-.76})
+  S.box(22,19,14,3,shadeHex(tone,-.08),1,{light:.28,dark:-.36,line:-.78})
+  // Dark interior suspension edge & front safety emblem
+  S.rect(9,21,18,2,rim);S.rect(12,23,12,1,ink)
+  S.box(25,11,5,5,'#efeae0',1);S.rect(26,13,3,1,'#c83c2c')
+ }else if(m==='Motorcycle helmet'){
+  // 3/4 full-face helmet with angled chin bar, tinted wraparound visor and racing stripes.
+  let shell=[
+   [4,13,25],[5,10,28],[6,8,30],[7,7,31],[8,6,32],[9,6,33],[10,5,33],
+   [11,5,33],[12,5,33],[13,5,32],[14,6,31],[15,6,31],[16,7,31],[17,7,32],
+   [18,8,33],[19,9,34],[20,10,34],[21,12,33],[22,14,32],[23,16,30],[24,18,27],[25,20,25]
+  ]
+  S.part(shell,tone,{light:.36,dark:-.36,line:-.8})
+  // Twin crimson/white racing stripes over the top
+  for(let k=0;k<7;k++){S.set(16+k,5+Math.floor(k*.5),'#c94132');S.set(17+k,5+Math.floor(k*.5),'#e6e2d6');S.set(18+k,5+Math.floor(k*.5),'#c94132')}
+  // Recessed wraparound dark-teal visor + sky reflection
+  S.box(19,10,15,8,'#0d141b',1)
+  S.rect(20,11,13,6,'#356273');S.rect(21,11,7,2,'#8fd0e0');S.rect(22,13,3,2,'#588fa3')
+  // Chin vent grille & neck opening
+  S.rect(26,20,4,2,'#111519');S.rect(10,22,7,3,rim)
+ }else if(m==='Riot helmet'){
+  // 3/4 navy riot helmet with neck curtain, white band and large curved cyan face shield.
+  let shell=[[5,13,25],[6,10,28],[7,8,29],[8,7,30],[9,6,31],[10,6,31],[11,6,31],[12,6,31],[13,6,30],[14,6,29],[15,7,28],[16,7,27],[17,8,25],[18,9,22]]
+  S.part(shell,tone,{light:.34,dark:-.34,line:-.78})
+  S.box(5,17,8,7,'#161c24',1);S.rect(7,19,4,3,'#232c38')
+  for(let k=0;k<9;k++){S.rect(17+k,5+Math.floor(k*.55),2,2,'#e2e6ea')}
+  S.rect(12,19,11,2,rim)
+  // Wide wraparound translucent cyan polycarbonate shield
+  S.box(21,9,14,16,'#6aa8be',2,{light:.38,dark:-.28,line:-.72})
+  S.rect(22,10,11,12,'#84bfd4');S.rect(23,11,3,9,'#d4f3fc');S.rect(27,12,2,8,'#a8deef');S.rect(22,23,11,1,'#3a5a6b')
+ }else if(m==='Police helmet'){
+  // 3/4 patrol helmet with brow peak, inner rim, chin strap and gold shield crest.
+  let shell=[[5,14,25],[6,11,28],[7,9,30],[8,8,31],[9,7,32],[10,7,32],[11,7,32],[12,7,32],[13,7,31],[14,8,31],[15,8,30],[16,9,29],[17,10,27]]
+  S.part(shell,tone,{light:.36,dark:-.34,line:-.78})
+  // Front brow peak & silver band
+  S.box(20,15,15,3,shadeHex(tone,-.14),1,{light:.26,dark:-.36,line:-.8})
+  S.rect(8,14,22,2,shadeHex(tone,.22))
+  // Gold shield badge on the front brow
+  S.box(23,9,6,6,'#dfb84e',1,{light:.35,dark:-.3,line:-.7})
+  S.rect(25,11,2,2,'#fff2b2')
+  // Inner opening & chin strap
+  S.rect(10,18,16,2,rim);S.rect(12,20,11,1,ink)
+  S.rect(13,20,1,6,strap);S.rect(23,20,1,5,strap);S.rect(14,25,9,1,strap);S.rect(16,26,5,2,strap)
+ }else if(m==='Ballistic helmet'){
+  // 3/4 high-cut FAST helmet: distinct arched ear cutout, ARC rail, top velcro and front NVG shroud.
+  let shell=[[5,14,25],[6,11,28],[7,9,30],[8,8,31],[9,7,32],[10,7,32],[11,7,32],[12,7,32],[13,7,32],[14,7,31],[15,7,29],[16,7,14],[17,7,14],[18,8,13]]
+  // Extend front brow on the right side
+  for(let y=15;y<=17;y++)shell.push([y,24,31])
+  S.part(shell,tone,{light:.34,dark:-.34,line:-.78})
+  // Exposed dark inner liner inside the ear arch
+  S.rect(13,17,12,2,rim);S.rect(15,19,8,1,ink)
+  // Horizontal side ARC rail + top olive velcro patch + front NVG shroud
+  S.box(13,13,13,3,'#1e2226',0);S.rect(14,14,11,1,'#677078')
+  S.box(14,7,7,3,'#6b6a50',0);S.rect(15,8,5,1,'#848365')
+  S.box(27,9,5,6,'#181c20',1);S.rect(29,11,2,2,'#545c64')
+  S.rect(12,18,1,6,strap);S.rect(24,18,1,5,strap);S.rect(13,23,11,1,strap)
+ }else if(m==='Military helmet'){
+  // 3/4 flared combat helmet with dipped brim, 3-tone camo, goggle band and chin strap.
+  let shell=[[5,14,25],[6,11,28],[7,9,30],[8,8,31],[9,7,32],[10,7,32],[11,7,32],[12,7,32],[13,6,33],[14,6,33],[15,6,33],[16,5,34],[17,6,33],[18,8,30]]
+  S.part(shell,tone,{light:.28,dark:-.32,line:-.78})
+  // Crisp woodland camo blotches
+  for(let [bx,by,bw,bh,bc] of [[10,8,5,3,'#384227'],[18,6,6,3,'#7d8154'],[24,10,5,3,'#384227'],[12,13,5,3,'#524432'],[20,13,5,3,'#7d8154']])S.rect(bx,by,bw,bh,bc)
+  // Dark helmet band & goggle strap clip
+  S.rect(7,15,25,2,'#22271b');S.rect(17,14,4,4,'#191d14')
+  S.rect(10,19,17,2,rim);S.rect(12,21,1,5,'#2c3020');S.rect(23,20,1,5,'#2c3020');S.rect(13,25,10,1,'#2c3020')
+ }else if(m==='Tactical helmet'){
+  // 3/4 high-cut graphite spec-ops helmet with ear-pro headset, rear pack and glowing dual NVGs.
+  let shell=[[5,14,25],[6,11,27],[7,9,29],[8,8,30],[9,7,31],[10,7,31],[11,7,31],[12,7,31],[13,7,30],[14,7,28],[15,7,14],[16,7,14],[17,8,13]]
+  for(let y=14;y<=16;y++)shell.push([y,24,30])
+  S.part(shell,tone,{light:.36,dark:-.36,line:-.8})
+  // Metallic side ARC rail & rear battery pack with amber strobe
+  S.rect(13,13,11,2,'#1a1e22');S.rect(14,13,9,1,'#626b73')
+  S.box(5,12,5,6,'#1a1d20',1);S.set(6,14,'#e0a236')
+  // Ear-pro tactical headset cup & boom mic
+  S.box(14,16,7,7,'#1d2126',1);S.rect(16,18,3,3,'#454d54');S.rect(20,22,7,1,'#181b1f')
+  // Front NVG mount + dual projecting NVG tubes with bright green lenses
+  S.box(26,7,5,6,'#16191b',1)
+  S.box(30,6,7,4,'#222629',1);S.rect(31,7,4,1,'#4d565e');S.rect(35,7,2,2,'#5ef08a');S.set(35,7,'#b8ffd0')
+  S.box(30,11,7,4,'#222629',1);S.rect(31,12,4,1,'#4d565e');S.rect(35,12,2,2,'#5ef08a');S.set(35,12,'#b8ffd0')
+ }else{
+  let dome=[[5,14,25],[6,11,28],[7,9,30],[8,7,32],[9,7,32],[10,7,32],[11,7,32],[12,7,32],[13,7,32],[14,7,32],[15,8,31],[16,9,29]]
+  S.part(dome,tone);S.rect(10,17,17,2,rim);S.box(24,10,8,5,'#18222b',1);S.rect(26,11,5,3,'#76a7b5')
+ }
+ if(q.sight&&m!=='Tactical helmet'){S.box(27,8,6,5,'#171e23',1);S.rect(31,9,2,2,'#a1eee6')}
  if(q.life<q.max*.3){S.set(14,9,'#111');S.set(15,10,'#111');S.set(15,11,'#111');S.set(16,12,'#111')}
 }
 function bootIcon(S,q){
- let {c,a,m}=lookOf(q)
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.18)
  let tall=m==='Rain boots'||m==='Combat boots'||m==='Winter boots'||m==='Tactical boots',low=m==='Sneakers'
- let one=(x,y,tone,back)=>{
-  let top=low?y+9:tall?y:y+4,sole=m==='Sneakers'?'#f2f0e8':m==='Rain boots'?shadeHex(tone,-.4):'#1b1714'
-  // shaft + foot + toe, facing right
-  let rows=[];for(let j=top;j<=y+16;j++)rows.push([j,x,x+7])
-  for(let j=y+13;j<=y+19;j++){let toe=j<y+15?3:0;rows.push([j,x,x+15-toe+(j>y+15?1:0)])}
-  S.part(rows,back?shadeHex(tone,-.25):tone)
-  S.box(x-1,y+20,18,2,sole,0,{light:.15,dark:-.2})
-  if(m==='Winter boots')S.box(x-1,top-1,10,4,a,1,{light:.2})
-  if(m==='Hiking boots'){S.rect(x,top,8,2,a);S.rect(x+9,y+14,6,1,shadeHex(tone,-.3))}
-  if(m==='Work boots')S.box(x+10,y+13,6,7,a,1)
-  if(m==='Sneakers'){S.rect(x+3,y+16,7,1,a);S.rect(x+5,y+15,4,1,a);S.rect(x,top,3,1,'#bdbab0')}
-  if(m==='Rain boots'){S.rect(x+1,top+1,1,12,shadeHex(tone,.35));S.rect(x,top,8,1,shadeHex(tone,-.3))}
-  if(m==='Tactical boots')S.rect(x,top+2,1,12,a)
-  if(!low&&m!=='Rain boots')for(let j=(tall?top+2:top+2);j<y+15;j+=2)S.rect(x+7,j,2,1,m==='Work boots'||m==='Hiking boots'?'#e6d2a0':'#a9a39a')
+ let one=(x,y,base,back)=>{
+  let col=back?shadeHex(base,-.24):base
+  let top=low?y+9:tall?y:y+4,sole=m==='Sneakers'?'#eceae2':m==='Rain boots'?shadeHex(col,-.42):'#1a1614'
+  // Shaft + rounded ankle + sloped toe facing right
+  let rows=[]
+  for(let j=top;j<=y+12;j++)rows.push([j,x,x+7])
+  for(let j=y+13;j<=y+19;j++){
+   let toe=j<y+15?3:j<y+17?1:0
+   rows.push([j,x,x+16-toe])
+  }
+  S.part(rows,col,{light:.3,dark:-.32,line:-.76})
+  S.box(x-1,y+20,19,2,sole,0,{light:.18,dark:-.28,line:-.76})
+  if(m==='Winter boots'){S.box(x-1,top-1,10,4,a,1,{light:.25});S.rect(x,top-1,8,1,'#fff9eb')}
+  if(m==='Hiking boots'){S.rect(x,top,8,2,a);S.box(x+11,y+15,6,5,shadeHex(col,-.32),1)}
+  if(m==='Work boots'){S.box(x+11,y+14,6,6,a,1,{light:.2})}
+  if(m==='Sneakers'){S.rect(x+3,y+16,8,1,a);S.rect(x+5,y+15,4,1,a);S.rect(x+1,top,3,1,'#bdbab0');S.rect(x+13,y+18,4,2,'#f2f0e8')}
+  if(m==='Rain boots'){S.rect(x+2,top+2,1,12,shadeHex(col,.36));S.rect(x,top,8,1,shadeHex(col,-.3))}
+  if(m==='Tactical boots'){S.rect(x+1,top+2,2,12,a);S.rect(x+4,y+11,4,2,a)}
+  if(!low&&m!=='Rain boots')for(let j=top+2;j<y+15;j+=2)S.rect(x+7,j,2,1,m==='Work boots'||m==='Hiking boots'?'#e6d2a0':'#a9a39a')
   if(low)for(let j=y+12;j<y+16;j+=2)S.rect(x+8,j,2,1,'#9a978e')
   if(q.tread)for(let i=x;i<x+17;i+=3)S.set(i,y+22,'#11161b')
  }
- one(5,4,c,true);one(17,7,c,false)
+ one(4,4,tone,true);one(16,7,tone,false)
 }
 function gloveIcon(S,q){
- let {c,a,m}=lookOf(q),fingerless=m==='Bike gloves',mitt=m==='Winter gloves'
- let one=(x,y,flip)=>{
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.18),fingerless=m==='Bike gloves',mitt=m==='Winter gloves'
+ let one=(x,y,flip,back)=>{
   let X=v=>flip?x+12-v:x+v
-  let cuffTone=m==='Garden gloves'?'#e7e2d2':m==='Winter gloves'?a:m==='Bike gloves'?a:shadeHex(c,-.15)
-  // fingers (4), palm, thumb, cuff — drawn as one shaded silhouette, then details
-  let rows=[]
-  let fl=fingerless?[3,4,4,3]:[6,8,8,6]
+  let base=back?shadeHex(tone,-.16):tone
+  let cuffTone=m==='Garden gloves'?'#e7e2d2':m==='Winter gloves'?a:m==='Bike gloves'?a:shadeHex(base,-.18)
+  let rows=[],fl=fingerless?[3,4,4,3]:[6,8,8,6]
   if(mitt){for(let j=y+1;j<=y+9;j++)rows.push([j,Math.min(X(1),X(10)),Math.max(X(1),X(10))])}
   else for(let f=0;f<4;f++){let fx=f*3;for(let j=y+9-fl[f];j<=y+9;j++)rows.push([j,Math.min(X(fx),X(fx+1)),Math.max(X(fx),X(fx+1))])}
   for(let j=y+9;j<=y+17;j++)rows.push([j,Math.min(X(0),X(10)),Math.max(X(0),X(10))])
   for(let j=y+11;j<=y+16;j++){let t=j<y+13?2:j<y+15?1:0;rows.push([j,Math.min(X(11),X(11+t+1)),Math.max(X(11),X(11+t+1))])}
-  S.part(rows,c)
-  S.box(Math.min(X(-1),X(11)),y+18,13,5,cuffTone,0)
+  S.part(rows,base,{light:.3,dark:-.32,line:-.76})
+  S.box(Math.min(X(-1),X(11)),y+18,13,5,cuffTone,0,{light:.22,dark:-.28,line:-.76})
   if(m==='Garden gloves'){S.set(X(4),y+12,a);S.set(X(8),y+14,'#f0d24a');S.set(X(6),y+11,a)}
   if(m==='Work gloves'){S.box(Math.min(X(2),X(9)),y+11,8,4,a,1)}
-  if(m==='Leather gloves'){for(let j=y+10;j<y+17;j+=2)S.set(X(10),j,a)}
+  if(m==='Leather gloves'){for(let j=y+10;j<y+17;j+=2)S.set(X(10),j,a);S.rect(Math.min(X(2),X(8)),y+18,7,1,a)}
   if(m==='Tactical gloves'){S.box(Math.min(X(0),X(10)),y+8,11,3,a,1)}
   if(m==='Armored gloves'){for(let f=0;f<4;f++)S.rect(Math.min(X(f*3),X(f*3+1)),y+4,2,2,a);S.box(Math.min(X(0),X(10)),y+8,11,3,a,1)}
-  if(fingerless)for(let f=0;f<4;f++)S.rect(Math.min(X(f*3),X(f*3+1)),y+9-fl[f],2,1,'#d3a07a')
+  if(fingerless){for(let f=0;f<4;f++)S.rect(Math.min(X(f*3),X(f*3+1)),y+9-fl[f],2,2,'#d3a07a');S.rect(Math.min(X(2),X(8)),y+13,7,2,'#3aa36b')}
  }
- one(3,4,false);one(22,6,true)
+ one(3,4,false,true);one(22,6,true,false)
 }
 function vestIcon(S,q){
- let {c,a,m}=lookOf(q)
- // front view: shoulder straps, neck opening, arm holes, body
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.18)
+ // Front view: shoulder straps, shaped neck opening, curved armholes, body
  let rows=[]
- for(let y=3;y<=8;y++){rows.push([y,8,13]);rows.push([y,26,31])}
- for(let y=9;y<=29;y++){let arm=y<15?Math.max(0,4-Math.floor((y-9)/1.5)):0,neck=y<14?Math.max(0,5-(y-9)):0
+ for(let y=4;y<=8;y++){rows.push([y,9,14]);rows.push([y,25,30])}
+ for(let y=9;y<=28;y++){let arm=y<15?Math.max(0,3-Math.floor((y-9)/2)):0,neck=y<14?Math.max(0,5-(y-9)):0
   rows.push([y,6+arm,19-neck]);rows.push([y,20+neck,33-arm])}
- S.part(rows,c,{light:.25})
- S.rect(19,13,2,17,shadeHex(c,-.5))
- if(m==='Hi-vis vest'){for(let y of [19,24]){S.rect(7,y,12,2,a);S.rect(21,y,12,2,a)}S.rect(10,3,2,16,a);S.rect(28,3,2,16,a)}
- else if(m==='Fishing vest'){for(let r=0;r<2;r++)for(let s of [8,22])for(let k=0;k<2;k++)S.box(s+k*5,16+r*6,5,5,a,0,{light:.15})}
- else if(m==='Hunting vest'){S.rect(7,22,12,1,a);S.rect(21,22,12,1,a);S.box(9,17,7,4,shadeHex(c,-.2),1);S.box(24,17,7,4,shadeHex(c,-.2),1)}
- else if(m==='Police vest'){S.rect(6,17,28,4,a);for(let i=0;i<6;i++)S.rect(10+i*4,18,2,2,'#1f2b3b');S.rect(19,17,2,4,a);S.box(8,23,6,5,shadeHex(c,.15),1);S.box(26,23,6,5,shadeHex(c,.15),1)}
- else if(m==='Plate carrier'){for(let y of [16,19,22,25])for(let x=7;x<33;x+=3)S.rect(x,y,2,1,a);for(let k=0;k<3;k++)S.box(12+k*6,22,5,7,shadeHex(c,-.15),1)}
- else if(m==='Heavy armor'){S.box(4,6,9,6,a,2);S.box(27,6,9,6,a,2);S.box(13,8,14,4,shadeHex(c,-.25),1);for(let y of [15,21,26])S.rect(7,y,26,1,shadeHex(c,-.45))}
- else S.box(10,20,6,5,shadeHex(c,-.2),1),S.box(24,20,6,5,shadeHex(c,-.2),1)
- if(q.extra){S.box(7,24,5,5,'#262b2c',1);S.box(28,24,5,5,'#262b2c',1);S.rect(8,25,3,1,'#b69b64');S.rect(29,25,3,1,'#b69b64')}
- if(q.life<q.max*.3){S.set(15,26,'#54262a');S.set(16,27,'#54262a');S.set(14,27,'#54262a')}
+ // Join lower torso cleanly
+ for(let y=14;y<=28;y++)rows.push([y,19,20])
+ S.part(rows,tone,{light:.3,dark:-.32,line:-.76})
+ S.rect(19,14,2,14,shadeHex(tone,-.48))
+ if(m==='Hi-vis vest'){
+  for(let y of [18,23]){S.rect(7,y,12,2,'#cfd4ca');S.rect(21,y,12,2,'#cfd4ca')}
+  S.rect(10,5,2,13,'#cfd4ca');S.rect(28,5,2,13,'#cfd4ca');S.box(22,13,5,4,'#bfc6ba',0)
+ }else if(m==='Fishing vest'){
+  for(let r=0;r<2;r++)for(let s of [8,22])for(let k=0;k<2;k++){S.box(s+k*5,16+r*6,5,5,a,0,{light:.2});S.rect(s+k*5+1,17+r*6,3,1,'#474232')}
+  S.set(14,13,'#b8bec4')
+ }else if(m==='Hunting vest'){
+  S.rect(9,4,5,6,'#2e2c28');S.rect(26,4,5,6,'#2e2c28');S.rect(7,10,26,2,'#2e2c28')
+  for(let x=9;x<=15;x+=2)S.rect(x,16,1,3,'#d9b34a'),S.rect(x+15,16,1,3,'#d9b34a')
+  S.box(8,21,8,6,shadeHex(tone,-.24),1);S.box(24,21,8,6,shadeHex(tone,-.24),1)
+ }else if(m==='Police vest'){
+  S.rect(10,4,3,5,'#19222e');S.rect(27,4,3,5,'#19222e')
+  S.rect(7,16,26,4,'#e4e8ec');for(let i=0;i<6;i++)S.rect(10+i*4,17,2,2,'#1f2b3b')
+  S.box(24,11,4,4,'#dfb84e',1);S.box(8,22,6,5,shadeHex(tone,.14),1);S.box(26,22,6,5,shadeHex(tone,.14),1)
+ }else if(m==='Plate carrier'){
+  // Beveled chest plate, MOLLE rows and triple mag pouches
+  S.box(12,11,16,9,shadeHex(tone,-.1),2,{light:.2})
+  for(let y of [15,18,21,24])for(let x=7;x<33;x+=3)S.rect(x,y,2,1,a)
+  for(let k=0;k<3;k++)S.box(12+k*6,21,5,7,shadeHex(tone,-.2),1)
+  S.rect(10,5,3,6,a);S.rect(27,5,3,6,a)
+ }else if(m==='Heavy armor'){
+  // Raised throat collar, bulky shoulder pauldrons and segmented plates
+  S.box(13,6,14,5,shadeHex(tone,-.18),1,{light:.22})
+  S.box(3,5,9,7,a,2,{light:.26});S.box(28,5,9,7,a,2,{light:.26})
+  S.box(10,12,20,7,shadeHex(tone,.12),1);for(let y of [20,24])S.rect(7,y,26,2,shadeHex(tone,-.38))
+ }else{S.box(10,19,6,5,shadeHex(tone,-.2),1);S.box(24,19,6,5,shadeHex(tone,-.2),1)}
+ if(q.extra){S.box(6,23,5,5,'#262b2c',1);S.box(29,23,5,5,'#262b2c',1);S.rect(7,24,3,1,'#b69b64');S.rect(30,24,3,1,'#b69b64')}
+ if(q.life<q.max*.3){S.set(15,25,'#6b242a');S.set(16,26,'#6b242a');S.set(14,26,'#6b242a')}
 }
 const gearIcons=new Map()
 function gearKey(q,k){return k+q.slot+':'+(q.model||'')+':'+q.tier+':'+(q.basic?1:0)+':'+(q.sight?1:0)+(q.extra?1:0)+(q.tread?1:0)+(q.life<q.max*.3?1:0)+':'+Math.floor(hashOf(q)*4)}
@@ -171,79 +289,107 @@ function gearIcon(q){
  else if(q.slot==='boots')bootIcon(S,q)
  else if(q.slot==='gloves')gloveIcon(S,q)
  else vestIcon(S,q)
+ wearPixSheet(S,q,1)
  // Trim to the drawing and centre it on a 40 x 32 canvas so every icon sits in the middle.
- let full=S.canvas(true,.42),g=full.getContext('2d'),d=g.getImageData(0,0,40,32).data,x0=40,y0=32,x1=-1,y1=-1
+ let full=S.canvas(true,0),g=full.getContext('2d'),d=g.getImageData(0,0,40,32).data,x0=40,y0=32,x1=-1,y1=-1
  for(let y=0;y<32;y++)for(let x=0;x<40;x++)if(d[(y*40+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  let t=document.createElement('canvas');t.width=40;t.height=32
  if(x1>=0)t.getContext('2d').drawImage(full,x0,y0,x1-x0+1,y1-y0+1,Math.floor((40-(x1-x0+1))/2),Math.floor((32-(y1-y0+1))/2),x1-x0+1,y1-y0+1)
  gearIcons.set(key,t);return t
 }
 
-// ---- lying on the ground (top-down, 40 x 40): a different pose from the icon
-function helmetGround(S,q){
- // knocked over on its side: the profile turned so the opening faces the ground at an angle,
- // with the dark padded inside showing along the rim and a loose chin strap
- let T=pixSheet(40,32);helmetIcon(T,q)
- for(let y=0;y<32;y++)for(let x=0;x<40;x++){let c=T.get(x,y);if(c)S.set(4+y,39-x,c)}
- let {m}=lookOf(q)
- for(let x=5;x<28;x++){let top=null;for(let y=0;y<40;y++)if(S.get(x+0,y)){top=y;break}}
- for(let y=6;y<34;y++){let edge=null;for(let x=4;x<40;x++)if(S.get(x,y))edge=x;if(edge!=null&&edge>20){S.set(edge,y,'#0e1012');S.set(edge-1,y,'#1d2023')}}
- S.rect(29,30,1,5,'#1b2026');S.rect(29,34,6,1,'#1b2026');S.box(34,33,3,3,'#8a8a80')
- if(m==='Hard hat')S.rect(28,20,1,1,'#0e1012')
+// ---- lying on the ground (top-down): helmets use a 1:1 low-res sprite matching the worn scale
+function helmetGround(q){
+ let t=document.createElement('canvas');t.width=28;t.height=28
+ let g=t.getContext('2d');g.imageSmoothingEnabled=false
+ let spr=helmetSprite(q)
+ // Ground drop shadow + loose chin strap curling out below the shell.
+ g.fillStyle='#0000005c';g.fillRect(4,6,18,16)
+ g.fillStyle='#1b2026';g.fillRect(10,21,1,3);g.fillRect(10,23,6,1);g.fillRect(15,21,1,3)
+ g.fillStyle='#8c9296';g.fillRect(12,23,2,2)
+ g.drawImage(spr,0,2)
+ return t
 }
-function bootGround(S,q){
- // one boot fallen on its side, the other lying sole up with its tread showing
- let {c,a,m}=lookOf(q),T=pixSheet(40,32)
- let soleTone=m==='Sneakers'?'#efede5':m==='Rain boots'?shadeHex(c,-.45):'#26221e'
- let print=[];for(let y=3;y<=26;y++){let t=(y-3)/23,w=t<.35?4+Math.round(Math.sin(t/.35*pi/2)*2):t<.6?5:t<.85?4:3+Math.round((1-t)/.15);print.push([y,9-w,9+w])}
- S.part(print,soleTone,{light:.2,dark:-.25})
- for(let y=6;y<=24;y+=3)S.rect(6,y,7,1,shadeHex(soleTone,m==='Sneakers'?-.18:.18))
- if(q.tread)for(let y=5;y<25;y+=2)S.set(9,y,'#11161b')
- // second boot: the side view from the icon, laid down pointing to the lower right
- bootIcon(T,q)
- for(let y=0;y<32;y++)for(let x=15;x<40;x++){let col=T.get(x,y);if(col)S.set(Math.round(x-1),Math.round(y+8),col)}
-}
-function gloveGround(S,q){
- // two gloves dropped flat, one palm up and turned
- let {c,a}=lookOf(q)
- let hand=(x,y,tone)=>{
-  let rows=[];for(let j=0;j<9;j++)rows.push([y+j,x,x+10])
-  for(let f=0;f<4;f++){let fx=x+f*3,l=[5,7,7,5][f];for(let j=1;j<=l;j++)rows.push([y-j,fx,fx+1])}
-  for(let j=2;j<6;j++)rows.push([y+j,x+11,x+13])
-  for(let j=9;j<13;j++)rows.push([y+j,x,x+10])
-  S.part(rows,tone)
+function bootGround(q){
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.24),S=pixSheet(28,28)
+ // Pair of upright/top-down boots lying staggered on the floor (no sole-up underside).
+ let drawBoot=(ox,oy,base)=>{
+  let rows=[[0,2,8],[1,1,9]]
+  for(let y=2;y<=11;y++)rows.push([y,1,9])
+  rows.push([12,1,9],[13,2,8],[14,3,7])
+  let B=pixSheet(11,15)
+  B.part(rows,base,{light:.3,dark:-.32,line:-.76})
+  // Dark ankle opening at the top of the cuff
+  B.rect(3,1,5,2,'#14181d')
+  if(m==='Rain boots'){
+   B.rect(2,0,7,1,shadeHex(base,-.3));B.rect(3,4,1,7,shadeHex(base,.34))
+  }else if(m==='Sneakers'){
+   B.rect(2,11,7,3,'#eceae2');B.rect(3,6,2,4,a);for(let y=5;y<=9;y+=2)B.rect(4,y,3,1,'#9c9a92')
+  }else if(m==='Hiking boots'){
+   B.rect(2,1,7,2,a);B.rect(2,11,7,3,'#473322');for(let y=5;y<=9;y+=2)B.rect(4,y,3,1,'#e0cfa8')
+  }else if(m==='Winter boots'){
+   B.rect(1,0,9,4,a);B.rect(2,0,7,1,'#fff7e6');B.rect(2,11,7,3,'#1a1818')
+  }else if(m==='Work boots'){
+   B.rect(2,10,7,4,a);B.rect(3,11,4,2,'#5c544d');for(let y=4;y<=8;y+=2)B.rect(4,y,3,1,'#e0c68c')
+  }else if(m==='Combat boots'){
+   B.rect(2,1,7,2,'#4d4130');for(let y=4;y<=10;y+=2)B.rect(4,y,3,1,'#2a241c')
+  }else if(m==='Tactical boots'){
+   B.rect(2,4,7,2,a);B.rect(2,8,7,2,a)
+  }else{
+   B.rect(2,10,7,3,'#262e32');for(let y=4;y<=8;y+=2)B.rect(4,y,3,1,'#cbbb96')
+  }
+  for(let y=0;y<15;y++)for(let x=0;x<11;x++){let col=B.get(x,y);if(col)S.set(ox+x,oy+y,col)}
  }
- hand(4,10,c);hand(22,18,shadeHex(c,-.18))
- S.rect(4,20,11,3,shadeHex(c,-.3));S.rect(22,28,11,3,shadeHex(c,-.4))
- if(q.model==='Garden gloves'){S.set(8,13,a);S.set(11,15,'#f0d24a')}
+ drawBoot(3,3,shadeHex(tone,-.1))
+ drawBoot(14,9,tone)
+ wearPixSheet(S,q,1)
+ return S.canvas(true,0)
 }
-function vestGround(S,q){
- // lying flat and open: both front panels spread out with the back panel between them
- let {c,a,m}=lookOf(q),rows=[]
- // shoulder straps, neck opening and arm holes cut out of a flat spread vest
- for(let y=4;y<=33;y++){
-  let arm=y>=9&&y<=18?Math.round(5*Math.sin((y-9)/9*pi)):0,neck=y<11?1:0
-  if(y<9){rows.push([y,5,10]);rows.push([y,29,34]);continue}
-  rows.push([y,1+arm,neck?11:37-arm])
-  if(neck)rows.push([y,28,38-arm])
+function gloveGround(q){
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.24),S=pixSheet(28,26),mitt=m==='Winter gloves',fingerless=m==='Bike gloves'
+ let hand=(x,y,base)=>{
+  let rows=[],fl=fingerless?[2,3,3,2]:[4,5,5,4]
+  if(mitt){for(let j=0;j<5;j++)rows.push([y-5+j,x+1,x+7])}
+  else for(let f=0;f<4;f++){let fx=x+f*2;for(let j=1;j<=fl[f];j++)rows.push([y-j,fx,fx+1])}
+  for(let j=0;j<6;j++)rows.push([y+j,x,x+7])
+  for(let j=1;j<5;j++)rows.push([y+j,x+8,x+9])
+  for(let j=6;j<9;j++)rows.push([y+j,x,x+7])
+  S.part(rows,base,{light:.28,dark:-.32,line:-.76})
+  let cuff=m==='Garden gloves'?'#e7e2d2':m==='Winter gloves'?a:m==='Bike gloves'?a:shadeHex(base,-.28)
+  S.rect(x,y+6,8,3,cuff)
+  if(fingerless)for(let f=0;f<4;f++)S.rect(x+f*2,y-fl[f],2,1,'#d3a07a')
+  if(m==='Garden gloves'){S.set(x+3,y+2,a);S.set(x+5,y+3,'#f0d24a')}
+  if(m==='Armored gloves'||m==='Tactical gloves')S.rect(x+1,y,6,2,a)
  }
- S.part(rows,c,{light:.2})
- S.rect(13,12,14,21,shadeHex(c,-.35))
- for(let x of [12,27])S.rect(x,12,1,21,shadeHex(c,-.6))
- if(m==='Hi-vis vest'){S.rect(3,20,9,2,a);S.rect(28,20,9,2,a);S.rect(13,20,14,2,shadeHex(a,-.3))}
- if(m==='Police vest'){S.rect(14,15,12,3,a)}
- if(m==='Plate carrier'||m==='Heavy armor')for(let y of [14,18,22,26])for(let x=4;x<11;x+=2)S.set(x,y,a),S.set(x+26,y,a)
- if(m==='Fishing vest')for(let y of [14,21])S.box(4,y,6,5,a),S.box(30,y,6,5,a)
+ hand(3,8,tone);hand(15,13,shadeHex(tone,-.18))
+ wearPixSheet(S,q,1)
+ return S.canvas(true,0)
 }
 function gearGround(q){
  let key=gearKey(q,'g')
  if(gearIcons.has(key))return gearIcons.get(key)
- let S=pixSheet(40,40)
- if(q.slot==='helmet')helmetGround(S,q)
- else if(q.slot==='boots')bootGround(S,q)
- else if(q.slot==='gloves')gloveGround(S,q)
- else vestGround(S,q)
- let t=S.canvas(true,.42);gearIcons.set(key,t);return t
+ let t=q.slot==='helmet'?helmetGround(q):q.slot==='boots'?bootGround(q):q.slot==='gloves'?gloveGround(q):vestGround(q)
+ gearIcons.set(key,t);return t
+}
+function vestGround(q){
+ let {c,a,m}=lookOf(q),tone=muteHex(c,.24),S=pixSheet(30,30),rows=[]
+ // Flat open vest lying on the ground (1:1 crisp low-res sprite).
+ for(let y=4;y<=25;y++){
+  let arm=y>=8&&y<=14?Math.round(3*Math.sin((y-8)/6*pi)):0,neck=y<9?1:0
+  if(y<8){rows.push([y,5,9]);rows.push([y,20,24]);continue}
+  rows.push([y,2+arm,neck?9:27-arm])
+  if(neck)rows.push([y,20,27-arm])
+ }
+ S.part(rows,tone,{light:.28,dark:-.32,line:-.76})
+ S.rect(10,9,10,16,shadeHex(tone,-.38));S.rect(9,9,1,16,shadeHex(tone,-.62));S.rect(20,9,1,16,shadeHex(tone,-.62))
+ if(m==='Hi-vis vest'){S.rect(3,16,6,2,'#cfd4ca');S.rect(21,16,6,2,'#cfd4ca');S.rect(10,16,10,2,'#969c92')}
+ else if(m==='Fishing vest'){for(let y of [12,18])S.box(4,y,4,4,a,0,{light:.15}),S.box(22,y,4,4,a,0,{light:.15})}
+ else if(m==='Hunting vest'){S.rect(5,4,4,4,'#2e2c28');S.rect(21,4,4,4,'#2e2c28');for(let y of [14,17,20])S.set(5,y,'#d9b34a'),S.set(24,y,'#d9b34a')}
+ else if(m==='Police vest'){S.rect(11,12,8,3,'#e4e8ec');S.set(23,12,'#dfb84e')}
+ else if(m==='Plate carrier'||m==='Heavy armor'){for(let y of [12,16,20])for(let x=4;x<9;x+=2)S.set(x,y,a),S.set(x+18,y,a)}
+ if(m==='Heavy armor'){S.box(3,4,6,5,a,1);S.box(21,4,6,5,a,1)}
+ wearPixSheet(S,q,1)
+ return S.canvas(true,0)
 }
 
 // ---- companion icons for menus (48 x 32), same shaded pixel style as the armour
