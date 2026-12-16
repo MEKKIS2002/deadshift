@@ -124,7 +124,7 @@ function muzzleExtra(i){
  return 0
 }
 function muzzleTipDist(i){
- return (sidearm(i)?7:5)+1.5*(p.crouch||0)-p.kick+gunLength(i)+muzzleExtra(i)
+ return (sidearm(i)?12:5)+1.5*(p.crouch||0)-p.kick+gunLength(i)+muzzleExtra(i)
 }
 function muzzleOrigin(i,a){
  let ox=p.x+(p.peekX||0)*.42,oy=p.y+(p.peekY||0)*.42
@@ -182,4 +182,4 @@ function shotAngle(i,j,count){
  return aim+((2*j+1)/count-1+(rnd(2)-1)*(has("fan",i)?.25:.92)/count)*s
 }
 let drops=[],caches=[],supplyTime
-const packs=[180,320,84,180,90,270,162,490,72,240,288,144,320]
+const packs=[180,320,84,180,28,270,162,490,72,240,288,144,320]

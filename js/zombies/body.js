@@ -252,9 +252,9 @@ function hitZone(m,b){
  return null
 }
 function directHit(m,b,zone){
- if(b.i===4||b.i===11)b.blastBudget??={remaining:3}
+ if(b.i===11)b.blastBudget??={remaining:3}
  if(lab.f3)m.h=.001
- let dmg=power(b.i)*(p.fury&&p.h<p.max*.35?1.25:1)
+ let dmg=power(b.i)*(b.i===4?.35:1)*(p.fury&&p.h<p.max*.35?1.25:1)
  // Shotguns: each pellet loses punch with range, but pellets that land together on one
  // target hit far harder. Point blank with the whole pattern is devastating.
  if(shotguns.includes(b.i)&&b.ox!=null){

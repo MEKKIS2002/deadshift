@@ -18,8 +18,8 @@ let i=p.gun,w=guns[i]
  if(!lab.f1)p.ammo[i]--;p.cd=delay(i)+Math.max(-dt,p.cd);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
  let count=w[5]*(p.echo&&p.count%10===0?2:1)
  let vol={hits:new Map()}
- for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a)
- shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*3900,u:Math.sin(a)*3900,i,hit:[]})}}
+ for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a),spd=i===4?960:3900
+ shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*spd,u:Math.sin(a)*spd,i,hit:[]})}}
  if(inBase())baseTick(dt);else{bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
@@ -35,21 +35,24 @@ flow();supplyTick(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame
  if(!m.tracking&&!m.trip&&!m.climb&&!m.flight&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800)){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
  chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
 for(let b of shots){
- let sx=b.x,sy=b.y,segments=Math.ceil(dt*3900/3)
+ let sx=b.x,sy=b.y,spd=b.i===4?960:3900,segments=Math.ceil(dt*spd/3)
  for(let j=0;j<segments&&!b.dead;j++){
  let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
- if(hitTimber(b,x,y)){b.dead=true;break}
- if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));contactFX(b,x,y);b.dead=true;break}
+ if(hitTimber(b,x,y)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
+ if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));contactFX(b,x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  b.x=x;b.y=y
  for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
  let zone=hitZone(m,b);if(!zone)continue
  b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
  if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
- if(b.i===4||b.i===11)explode(b,b.i===4?60:94,power(b.i)*.65)
+ if(b.i===4){explode(b,122,power(b.i));b.dead=true;break}
+ if(b.i===11)explode(b,94,power(b.i)*.65)
 let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  if(b.hit.length>base||b.hit.length===base&&rnd(100)>=(has("pierceRound",b.i)?18:0)){b.dead=true;break}
  }}
- if(lit(b)&&clearSight(b)&&Math.hypot(sx-b.x,sy-b.y)>5){
+ if(!b.dead&&b.i===4&&Math.hypot(b.x-b.ox,b.y-b.oy)>=720){explode(b,122,power(b.i));b.dead=true}
+ if(b.i===4&&!b.dead&&rnd(1)<.65&&lit(b))mote(b.x,b.y,Math.atan2(-b.u,-b.v)+rnd(.4)-.2,14+rnd(24),4.5+rnd(3),.16+rnd(.14),0)
+ if(b.i!==4&&lit(b)&&clearSight(b)&&Math.hypot(sx-b.x,sy-b.y)>5){
   let col=b.i===11?'#ff8b33':['#ffd978','#ffbe52','#ffa23e','#ffe596'][Math.floor(rnd(4))]
   traces.push({x:sx,y:sy,u:b.x,v:b.y,col,start:time,life:.042+rnd(.016)})
   if(traces.length>96)traces.shift()

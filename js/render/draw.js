@@ -1,3 +1,24 @@
+let canisterTile=null
+function drawCanister(b){
+ if(!canisterTile){
+  let s=pixSheet(12,8)
+  s.box(1,1,4,6,'#b98a38','#7a581f','#0c1014')
+  s.box(5,1,3,6,'#4d5938','#323b23','#0c1014')
+  s.box(8,2,3,4,'#e3b84c','#a88024','#0c1014')
+  s.set(9,3,'#fff2a8')
+  canisterTile=s.canvas()
+ }
+ rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{
+  c.save()
+  c.globalCompositeOperation='lighter'
+  glow(-6,0,7,'#ff963880')
+  c.restore()
+  let smooth=c.imageSmoothingEnabled
+  c.imageSmoothingEnabled=false
+  c.drawImage(canisterTile,-6,-4)
+  c.imageSmoothingEnabled=smooth
+ })
+}
 function draw(t){
  if(inBase())return drawBase(t)
  let spec=spectating(),realX=p.x,realY=p.y,peek=!spec&&Math.hypot(p.peekX||0,p.peekY||0)>.5
@@ -46,7 +67,10 @@ if(dist(p,broker)<520&&clearSight(broker)){
  }
  if(!spec)roomOcclusion();drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
  }if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
- for(let b of shots)if(revealed(b)&&lit(b))rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{let col=['#fff68b','#fff68b','#fff68b','#55eeff','#ff7722','#ffdd87','#d095fa','#ffaa33','#fceecd','#68ecff','#95ef52','#dd8aff','#70edfa'][b.i]||rarity(b.i).color;box(-51,-1,49,2,col+"69");box(-12,-1,14,2,col);glow(0,0,13,col)})
+ for(let b of shots)if(revealed(b)&&lit(b)){
+  if(b.i===4){drawCanister(b);continue}
+  rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{let col=['#fff68b','#fff68b','#fff68b','#55eeff','#ff7722','#ffdd87','#d095fa','#ffaa33','#fceecd','#68ecff','#95ef52','#dd8aff','#70edfa'][b.i]||rarity(b.i).color;box(-51,-1,49,2,col+"69");box(-12,-1,14,2,col);glow(0,0,13,col)})
+ }
  for(let f of fx)if(lit(f)&&clearSight(f))stroke(f.x,f.y,f.x-f.v*.032,f.y-f.u*.032,2,f.col)
  c.restore();c.save();let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912c9');box(0,0,960,540,v)
  rain(t)

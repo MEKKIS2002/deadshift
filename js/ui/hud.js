@@ -123,7 +123,7 @@ const guns=[
  ['UMP45',380,32,15,.10,1,1.35,'Rapid automatic fire'],
  ['S1897',400,7,15,.64,7,1.6,'Seven pellets per shot'],
  ['Mk14 EBR',18,20,59,.17,1,1.4,'Pierces four targets'],
- ['M79',22,10,104,.32,1,1.7,'Blasts nearby enemies'],
+ ['M79',22,2,140,.58,1,1,'Twin-shot 40mm · quick reload · blasts on impact'],
  ['M416',850,30,27,.13,1,1.25,'Assault rifle · +20% view'],
  ['DBS',360,18,17,.26,3,1.45,'Three-way spread'],
  ['M249',1450,70,32,.10,1,2.65,'Heavy assault rifle'],

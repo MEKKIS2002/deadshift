@@ -1,3 +1,18 @@
+const zSprCache={}
+function zSpr(key,w,h,fn){
+ if(zSprCache[key])return zSprCache[key]
+ let p=pixSheet(w,h)
+ fn(p)
+ return zSprCache[key]=p.canvas()
+}
+function drawZSpr(cv,x,y,a){
+ c.save()
+ c.translate(x,y)
+ if(a)c.rotate(a)
+ c.imageSmoothingEnabled=false
+ c.drawImage(cv,-cv.width/2,-cv.height/2)
+ c.restore()
+}
 function actor(m,hero,t){
  if(hero)return drawHero(m,t)
  let a=hero?Math.atan2(mouse.y-270,mouse.x-480):m.a
@@ -12,7 +27,7 @@ function actor(m,hero,t){
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
  rot(x,y,hero?m.heading:trip?q.angle:a,()=>{
- if(k===2){for(let side of [-1,1]){stroke(-6,side*4,-20,side*6+swing*2,6,'#30313c');dot(-20,side*6+swing*2,3,'#851a24')}return}
+ if(k===2){for(let side of [-1,1]){stroke(-6,side*4,-20,side*6+swing*2,6.4,'#141820');stroke(-6,side*4,-20,side*6+swing*2,5,'#30313c');dot(-20,side*6+swing*2,3.1,'#851a24');dot(-20.5,side*6+swing*2,1.1,'#d2c6b0')}return}
  c.scale(scale,scale)
  for(let s of [-1,1]){
  if(!hero){
@@ -99,17 +114,17 @@ if(m.officer){box(-12,-10,15,20,'#0b1521');box(-11,-8,12,16,'#354454');for(let i
  stamp(art.hand,reach,hy,hand)
 if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');stroke(elbow,elbowY,reach,hy,5,'#17202e')}
  if(m.heavy){
- oval(elbow,s*12,4.1,3.6,'#302f31');oval(elbow,s*12-.6,3.5,2.8,'#76604b')
- stroke(elbow,s*12,reach,hy,5,'#332923');stroke(elbow,s*12-1,reach,hy-1,2,'#876f52')
- oval(reach,hy,3.8,3.1,'#554138');stroke(reach-2,hy-1,reach+2,hy-1,1,'#b2a078')
+ oval(elbow,s*12,4.1,3.6,'#302f31');oval(elbow,s*12-.6,3.5,2.8,'#856d54')
+ stroke(elbow,s*12,reach,hy,5,'#332923');stroke(elbow,s*12-1,reach,hy-1,2,'#967c5c')
+ oval(reach,hy,3.8,3.1,'#554138');stroke(reach-2,hy-1,reach+2,hy-1,1,'#bfb084')
  }
  if(k===3)stroke(-5,s*8,1,s*10,1.6,'#bf8748')
  }
  if(m.heavy){
  for(let s of [-1,1]){
  poly([[-10,s*3],[-6,s*12],[0,s*14],[5,s*8],[2,s*4]],'#292630','#151820',1)
- poly([[-9,s*4],[-6,s*11],[0,s*12],[3,s*7]],'#a74d22')
- stroke(-6,s*6,1,s*10,2,'#e2c16d')
+ poly([[-9,s*4],[-6,s*11],[0,s*12],[3,s*7]],'#b35325')
+ stroke(-6,s*6,1,s*10,2,'#e7c772')
  for(let j=0;j<3;j++)stroke(-5+j*2,s*10,-4+j*2,s*12,1,'#442d22')
  oval(-1,s*12,3,2,'#393d46');dot(-2,s*12,.8,'#ada695')
  }
@@ -118,7 +133,7 @@ if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');st
  }
  if(down)c.translate(8*down,0)
  stamp(art.live,1,0,.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
-if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6,7,'#364355');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#6191a7');box(6,-5,1,7,'#c1e4e9')}
+if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#669ab1');box(6,-5,1,7,'#cbf0f5')}
  if(m.official){oval(-2,0,5.5,5,'#8d8a82');stroke(3,-3.4,3,3.4,1,'#0c0f12');dot(3.6,-2.6,1.5,'#a9c9d6');dot(3.6,2.6,1.5,'#a9c9d6')}
  if(m.screamer){
   let open=m.screaming>time
@@ -129,19 +144,36 @@ if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6,7,'#364355');box(2,-7,5,14,'#
  }
  if(down)c.translate(-8*down,0)
  if(m.heavy){
- oval(-1,-.5,5,5.1,'#332c22');oval(-1,-1,4.7,4.2,'#ba6928')
- stroke(-4,-2,1,-2,1.3,'#e9ab49');stroke(2,-5,3,3,1.5,'#593b26')
+ oval(-1,-.5,5,5.1,'#332c22');oval(-1,-1,4.7,4.2,'#c4712d')
+ stroke(-4,-2,1,-2,1.3,'#f0b34f');stroke(2,-5,3,3,1.5,'#593b26')
  stroke(-3,2,1,-1,1,'#552f22')
  if(m.braced>0)for(let s of [-1,1])dot(5,2*s,1,'#ffe386')
  }
 
  if(m.stalker){
- for(let s of [-1,1]){
- for(let j=0;j<4;j++)stroke(-8+j*2,s,-6+j*2,s*(6-j*.5),1,'#b4aca6')
- if(!(m.lost&(s<0?1:2)))for(let j=0;j<3;j++)stroke(reachFor(s)-1,s*(9+j),reachFor(s)+6-j,s*(7+j),.9,'#bcb4a3')
- }
- function reachFor(s){return 12+Math.sin(cycle+s*1.6)*4}
- oval(1,0,5.8,5.6,'#999f99');oval(4,0,2.6,5,'#251925');stroke(-3,-3,0,-1,1,'#70202c')
+  let sr=zSpr('stalkerRibs',12,16,p=>{
+   for(let j=0;j<4;j++){
+    p.rect(2+j*2,1,2,4,'#b4aca6')
+    p.rect(2+j*2,11,2,4,'#b4aca6')
+   }
+  })
+  let sc=zSpr('stalkerClaw',9,6,p=>{
+   for(let j=0;j<3;j++)p.rect(1,j*2,6-j,1,'#bcb4a3')
+  })
+  let sh=zSpr('stalkerHead',14,14,p=>{
+   p.box(1,1,12,12,'#999f99','#6d746e','#1e2024')
+   p.rect(7,2,5,10,'#251925')
+   p.rect(2,3,4,2,'#70202c')
+   p.set(9,4,'#d84852');p.set(9,9,'#d84852')
+  })
+  drawZSpr(sr,-4,0,0)
+  for(let s of [-1,1]){
+   if(!(m.lost&(s<0?1:2))){
+    let rx=12+Math.sin(cycle+s*1.6)*4
+    drawZSpr(sc,rx+2,s*9.5,s*-.2)
+   }
+  }
+  drawZSpr(sh,1,0,0)
  }
  return
  }

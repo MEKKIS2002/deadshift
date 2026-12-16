@@ -172,13 +172,13 @@ function drawHero(m,t){
   let sw=time-(p.switched??-9),gun=p.gun,drop=0
   if(sw<.2){if(sw<.1&&p.swapFrom!=null&&p.ammo[p.swapFrom]!=null){gun=p.swapFrom;drop=sw/.1}else drop=1-(sw-.1)/.1}
   let side=sidearm(gun),l=gun===p.gun?heldLength():gunLength(gun),r=p.kick
-  let gx=(side?7:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(p.low||0)*1.5-5*jab,ga=(p.re?-.68:r*(p.twist||0))+1.25*drop+(p.low||0)*.32-.9*jab
+  let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(p.low||0)*1.5-5*jab,ga=(p.re?-.68:r*(p.twist||0))+1.25*drop+(p.low||0)*.32-.9*jab
   let onGun=(u,v)=>[gx+u*Math.cos(ga)-v*Math.sin(ga),gy+u*Math.sin(ga)+v*Math.cos(ga)]
   let hands
   if(tool){let gx2=stab?8+13*thrust:9;hands=twoHand?{'1':[gx2,1.8],'-1':[gx2-3.5,-.4]}:{'1':[gx2,1.8],'-1':[3,-8]};meleeArt(p.swingTool.index,gx2+1+(gear.reach-32)/2,1.5,(gear.reach-32)/40)}
   else if(p.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
   else{
-   let grip=onGun(side?2.5:3.5,1),sup=side?onGun(4.5,-.8):onGun(Math.min(l*.55,17),-.4)
+   let grip=onGun(side?2:3.5,side?.9:1),sup=side?onGun(3,-.9):onGun(Math.min(l*.55,17),-.4)
    // Reload: the support hand goes to the magazine, down to the belt pouch and back.
    if(p.re>0){let u=clamp(1-p.re/reloadTime(gun),0,1),mag=onGun(side?3:6,3),belt=[1,9]
     let f=u<.3?u/.3:u<.65?1:1-(u-.65)/.35,from=u<.3?sup:mag,to=u<.3?mag:belt
@@ -195,15 +195,15 @@ function drawHero(m,t){
   if(act<.4){let e=Math.sin(pi*act/.4);hands['-1']=[hands['-1'][0]+(19-hands['-1'][0])*e,hands['-1'][1]+(-5-hands['-1'][1])*e]}
   for(let s of [-1,1]){
    let [sx,sy]=sh(s),[hx,hy]=hands[s],mx=(sx+hx)/2,my=(sy+hy)/2,len=Math.hypot(hx-sx,hy-sy)||1
-   // Elbows always bend outward (+s side) so pistol/two-hand poses never invert across the chest.
-   let bend=Math.max(0,11-len*.42)+2.4
+   // Natural 2-bone elbow curve: arms extend naturally on pistols instead of folding 90 degrees.
+   let armReach=9.4,bend=clamp(Math.sqrt(Math.max(0,armReach*armReach-(len*.5)*(len*.5))),1.8,5.0)
    let ex=mx+(-(hy-sy)/len)*bend*s,ey=my+((hx-sx)/len)*bend*s
    if(ey*s<6.5)ey=s*6.5
    if(ex>Math.max(sx,hx)-.5)ex=Math.max(sx,hx)-.5
    stroke(sx,sy,ex,ey,5.6,ink);stroke(ex,ey,hx,hy,4.7,ink)
    stroke(sx,sy,ex,ey,4.2,jacket);stroke(ex,ey,hx,hy,3.6,sleeve)
    stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
-   box(ex-1.5,ey-1.5,3,3,'#273038')
+   box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
   if(!tool&&!p.aimItem)rot(gx,gy,ga,()=>heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4]))
   if(p.aimItem)utilityIcon(p.item,14,0,1.15)

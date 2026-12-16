@@ -311,8 +311,12 @@ function drawBase(t){
  drawChips?.()
  actor(p,true,t)
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
- for(let b of shots){c.strokeStyle='#ffdf99cc';c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.v*.012,b.y-b.u*.012);c.stroke()}
+ for(let b of shots){
+  if(b.i===4){c.restore();drawCanister(b);c.save();c.globalCompositeOperation='lighter';c.lineCap='round';continue}
+  c.strokeStyle='#ffdf99cc';c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.v*.012,b.y-b.u*.012);c.stroke()
+ }
  c.restore()
+ for(let b of blasts)if(dist(b,p)<1050)fireball(b)
  for(let q of dummyPops){let a=(time-q.t)/.9;c.save();c.globalAlpha=1-a;label(q.n+'',q.x,q.y-a*30,14,'#ffe08a','center');c.restore()}
  if(basePrompt){let s=basePrompt;c.save();c.globalAlpha=.6+.4*Math.sin(t*5);c.strokeStyle='#f2b33d';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,16,0,pi*2);c.stroke();c.restore()}
  c.restore()

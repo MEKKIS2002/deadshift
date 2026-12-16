@@ -24,7 +24,7 @@ function infectedArt(r){
  }
  function shade(radius,col){
  let grad=g.createLinearGradient(0,-radius,0,radius)
- grad.addColorStop(0,'#131920');grad.addColorStop(.3,col);grad.addColorStop(.62,col);grad.addColorStop(1,'#171721')
+ grad.addColorStop(0,shadeHex(col,-.46));grad.addColorStop(.28,shadeHex(col,.08));grad.addColorStop(.64,col);grad.addColorStop(1,shadeHex(col,-.52))
  return grad
  }
  function flecks(w,h,n){
@@ -41,8 +41,8 @@ function infectedArt(r){
  function part(width,col,fold,damage){
  return sprite(20,12,()=>{
  let w=width/2
- path([-8,-w*.45,-6,-w,-1,-w,4,-w*.76,7,-w*.73,8,0,7,w*.8,2,w*.85,-3,w,-7,w*.84,-8,w*.35],shade(w,col),charcoal,.86)
- line(-6,-w*.44,2,-w*.5,.8,'#fff7d436')
+ path([-8,-w*.45,-6,-w,-1,-w,4,-w*.76,7,-w*.73,8,0,7,w*.8,2,w*.85,-3,w,-7,w*.84,-8,w*.35],shade(w,col),charcoal,.9)
+ line(-6,-w*.44,2,-w*.5,.85,'#fff7d444')
  line(-4,w*.35,6,w*.45,.84,'#11182677')
  if(fold){
  line(-5,w*.64,-1,-w*.38,1.1,'#18182275')
@@ -58,22 +58,25 @@ function infectedArt(r){
  thigh:part(8,pants,true,false),calf:part(6.7,pants,true,r.style%3===1),
  sleeve:part(6.3,coat,true,r.style%3!==1),forearm:part(4.6,skin,false,true),
  boot:sprite(12,8,()=>{
- path([-5,-2,-2,-3,3,-2.7,5,-1,5,1,3,2.3,-4,2.7],charcoal,'#090c12')
- line(-4,1.8,3,1.3,.9,'#514941');line(-2,-1,3,-1.4,1.5,'#444447')
- for(let x=-2;x<=0;x++)line(x,-1,x+.5,1,.46,'#898174')
+ path([-5,-2,-2,-3,3,-2.7,5,-1,5,1,3,2.3,-4,2.7],charcoal,'#090c12',.9)
+ line(-4,1.8,3,1.3,.9,'#595047');line(-2,-1,3,-1.4,1.5,'#4b4c50')
+ for(let x=-2;x<=0;x++)line(x,-1,x+.5,1,.46,'#92897b')
  }),
  hand:sprite(10,8,()=>{
  spot(-1,0,2.8,2.1,shade(2.3,skin))
- for(let i=-1;i<=2;i++)line(0,i-.55,3.7-Math.abs(i-.6)*.8,i*1.3-.55,.86,i===2?'#813d32':skin)
+ for(let i=-1;i<=2;i++){
+  line(0,i-.55,3.8-Math.abs(i-.6)*.8,i*1.3-.55,1.15,'#15182088')
+  line(0,i-.55,3.7-Math.abs(i-.6)*.8,i*1.3-.55,.84,i===2?'#7d342a':skin)
+ }
  line(-1,0,.8,-2.7,1.1,skin);stain(1,.4,1.6)
  }),
  torso:sprite(30,28,()=>{
  path([-12,-6,-8,-7,-5,-6.8,2,-9,6,-10,9,-8,10,-4,9,4,9,8,6,10,2,9,-5,6.8,-9,7,-12,6],shade(10,coat),charcoal,1.25)
  line(-10,-5,-10,5,2.6,pants)
  line(-8,-6,-8,6,2,'#201c1d')
- line(-8,-1,-8,1,1.5,'#857661')
+ line(-8,-1,-8,1,1.5,'#96866e')
  for(let s of [-1,1]){
- line(0,s*6,6,s*8,1.25,'#f0e8bf40')
+ line(0,s*6,6,s*8,1.3,'#f4ecc848')
  line(-6,s*5,-2,s*3,1.1,'#17152385')
  line(-5,s*5,-2,s*4,.63,'#efdbb74a')
  line(6,s*3,3,s*5,1.8,'#221e2795')
@@ -82,7 +85,7 @@ function infectedArt(r){
  }
  if(r.style===1)for(let x=-5;x<6;x+=3)line(x,-6,x+1,6,.7,'#251d2880')
  if(r.style===4)path([2,-6,6,-6,5,-3,2,-3],'#bbc0b2')
- path([10,-3,3,-.3,9,3],'#322d34')
+ path([10,-3,3,-.3,9,3],'#2d2830')
  line(-6,0,4,0,1.1,'#16172588')
  for(let x=-5;x<3;x+=3)spot(x,0,.5,.5,'#ebddbc95')
  let trim=r.accent||'#d4c6a4'
@@ -97,7 +100,7 @@ function infectedArt(r){
  if(r.job===10)for(let i=-7;i<3;i+=3)line(i,-5,i,5,.9,'#272724')
  break
  case 1:case 5:
- path([-9,-5,1,-6,5,0,1,6,-9,5],r.job===1?'#9db4ac':'#e5dfc8','#453a39',.8)
+ path([-9,-5,1,-6,5,0,1,6,-9,5],r.job===1?'#9db4ac':'#e5dfc8','#453a39',.85)
  if(r.job===1){line(-4,-3,-4,3,2,'#963238');line(-7,0,-1,0,2,'#963238')}
  else for(let i=-8;i<-1;i+=3)line(i,-4,i,4,1,'#977e68')
  break
@@ -186,11 +189,12 @@ function infectedArt(r){
  live:sprite(20,18,()=>{
  spot(2,0,6.2,5.6,shade(5.8,skin))
  for(let s of [-1,1]){
- spot(5.4,s*2.55,1.9,1.43,'#3d2124')
- line(5.6,s*1.9,5.7,s*3.2,1.35,'#ff744b')
+ spot(5.4,s*2.55,2.0,1.48,'#2f171a')
+ line(5.6,s*1.9,5.7,s*3.2,1.35,'#ff7d4e')
+ spot(5.7,s*2.55,.55,.55,'#ffd38a')
  line(4,s*1.5,3.6,s*4,.82,'#c7bd99')
  }
- line(5,0,8.4,0,1.7,'#c5b092')
+ line(5,0,8.4,0,1.7,'#d1be9f')
  stain(7,2,1.55)
  })}
  art.live.getContext('2d').drawImage(art.crown,-1,4,37,46)
