@@ -2,7 +2,7 @@
 
 Top-down pixel-art zombie survival game in a single HTML file.
 
-Open `DeadShift.html` in a browser to play.
+Play: https://mekkis2002.github.io/deadshift/ (or open `index.html` locally).
 
 ## Controls
 - WASD move, mouse aim, left click fire
