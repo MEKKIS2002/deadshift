@@ -3,6 +3,8 @@ function compatible(a,i){
  if(gunBans[i]?.includes(a[0]))return false
  // Silencers are for sidearms only.
  if(a[0]==='silencer'&&!sidearm(i))return false
+ // Light vision fits every sidearm; it takes the rail, so it replaces a laser or lamp.
+ if(a[0]==='nv'&&sidearm(i))return true
  if(shotguns.includes(i))return Array.isArray(a[5])&&a[5].includes(i)
  if(sidearm(i))return a[0]==="stockpile"||shortKits[i].split(' ').includes(a[0])||Array.isArray(a[5])&&a[5].includes(i)&&['slim','pad','fork','iron'].includes(a[0])
  return !a[5]||a[5]==='long'||Array.isArray(a[5])&&a[5].includes(i)
