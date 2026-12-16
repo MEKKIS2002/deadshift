@@ -93,17 +93,23 @@ function treasure(i=Math.floor(Math.pow(rnd(1),2)*valuableNames.length)){
 }
 function comparison(q){
  if(!q)return
- let rows=[],title
+ let rows=[],title,tone
  if(q.type==='wear'){
- let g=p.kit[q.slot];title=q.name
+ let g=p.kit[q.slot];title=q.name;tone=rarities[q.tier]?.color
  rows=[['Guard %',q.guard,g?.guard],['Life',Math.ceil(q.life),Math.ceil(g?.life||0)]]
  }else if(q.type==='melee'){
- let g=meleeGear[q.index],b=meleeGear[p.melee?.index];title=g.name;rows=[['Damage',g.damage,b?.damage],['Reach',g.reach,b?.reach],['Uses',q.uses,p.melee?.uses]]
+ let g=meleeGear[q.index],b=meleeGear[p.melee?.index];title=g.name;tone=rarities[g.tier]?.color;rows=[['Damage',g.damage,b?.damage],['Reach',g.reach,b?.reach],['Uses',q.uses,p.melee?.uses]]
  }else if(q.type==='wall'||q.type==='dropped'){
- let i=q.i,j=p[slotOf(i)];title=guns[i][0]
+ let i=q.i,j=p[slotOf(i)];title=guns[i][0];tone=rarity(i).color
  rows=[['Volley',k=>Math.round(power(k)*guns[k][5])],['RPM',k=>Math.round(60/delay(k))],['Capacity',cap]].map(([s,f])=>[s,f(i),j==null?null:f(j)])
  }else return
- let x=clamp(mouse.x+24,15,726),y=clamp(mouse.y-104,60,370)
- box(x,y,208,96,'#071015f2');box(x,y,2,96,lime);label(title,x+9,y+17,12,'#ffe4b2');label('HELD   NEW',x+199,y+34,10,'#9cabb4','right')
- rows.forEach(([name,n,b],i)=>{let v=y+50+i*17;label(name,x+9,v,12);label(b??'–',x+151,v,12,'#acb7bc','right');label((n>(b||0)?'↑':n<b?'↓':'')+n,x+200,v,12,n>(b||0)?lime:n<b?'#ff846a':'white','right')})
+ // Compact card: rarity-coloured title and edge, stat rows with held vs new.
+ tone=tone||'#f2f2ea'
+ let tw=w=>textSprite(String(w),12,'#fff').w,nameW=Math.max(...rows.map(r=>tw(r[0]))),colW=Math.max(28,...rows.flatMap(r=>[tw(r[2]??'–'),tw(r[1])+8]))
+ let W=Math.max(tw(title)+colW*2+30,nameW+colW*2+22),H=20+rows.length*13
+ let x=Math.round(clamp(mouse.x+20,6,960-W-6)),y=Math.round(clamp(mouse.y-H-12,40,470-H))
+ box(x,y,W,H,'#071015ee');box(x,y,2,H,tone);box(x,y,W,1,tone)
+ label(title,x+7,y+13,12,tone)
+ label('HELD',x+W-6-colW-6,y+13,12,'#7f8b92','right');label('NEW',x+W-6,y+13,12,'#7f8b92','right')
+ rows.forEach(([name,n,b],i)=>{let v=y+27+i*13;label(name,x+7,v,12,'#d6dcd8');label(b??'–',x+W-6-colW-6,v,12,'#9aa6ad','right');label((n>(b||0)?'↑':n<b?'↓':'')+n,x+W-6,v,12,n>(b||0)?'#ffd27a':n<b?'#ff846a':'#f2f2ea','right')})
 }
