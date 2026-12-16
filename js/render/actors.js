@@ -224,11 +224,5 @@ if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6,7,'#364355');box(2,-7,5,14,'#
  box(8,-1,2,3,'#731e25')
  }
  })
- if(hero&&p.flare>0)rot(x,y,p.barrel,()=>{
- let l=heldLength()+6-p.kick,t=p.flare/.064
- let col=[3,9,12].includes(p.gun)?'#79eaff':[6,11].includes(p.gun)?'#d38bff':'#ffbd58'
- c.globalCompositeOperation='lighter'
- glow(l,0,67*t+12,col+'85');glow(l+6,0,24*t+3,col+'ba')
- poly([[l,0],[l+6,-7*t],[l+8,-2],[l+13+12*t,0],[l+7,2],[l+5,7*t]],'#fff4c7')
- })
+ if(hero)drawMuzzleFlash(x,y)
 }

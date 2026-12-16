@@ -43,7 +43,7 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  if(q.type==='key'){keyArt(q);continue}
  if(q.type==='note'){noteArt(q);continue}
  if(q.type==='thumb'){thumbArt(q);continue}
- if(q.type==='melee'){oval(q.x+1,q.y+2,21,4,'#05090bab',q.angle);meleeArt(q.index,q.x,q.y,.96,q.angle);continue}
+ if(q.type==='melee'){oval(q.x+1,q.y+2,17,4,'#05090bab',q.angle);meleeArt(q.index,q.x,q.y,.92,q.angle);rot(q.x,q.y,q.angle,()=>box(-5,8,10,2,rarities[meleeGear[q.index].tier].color));continue}
  rot(q.x,q.y,q.angle,()=>{
  oval(1,3,sidearm(q.i)?14:20,5,'#06091399')
  // Lying on the floor: the same gun model you would hold, slightly larger.

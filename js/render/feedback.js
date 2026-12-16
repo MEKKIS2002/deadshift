@@ -201,20 +201,32 @@ function drawFeedback(){
  }
  for(let q of traces){
  let fade=1-(time-q.start)/q.life
- c.globalAlpha=fade*.15;stroke(q.x,q.y,q.u,q.v,3,q.col)
- c.globalAlpha=fade*.48;stroke(q.x,q.y,q.u,q.v,.9,q.col)
+ c.globalAlpha=fade*.14;stroke(q.x,q.y,q.u,q.v,2.6,'#ff8c2a')
+ c.globalAlpha=fade*.54;stroke(q.x,q.y,q.u,q.v,1,q.col)
+ let tx=q.x+(q.u-q.x)*.62,ty=q.y+(q.v-q.y)*.62
+ c.globalAlpha=fade*.86;stroke(tx,ty,q.u,q.v,1.1,'#fff2c2')
  }
  c.restore()
 }
 function shotEffect(i){
  let heavy=[2,4,8,11,17,20,22].includes(i),a=Math.atan2(mouse.y-270,mouse.x-480)
  let strength=clamp(Math.sqrt(guns[i][3]*guns[i][5]/32),.7,1.9)
- recordVolley(i);strength*=kickScale(i)*(1.46+.84*p.volleyHeat);p.kick=Math.min(13,3.9*strength+p.kick*.43);let quiet=has('silencer',i);p.flare=quiet?0:.064;p.barrel=a
+ recordVolley(i);strength*=kickScale(i)*(1.46+.84*p.volleyHeat);p.kick=Math.min(13,3.9*strength+p.kick*.43);let quiet=has('silencer',i)
+ p.flareDur=quiet?0:(.046+rnd(.026));p.flare=p.flareDur;p.flareSeed=rnd(100);p.flareScale=(heavy?1.28:sidearm(i)?.82:1)*(.82+rnd(.38));p.barrel=a
  p.twist=(rnd(2)-1)*.034
  impulse(a,2.55*strength);vibration(.29*strength,heavy?79:46)
  shake=Math.max(shake,heavy?1.65:.88)
- let len=sidearm(i)?20:27
- if(!quiet)for(let j=0;j<(heavy?5:3);j++)mote(p.x+Math.cos(a)*len,p.y+Math.sin(a)*len,a+rnd(1.25)-.625,55+rnd(85),7+rnd(7),.19+rnd(.18),1)
+ let muz=muzzleOrigin(i,a)
+ // Warm gunpowder smoke wisps, kicked-up dust and hot orange muzzle sparks from the barrel tip.
+ for(let j=0;j<(quiet?2:heavy?5:3);j++)mote(muz.x,muz.y,a+rnd(1.1)-.55,(quiet?28:48)+rnd(75),6+rnd(6),.22+rnd(.22),0)
+ if(!quiet){
+  for(let j=0;j<(heavy?4:2);j++)mote(muz.x,muz.y,a+(rnd(2)-1)*1.35,18+rnd(42),8+rnd(7),.32+rnd(.28),0)
+  for(let j=0;j<(heavy?4:2);j++)mote(muz.x,muz.y,a+rnd(.65)-.325,135+rnd(145),.7+rnd(.65),.06+rnd(.07),3)
+  if([17,20,22].includes(i)){
+   let gx=muz.x-Math.cos(a)*12,gy=muz.y-Math.sin(a)*12
+   for(let s of [-1,1])mote(gx,gy,a+s*1.55+rnd(.3)-.15,35+rnd(30),4+rnd(3),.16+rnd(.1),0)
+  }
+ }
  if(quiet){playFX('fire'+i,.14,null,.78+rnd(.04));playFX('snap',.15,null,1.36,.03)}else playFX('fire'+i,heavy?.9:.74,null,.972+rnd(.056))
  if(!quiet&&shelter(p))playFX('fire'+i,.135,null,.74,.054)
  if(!p.ammo[i])playFX('snap',.29,null,1.35,.08)

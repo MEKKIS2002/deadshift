@@ -43,46 +43,116 @@ function takeMelee(q){
  if(p.melee)putOnFloor({...p.melee,x:q.x,y:q.y,angle:q.angle+.4})
  p.melee=q;playFX('rack',.42)
 }
+const meleeSprites=new Map()
+function paintMeleeGrid(S,index,icon){
+ let {name,shape,tier}=meleeGear[index],accent=rarities[tier].color
+ let steel='#8b949c',bright='#dbe2e6',darkSteel='#3c434a',wood='#8f5e38',woodDk='#593921',grip='#262a2e'
+ let cy=icon?16:12
+ if(index===0){
+  // Kitchen knife: riveted dark handle + wide gleaming chef blade tapering to point
+  S.box(5,cy-2,11,4,'#2b221c',0,{light:.2,dark:-.3,line:-.76});S.set(8,cy,'#b8b0a0');S.set(12,cy,'#b8b0a0')
+  let rows=[[cy-3,16,35],[cy-2,16,38],[cy-1,16,40],[cy,16,39],[cy+1,16,35],[cy+2,16,28]]
+  S.part(rows,steel,{light:.32,dark:-.28,line:-.76});S.rect(17,cy+1,16,1,bright)
+ }else if(index===1){
+  // Loose plank: weathered split wood board with grain & two bent rusty nails
+  let rows=[[cy-4,3,38],[cy-3,3,40],[cy-2,3,37],[cy-1,3,39],[cy,3,41],[cy+1,3,36],[cy+2,3,39],[cy+3,3,35]]
+  S.part(rows,'#8a5d3b',{light:.24,dark:-.32,line:-.76})
+  S.rect(6,cy-2,24,1,'#b58458');S.rect(10,cy+1,20,1,'#5c3b22')
+  S.rect(31,cy-6,1,4,'#9e523a');S.set(32,cy-6,'#cbd1d4');S.rect(35,cy+2,1,4,'#9e523a');S.set(36,cy+5,'#cbd1d4')
+ }else if(index===2){
+  // Claw hammer: hickory handle, rubber grip + hammer face & split curved claw
+  S.box(3,cy-2,30,4,wood,0,{light:.24,dark:-.3,line:-.76});S.rect(4,cy-2,10,4,grip)
+  let head=[[cy-7,29,34],[cy-6,28,36],[cy-5,28,37],[cy-4,28,37],[cy-3,29,36],[cy-2,29,36],[cy-1,29,36],[cy,29,36],[cy+1,29,36],[cy+2,30,35],[cy+3,30,34],[cy+4,28,34],[cy+5,27,32],[cy+6,26,30]]
+  S.part(head,steel,{light:.32,dark:-.34,line:-.76});S.rect(34,cy-6,3,4,bright);S.set(27,cy+5,'#14181c')
+ }else if(index===3){
+  // Hunting knife: stacked leather hilt, brass guard + clip-point Bowie blade with spine serrations
+  S.box(4,cy-2,10,4,'#6e4328',0,{light:.22,dark:-.3,line:-.76});S.rect(14,cy-4,2,8,'#c8a052')
+  let rows=[[cy-3,16,32],[cy-2,16,37],[cy-1,16,40],[cy,16,40],[cy+1,16,37],[cy+2,16,31]]
+  S.part(rows,'#6f7a82',{light:.3,dark:-.32,line:-.78});S.rect(17,cy+1,19,1,bright)
+  for(let x=18;x<=26;x+=2)S.set(x,cy-3,'#1a2026')
+ }else if(index===4){
+  // Oak bat: pommel knob, taped handle + flaring smooth warm oak barrel
+  let rows=[]
+  for(let x=3;x<=40;x++){let h=x<5?2:x<17?1:x<28?2:x<39?3:2;for(let y=cy-h;y<=cy+h;y++){let r=rows.find(q=>q[0]===y);if(!r)rows.push([y,x,x]);else r[2]=x}}
+  S.part(rows,'#a67242',{light:.3,dark:-.3,line:-.76})
+  S.rect(6,cy-1,9,3,'#e0d7c3');S.rect(19,cy-2,17,1,'#e0b678')
+ }else if(index===5){
+  // Tire iron: forged steel shaft, flared hex socket head & angled pry tip
+  S.box(3,cy-1,33,3,steel,0,{light:.28,dark:-.3,line:-.76})
+  S.box(33,cy-7,5,8,steel,1,{light:.3,dark:-.32,line:-.76});S.rect(35,cy-6,2,2,'#14181c')
+  S.rect(2,cy-2,4,2,bright)
+ }else if(index===6){
+  // Crowbar: crimson forged bar with deep J-hook claw & beveled chisel tail
+  S.box(6,cy-2,29,4,'#b03a2e',0,{light:.26,dark:-.32,line:-.76})
+  let hook=[[cy-8,31,37],[cy-7,29,39],[cy-6,28,39],[cy-5,28,34],[cy-4,33,38],[cy-3,33,38],[cy-2,33,37]]
+  S.part(hook,'#b03a2e',{light:.26,dark:-.34,line:-.78})
+  S.rect(2,cy-2,5,3,bright);S.rect(29,cy-7,3,2,bright)
+ }else if(index===7){
+  // Aluminum bat: slim black grip + brushed silver barrel with cyan/rare stripe
+  let rows=[]
+  for(let x=3;x<=40;x++){let h=x<5?2:x<17?1:x<28?2:x<39?3:2;for(let y=cy-h;y<=cy+h;y++){let r=rows.find(q=>q[0]===y);if(!r)rows.push([y,x,x]);else r[2]=x}}
+  S.part(rows,'#8a99a6',{light:.34,dark:-.3,line:-.76})
+  S.rect(6,cy-1,9,3,grip);S.rect(28,cy-3,3,7,accent);S.rect(19,cy-2,17,1,bright)
+ }else if(index===8){
+  // Machete: riveted dark handle + wide flared bushcraft blade
+  S.box(4,cy-2,10,4,grip,0,{light:.2,dark:-.3,line:-.76});S.set(7,cy,'#9aa2a8');S.set(11,cy,'#9aa2a8')
+  let rows=[[cy-4,28,39],[cy-3,22,40],[cy-2,14,40],[cy-1,14,39],[cy,14,37],[cy+1,14,33],[cy+2,14,25]]
+  S.part(rows,'#7b848c',{light:.3,dark:-.32,line:-.76});S.rect(16,cy+1,16,1,bright)
+ }else if(index===9){
+  // Fire axe: curved hickory haft + red firefighter axe head with steel bit & rear pick spike
+  S.box(3,cy-2,33,4,wood,0,{light:.24,dark:-.3,line:-.76});S.rect(4,cy-2,9,4,'#a83428')
+  let head=[[cy-8,28,35],[cy-7,28,36],[cy-6,29,37],[cy-5,29,37],[cy-4,29,37],[cy-3,30,36],[cy-2,30,36],[cy-1,30,36],[cy,30,36],[cy+1,29,36],[cy+2,27,36],[cy+3,26,35],[cy+4,26,32],[cy+5,27,30]]
+  S.part(head,'#b53b2e',{light:.28,dark:-.34,line:-.78})
+  S.rect(28,cy-8,7,2,bright);S.rect(28,cy-6,5,1,'#cbd3d8');S.set(27,cy+5,bright)
+ }else if(index===10){
+  // Steel maul: reinforced dark shaft + heavy octagonal beveled sledge head
+  S.box(3,cy-2,34,4,'#3c4348',0,{light:.22,dark:-.3,line:-.76});S.rect(4,cy-2,10,4,'#1c2024');S.rect(16,cy-2,4,4,'#b5582e')
+  let head=[[cy-8,29,38],[cy-7,28,39],[cy-6,28,39],[cy-5,28,39],[cy-4,29,39],[cy-3,29,38],[cy-2,29,38],[cy-1,29,38],[cy,29,38],[cy+1,29,38],[cy+2,29,38],[cy+3,29,38],[cy+4,29,38],[cy+5,29,37],[cy+6,30,36]]
+  S.part(head,'#6a747d',{light:.32,dark:-.34,line:-.78})
+  S.rect(29,cy-8,9,2,bright);S.rect(31,cy-2,6,4,darkSteel)
+ }else if(index===11){
+  // Hockey stick: long taped shaft curving into wide angled taped blade
+  S.box(3,cy-1,30,3,wood,0,{light:.26,dark:-.28,line:-.76});S.rect(4,cy-1,8,3,grip)
+  let blade=[[cy-8,33,38],[cy-7,33,39],[cy-6,32,39],[cy-5,32,38],[cy-4,31,37],[cy-3,31,37],[cy-2,30,36],[cy-1,30,36],[cy,30,35],[cy+1,30,35]]
+  S.part(blade,'#ded7c4',{light:.24,dark:-.28,line:-.76});S.rect(33,cy-6,5,2,'#2c3847')
+ }else if(index===12){
+  // Nightfall saber: dark wrapped katana hilt, tsuba guard & curved titanium blade with glowing edge
+  S.box(3,cy-2,11,4,'#1b2026',0,{light:.18,dark:-.3,line:-.78});S.rect(5,cy-1,2,2,accent);S.rect(9,cy-1,2,2,accent)
+  S.rect(14,cy-4,2,8,'#d4a64a')
+  let rows=[[cy-3,33,41],[cy-2,24,40],[cy-1,16,38],[cy,16,35],[cy+1,16,28]]
+  S.part(rows,'#495866',{light:.34,dark:-.32,line:-.8});S.rect(17,cy-1,18,1,'#d8eef5');S.set(37,cy-2,'#d8eef5')
+ }else if(index===13){
+  // Breaker bat: heavy dark bat reinforced with steel collars, spikes & barbed wire
+  let rows=[]
+  for(let x=3;x<=40;x++){let h=x<5?2:x<17?1:x<28?2:x<39?3:2;for(let y=cy-h;y<=cy+h;y++){let r=rows.find(q=>q[0]===y);if(!r)rows.push([y,x,x]);else r[2]=x}}
+  S.part(rows,'#4d4642',{light:.26,dark:-.34,line:-.8})
+  S.rect(6,cy-1,8,3,grip)
+  for(let x of [23,29,35]){S.rect(x,cy-3,2,7,'#9aa4ad');S.rect(x,cy-5,1,2,bright);S.rect(x+1,cy+4,1,2,bright)}
+  S.rect(20,cy-2,16,1,accent)
+ }else{
+  // Harbor axe: heavy bearded boarding axe with massive sweeping steel crescent blade & rear spike
+  S.box(3,cy-2,34,4,woodDk,0,{light:.22,dark:-.32,line:-.78});S.rect(4,cy-2,9,4,grip);S.rect(26,cy-2,4,4,'#d4a64a')
+  let head=[[cy-9,26,35],[cy-8,26,36],[cy-7,27,37],[cy-6,28,37],[cy-5,29,37],[cy-4,30,36],[cy-3,30,36],[cy-2,30,36],[cy-1,30,36],[cy,29,36],[cy+1,28,35],[cy+2,27,34],[cy+3,26,33],[cy+4,26,32]]
+  S.part(head,'#4b5864',{light:.34,dark:-.34,line:-.8})
+  S.rect(26,cy-9,9,2,'#e2ecef');S.rect(27,cy-7,4,2,'#a8b6bf');S.rect(31,cy+3,2,3,bright)
+ }
+ if(!icon){
+  // Subtle rarity marker near the hilt in world/ground views
+  S.rect(14,cy-1,2,3,accent)
+ }
+ wearPixSheet(S,{slot:'melee',model:name,tier},.85)
+}
+function meleeSprite(index,icon=false){
+ let key=(icon?'i':'w')+':'+index
+ if(meleeSprites.has(key))return meleeSprites.get(key)
+ let S=pixSheet(icon?44:45,icon?32:24)
+ paintMeleeGrid(S,index,icon)
+ let out=S.canvas(icon,0);meleeSprites.set(key,out);return out
+}
+function meleeIcon(index){return meleeSprite(index,true)}
 function meleeArt(index,x,y,scale,angle=0){
- rot(x,y,angle,()=>{
- c.scale(scale,scale)
- let {shape,tier}=meleeGear[index],accent=rarities[tier].color,metal=index===7||index===13
- let wood=shape!=='bar'&&!metal
- box(-20,-2,39,5,'#161a1c');box(-19,-1,37,3,wood?'#a97142':'#984637');box(-18,-1,35,1,wood?'#e0b57a':'#df8170')
- box(-19,-2,11,4,'#353837')
- for(let j=-18;j< -8;j+=3)box(j,-2,1,4,'#888780')
- if(shape==='hammer'){
- let h=tier===3?10:7
- box(9,-h,11,h*2,'#32373b');box(10,1-h,9,h*2-2,'#78868c');box(10,-h,9,2,'#ccd1ce')
- if(!tier)stroke(12,4,18,8,3,'#68757c');else box(10,-2,9,4,'#424f56')
- }
- if(shape==='bat'){
- poly([[-8,-2],[16,-5],[20,-3],[20,3],[16,5],[-8,2]],metal?'#83929c':'#ad7744','#302f2b')
- box(5,-3,13,1,metal?'#dee2e6':'#eed295');box(8,-4,2,8,accent)
- if(index===13)for(let k=0;k<3;k++){box(11+k*3,-4,2,8,'#26313c');box(11+k*3,-3,1,6,'#a1825b')}
- }
- if(shape==='bar'){
- stroke(15,0,20,-4,4,index===6?'#974438':'#818c91')
- if(index===6)stroke(20,-4,17,-9,3,'#b0b5b3')
- box(-22,-1,4,3,'#9fabad')
- }
- if(shape==='axe'){
- poly([[8,-8],[21,-6],[18,2],[21,8],[11,7],[12,1]],tier===4?'#465666':'#ac4535','#302827')
- poly([[11,5],[20,5],[21,9],[10,8]],'#cbd3cb');box(10,-7,9,2,tier===4?accent:'#e88861')
- }
- if(shape==='knife'||shape==='blade'){
- let h=shape==='knife'?3:5
- poly([[-6,-h],[16,-h],[22,-h-1],[17,1],[9,h],[-6,h]],tier===4?'#687b90':'#969da1','#1f272d')
- poly([[-6,h-2],[9,h-2],[20,-h],[15,2],[9,h],[-6,h]],'#e5e6d7')
- box(-8,-h-2,3,h*2+4,tier===4?accent:'#544635');box(-17,-1,9,2,index===3?'#9b5737':'#353736')
- }
- if(shape==='plank'){
- poly([[-21,-4],[21,-4],[18,-1],[21,1],[16,2],[19,5],[-21,4]],'#916345','#352b21')
- box(-20,-3,37,1,'#c19166');box(-8,1,20,1,'#654029');box(12,-2,2,2,'#312225')
- }
- if(shape==='stick'){box(13,-8,7,9,'#b99e78');box(14,-12,6,6,'#e2dbca');box(14,-9,6,2,'#485568')}
- box(-11,-2,2,5,accent)
- })
+ let spr=meleeSprite(index,false)
+ rot(x,y,angle,()=>{c.scale(scale,scale);let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(spr,-22,-12);c.imageSmoothingEnabled=smooth})
 }
 
 const floorGuns=[],gunTiles=[]

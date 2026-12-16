@@ -321,7 +321,7 @@ function bagHud(raised){
  })
  if(p.melee){
  let t=meleeGear[p.melee.index],f=p.melee.uses/t.life
- label('V',x,517,10,rarities[t.tier].color);meleeArt(p.melee.index,x+26,510,.77,-.28)
+ label('V',x,517,10,rarities[t.tier].color);c.save();c.imageSmoothingEnabled=false;c.drawImage(meleeIcon(p.melee.index),x+10,498,35,24);c.restore()
  box(x+11,521,32,3,'#263033');box(x+11,521,32*f,3,f<.25?'#f98b62':rarities[t.tier].color)
  }
  if(p.aimItem)label(items[p.item][0],162,481,12,lime)

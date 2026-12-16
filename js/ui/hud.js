@@ -130,7 +130,7 @@ const guns=[
  ['AWM',1350,6,154,.63,1,1.6,'Sniper · Pierces four · +50% view'],
  ['AUG A3',950,24,22,.105,1,1.3,'Slows targets on hit'],
  ['FAMAS',0,36,16,.11,3,1.45,'Triple volley with narrow spread'],
- ['Panzerfaust',0,8,196,.40,1,1.85,'Compact implosion · up to 3 kills per shot'],
+ ['XM-29 Frag',0,18,84,.16,1,1.9,'Full-auto 20mm explosive rounds · blast kills up to 3'],
  ['P90',0,40,38,.09,1,1.35,'Chains to two nearby targets']]
 const rarities=[
  {name:'Common',color:'#bcc3c8',odds:70,ids:[1,2,6]},

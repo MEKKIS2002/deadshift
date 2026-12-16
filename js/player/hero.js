@@ -35,6 +35,75 @@ function heroPosture(dt){
  let low=p.walking&&!keys.shift&&!fire&&!p.re&&time-(p.shotAt??-9)>1.2?1:0
  p.low=(p.low||0)+(low-(p.low||0))*Math.min(1,dt*6)
 }
+const heroSprites=new Map()
+function heroSheet(key,w,h,paint){
+ let hit=heroSprites.get(key)
+ if(hit)return hit
+ let S=pixSheet(w,h);paint(S)
+ let out=S.canvas(false,0);heroSprites.set(key,out);return out
+}
+function heroPackSprite(){
+ return heroSheet('pack',14,22,S=>{
+  // Rolled sleeping mat / tarp at rear + rugged olive survival backpack with side pouch & straps
+  S.box(1,1,4,20,'#6d5c40',1,{light:.25,dark:-.3,line:-.76})
+  for(let y of [4,10,16])S.rect(1,y,4,1,'#3a2f20')
+  S.box(4,2,9,18,'#4f523b',1,{light:.28,dark:-.32,line:-.78})
+  S.rect(7,5,4,12,'#3c3f2c');S.rect(8,6,2,3,'#9e936e');S.rect(8,13,2,3,'#9e936e')
+ })
+}
+function heroTorsoSprite(){
+ return heroSheet('torso',18,28,S=>{
+  // Field jacket: tapered shoulders, dark collar, shoulder seams, front storm flap & chest pockets
+  let rows=[]
+  for(let y=2;y<=25;y++){
+   let d=Math.abs(y-13.5),x0=d>9?3:d>6?2:1,x1=d>10?13:d>7?14:15
+   rows.push([y,x0,x1])
+  }
+  S.part(rows,'#46545e',{light:.28,dark:-.32,line:-.78})
+  S.rect(2,8,4,12,'#2c353d');S.rect(4,10,2,8,'#1b2126')
+  S.rect(6,3,3,4,'#343f47');S.rect(6,21,3,4,'#343f47')
+  S.rect(12,6,2,5,'#354049');S.rect(12,17,2,5,'#354049')
+  S.rect(14,10,1,8,'#262e35')
+ })
+}
+function heroPelvisSprite(){
+ return heroSheet('pelvis',12,18,S=>{
+  let rows=[[2,2,9],[3,1,10]]
+  for(let y=4;y<=13;y++)rows.push([y,1,10])
+  rows.push([14,1,10],[15,2,9])
+  S.part(rows,'#383f47',{light:.22,dark:-.32,line:-.78})
+  S.rect(4,2,3,14,'#3d3224');S.rect(5,7,2,4,'#b0a282')
+ })
+}
+function heroShoeSprite(s){
+ return heroSheet('shoe:'+s,14,9,S=>{
+  let rows=[[1,2,10],[2,1,12],[3,1,13],[4,1,13],[5,1,13],[6,1,12],[7,2,10]]
+  S.part(rows,'#3c3631',{light:.26,dark:-.34,line:-.78})
+  S.rect(9,2,3,5,'#574d44');S.rect(4,3,4,3,'#25211e')
+ })
+}
+function heroHeadSprite(){
+ return heroSheet('head',18,16,S=>{
+  // Natural top-down head: cropped textured hair, distinct ears, shaded brow & nose bridge
+  let rows=[[2,5,11],[3,3,13],[4,2,14]]
+  for(let y=5;y<=10;y++)rows.push([y,2,15])
+  rows.push([11,2,14],[12,3,13],[13,5,11])
+  S.part(rows,'#3c2b20',{light:.28,dark:-.34,line:-.8})
+  // Forehead / face skin on the front (+x) & ears
+  S.rect(11,4,4,8,'#c48d68');S.rect(12,5,3,6,'#d8a480')
+  S.rect(14,7,2,2,'#d8a480');S.set(15,7,'#b57b56')
+  S.rect(7,1,3,2,'#c48d68');S.rect(7,13,3,2,'#c48d68')
+  // Subtle hair texture & parting
+  S.rect(4,5,5,2,'#523c2e');S.rect(6,9,4,2,'#2a1e16');S.set(9,6,'#523c2e')
+ })
+}
+function heroHandSprite(){
+ return heroSheet('hand',9,9,S=>{
+  let rows=[[2,2,6],[3,1,7],[4,1,7],[5,1,7],[6,2,6]]
+  S.part(rows,'#c48d68',{light:.28,dark:-.32,line:-.8})
+  S.set(3,3,'#e0b290')
+ })
+}
 function drawHero(m,t){
  let x=m.x,y=m.y,aim=Math.atan2(mouse.y-270,mouse.x-480)
  let k=p.crouch||0,lean=p.lean||0,L=limp(),walk=p.walking,ph=p.stride||0
@@ -55,7 +124,7 @@ function drawHero(m,t){
  let th=p.throwing?clamp((time-p.throwing.at)/.3,0,1):0,rel=Math.max(0,1-(time-(p.throwAt??-9))/.2)
  torsoA+=jab*.42+sa*(twoHand?.5:.3)+thrust*.25-.4*th*(rel?0:1)+.3*rel
  jab=Math.max(jab,th>0?1:rel*.8)
- let skin='#c08a66',jacket='#45515a',jacketDk='#2b343b',pants='#3a3f46',ink='#0c1014'
+ let jacket='#46545e',sleeve='#39454e',pants='#383f47',pantsHi='#4c5560',ink='#0c1014'
  let bx=x-Math.cos(wallA)*2.5*lean,by=y-Math.sin(wallA)*2.5*lean
  oval(bx+3,by+5,15+2*k,13-1*k,'#01091389',legA)
  // Legs.
@@ -70,12 +139,14 @@ function drawHero(m,t){
    let cs=Math.sin(ph*1.35)*s,cx=walk?6.5+4.5*cs:(s>0?10:3),cy=s*7.6,cfx=cx-7.5+(walk?1.5*Math.max(0,cs):0),cfy=s*8.8
    kx+=(cx-kx)*k;ky+=(cy-ky)*k;fx+=(cfx-fx)*k;fy+=(cfy-fy)*k
    stroke(hx,hy,kx,ky,6.4,ink);stroke(kx,ky,fx,fy,5.4,ink)
-   stroke(hx,hy,kx,ky,5,pants);stroke(kx,ky,fx,fy,4.2,pants)
-   if(k>.4)dot(kx,ky,2.6,'#2f343a')
+   stroke(hx,hy,kx,ky,4.8,pants);stroke(kx,ky,fx,fy,4.0,pants)
+   stroke(hx,hy-.4,kx,ky-.4,1.6,pantsHi)
+   // Subtle tactical knee pad on leg bend
+   box(kx-1.5,ky-2,3,4,'#22282e');box(kx-.8,ky-1.2,1.6,2.2,'#465059')
    if(m.kit?.boots)bootArt(m.kit.boots,fx+1,s)
-   else{let sz=1+lift*.12;oval(fx+1.8,fy,4.4*sz,2.7*sz,'#0b0d0f');oval(fx+2.2,fy-.3*s,3.4*sz,1.9*sz,'#2c2622');box(fx+3.5,fy-1,1.2,2,'#4a3f34')}
+   else{let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;rot(fx+1.5,fy,s*.1,()=>{c.drawImage(heroShoeSprite(s),-7,-4.5)});c.imageSmoothingEnabled=smooth}
   }
-  oval(-1,0,5.4,7.6,ink);oval(-1,0,4.6,6.8,'#30353b');box(-2.5,-7,2.2,14,'#3d3324');box(-2.2,-1.2,1.6,2.4,'#a69a7c')
+  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroPelvisSprite(),-6,-9);c.imageSmoothingEnabled=smooth
  })
  // Torso, pack and slung gear. Peeking leans the whole upper body toward the corner.
  rot(bx+(p.peekX||0)*.3,by+(p.peekY||0)*.3,torsoA,()=>{
@@ -84,14 +155,13 @@ function drawHero(m,t){
   // Weight shifts from foot to foot: a small sway and twist in each crouched step.
   if(k>.05&&walk){let cp=Math.sin(ph*1.35);c.translate(0,cp*1.5*k);c.rotate(cp*.07*k);c.scale(1-.025*k*Math.abs(cp),1)}
   c.translate(walk?Math.sin(ph*2)*.5*(1-k):0,0)
-  // Backpack with a rolled sleeping mat on top.
-  box(-16,-8,10,16,ink);box(-15,-7,9,14,'#4a4a36');box(-15,-7,9,2,'#5d5c45');box(-13,-4,5,8,'#3d3d2c');box(-12,-3,3,1,'#80795c')
-  box(-18,-8.5,4,17,ink);box(-17.5,-8,3,16,'#6b5a3f');for(let j=-6;j<8;j+=4)box(-17.5,j,3,1,'#4e4130')
+  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
+  c.drawImage(heroPackSprite(),-19,-11)
+  c.imageSmoothingEnabled=smooth
   carriedArt(strike,walk?Math.sin(ph):0)
-  // Jacket shoulders and hood.
-  oval(-1,0,7.8,12.6,ink);oval(-1,0,6.9,11.8,jacket);oval(.5,0,4.4,9.6,'#51606b')
-  oval(-5.5,0,3.2,6.4,jacketDk);for(let s of [-1,1])stroke(-5,s*3,-1,s*8,1.6,'#2f3940')
-  box(-2,-9,1.6,18,'#00000022')
+  smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
+  c.drawImage(heroTorsoSprite(),-9,-14)
+  c.imageSmoothingEnabled=smooth
   if(m.kit?.vest)vestArt(m.kit.vest)
  })
  // Arms, weapon and head lean out round a corner when peeking.
@@ -125,31 +195,31 @@ function drawHero(m,t){
   if(act<.4){let e=Math.sin(pi*act/.4);hands['-1']=[hands['-1'][0]+(19-hands['-1'][0])*e,hands['-1'][1]+(-5-hands['-1'][1])*e]}
   for(let s of [-1,1]){
    let [sx,sy]=sh(s),[hx,hy]=hands[s],mx=(sx+hx)/2,my=(sy+hy)/2,len=Math.hypot(hx-sx,hy-sy)||1
-   let bend=Math.max(0,11-len*.45)+2,ex=mx+(-(hy-sy)/len)*bend*-s,ey=my+((hx-sx)/len)*bend*-s
-   if(Math.sign(ey)!==s)ey=Math.abs(ey)*s
+   // Elbows always bend outward (+s side) so pistol/two-hand poses never invert across the chest.
+   let bend=Math.max(0,11-len*.42)+2.4
+   let ex=mx+(-(hy-sy)/len)*bend*s,ey=my+((hx-sx)/len)*bend*s
+   if(ey*s<6.5)ey=s*6.5
+   if(ex>Math.max(sx,hx)-.5)ex=Math.max(sx,hx)-.5
    stroke(sx,sy,ex,ey,5.6,ink);stroke(ex,ey,hx,hy,4.7,ink)
-   stroke(sx,sy,ex,ey,4.4,jacket);stroke(ex,ey,hx,hy,3.7,'#3f4a52');dot(ex,ey,2.1,'#3a454d')
+   stroke(sx,sy,ex,ey,4.2,jacket);stroke(ex,ey,hx,hy,3.6,sleeve)
+   stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
+   box(ex-1.5,ey-1.5,3,3,'#273038')
   }
   if(!tool&&!p.aimItem)rot(gx,gy,ga,()=>heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4]))
   if(p.aimItem)utilityIcon(p.item,14,0,1.15)
   if(th>0&&p.throwing)nadeArt(p.throwing.i,hands['1'][0],hands['1'][1],0,.85)
-  for(let s of [-1,1]){let [hx,hy]=hands[s];if(m.kit?.gloves)gloveArt(m.kit.gloves,hx,hy,s);else{dot(hx,hy,2.9,ink);dot(hx,hy,2.3,skin);dot(hx-.6,hy-.5,1,'#d8a582')}}
+  for(let s of [-1,1]){
+   let [hx,hy]=hands[s]
+   if(m.kit?.gloves)gloveArt(m.kit.gloves,hx,hy,s)
+   else{let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHandSprite(),Math.round(hx-4.5),Math.round(hy-4.5));c.imageSmoothingEnabled=smooth}
+  }
  })
  // Head: turns with the aim, ducks forward when crouched.
  let headA=torsoA+clamp(angDiff(aim,torsoA),-1.25,1.25)
  rot(pk?ax:bx,pk?ay:by,headA,()=>{
   c.translate(1+4.5*k,0);c.scale(1-.06*k,1-.06*k)
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
-  oval(0,.4,6.8,6.2,ink);oval(-.4,0,6,5.5,'#3a2a20')
-  for(let s of [-1,1])dot(.6,s*5.5,1.3,skin)
-  oval(3.6,0,2.3,3.7,skin);dot(5.8,0,1,'#a8714f')
-  for(let j=-3;j<=3;j+=1.5)stroke(-4,j,1.5,j*1.08,.7,'#2b1f17')
+  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(),-9,-8);c.imageSmoothingEnabled=smooth
  })
- if(p.flare>0)rot(x+(p.peekX||0),y+(p.peekY||0),p.barrel,()=>{
-  let l=heldLength()+6-p.kick,f=p.flare/.064
-  let col=[3,9,12].includes(p.gun)?'#79eaff':[6,11].includes(p.gun)?'#d38bff':'#ffbd58'
-  c.globalCompositeOperation='lighter'
-  glow(l,0,67*f+12,col+'85');glow(l+6,0,24*f+3,col+'ba')
-  poly([[l,0],[l+6,-7*f],[l+8,-2],[l+13+12*f,0],[l+7,2],[l+5,7*f]],'#fff4c7')
- })
+ drawMuzzleFlash(ax,ay)
 }

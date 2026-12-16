@@ -3,43 +3,82 @@ function heldGunArt(i,l,trim){
  let fam=gunFamilies[i]||'',side=sidearm(i)
  let ink='#07090b',dark='#1f2326',metal='#33383c',hi='#70777c',poly2='#2b2927',wood='#4e3828',woodHi='#6e5038'
  let shot=/Shot|Scatter/.test(fam),energy=/energy|Arc/.test(fam),heavy=/Heavy|volley/i.test(fam)&&!side,marks=/Marksman/.test(fam)&&!side
- let w=side?3:heavy||energy?5:shot?4:4
+ let revolver=[17,20,22].includes(i),bull=[6,9,10,12].includes(i),woodGun=[2,4,24,25,26].includes(i)
+ let w=side?3:heavy||energy?5:4
  // Stock behind the hands (long guns only).
  if(!side){
   if(has('steady')){box(-16,-3,15,6,ink);box(-15,-2,13,4,'#2c2a28');box(-15,-2,13,1,'#575350')}
-  else if(has('hollow')){box(-15,-3,13,6,ink);box(-14,-2,11,4,metal);box(-12,-1,7,2,ink)}
+  else if(has('hollow')||i===1||i===23||i===27){box(-14,-2.5,12,5,ink);box(-13,-1.5,10,3,metal);box(-11,-.8,6,1.6,ink)}
   else if(has('fold')){box(-3,2,14,2,ink);box(-2,2,12,1,hi)}
   else if(has('ridge')||has('focus')){box(-14,-2.5,13,5,ink);box(-13,-1.5,11,3,'#3a3530');box(-14,-2,3,4,'#55504a')}
-  else if(!shot||i===6){box(-13,-1.5,12,3,ink);box(-12,-1,10,2,shot?wood:poly2)}
-  else{box(-14,-2,13,4,ink);box(-13,-1.5,11,3,wood);box(-13,-1.5,11,1,woodHi)}
+  else if(bull){box(-11,-2.2,12,4.4,ink);box(-10,-1.6,10,3.2,i===9?'#556857':'#2a2e32');box(-11,-2,2,4,'#14171a')}
+  else if(i===8){box(-14,-2.2,13,4.4,ink);box(-13,-1.6,11,3.2,'#5a6642');box(-10,-.8,4,1.6,'#14171a')}
+  else if(woodGun){box(-14,-2,13,4,ink);box(-13,-1.5,11,3,wood);box(-13,-1.5,11,1,woodHi)}
+  else{box(-13,-1.8,12,3.6,ink);box(-12,-1.2,10,2.4,poly2)}
   if(has('bank')||has('loop'))for(let j=0;j<4;j++)box(-12+j*3,2,2,2,has('bank')?'#4f8a99':'#a6683e')
   if(has('link')){ctx.strokeStyle='#5a4a36';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-10,2.5);ctx.quadraticCurveTo(2,7,12,2.5);ctx.stroke()}
  }
- // Side-mounted feed: magazines stick out to the side, drums bulge, tubes run underneath.
- if(has('drum')){dot(7,3.5,4,ink);dot(7,3.5,3.2,'#2d3236');dot(6.4,2.8,1.2,'#5a6166')}
+ // Side-mounted feed: magazines, drums, SAW boxes, tubes.
+ if(i===7){box(4,1.8,7,5,ink);box(5,2.2,5,4,'#4a5232');box(6,1,3,1.5,'#d9ad4e')}
+ else if(i===26){box(6,1.2,5,2.6,ink);box(6.5,1.5,4,1.8,'#8c4a2b')}
+ else if(has('drum')){dot(7,3.5,4,ink);dot(7,3.5,3.2,'#2d3236');dot(6.4,2.8,1.2,'#5a6166')}
  else if(has('ext')||has('box')){box(4,1,5,has('box')?6:5,ink);box(5,1,3,has('box')?5:4,'#2a2f33')}
  if(has('tube')){box(10,1.5,l-16,3,ink);box(11,2,l-18,2,'#3e3a30')}
  if(has('pad'))box(4,1,4,2,'#3a3a36')
  // Receiver, handguard and barrel.
  if(side){
-  box(0,-1.5,l-2,3,ink);box(1,-1,l-4,2,metal);box(1,-1,l-4,1,hi)
-  box(l-3,-.8,3,1.6,'#121416');box(2,-1,2,2,'#141618')
+  if(i===19){
+   // Sawed-off double-barrel shotgun in hand
+   box(-4,-1.8,8,3.6,ink);box(-3,-1.2,6,2.4,wood)
+   box(3,-2.4,l-4,4.8,ink);box(4,-1.9,l-6,1.6,metal);box(4,.3,l-6,1.6,hi)
+   box(4,-1.4,6,2.8,wood)
+  }else if(revolver){
+   // Revolver: wood grip rear, wide cylinder drum, slim barrel (+ Mateba carriage / Python rib)
+   box(-2,-1.5,5,3,ink);box(-1,-1,3,2,wood)
+   box(3,-2.5,6,5,ink);box(4,-2,4,4,metal);box(5,-1.5,2,3,hi)
+   box(9,-1.3,l-10,2.6,ink);box(9,-.8,l-11,1.6,i===20?'#aeb6ba':metal)
+   if(i===20)box(10,-.3,l-13,.6,'#d8dee0')
+   if(i===22)box(9,-1.8,l-12,1,'#252a2e')
+  }else if(i===15){
+   // Skorpion: compact boxy receiver + folded wire stock rails + short barrel
+   box(-2,-2,12,4,ink);box(-1,-1.5,10,3,metal);box(0,-2,9,.8,hi);box(0,1.2,9,.8,hi)
+   box(10,-1,l-10,2,ink);box(10,-.5,l-11,1,'#4b5257')
+  }else{
+   let sw=i===14?4.2:3,slideCol=i===14?'#aeb6bc':i===13?'#7a8288':i===21?'#2a323b':metal
+   box(0,-sw/2,l-2,sw,ink);box(1,-sw/2+.5,l-4,sw-1,slideCol);box(1,-sw/2+.5,l-4,1,i===21?'#4f5a64':i===14?'#dce2e6':hi)
+   if(i===14){box(0,-1.4,4,2.8,'#1b1f22');box(8,-1,l-10,2,'#7c848a')}
+   if(i===0)box(-1,-1.2,3,2.4,wood)
+   if(i===13||i===16)box(4,-.7,l-9,1.4,'#aeb6ba')
+   if(i===21)box(l-5,-.5,2,1,'#4fd3ff')
+   box(l-3,-.8,3,1.6,'#121416');box(2,-1,2,2,'#141618')
+  }
+ }else if(i===6||i===24){
+  // Double-barrel shotguns (DBS bullpup / S686 over-under)
+  let rec=i===6?10:12
+  box(0,-2.3,rec,4.6,ink);box(1,-1.8,rec-2,3.6,i===24?'#7c848a':'#2b2f33')
+  box(rec,-2.2,l-rec,4.4,ink);box(rec,-1.6,l-rec-1,1.4,'#4c5358');box(rec,.2,l-rec-1,1.4,'#383e42')
+  if(i===24)box(rec+1,-2.2,8,4.4,wood)
+  else box(rec,-2.4,8,4.8,'#262a2e')
  }else if(shot){
   box(0,-2,13,4,ink);box(1,-1.5,11,3,metal);box(1,-1.5,11,1,hi)
   box(12,-1.6,l-12,1.6,ink);box(12,-1.3,l-13,1,'#4a5055')
   box(12,.2,l-16,1.6,ink);box(12,.4,l-17,1,'#2c3034')
-  box(l*.52,-2.4,l*.2,4.8,ink);box(l*.52+1,-1.9,l*.2-2,3.8,i===6?poly2:wood);for(let j=1;j<l*.2-2;j+=2)box(l*.52+1+j,-1.9,1,3.8,'#00000040')
+  box(l*.52,-2.4,l*.2,4.8,ink);box(l*.52+1,-1.9,l*.2-2,3.8,wood);for(let j=1;j<l*.2-2;j+=2)box(l*.52+1+j,-1.9,1,3.8,'#00000040')
  }else{
-  let rec=energy||heavy?16:marks?13:12
-  box(0,-w/2,rec,w,ink);box(1,-w/2+.5,rec-2,w-1,energy?'#2f3640':metal);box(1,-w/2+.5,rec-2,1,hi)
+  let rec=energy||heavy||i===11?16:marks?13:i===23?11:12
+  box(0,-w/2,rec,w,ink);box(1,-w/2+.5,rec-2,w-1,energy?'#2f3640':i===9?'#4b5c4d':metal);box(1,-w/2+.5,rec-2,1,hi)
   box(4,-.5,4,1,'#0f1113')
-  let hg=heavy?l-10:marks?l-14:l-9
-  box(rec,-1.8,hg-rec,3.6,ink);box(rec+1,-1.3,hg-rec-2,2.6,energy?'#283039':'#2a2e31')
-  if(!energy)for(let j=rec+3;j<hg-2;j+=3)box(j,-.5,1,1,'#0c0e10')
+  let hg=heavy?l-10:marks?l-14:i===23?l-5:l-9
+  box(rec,-1.8,hg-rec,3.6,ink);box(rec+1,-1.3,hg-rec-2,2.6,energy?'#283039':i===25||i===26?wood:i===4?wood:'#2a2e31')
+  if(!energy&&i!==11&&i!==25&&i!==26&&i!==4)for(let j=rec+3;j<hg-2;j+=3)box(j,-.5,1,1,'#0c0e10')
   if(energy){box(rec+1,-.4,hg-rec-2,.8,i===12||i===3?'#4fd3ff':'#ffb35a');glow(rec+(hg-rec)/2,0,4,i===12||i===3?'#4fd3ff33':'#ffb35a33')}
-  if(heavy&&!energy){box(rec,-3,hg-rec,1.2,ink);box(rec,1.8,hg-rec,1.2,ink)}
-  box(hg,-.9,l-hg,1.8,ink);box(hg,-.5,l-hg-1,1,'#4b5257')
-  box(l-4,-1.6,1,3.2,'#15181a')
+  else if(i===11){box(rec+1,-.5,hg-rec-2,1,'#ff7a38');glow(rec+(hg-rec)/2,0,4,'#ff7a3833')}
+  if(i===12){box(2,-.9,13,1.8,'#2c3b46');box(4,-.4,9,.8,'#c99c4a')}
+  if(i===10){box(2,-.6,14,1.2,'#191d20')}
+  if(heavy&&!energy&&i!==11&&i!==4){box(rec,-3,hg-rec,1.2,ink);box(rec,1.8,hg-rec,1.2,ink)}
+  box(hg,-.9,l-hg,1.8,ink);box(hg,-.5,l-hg-1,1,i===4?'#3a3f44':'#4b5257')
+  if(i===8||i===11){box(l-3,-2,4,4,ink);box(l-2,-1.4,2,2.8,i===11?'#ea7a38':'#5a6166')}
+  else box(l-4,-1.6,1,3.2,'#15181a')
  }
  // Muzzle devices sit on the end of the barrel.
  if(has('silencer')){box(l-1,-1.8,side?8:11,3.6,ink);box(l,-1.3,side?6:9,2.6,'#2a2e31');box(l,-1.3,side?6:9,1,'#5c6368')}
@@ -73,10 +112,62 @@ function heldGunArt(i,l,trim){
 }
 
 function heldLength(){return gunLength(p.gun)}
-function gunLength(i){return sidearm(i)?21:i===8?39:i===7?36:[1,6,12].includes(i)?27:32}
+function gunLength(i){
+ if(sidearm(i))return ({0:19,13:19,14:24,15:18,16:23,17:23,18:18,19:24,20:26,21:20,22:25})[i]||21
+ return ({1:26,2:34,3:36,4:26,5:32,6:26,7:37,8:40,9:27,10:28,11:34,12:25,23:20,24:35,25:33,26:33,27:25})[i]||32
+}
+function muzzleExtra(i){
+ let side=sidearm(i)
+ if(has('silencer',i))return side?7:10
+ if(has('comp',i)||has('helix',i)||has('iris',i)||has('veil',i)||has('fan',i))return 4
+ if(has('tight',i)||i===8||i===11)return 2
+ return 0
+}
+function muzzleTipDist(i){
+ return (sidearm(i)?7:5)+1.5*(p.crouch||0)-p.kick+gunLength(i)+muzzleExtra(i)
+}
+function muzzleOrigin(i,a){
+ let ox=p.x+(p.peekX||0)*.42,oy=p.y+(p.peekY||0)*.42
+ let lean=p.lean||0,wallA=p.wallA??a
+ ox-=Math.cos(wallA)*2.5*lean;oy-=Math.sin(wallA)*2.5*lean
+ let d=muzzleTipDist(i),cx=Math.cos(a),sy=Math.sin(a),last={x:ox,y:oy}
+ for(let s=4;s<=d;s+=3){
+  let nx=ox+cx*s,ny=oy+sy*s
+  if(highBlocked(nx,ny))return last
+  last={x:nx,y:ny}
+ }
+ return {x:ox+cx*d,y:oy+sy*d}
+}
+function drawMuzzleFlash(ox,oy){
+ if(!(p.flare>0))return
+ let dur=p.flareDur||.064,f=clamp(p.flare/dur,0,1),sc=p.flareScale||1
+ let R=seeded(Math.floor((p.flareSeed||1)*9973))
+ let l=muzzleTipDist(p.gun)
+ rot(ox,oy,p.barrel,()=>{
+  let tilt=(R()-.5)*.22,fwd=(10+R()*10)*sc*f,up=(4+R()*5.5)*sc*f,dn=(4+R()*5.5)*sc*f
+  let sideLen=(4.5+R()*4.5)*sc*f,ang1=-.75-R()*.55,ang2=.75+R()*.55
+  c.globalCompositeOperation='lighter'
+  glow(l+2,0,(38+R()*18)*sc*f,'#ff8c286e')
+  glow(l+5,0,(14+R()*6)*sc*f,'#ffc966a8')
+  c.rotate(tilt)
+  poly([
+   [l,0],
+   [l+Math.cos(ang1)*sideLen,Math.sin(ang1)*sideLen],
+   [l+3.5,-up*.42],
+   [l+fwd*.55,-up*.55],
+   [l+fwd,0],
+   [l+fwd*.55,dn*.55],
+   [l+3.5,dn*.42],
+   [l+Math.cos(ang2)*sideLen,Math.sin(ang2)*sideLen]
+  ],'#ff9a36')
+  poly([[l,0],[l+3,-up*.34],[l+fwd*.62,0],[l+3,dn*.34]],'#fff1bd')
+  dot(l+2,0,1.6*f,'#fffbe0')
+  for(let k=0;k<2;k++){let sx=l+4+R()*fwd*.9,sy=(R()-.5)*(up+dn)*.7;dot(sx,sy,.8+R()*.6,'#ffd980')}
+ })
+}
 const gunTrim=i=>['#ada794','#a4afa5','#ccaf85','#9db6c6'][i%4]
 
-const patterns=[[.012,.31],[.035,.44],[.09,.4],[.009,.215],[.027,.32],[.018,.285],[.089,.51],[.043,.47],[.004,.15],[.023,.36],[.054,.39],[.031,.26],[.015,.335]]
+const patterns=[[.012,.31],[.035,.44],[.09,.4],[.009,.215],[.027,.32],[.018,.285],[.089,.51],[.043,.47],[.004,.15],[.023,.36],[.054,.39],[.024,.29],[.015,.335]]
 function spread(i,d=Math.hypot(mouse.x-480,mouse.y-270),heat=burstLevel(i)){
  let [min,max]=patterns[i]
  let close=1-Math.min(d/290,1)
@@ -91,4 +182,4 @@ function shotAngle(i,j,count){
  return aim+((2*j+1)/count-1+(rnd(2)-1)*(has("fan",i)?.25:.92)/count)*s
 }
 let drops=[],caches=[],supplyTime
-const packs=[180,320,84,180,90,270,162,490,72,240,288,72,320]
+const packs=[180,320,84,180,90,270,162,490,72,240,288,144,320]

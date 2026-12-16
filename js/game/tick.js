@@ -18,8 +18,8 @@ let i=p.gun,w=guns[i]
  if(!lab.f1)p.ammo[i]--;p.cd=delay(i)+Math.max(-dt,p.cd);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
  let count=w[5]*(p.echo&&p.count%10===0?2:1)
  let vol={hits:new Map()}
- for(let j=0;j<count;j++){let a=shotAngle(i,j,count)
- shots.push({x:p.x+(p.peekX||0),y:p.y+(p.peekY||0),ox:p.x,oy:p.y,vol,v:Math.cos(a)*3900,u:Math.sin(a)*3900,i,hit:[]})}}
+ for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a)
+ shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*3900,u:Math.sin(a)*3900,i,hit:[]})}}
  if(inBase())baseTick(dt);else{bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
@@ -50,8 +50,9 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  if(b.hit.length>base||b.hit.length===base&&rnd(100)>=(has("pierceRound",b.i)?18:0)){b.dead=true;break}
  }}
  if(lit(b)&&clearSight(b)&&Math.hypot(sx-b.x,sy-b.y)>5){
- traces.push({x:sx,y:sy,u:b.x,v:b.y,col:[3,9,12,18,21].includes(b.i)?'#99edff':'#ffdf99',start:time,life:.052})
- if(traces.length>96)traces.shift()
+  let col=b.i===11?'#ff8b33':['#ffd978','#ffbe52','#ffa23e','#ffe596'][Math.floor(rnd(4))]
+  traces.push({x:sx,y:sy,u:b.x,v:b.y,col,start:time,life:.042+rnd(.016)})
+  if(traces.length>96)traces.shift()
  }
  }
  shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100);z=z.filter(m=>m.h>0)

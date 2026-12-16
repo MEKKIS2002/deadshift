@@ -24,17 +24,19 @@ function softLimit(k,start,floor){
 function kickScale(i){return softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
 // Original side elevations for the workshop, drawn in local design coordinates.
 function profileFront(i){
- return sidearm(i)?([13,15].includes(i)?383:[14,17,20,22].includes(i)?292:330):([1,12,6].includes(i)?237:i===8?116:165+i%4*12)
+ return sidearm(i)?(i===20?252:i===22?274:i===17?318:[14,19].includes(i)?286:[0,16].includes(i)?332:372):([1,6,12,23,27].includes(i)?246:i===8?114:i===3?152:[4,9,10].includes(i)?226:174+i%3*8)
 }
 // Built-in parts so every model has its own silhouette in the workbench and inventory.
 // Built-in shapes only (no attachments): each model's own furniture, barrel and action.
-const gunLooks={1:['wire'],2:['nomag','woodfurn','pump'],3:['longbar','carry'],4:['nomag','fatbore','woodfurn'],5:['carry'],6:['tri','nomag','bull'],7:['beltbox','longbar'],8:['longbar','bolt'],9:['bull'],10:['carry','bull'],11:['fatbore','nomag'],12:['wire','bull'],
- 13:[],14:['longslide'],15:['wire'],16:['woodgrip'],17:['cyl','woodgrip'],18:[],19:['tri','woodfurn'],20:['cyl','longslide'],21:[],22:['cyl'],
- 23:['wire'],24:['tri','nomag','woodfurn'],25:['woodfurn','longbar'],26:['woodfurn'],27:['wire','bull']}
+const gunLooks={1:[],2:['nomag','woodfurn','pump'],3:['longbar'],4:['nomag','fatbore','woodfurn'],5:[],6:['tri','nomag'],7:['beltbox','longbar'],8:['longbar','bolt'],9:[],10:['carry'],11:['fatbore'],12:[],
+ 13:[],14:['longslide'],15:[],16:['woodgrip'],17:['cyl','woodgrip'],18:[],19:['tri','woodfurn'],20:['cyl','longslide'],21:[],22:['cyl'],
+ 23:[],24:['tri','nomag','woodfurn'],25:['woodfurn'],26:['woodfurn'],27:[]}
 function assemblyArt(i,real){
  let mods=[...new Set([...real,...(gunLooks[i]||[])])]
- const pistol=sidearm(i),has=k=>mods.includes(k),heavy=[2,7,10,11,14,17,22].includes(i),tech=[3,4,6,9,10,11,12,18,19,20,21,22].includes(i)
- let tone=['#92795d','#668078','#ad7041','#6c8aa9','#c28141','#718062','#795f86','#897760','#655b4a','#578797','#857054','#875978','#418784','#808d92','#906141','#586962','#8c725b','#526e8c','#548e9a','#ae946d','#787084','#ab7345','#796787','#6f7b84','#7a5233','#6b6a58','#8a5a32','#5b6670'][i]
+ const pistol=sidearm(i),has=k=>mods.includes(k)
+ const bull=[6,9,10,12].includes(i),woodStock=[2,4,24,25].includes(i),revolver=[17,20,22].includes(i)
+ const heavy=[2,7,8,10,11,14,17,22].includes(i),tech=[3,4,6,9,10,11,12,18,21,22].includes(i)
+ let tone=['#8f775d','#5e6870','#ad7041','#6c8aa9','#a86c3c','#59646d','#6a5e78','#5e694d','#5c6947','#5b6e5c','#545c63','#6e5a48','#418784','#7b888e','#906141','#586962','#8c725b','#526e8c','#434b54','#8a5c38','#787084','#35424f','#676478','#5c656b','#7a5233','#7a5233','#8a5a32','#49525c'][i]
  if(has('woodfurn')||has('woodgrip'))tone='#7a4f2c'
  let html=''
  const add=s=>html+=s,rep=(n,fn)=>{for(let j=0;j<n;j++)fn(j)}
@@ -50,40 +52,137 @@ function assemblyArt(i,real){
  }
  let front=profileFront(i),rear=pistol?646:665
  let barrel=pistol?front-14:front-63
- let optic=pistol?554:535,grip=pistol?555:590,mag=pistol?grip:453
+ let optic=pistol?554:535,grip=pistol?(i===15?565:555):(i===23?505:bull?525:590),mag=pistol?grip:(i===23?505:bull?670:i===27?455:453)
  function texture(x,y,w,h,n=8){rep(n,j=>line(x+j*w/n,y,x+j*w/n+1,y+h,'#0b0f1399',2))}
  function rails(x,y,n){rep(n,j=>r(x+j*10,y,9,6,'steel',.6))}
  function muzzle(){
- r(barrel,246,front-barrel+16,18,'alloy');r(barrel,244,12,22,'black')
  let len=has('silencer')?96:has('veil')?55:has('comp')?49:has('helix')?39:has('iris')?52:11
+ if(i===14){
+  if(len<=12)return
+  let mx=front-36
+  r(mx-len,232,len+8,26,'black',3)
+  if(has('silencer')){r(mx-93,234,87,24,'steel');r(mx-88,233,5,26,'black');r(mx-25,233,15,26,'black')}
+  else{r(mx-12,231,13,28,'steel');rep(has('veil')?6:3,j=>r(mx-len+8+j*(has('veil')?5:8),237,has('veil')?2:5,16,'#10151a',1,'#484c50'))}
+  return
+ }
+ if(revolver){
+  if(len<=12)return
+  let my=i===22?249:227
+  r(front-len,my,len+6,24,'black',3)
+  if(has('silencer')){r(front-93,my+1,87,22,'steel');r(front-88,my,5,24,'black')}
+  else{r(front-12,my-1,13,26,'steel');rep(has('veil')?6:3,j=>r(front-len+8+j*(has('veil')?5:8),my+4,has('veil')?2:5,16,'#10151a',1,'#484c50'))}
+  return
+ }
+ if(i===19){
+  r(barrel,228,front-barrel+18,20,'steel');r(barrel,250,front-barrel+18,20,'black')
+  r(barrel-4,226,8,46,'black',2)
+  if(has('fan')){shape('M'+(barrel-28)+' 222l28 6v42l-28 6Z','steel');r(barrel-30,220,6,58,'black')}
+  else if(has('tight')||has('iris')){r(barrel-24,227,24,20,'black',2);r(barrel-24,249,24,20,'black',2);if(has('iris'))r(barrel-20,231,6,34,'#78cbe7')}
+  return
+ }
+ if(i===24){
+  r(barrel,228,front-barrel+18,17,'steel');r(barrel,247,front-barrel+18,17,'black')
+  r(barrel-4,226,6,40,'black',2);return
+ }
+ if(i===11){
+  r(barrel-18,236,front-barrel+34,26,'steel')
+  r(barrel-48,229,34,40,'black',3);r(barrel-48,229,6,40,'steel')
+  rep(2,j=>r(barrel-38+j*12,235,7,28,'#10151a',1,'#ea7a38'));return
+ }
+ if(i===8){
+  r(barrel,245,front-barrel+16,18,'alloy')
+  r(barrel-44,237,46,34,'black',3);r(barrel-44,237,5,34,'steel')
+  rep(3,j=>r(barrel-36+j*11,243,6,22,'#10151a',1,'#687075'));return
+ }
+ if(i===4){
+  r(barrel+10,224,front-barrel+10,44,'steel',2);r(barrel+4,222,12,48,'black',3);return
+ }
+ r(barrel,246,front-barrel+16,18,'alloy');r(barrel,244,12,22,'black')
  let size=len>12?34:23
  r(barrel-len,255-size/2,len+4,size,'black',3)
  r(barrel-len,255-size/2,5,size,'steel')
  if(has('tri')){for(let j of [-1,1])r(barrel-34,250+j*20,40,12,'black',4);r(barrel-38,236,10,38,'steel')}
+ if(i===26&&len<=12){shape('M'+(barrel-18)+' 242l18 2v20l-24 2Z','black')}
  if(has('silencer')){r(barrel-93,241,87,29,'steel');r(barrel-88,240,5,31,'black');r(barrel-25,240,15,31,'black');texture(barrel-23,242,12,26,4)}else if(len>12){r(barrel-12,239,13,32,'steel');texture(barrel-10,241,10,28,4)
  rep(has('veil')?6:3,j=>r(barrel-len+8+j*(has('veil')?5:8),245,has('veil')?2:5,18,'#10151a',1,'#484c50'))}
  }
  function handle(){
- group('translate('+grip+' 0) skewX(13)',()=>{
+ if(i===19){
+  // Sawed-off curved wooden pistol-grip stock
+  shape('M545 252q45 0 72 24l42 42-22 30-46-40q-26-20-48-20Z','coat')
+  r(634,316,18,36,has('brace')?'steel':'black',4)
+  shape('M495 276q0 32 14 34h52l6-12h-48q-10 0-10-22Z','black');return
+ }
+ if(woodStock){
+  // Classic swept rifle wrist without separate AR pistol grip
+  shape('M'+(grip-68)+' 274q12 18 32 18h45l6-13h-38q-16 0-24-18Z','black')
+  shape('M'+(grip-38)+' 274q-12 12 4 21q-5-10 8-20Z','alloy');return
+ }
+ if(revolver){
+  // Curved revolver grip sweeping back from the rounded recoil shield + tight trigger guard
+  shape('M574 268q16-6 30 6l40 84-26 14-40-10q12-40-4-94Z','coat')
+  rep(9,j=>line(586+j*2.5,284+j*8,616+j*2.5,278+j*8,'#10141966',1.5))
+  if(has('brace'))shape('M600 274l40 84-10 6-38-82Z','steel')
+  if(has('ext')||has('box')||has('quick'))r(614,358,32,has('box')?18:11,has('quick')?'coat':'steel',3)
+  screw(612,324,3.5)
+  shape('M500 274q0 32 14 34h48l6-12h-44q-10 0-10-22Z','black')
+  shape('M530 274q-10 12 4 21q-5-10 6-20Z','alloy');return
+ }
+ group('translate('+grip+' 0) skewX('+(i===22?20:13)+')',()=>{
  let x=-68
  shape('M-72 271h61l-4 31 8 67-13 6h-49l4-17-5-39 6-14Z','black')
- r(x+3,297,51,69,pistol||has('wrap')?'coat':'black',7)
+ r(x+3,297,51,69,(pistol&&i!==14)||has('wrap')||i===26?'coat':'black',7)
  rep(15,j=>{line(x+9,303+j*4,x+48,303+j*4,'#10161999',1.8);line(x+10,304+j*4,x+47,304+j*4,'#ffffff23')})
  if(has('brace'))r(x+47,293,11,78,'steel',4)
  screw(x+29,306,3);screw(x+29,356,3)
- let h=pistol?(has('ext')?28:has('quick')?4:has('box')?37:9):4
+ let h=pistol?(has('ext')?28:has('quick')?4:has('box')?37:i===16||i===18?28:9):(i===23?38:4)
  r(x+3,369,54,h,'steel');r(x,368+h,61,6,has('quick')?'coat':'black')
+ if(i===23)r(x+6,374,48,54,'black',2)
  if(has('drum')&&pistol)r(x-10,362,80,47,'black',14)
  })
  shape('M'+(grip-78)+' 280q0 39 14 40h65l8-13h-62q-12 0-12-27Z','black')
  shape('M'+(grip-42)+' 280q-15 14 3 24q-7-12 8-23Z','alloy')
  }
  function stock(){
- if(has('wire')){
-  r(645,238,40,24,'black');r(683,236,150,9,'steel',3);r(683,262,150,9,'steel',3);r(826,232,16,46,'black',4);screw(834,255,5)
+ if(has('wire')||i===23||i===27){
+  r(645,236,36,28,'black');r(678,234,152,9,'steel',3);r(678,262,146,8,'steel',3);r(822,226,18,54,'black',4);screw(831,253,5);return
+ }
+ if(i===1&&!has('steady')&&!has('hollow')){
+  // UMP45 rectangular folding polymer stock
+  r(650,232,32,36,'black');shape('M678 232H852v88l-22 2-30-32H678Z','black')
+  shape('M702 246h112v36l-36 12H702Z','#13181e','#4a5157',2);r(842,230,16,92,'black',4);return
+ }
+ if(i===3&&!has('steady')&&!has('hollow')){
+  // Mk14 EBR twin-rod tactical chassis stock
+  r(655,232,36,44,'steel');r(688,236,195,9,'alloy',2);r(688,264,195,9,'alloy',2)
+  r(730,218,98,22,'black',5);r(876,222,22,92,'black',5);return
+ }
+ if(i===8&&!has('steady')&&!has('hollow')){
+  // AWM iconic olive thumbhole chassis stock
+  shape('M600 264h92l48-34h176v98l-24 4-62-26H685l-30-24Z','coat')
+  shape('M668 272h82v34h-54Z','#11161c','#3a4236',2)
+  r(738,216,104,18,'black',4);r(908,228,18,102,'black',5);return
+ }
+ if(bull&&!has('steady')&&!has('hollow')){
+  // Integrated bullpup buttstock extending cleanly from the rear receiver
+  let end=i===12?818:866
+  shape('M640 226H'+(end-14)+'L'+end+' 238V330l-24 4-48-24H640Z',i===12?'black':'coat')
+  if(i===12){shape('M655 248h92v42l-92-12Z','#13181e','#4f575d',2)}
+  else if(i===9){shape('M650 242h120v30l-120-8Z','black','#4a544e',1.5)}
+  r(end-16,226,18,108,'black',5);return
+ }
+ if(woodStock&&!has('steady')&&!has('hollow')){
+  // Traditional swept wood rifle/shotgun stock
+  shape('M590 250l90-14 235-4v98l-24 3-135-48-145-10Z','coat')
+  r(906,230,18,102,'black',5);rep(12,j=>line(912,238+j*7,920,238+j*7,'#888e9244',2))
+  if(has('loop')){r(734,238,88,42,'black');rep(5,j=>{r(739+16*j,242,13,34,'#884136');r(739+16*j,240,13,8,'#c6a577')})}
   return
  }
- let end=[1,12,6].includes(i)?854:944
+ if(i===26&&!has('steady')&&!has('hollow')){
+  // AKM slanted wooden buttstock
+  shape('M652 240l242 6v84l-24 2-218-48Z','coat');r(884,244,16,88,'black',4);return
+ }
+ let end=bull?854:944
  r(645,235,end-656,29,'black');r(648,231,36,37,'steel');texture(655,233,25,31)
  group('translate('+end+' 0)',()=>{
  shape('M-217 228H-21L-4 239V329l-22 5-62-50-117-14Z',has('steady')?'black':'coat')
@@ -95,8 +194,20 @@ function assemblyArt(i,real){
  })
  }
  function magazine(){
- if(has('nomag')){r(410,282,70,14,'black',4);return}
- // Belt-fed: the magazine slot changes the ammo box instead of adding a mag.
+ if(i===12){
+  // P90 top horizontal translucent 5.7mm magazine
+  r(268,213,332,21,'#18222a',4,'#7a8a94');rep(14,j=>r(282+j*21,218,14,10,'#c99c4a',1));return
+ }
+ if(i===23){return}
+ if(i===15){
+  // Skorpion curved forward magazine in front of trigger guard
+  group('translate(446 0)',()=>{
+   shape('M-18 274h38l-8 82-36-4q8-36 6-78Z','black')
+   r(-48,348,40,9,'steel');return
+  })
+  return
+ }
+ if(has('nomag'))return
  if(has('beltbox')){
   let olive='#4a5232',hi='#6b7445',dk='#2f3420'
   if(has('drum')){r(380,290,126,96,olive,8);r(386,296,114,10,hi);r(392,330,102,3,dk);rep(3,j=>r(398+j*34,346,24,30,dk,3));shape('M506 300q28-18 30 -40','none','#8a7a4a',5)}
@@ -104,22 +215,32 @@ function assemblyArt(i,real){
   else if(has('ext')){r(395,292,96,104,olive,4);r(400,297,86,9,hi);r(402,340,82,2,dk);screw(443,372,5)}
   else if(has('quick')){r(405,292,76,56,olive,4);r(410,297,66,8,hi);r(430,276,26,10,'black',3);screw(443,326,4)}
   else{r(395,292,96,74,olive,4);r(400,297,86,9,hi);r(402,330,82,2,dk);screw(443,350,5)}
+  // Visible brass cartridge belt feeding up into M249 receiver
+  rep(5,j=>{r(470+j*9,254+j*5,7,14,'#d9ad4e',1);r(470+j*9,250+j*5,7,5,'#b85b35',1)})
   return
  }
- let end=has('ext')?424:has('quick')?363:has('box')?414:i===8?342:393
+ let end=has('ext')?424:has('quick')?363:has('box')?414:i===8?336:i===25?372:i===11?416:393
  group('translate('+mag+' 0)',()=>{
- if(has('drum')){r(-36,286,72,50,'steel');add('<circle cx="0" cy="367" r="59" fill="url(#black)" stroke="#080d11" stroke-width="5"/>')
- rep(16,j=>group('rotate('+j*22.5+' 0 367)',()=>r(-5,314,10,25,'steel')));screw(0,367,17);return}
- let bend=i%3===0?0:22
- shape('M-32 284H33Q33 '+(end-28)+' '+(33-bend)+' '+end+'l-68 -6Q-29 330-32 284Z',has('ext')?'coat':'steel')
- rep(4,j=>{let x=-22+j*14;shape('M'+x+' 304Q'+x+' '+(end-30)+' '+(x-bend+3)+' '+(end-10),'none','#13191da8',6)})
- r(-36-bend,end-7,75,10,has('quick')?'coat':'black')
+  if(has('drum')){r(-36,286,72,50,'steel');add('<circle cx="0" cy="367" r="59" fill="url(#black)" stroke="#080d11" stroke-width="5"/>')
+  rep(16,j=>group('rotate('+j*22.5+' 0 367)',()=>r(-5,314,10,25,'steel')));screw(0,367,17);return}
+  let bend=i===26?40:i===27?-26:i===25?10:[1,3,10].includes(i)?0:20
+  let fillCol=i===26?'#8c4a2b':i===9?'#4e5e56':has('ext')?'coat':'steel'
+  if(i===11){
+   // XM-29 Frag heavy 20mm curved mag with explosive orange indicator window
+   shape('M-38 282H40Q36 '+(end-20)+' 14 '+end+'l-76-4Q-34 335-38 282Z','black')
+   rep(4,j=>r(-24,302+j*20,44,11,'#ea7a38',2,'#111519'))
+   r(-52,end-8,78,11,'steel');return
+  }
+  shape('M-30 284H30Q30 '+(end-28)+' '+(30-bend)+' '+end+'l-64 -6Q-27 330-30 284Z',fillCol)
+  rep(4,j=>{let x=-20+j*13;shape('M'+x+' 304Q'+x+' '+(end-30)+' '+(x-bend+3)+' '+(end-10),'none','#13191da8',5)})
+  r(-34-bend,end-7,70,10,has('quick')?'coat':'black')
  })
  }
  function opticArt(){
  if(!(has('scope')||has('range'))&&!has('dot')&&!has('halo')&&!has('scout'))return
  let big=(has('scope')||has('range'))||has('scout')
- group('translate('+optic+' 0)',()=>{
+ let ox=i===12?380:revolver?530:optic,oy=i===10||i===12?-28:i===15?-14:revolver?10:0
+ group('translate('+ox+' '+oy+')',()=>{
  r(-39,205,76,13,'black');r(-30,199,55,9,'steel')
  if(big){r(-70,171,138,29,'black',7);r(-80,164,43,43,'steel',4);r(39,167,39,36,'steel')
  texture(44,169,30,32);r(-10,160,25,13,'steel');screw(0,185,10);r(-81,167,5,37,'glass')}
@@ -128,65 +249,234 @@ function assemblyArt(i,real){
  }
  group(pistol?'translate(-276 -139) scale(1.48)':'translate(0 4)',()=>{
  if(!pistol){stock();magazine()}
+ else if(i===15)magazine()
  handle();muzzle()
  if(!pistol){
- r(front,225,449-front,60,i%2?'black':'coat',6);rails(front+5,218,Math.floor((425-front)/10))
- rep(Math.floor((410-front)/26),j=>{r(front+10+j*26,234,20,8,'#11161a',4,'#787e7e');r(front+10+j*26,252,20,12,'#11161a',4,'#747878')})
- if(i===2||i===8){r(front-48,272,198,20,'steel');r(front+13,252,151,35,'coat',8);texture(front+26,255,128,27,20)}
- if(tech){r(front+10,213,112,19,'black',5);rep(7,j=>r(front+18+14*j,219,10,5,tone));r(front-17,225,30,59,'steel');texture(front-12,228,20,52,5)}
- r(front+4,269,416-front,12,'black');rails(front+21,283,Math.floor((390-front)/10))
- if(has('grip')){
- r(270,285,64,14,'alloy');r(278,297,46,11,'black')
- shape('M281 304h40l-5 17v40l8 12h-46l6-12v-40Z','black')
- rep(8,j=>r(282,314+6*j,36,4,'steel',1));r(277,370,48,9,'black')
- screw(279,291);screw(326,291)
- }else if(has('angle')){
- shape('M229 285h156v15h-24l-58 45h-24l-44-37Z','coat')
- shape('M264 302h72l-39 28h-12Z','#21282e','#74797b',3)
- r(227,285,159,13,'black')
- rep(6,j=>line(315+j*7,337-j*5,311+j*7,331-j*5,'#0a111b',3))
- screw(243,291);screw(372,291)
- }else if(has('vector')){
- r(248,285,104,12,'steel');shape('M255 296h86v12h-30l-8 24h-26l-11-15Z','coat')
- r(276,326,30,8,'black');screw(265,292);screw(334,292)
- rep(5,j=>line(272+j*6,302,276+j*6,319,'#27272c',3))
+  // Handguard / Forend per primary archetype
+  if(i===12){
+   // P90 ergonomic thumbhole front body & top sight bridge
+   shape('M240 236h395v54l-35 28h-65l-12-32h-160l-14 34h-54l-24-32v-28Z','black')
+   shape('M325 262h78v28h-78Z','#13181e','#3a4046',2)
+   r(305,190,145,22,'black',4);r(335,196,85,10,'glass')
+  }else if(i===27){
+   // KRISS Vector deep dropped Super-V housing + short shrouded rail
+   r(front,224,425-front,48,'black',4);rails(front+6,216,Math.floor((410-front)/10))
+   shape('M392 224h195v58h-58l-38 66h-76l-24-70Z','black')
+   r(420,280,58,52,'coat',4);texture(428,286,42,40,5)
+  }else if(i===26){
+   // AKM exposed 45-deg gas tube + front sight tower + wooden handguard
+   r(front+25,226,415-front,16,'steel')
+   shape('M'+(front+35)+' 226l20-16h12v34h-20Z','black')
+   r(front+8,200,14,44,'black',2)
+   r(front+70,224,148,54,'coat',5);r(front+74,244,140,8,'#3a2212')
+  }else if(i===25){
+   // Ruger Mini-14: slim exposed barrel, ramped front sight, gas block, black upper handguard & wood forend
+   r(front+16,246,320-front,14,'alloy')
+   shape('M'+(front+16)+' 246l12-22h10v22Z','black')
+   r(268,248,34,18,'black',2)
+   r(305,235,120,14,'black',3);rep(6,j=>r(316+j*18,238,10,4,'#101418'))
+   shape('M258 250h178v28H278l-24-12Z','coat')
+  }else if(i===24){
+   // S686 slim wood forend under twin barrels
+   r(front+18,224,415-front,6,'steel');r(front+45,260,155,24,'coat',5);texture(front+55,264,135,16,12)
+  }else if(i===4){
+   // M79 stubby 40mm wooden forend + tall leaf ladder sight
+   r(front+22,268,148,24,'coat',5);texture(front+30,271,130,18,10)
+   r(325,184,22,40,'black',2);rep(4,j=>r(328,189+j*8,16,3,'steel'))
+  }else if(i===7){
+   // M249 perforated LMG heatshield + front sight + folded bipod
+   r(front+20,222,415-front,44,'black',4)
+   rep(7,j=>r(front+32+j*24,230,16,12,'#11161a',4,'#7a8082'))
+   r(front+8,196,14,48,'black',2);r(front+16,270,155,10,'steel',2);r(front+168,266,22,18,'black',3)
+  }else if(i===9){
+   // AUG A3 streamlined polymer body + folded front vertical grip
+   r(front+18,226,415-front,46,'coat',5);rails(front+40,216,16)
+   shape('M'+(front+35)+' 274h32l-10 62h-26Z','black')
+  }else if(i===11){
+   // XM-29 Frag heavy vented 20mm barrel shroud + elevated bridge with amber accent
+   r(front,222,425-front,58,'coat',5);rep(6,j=>r(front+18+j*32,232,22,14,'#10151a',3,'#ea7a38'))
+   r(front+32,202,380-front,20,'black',4);r(front+48,208,340-front,6,'#ff7a38',2)
+  }else{
+   r(front,225,449-front,60,i%2?'black':'coat',6);rails(front+5,218,Math.floor((425-front)/10))
+   rep(Math.floor((410-front)/26),j=>{r(front+10+j*26,234,20,8,'#11161a',4,'#787e7e');r(front+10+j*26,252,20,12,'#11161a',4,'#747878')})
+   if(i===2||i===8){r(front-48,272,198,20,'steel');r(front+13,252,151,35,'coat',8);texture(front+26,255,128,27,20)}
+   if(tech&&i!==3){r(front+10,213,112,19,'black',5);rep(7,j=>r(front+18+14*j,219,10,5,tone));r(front-17,225,30,59,'steel');texture(front-12,228,20,52,5)}
+   r(front+4,269,416-front,12,'black');rails(front+21,283,Math.floor((390-front)/10))
+  }
+  if(has('grip')){
+  r(270,285,64,14,'alloy');r(278,297,46,11,'black')
+  shape('M281 304h40l-5 17v40l8 12h-46l6-12v-40Z','black')
+  rep(8,j=>r(282,314+6*j,36,4,'steel',1));r(277,370,48,9,'black')
+  screw(279,291);screw(326,291)
+  }else if(has('angle')){
+  shape('M229 285h156v15h-24l-58 45h-24l-44-37Z','coat')
+  shape('M264 302h72l-39 28h-12Z','#21282e','#74797b',3)
+  r(227,285,159,13,'black')
+  rep(6,j=>line(315+j*7,337-j*5,311+j*7,331-j*5,'#0a111b',3))
+  screw(243,291);screw(372,291)
+  }else if(has('vector')){
+  r(248,285,104,12,'steel');shape('M255 296h86v12h-30l-8 24h-26l-11-15Z','coat')
+  r(276,326,30,8,'black');screw(265,292);screw(334,292)
+  rep(5,j=>line(272+j*6,302,276+j*6,319,'#27272c',3))
+  }
+  if(has('tube')){r(front-10,293,207,39,'black');r(front,292,99,41,'steel');texture(front+5,294,90,37,15)}
  }
-
- if(has('tube')){r(front-10,293,207,39,'black');r(front,292,99,41,'steel');texture(front+5,294,90,37,15)}
+ // Receiver / Sidearm Action
+ if(pistol){
+  if(revolver){
+   // True revolver frame: slim top strap, rounded recoil shield, crisp fluted 6-shot cylinder & distinct barrel
+   let bodyCol=i===20?'alloy':i===22?'black':'steel'
+   if(i===20){
+    // Colt Python: 6" barrel, open sky-through ventilated top rib, full-length heavy underlug & target sight
+    r(front,226,488-front,20,bodyCol)
+    r(front,212,488-front,6,'steel');r(front+6,204,14,9,'black',1)
+    rep(5,j=>r(front+28+j*40,218,8,8,'steel'))
+    r(front+2,246,486-front,20,'alloy')
+   }else if(i===22){
+    // Mateba 6: 6-o'clock bottom-aligned barrel, open upper gap, floating ventilated shroud & recoil carriage
+    r(front,250,488-front,22,'steel')
+    r(front,218,22,34,'black',2);r(front+10,208,14,10,'black',1)
+    r(front+14,218,476-front,9,'black')
+    r(474,216,130,14,'steel',2);r(474,230,18,22,'steel')
+   }else{
+    // R45: heavy 4" combat revolver barrel, half-length ejector shroud & ramped front sight
+    r(front,225,488-front,23,'steel');r(front+6,214,16,11,'black',1)
+    r(front+44,248,444-front,14,'alloy',4)
+   }
+   // Contoured revolver frame wrapping cylinder + rounded rear recoil shield + spurred hammer
+   shape('M474 218H588l18 14v24l-24 20H474V268h98v-40H474Z',bodyCol)
+   r(568,210,22,9,'black',1)
+   shape('M588 222l18-12 6 8-14 14Z','alloy')
+   // Fluted 6-shot cylinder inside the frame window
+   r(486,227,82,42,i===20?'steel':'alloy',5)
+   line(490,230,564,230,'#ffffff88',1.5);line(490,266,564,266,'#00000066',2)
+   r(494,233,66,9,'#1a2026',3);r(494,254,66,9,'#1a2026',3)
+   r(476,227,8,42,'#0c1014')
+   screw(484,274,3.5);screw(578,266,3.5)
+  }else if(i===19){
+   // Sawed-off break-action receiver + short wooden forend + twin hammers
+   r(front,224,485-front,22,'steel');r(front,248,485-front,22,'black')
+   r(front+26,266,145,22,has('pumpGrip')?'black':'coat',4);texture(front+34,269,125,16,8)
+   shape('M475 224h88l10 18v34l-14 8H475Z','alloy')
+   shape('M540 222l22-10 4 12-18 12Z','black')
+   screw(500,256,5);screw(535,256,4)
+  }else if(i===15){
+   // Skorpion vz.61 compact rounded upper + charging knob + folded over-top wire stock
+   r(front-24,240,32,18,'black');r(front,228,622-front,44,'black',6)
+   r(front+12,232,600-front,20,'steel',4);r(470,222,42,10,'alloy',2)
+   r(465,246,32,14,'steel',4)
+   // Wire stock folded up & over top
+   shape('M622 238h18v-36H450l-18 14v18h14v-16h176Z','steel')
+  }else{
+   // Semi-auto pistols: distinct slide & frame shapes
+   let x=front
+   if(i===14){
+    // Desert Eagle: iconic brushed-alloy fixed triangular barrel, stepped rear slide, black rubber grip & combat guard
+    let bx=x-36
+    // Fixed heavy barrel with signature 45-deg slanted muzzle & top weaver rib
+    shape('M'+(bx+14)+' 220H470v52H'+bx+'V242Z','alloy')
+    r(bx+18,214,148,7,'black',1);r(bx+20,210,16,8,'black',1)
+    r(bx+2,248,472-bx,22,'steel')
+    // Full-length dustcover frame extending flush to muzzle
+    shape('M'+(bx+4)+' 270H642l8 12v14H548l-16 14H452l-18-14H'+(bx+10)+'Z','steel')
+    // Stepped rear slide + ejection port + rear thumb safety + exposed hammer
+    shape('M470 220H634l12 10v40H470Z','alloy')
+    line(474,223,632,223,'#ffffff88',1.6)
+    r(474,226,64,18,'#101416',3,'#919692');r(476,227,50,13,'steel')
+    texture(588,225,38,38,8)
+    r(614,210,24,10,'black',1);r(606,226,18,9,'black',2)
+    shape('M642 224l18-10 4 12-16 12Z','steel')
+    for(let u of [bx+22,450,560])screw(u,279,4)
+    add(stampPath('DE-50AE / DESERT EAGLE',340,256,'#1a2026'))
+   }else{
+    shape('M'+x+' 228l12-10H'+(rear-18)+'l18 14v42l-13 10h-128l-21 13H'+x+'Z',heavy||tech?'coat':'steel')
+    r(x+4,224,rear-x-8,42,i===13?'alloy':i===18||i===21?'coat':'steel',4)
+    line(x+7,227,rear-9,227,'#ffffff77',1.6)
+    if(i===13||i===16){
+     // Open-top Beretta slide exposing round barrel
+     r(x+18,220,128,16,'alloy',4);r(x+28,224,112,10,'#2a3036')
+    }
+    if(i===16){
+     // Beretta 93R ported extended barrel + hinged folding foregrip
+     r(x-38,224,42,14,'steel');r(x-32,226,6,6,'#111')
+     shape('M445 278h22l-24 58h-20Z','black')
+    }
+    if(i===18){
+     // Glock 18C top slide compensator ports & squared striker rear
+     rep(3,j=>r(x+28+j*14,224,8,6,'#111519'))
+    }
+    if(i===21){
+     // Five-seveN futuristic faceted polymer slide & cyan sight accent
+     r(x+16,220,110,8,'#28313a');r(x+16,223,8,4,'#4fd3ff')
+    }
+    if(i===0){
+     // P1911 beavertail & spurred hammer
+     shape('M644 224l18-10 4 12-16 12Z','alloy');r(640,248,22,12,'steel',4)
+    }
+   }
+   if(i!==14){
+    r(x+9,267,rear-x-22,7,'steel')
+    r(449,229,89,21,'#101416',4,'#919692');r(451,230,70,16,'alloy')
+    texture(rear-62,228,47,33,heavy?7:12)
+    r(front+8,213,14,7,'black');r(rear-35,211,31,9,'black');r(front+3,279,121,10,'black');texture(front+5,230,38,26)
+    for(let u of [x+15,rear-23,560])screw(u,279,4)
+    r(512,271,32,10,'black');screw(537,275,3)
+    add(stampPath('DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase(),412,254,'#d4dada'))
+   }
+  }
+ }else if(i===25){
+  // Mini-14 sleek low-profile Garand-style receiver, op-rod charging handle, rear peep sight, full wood wrist
+  shape('M425 250h198l35 28H425Z','coat')
+  r(425,230,198,24,'steel',3);line(428,233,618,233,'#ffffff66',1.4)
+  r(465,228,82,14,'alloy',2);r(302,244,212,7,'alloy',2);r(504,238,18,16,'black',3)
+  r(600,218,22,14,'black',2);r(606,220,8,6,'steel')
+  add(stampPath('DS-'+(110+i*7)+' / MINI14',472,268,'#d4dada'))
+ }else{
+  let x=i===23?355:i===1?380:i===27?405:417
+  let recFill=i===24?'alloy':heavy||tech?'coat':'steel'
+  shape('M'+x+' 228l12-10H'+(rear-18)+'l18 14v42l-13 10h-128l-21 13H'+x+'Z',recFill)
+  r(x+4,224,rear-x-8,42,i===24?'alloy':i===26||i===1||i===23?'steel':'black',4)
+  line(x+7,227,rear-9,227,'#ffffff77',1.6)
+  r(x+9,267,rear-x-22,7,'steel')
+  if(i===23)r(452,208,34,14,'black',2)
+  if(i===7){r(425,192,165,24,'black',3);r(445,196,125,8,'steel')}
+  if(i===26){texture(490,224,150,12,18)}
+  r(461,229,112,21,'#101416',4,'#919692');r(463,230,87,16,'alloy')
+  texture(rear-62,228,47,33,heavy?7:12)
+  if(!bull&&!woodStock&&i!==23&&i!==27&&i!==26)rails(x,212,21)
+  if(!woodStock&&i!==26){r(412,277,82,24,'black');r(415,292,77,8,'steel')}
+  for(let u of [x+15,rear-23,560])screw(u,279,4)
+  r(512,271,32,10,'black');screw(537,275,3)
+  add(stampPath('DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase(),479,254,'#d4dada'))
  }
- let x=pistol?front:417
- shape('M'+x+' 228l12-10H'+(rear-18)+'l18 14v42l-13 10h-128l-21 13H'+x+'Z',heavy||tech?'coat':'steel')
- r(x+4,224,rear-x-8,42,pistol?(i===13||i===20?'alloy':i===15||i===18?'coat':'steel'):'black',4)
- line(x+7,227,rear-9,227,'#ffffff77',1.6)
- r(x+9,267,rear-x-22,7,'steel')
- r(pistol?449:461,229,pistol?89:112,21,'#101416',4,'#919692')
- r(pistol?451:463,230,pistol?70:87,16,'alloy')
- texture(rear-62,228,47,33,heavy?7:12)
- if(pistol){r(front+8,213,14,7,'black');r(rear-35,211,31,9,'black');r(front+3,279,121,10,'black');texture(front+5,230,38,26);if(i===14||i===17||i===20){r(642,214,14,30,'black');screw(650,221);r(307,264,117,16,'steel');texture(320,268,77,8)}}
- else{rails(x,212,21);r(412,277,82,24,'black');r(415,292,77,8,'steel')}
- for(let u of [x+15,rear-23,560])screw(u,279,4)
- r(512,271,32,10,'black');screw(537,275,3)
- add(stampPath('DS-'+(110+i*7)+' / '+guns[i][0].toUpperCase(),pistol?412:479,254,'#d4dada'))
- if(pistol&&tech){
- r(front+2,218,94,13,'black');rep(6,j=>r(front+10+j*13,221,9,6,tone))
- r(front+5,257,76,9,'black');line(front+9,260,front+74,260,tone,3)
+ if(pistol&&[15,16,18,21].includes(i)&&i!==15)rails(front+4,211,10)
+ if(has('wrap')){
+  if(revolver)rep(5,j=>line(586+j*3,300+j*8,624+j*3,294+j*8,'#34383b',6))
+  else if(i===19)rep(5,j=>line(590+j*8,274+j*7,572+j*8,296+j*7,'#34383b',6))
+  else rep(5,j=>line(576+j*2,320+j*8,615+j*2,314+j*8,'#34383b',6))
  }
- if(pistol&&[15,16,19].includes(i))rails(front+4,211,10)
- if(has('wrap')){rep(5,j=>line(576+j*2,320+j*8,615+j*2,314+j*8,'#34383b',6))}
  let ammo=real.find(id=>slotOfPart(id)==='Ammo')
- if(ammo)rep(3,j=>r(x+66+j*10,279,7,8,({heavyRound:'#ea9456',pierceRound:'#b7c8d6',matchRound:'#ffda71',tightRound:'#94b889'})[ammo]))
- if(real.some(id=>slotOfPart(id)==='Trigger'))r(grip-49,285,8,17,'#d6ad71')
+ if(ammo){
+  let acol=({heavyRound:'#ea9456',pierceRound:'#b7c8d6',matchRound:'#ffda71',tightRound:'#94b889',magnum:'#e05a47',slugRound:'#74c8e0'})[ammo]||'#ea9456'
+  if(revolver)rep(3,j=>r(498+j*20,242,11,9,acol,2))
+  else if(i===19)rep(2,j=>r(490+j*18,236,10,16,acol,2))
+  else if(i===14)rep(3,j=>r(482+j*12,273,8,8,acol,1))
+  else rep(3,j=>r((pistol?front:417)+66+j*10,279,7,8,acol))
+ }
+ if(real.some(id=>slotOfPart(id)==='Trigger'))r(revolver?528:i===19?522:grip-49,282,8,16,'#d6ad71')
  opticArt()
- if(has('offset')){r(600,196,23,23,'steel');r(603,199,17,13,'glass')}
+ if(has('offset')){let ox=i===12?455:600,oy=i===10||i===12?168:i===11?186:196;r(ox,oy,23,23,'steel');r(ox+3,oy+3,17,13,'glass')}
  // Profile overlays for specialist parts.
  if(has('fold')){r(648,227,29,52,'alloy');screw(662,239,7);screw(662,268,7);r(683,230,134,8,'black')}
  if(has('buffer')){r(259,284,85,16,'alloy');r(273,300,57,38,'black',8);rep(4,j=>r(278,304+j*8,46,4,'coat'))}
  if(has('split')||has('iron')){
- let u=pistol?574:508
- r(u-12,204,72,14,'steel')
- for(let j of [0,1]){r(u+29*j,has('iron')?193:179,14,29,'black');r(u+3+29*j,has('iron')?194:181,7,5,has('iron')?'#e3c691':'#9efbec')}
+ let u=revolver?526:i===19?502:pistol?574:508,sy=revolver||i===19?210:204
+ r(u-12,sy,66,12,'steel')
+ for(let j of [0,1]){r(u+26*j,has('iron')?sy-11:sy-23,13,26,'black');r(u+3+26*j,has('iron')?sy-10:sy-21,6,5,has('iron')?'#e3c691':'#9efbec')}
  }
- if(has('loop')){r(724,232,95,47,'black');rep(5,j=>{r(729+17*j,236,14,39,'#884136');r(729+17*j,234,14,10,'#c6a577');r(730+17*j,249,12,13,'black')})}
+ if(has('bead'))r(front+6,214,12,10,'#e8b84e',3)
+ if(i===19&&(has('loop')||has('saddle'))){r(482,228,62,42,'black',3);rep(4,j=>{r(486+j*14,232,10,32,'#884136');r(486+j*14,230,10,9,'#c6a577')})}
+ if(has('loop')&&!woodStock&&!pistol){r(724,232,95,47,'black');rep(5,j=>{r(729+17*j,236,14,39,'#884136');r(729+17*j,234,14,10,'#c6a577');r(730+17*j,249,12,13,'black')})}
  if(has('ridge')||has('focus')){
  shape('M745 221l17-25h134l20 25Z',has('ridge')?'coat':'black')
  rep(8,j=>line(768+j*16,202,761+j*16,217,'#101722',4))
@@ -195,25 +485,27 @@ function assemblyArt(i,real){
  if(has('rest')){r(235,282,102,18,'steel');for(let s of [-1,1]){line(286,297,286+54*s,365,'#101518',16);line(286,297,286+54*s,365,'#888e8a',6);r(270+54*s,362,32,11,'black')}screw(286,295,8)}
  if(has('range')){r(404,151,80,58,'black');r(401,152,10,57,'glass');texture(420,153,50,53,10);r(601,163,33,44,'coat')}
  if(has('vent')){r(barrel-42,236,65,40,'black');rep(7,j=>r(barrel-39+j*9,232,5,48,'alloy'))}
- if(has('bank')){let end=i===12?854:944;r(end-136,237,91,64,'black');rep(3,j=>{r(end-130+j*27,241,24,54,'steel');r(end-126+j*27,249,15,8,'#64cacc')})}
+ if(has('bank')){let end=i===12?818:944;r(end-136,237,91,64,'black');rep(3,j=>{r(end-130+j*27,241,24,54,'steel');r(end-126+j*27,249,15,8,'#64cacc')})}
  if(has('slim'))rep(5,j=>line(573+j*3,317+j*8,612+j*3,311+j*8,'#a68156',4))
- if(has('pad'))r(561,377,78,15,'coat',6)
+ if(has('pad')){
+  if(revolver)r(604,358,44,14,'coat',5)
+  else if(i===14)r(486,374,68,14,'coat',5)
+  else r(561,377,78,15,'coat',6)
+ }
  if(has('fork'))shape('M550 298l23 63 49-3 4 11-62 6-29-75Z','alloy')
 
  // Built-in shape features.
  if(has('longbar')){r(barrel-62,249,66,12,'black');r(barrel-60,252,62,4,'steel');r(barrel-58,236,6,14,'steel')}
  if(has('fatbore')){r(front-46,230,front>200?250:220,50,'coat',12);r(front-52,226,16,58,'black',4);r(front-40,236,8,38,'#0b0f12',2)}
  if(has('pump')){r(front+18,278,150,24,'coat',6);rep(10,j=>line(front+28+j*13,281,front+28+j*13,299,'#2a1d14',2))}
- if(has('carry')){r(470,188,130,16,'black',4);r(478,193,114,7,'steel');r(472,202,10,24,'black');r(588,202,10,24,'black')}
+ if(has('carry')){let cx=i===10?345:470,cw=i===10?315:130;r(cx,182,cw,16,'black',4);r(cx+8,187,cw-16,7,'steel');r(cx+2,196,12,30,'black');r(cx+cw-14,196,12,30,'black');if(i===10)r(cx+cw/2-10,196,16,28,'black')}
  if(has('bolt')){r(590,270,26,7,'steel',2);add('<circle cx="618" cy="274" r="9" fill="url(#black)" stroke="#0b0f12" stroke-width="2"/>')}
- if(has('bull')&&!pistol){r(640,284,54,74,'black',5);rep(4,j=>r(646,292+j*15,42,4,'steel',1))}
- if(has('cyl')&&pistol){add('<circle cx="560" cy="250" r="30" fill="url(#steel)" stroke="#0b0f12" stroke-width="3"/>');rep(6,j=>{let a=j*pi/3;add('<circle cx="'+(560+Math.cos(a)*17)+'" cy="'+(250+Math.sin(a)*17)+'" r="6" fill="#151a1d"/>')})}
- if(has('longslide')&&pistol){r(front-66,224,72,42,'steel',4);texture(front-58,228,40,34,6)}
- // Rail gear goes on last so built-in shrouds never hide it; on a fat bore it clamps on top.
- group(has('fatbore')?'translate(0 -44)':'',()=>{
+ // Rail gear goes on last so built-in shrouds never hide it; on a fat bore it clamps on top, on pistols underbarrel.
+ let railShift=has('fatbore')?'translate(0 -44)':pistol?(i===15?'translate(0 16)':revolver||i===19?'translate(0 18)':'translate(0 30)'):''
+ group(railShift,()=>{
  if(has('lamp')||has('laser')||has('blink')||has('nv')){
  let lamp=has('lamp')||has('nv'),color=has('nv')?'#7dff8a':lamp?'#ffe8a1':has('blink')?'#44b4ff':'#ff4537'
- let mount=front+8
+ let mount=i===12?front+48:i===17?front+48:i===19?front+36:i===20||i===22?front+16:front+8
  r(mount+8,243,82,28,'black');screw(mount+82,257)
  if(lamp){
  r(mount-8,245,75,24,'steel');r(mount-18,241,29,32,'alloy');texture(mount-15,244,23,25,7)
@@ -225,10 +517,6 @@ function assemblyArt(i,real){
  }
  }
  })
-
-
-
-
  })
  return '<defs>'+defs+'<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><g id="profile">'+html+'</g><use href="#profile" filter="url(#grain)" opacity=".21" style="mix-blend-mode:overlay"/>'
 }
@@ -241,7 +529,7 @@ function tune(i,k){
 const partById=new Map(parts.map(a=>[a[0],a]))
 function reloadTime(i){return guns[i][6]*(active('Overclock')?1.2:1)/p.quick*softLimit(tune(i,6),.84,.75)}
 let draft,slotName,benchDrafts,compareStock=false
-const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy energy','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG']
+const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy explosive','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG']
 // Each workbench stocks most parts; every part has a 20% chance to be missing at a given
 // bench (rolled once per bench per raid). Parts you already built for a gun stay available.
 let benchStation=null
@@ -375,14 +663,29 @@ function showBench(){
  let entry=benchDrafts.get(i);entry.mods=draft;entry.slot=slotName
  let anchors=small?{Storage:[690,388],Muzzle:[202,250],Rail:[300,250],Sight:[580,190],Offset:[620,201],Trigger:[483,295],Light:[255,310],Ammo:[350,300],Grip:[607,350],Magazine:[621,438]}:
  {Muzzle:[136,260],Rail:[244,255],Sight:[521,206],Offset:[615,218],Trigger:[545,301],Stock:[820,248],Light:[192,289],Utility:[265,298],Grip:[309,310],Magazine:[450,344],Ammo:[501,288],Storage:[868,272]}
- let front=profileFront(i),short=[1,12,6].includes(i)
+ let front=profileFront(i),bull=[6,9,10,12].includes(i),short=bull||[1,23,27].includes(i),revolver=[17,20,22].includes(i)
  if(small){
- anchors.Muzzle=[(front-14)*1.48-276,238];anchors.Sight=[546,180];anchors.Rail=[(front+30)*1.48-276,240];anchors.Ammo=[(front+83)*1.48-276,280]
+  let ml=revolver?front:front-(i===14||i===16?36:14),my=i===22?260:242
+  let gx=revolver?606:i===15?565:i===19?610:555
+  anchors.Muzzle=[ml*1.48-276,my*1.48-139]
+  anchors.Rail=[(front+35)*1.48-276,(i===15?256:i===22?278:286)*1.48-139]
+  anchors.Sight=[554*1.48-276,(i===15?192:208)*1.48-139]
+  anchors.Ammo=[(revolver?526:490)*1.48-276,248*1.48-139]
+  anchors.Trigger=[(revolver?534:gx-42)*1.48-276,294*1.48-139]
+  anchors.Grip=[gx*1.48-276,335*1.48-139]
+  anchors.Magazine=[i===15?446*1.48-276:(revolver?624:gx)*1.48-276,(i===15?325:revolver?365:388)*1.48-139]
+  anchors.Storage=[618*1.48-276,365*1.48-139]
  }else{
- anchors.Muzzle=[front-64,259];anchors.Rail=[front+48,254]
- anchors.Stock=[short?715:797,230];anchors.Storage=[short?799:870,262]
- anchors.Grip=[303,draft.includes('tube')?321:298]
- anchors.Magazine=[441,draft.includes('quick')||i===8?321:350]
+  anchors.Muzzle=[front-(i===11?38:i===8?32:i===4?0:24),259]
+  anchors.Rail=[front+(i===12?56:48),i===11?214:254]
+  anchors.Sight=[i===12?380:535,(i===10||i===12)?178:210]
+  anchors.Offset=[i===12?455:605,(i===10||i===12)?176:210]
+  anchors.Trigger=[i===23?465:bull?490:548,301]
+  anchors.Stock=[i===12?725:short?755:805,255]
+  anchors.Storage=[i===12?775:short?805:865,275]
+  anchors.Grip=[i===23?380:i===9?270:303,draft.includes('tube')?321:298]
+  anchors.Ammo=[i===23?450:515,245]
+  anchors.Magazine=i===12?[430,224]:bull?[670,345]:i===23?[505,368]:i===27?[448,348]:i===7?[445,336]:[453,draft.includes('quick')||i===8?321:350]
  }
  for(let row of [0,1]){
  let names=(row?['Grip','Magazine','Ammo','Storage']:['Muzzle','Rail','Sight','Trigger','Offset','Stock']).filter(s=>list.some(a=>a[3]===s))

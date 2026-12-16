@@ -89,7 +89,7 @@ function atmosphere(t,title){
 
 
  glow(0,0,87,'#ffe6b52a')
- if(p.flare>0)glow(40,0,165,'#ff9b3849')
+ if(p.flare>0)glow(muzzleTipDist(p.gun),0,150*clamp(p.flare/(p.flareDur||.064),0,1)*(p.flareScale||1),'#ff9b3849')
  })
  c.restore()
 }

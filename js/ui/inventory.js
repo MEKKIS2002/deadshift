@@ -95,12 +95,13 @@ const gunPortraits=new Map()
 function benchIcon(i,mods){
  let key=i+':'+mods.join(',')
  let hit=gunPortraits.get(key)
- if(typeof hit==='string')return {src:hit,key}
+ if(hit&&hit!=='pending')return {src:hit,key}
  if(!hit){
   gunPortraits.set(key,'pending')
   let im=new Image()
   im.onload=()=>{
-   let w=160,h=90,t=document.createElement('canvas');t.width=w;t.height=h
+   // Shop, inventory, and armory use a lower-pixel-count icon pass (workbench keeps 320x180).
+   let w=88,h=50,t=document.createElement('canvas');t.width=w;t.height=h
    let g=t.getContext('2d');g.drawImage(im,0,0,w,h)
    let img=g.getImageData(0,0,w,h),a=img.data,x0=w,y0=h,x1=0,y1=0
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -133,9 +134,8 @@ function packIcon(q){
  if(q.type==='dropped')return equippedIcon(q.i)
  let t=document.createElement('canvas');t.width=44;t.height=32;let g=t.getContext('2d')
  function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
- if(q.type==='melee'){
- c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,44,32);meleeArt(q.index,22,16,.95,-.42);g.drawImage(cv,0,0);c.restore()
- }else if(q.type==='note'||q.type==='thumb'){
+ if(q.type==='melee')return meleeIcon(q.index).toDataURL()
+ if(q.type==='note'||q.type==='thumb'){
  c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,44,32)
  if(q.type==='note')stickyNote(22,16,28,-.06);else{c.translate(22,16);c.scale(2,2);thumbArt({x:0,y:0,angle:-.3})}
  g.drawImage(cv,0,0,44,32,0,0,44,32);c.restore()
