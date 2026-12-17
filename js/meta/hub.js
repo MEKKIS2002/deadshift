@@ -45,7 +45,7 @@ function quartermaster(cat){
   let i=qmSel,r=rarity(i),own=kit[qmCat]===i,old=kit[qmCat],back=old!=null&&old!==i?Math.floor(gunPrice(old)/2):0
   detail=`<div class="dHead" style="--tone:${r.color}"><small>${r.name.toUpperCase()} · ${qmCat==='side'?'SIDEARM':'PRIMARY'}</small><b>${guns[i][0]}</b></div>
   <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i)}></div><div class="dStats">${gunStats(i)}</div>
-  <p class="dNote">${own?'You own this weapon. It comes with you every raid and stays yours as long as you extract carrying it.':'Owned weapons come with you every raid. Extract carrying it and you keep it; lose it and it is gone. Attachments never come back.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
+  <p class="dNote">${gunDesc(i)?`<b>${gunDesc(i)}</b><br><br>`:''}${own?'You own this weapon. It comes with you every raid and stays yours as long as you extract carrying it.':'Owned weapons come with you every raid. Extract carrying it and you keep it; lose it and it is gone. Attachments never come back.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
   <div class="dBuy">${own?`<button onclick="refundKit('${qmCat}')">Sell back · ◈ ${Math.floor(gunPrice(i)/2)}</button><button class="go" disabled>Owned</button>`:`<span class="price">◈ ${gunPrice(i)}</span><button class="go" ${profile.coins+back<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">Purchase</button>`}</div>`
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'

@@ -45,7 +45,21 @@ function draw(t){
 if(!title){drawCompanions(t);drawTreeCanopies()}
  c.restore()
  mist(t)
- drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()}lootEdges()
+ drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()
+ // Faint close-proximity awareness in pitch-black rooms so you don't back blindly into a zombie.
+ if(!nvVision()){
+  let nearDark=z.filter(m=>m.h>0&&!m.hidden&&!(m.rise>.8)&&!lit(m)&&dist(p,m)<68&&clearSight(m))
+  if(nearDark.length){
+   c.save();clipView()
+   for(let m of nearDark){
+    let f=clamp(1-(dist(p,m)-16)/52,0,1)
+    c.globalAlpha=f*f*(m.stalker?.22:.32)
+    if(m.stalker&&!m.rise)actor(m,false,t);else emerging(m,t)
+   }
+   c.restore()
+  }
+ }
+}lootEdges()
 if(dist(p,broker)<520&&clearSight(broker)){
  rot(4800,3080,0,()=>{
  let dy=Math.sin(t*2)*.6

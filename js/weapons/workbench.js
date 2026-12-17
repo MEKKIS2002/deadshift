@@ -14,6 +14,12 @@ function reserveMax(i){return Math.round(packs[i]*(sidearm(i)?Math.max(3,420/pac
 function addReserve(i,n){p.reserve[i]=Math.min(reserveMax(i),p.reserve[i]+n)}
 // Alt-fire (right click): a 3-round burst that spends three rounds, or both barrels at once.
 const altFire={10:'burst',16:'burst',19:'both',24:'both'}
+function gunDesc(i){
+ let base=guns[i]?.[7]||'',af=altFire[i]
+ if(!af)return base
+ if(/alt-?fire/i.test(base))return base
+ return (base?base+' · ':'')+'Alt-fire (RMB): '+(af==='burst'?'3-round burst':'both barrels at once')
+}
 function cap(i){return altFire[i]==='both'?2:Math.round(guns[i][2]*tune(i,1))}
 function delay(i){return guns[i][4]*tune(i,2)/(p.rate+(active('Overclock')?.22:0))}
 function power(i){return guns[i][3]*tune(i,3)*(sidearm(i)?.7:.65)*(p.power+(active('Glass cannon')?.2:0))*(active('Parasite')?.9:1)}
@@ -716,7 +722,7 @@ function showBench(){
  }).join('')
  screen('bench',`<section class="assembly">
  <header><strong><i>///</i> WORKBENCH</strong>${[p.main,p.side].map((id,k)=>'<button class="'+(id===i?'sel':'')+'" '+(id==null?'disabled':'onclick="openBuild('+id+')"')+'>'+['Primary','Secondary'][k]+' &nbsp; / &nbsp; '+(id==null?'Empty':guns[id][0])+'</button>').join('')}<b>${amount('scrap',p.scrap)}</b><button onclick="play()">Exit &nbsp; [E]</button></header>
- <div class="studio"><div class="model"><div><strong>${guns[i][0]}</strong> ${badge(i)}  / ${gunFamilies[i]}</div><span>${draft.length} / ${Object.keys(anchors).filter(s=>list.some(a=>a[3]===s)).length} SLOTS</span><button class="${compareStock?'sel':''}" onclick="compareStock=!compareStock;showBench()">${compareStock?'VS STOCK':'VS FITTED'}</button></div>
+ <div class="studio"><div class="model"><div><strong>${guns[i][0]}</strong> ${badge(i)}  / ${gunFamilies[i]}${gunDesc(i)?' · '+gunDesc(i):''}</div><span>${draft.length} / ${Object.keys(anchors).filter(s=>list.some(a=>a[3]===s)).length} SLOTS</span><button class="${compareStock?'sel':''}" onclick="compareStock=!compareStock;showBench()">${compareStock?'VS STOCK':'VS FITTED'}</button></div>
  <div class="schematic"><svg viewBox="0 0 1000 560" class="hero">${assemblyArt(i,draft)}${lines}</svg>${slots}</div></div>
  <aside><label>ATTACHMENTS &nbsp; / &nbsp; ${String(choices.length-1).padStart(2,'0')}</label><strong>${slotName==='Grip'&&!small?'Lower mount':slotName==='Rail'?'Side rail':slotName}</strong><div class="choices">${cards}</div><div class="owned">Free refits · Diminishing returns</div></aside>
  <div class="metrics">${stats}</div>

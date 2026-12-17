@@ -1,4 +1,5 @@
-const treeSprites=new Map(),treeCanopies=[]
+const treeSprites=new Map(),treeCanopies=[],fallingLeaves=[]
+let lastLeafTick=0
 function treeSprite(species,variant){
  let key=species+'|'+variant
  let hit=treeSprites.get(key)
@@ -110,7 +111,7 @@ function treeSprite(species,variant){
   }
   renderFoliage(S,clusters,pal,R,{sprigs:14})
  }
- let spr=S.canvas(false,0)
+ let spr=S.canvas(false,species==='bare'?.32:.5)
  let shad=document.createElement('canvas');shad.width=W;shad.height=H
  let sg=shad.getContext('2d');sg.fillStyle='#04080d'
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(S.px[y*W+x])sg.fillRect(x,y,1,1)
@@ -149,11 +150,13 @@ function planeTree(x,y,isPark=false){
  ctx.drawImage(shad,Math.round(x-shad.width/2)+7,Math.round(y-shad.height/2)+9)
  ctx.restore()
  ctx.imageSmoothingEnabled=sm
- treeCanopies.push({x,y,spr})
+ treeCanopies.push({x,y,spr,species})
 }
 function drawTreeCanopies(){
  if(!treeCanopies.length||inBase())return
  let vw=540*view()+90,vh=340*view()+90,sm=c.imageSmoothingEnabled
+ let ldt=worldRunning()?clamp(time-lastLeafTick,0,.05):0
+ lastLeafTick=time
  c.imageSmoothingEnabled=false
  for(let t of treeCanopies){
   if(Math.abs(t.x-p.x)>vw||Math.abs(t.y-p.y)>vh)continue
@@ -161,6 +164,42 @@ function drawTreeCanopies(){
   if(near){c.save();c.globalAlpha=.56}
   c.drawImage(t.spr,Math.round(t.x-t.spr.width/2),Math.round(t.y-t.spr.height/2))
   if(near)c.restore()
+  // Occasional falling leaf drifting down from canopy branches
+  if(ldt>0&&fallingLeaves.length<28&&rnd(1)<ldt*(t.species==='autumn'?.78:t.species==='bare'?.25:t.species==='pine'?.16:.42)){
+   let cols=t.species==='autumn'?['#6e5638','#59452c','#483824']:t.species==='bare'?['#54432d','#3e301f']:t.species==='pine'?['#233329','#1b2820']:['#3a4834','#2d3a29','#4a5238']
+   let ang=rnd(pi*2),rad=6+rnd(26)
+   fallingLeaves.push({
+    x:t.x+Math.cos(ang)*rad,y:t.y+Math.sin(ang)*rad,
+    z:24+rnd(10),vz:6.5+rnd(4.5),vx:6+rnd(9),vy:3+rnd(6),
+    ph:rnd(pi*2),freq:3.2+rnd(2.2),fade:.45,
+    col:cols[Math.floor(rnd(cols.length))],pine:t.species==='pine'
+   })
+  }
+ }
+ if(fallingLeaves.length){
+  c.save()
+  for(let i=fallingLeaves.length-1;i>=0;i--){
+   let lf=fallingLeaves[i]
+   if(ldt>0){
+    if(lf.z>0){
+     let sway=Math.sin(time*lf.freq+lf.ph)
+     lf.x+=(lf.vx+sway*7)*ldt
+     lf.y+=(lf.vy+Math.cos(time*lf.freq*.8+lf.ph)*4)*ldt
+     lf.z=Math.max(0,lf.z-lf.vz*ldt)
+    }else lf.fade-=ldt
+   }
+   if(lf.fade<=0){fallingLeaves.splice(i,1);continue}
+   let groundAlpha=lf.z>0?1:clamp(lf.fade/.45,0,1)
+   if(Math.abs(lf.x-p.x)<vw&&Math.abs(lf.y-p.y)<vh){
+    // Faint leaf shadow on street/grass + crisp fluttering leaf pixel
+    c.globalAlpha=groundAlpha*(lf.z>0?.28:.18)
+    box(lf.x+lf.z*.25,lf.y+lf.z*.28,2,1,'#04080d')
+    c.globalAlpha=groundAlpha*.92
+    let flutter=Math.sin(time*5+lf.ph)
+    box(lf.x,lf.y-lf.z*.45,lf.pine?1:(flutter>0?2:1),lf.pine?2:(flutter>0?1:2),lf.col)
+   }
+  }
+  c.restore()
  }
  c.imageSmoothingEnabled=sm
 }
@@ -466,6 +505,8 @@ function buildPrecinct(){
  }
  for(let j=0;j<10;j++)box(X+1170+j*15,Y+1290,8,92,'#ccc5a677')
  for(let x of [890,1590]){planeTree(X+x,Y+1323);lamp(X+x,Y+1323,'#ffc179',132)}
+ // Lootable trash bins by precinct front entrance and courtyard corners.
+ placeTrashBin(X+795,Y+1295,0);placeTrashBin(X+1685,Y+1295,0);placeTrashBin(X-28,Y+520,pi/2);placeTrashBin(X+w+28,Y+520,-pi/2)
  for(let x of [1136,1344]){box(X+x-44,Y+1272,88,23,'#111e36');label('POLICE',X+x,Y+1290,18,'#d1e7f3','center','Impact')}
 }
 citySteps.push(()=>buildPrecinct())
@@ -519,7 +560,9 @@ function memorialPark(){
  box(u-38,v-9,81,25,'#05091172')
  for(let k=-10;k<=10;k+=5){pixPanel(u-40,v+k,80,4,k===-10?'#4b3b2f':'#7d583c',{shadow:false,mat:'wood',seed:u+k})}
  for(let k of [-33,29]){pixPanel(u+k,v-12,5,25,'#2a3238',{shadow:false,mat:'metal'})}
+ placeTrashBin(u+(i<900?-58:58),v,i<900?pi/2:-pi/2)
  }
+ placeTrashBin(cx-195,cy-35,pi/2);placeTrashBin(cx+195,cy+35,-pi/2)
  for(let [i,j] of [[315,308],[555,794],[1110,560],[1340,1035],[1630,527],[110,990]]){
  dot(x+i,y+j,10,'#172129');dot(x+i,y+j,5,'#edc894');lamp(x+i,y+j,'#ffc074',125)
  }

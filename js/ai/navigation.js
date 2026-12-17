@@ -133,6 +133,21 @@ function reserveSite(x,y,w,h,kinds,area){
  streetSites.push(site)
  for(let i of [-1,1])for(let j of [-1,1])point(x+i*(w/2+17),y+j*(h/2+17))
 }
+function placeTrashBin(x,y,turn=0){
+ x=Math.round(x);y=Math.round(y)
+ if(x<24||x>11560||y<-2540||y>2450)return false
+ if(homeLots.some(([a,b,u,v])=>x>=a-18&&x<=a+u+18&&y>=b-18&&y<=b+v+18))return false
+ let site={x,y,w:26,h:20,kinds:['bin'],area:'curb',binPlace:true,baseTurn:turn,fixedAngle:true,active:false}
+ if(inside(x,y)||inDrain(site)||nearWater(site,36))return false
+ if(blocked(x,y,8))return false
+ if([...doors,...cars,...buses].some(q=>Math.hypot(q.x-x,q.y-y)<(buses.includes(q)?130:56)))return false
+ if(fixtures.some(q=>Math.hypot(q.x-x,q.y-y)<44))return false
+ if(streetSites.some(q=>Math.hypot(q.x-x,q.y-y)<34))return false
+ if(nodes.some(n=>Math.abs(n.x-x)<=20&&Math.abs(n.y-y)<=18))return false
+ streetSites.push(site)
+ for(let i of [-1,1])for(let j of [-1,1])point(x+i*28,y+j*24)
+ return true
+}
 // Shifting stall lanes around the market, loading rows along the quay, roadworks in the west.
 const smallKinds=['lantern','radio','case','bin','cart','drum']
 citySteps.push(()=>{
@@ -162,6 +177,21 @@ for(let road of streets){
  reserveSite(x,y,v?22:28,v?28:22,smallKinds,'curb')
  }
 }
+// Market square edge bins, quay loading bins & side-alley / storefront building bins.
+for(let [x,y,t] of [[7054,932,0],[7542,932,pi],[7054,1346,0],[7542,1346,pi],[6680,2248,pi/2],[7420,2248,pi/2],[8660,2248,pi/2],[9450,2248,pi/2],[10280,2248,pi/2]])placeTrashBin(x,y,t)
+const placedAlleyBins=[]
+for(let b of blocks){
+ if(b.kind===7||b.w>1500)continue
+ let candidates=[
+  [b.x-22,b.y+36,pi/2],[b.x-22,b.y+b.h-36,pi/2],
+  [b.x+b.w+22,b.y+36,-pi/2],[b.x+b.w+22,b.y+b.h-36,-pi/2],
+  [b.x+32,b.y+b.h+22,0],[b.x+b.w-32,b.y+b.h+22,0]
+ ]
+ for(let [bx,by,ang] of candidates){
+  if(placedAlleyBins.some(q=>Math.hypot(q.x-bx,q.y-by)<195))continue
+  if(placeTrashBin(bx,by,ang))placedAlleyBins.push({x:bx,y:by})
+ }
+}
 })
 
 // Associate affected links once, avoiding a second visibility graph build on restart.
@@ -184,17 +214,17 @@ function changeSets(){
  for(let q of streetSites){
  let enabled=q.area==='square'?.72:q.area==='quay'?.64:.45
  q.small=q.area==='curb';if(q.small)enabled=.72
- q.active=Math.random()<enabled&&!nearWater(q,62)&&![...vents,...lights.filter(l=>l.post),...stations.filter(a=>a.type!=='crate')].some(n=>Math.abs(n.x-q.x)<q.w/2+52&&Math.abs(n.y-q.y)<q.h/2+52)
+ q.active=q.binPlace||Math.random()<enabled&&!nearWater(q,62)&&![...vents,...lights.filter(l=>l.post),...stations.filter(a=>a.type!=='crate')].some(n=>Math.abs(n.x-q.x)<q.w/2+52&&Math.abs(n.y-q.y)<q.h/2+52)
  q.kind=q.kinds[Math.floor(rnd(q.kinds.length))]
  q.tint=['#8c4841','#427775','#8c6a46','#546288','#8e614d'][Math.floor(rnd(5))]
  let tall=q.kind==='cargo'||q.kind==='aid'
  q.looted=false
  if(q.small){
  q.on=false;q.playing=false
- q.name={case:'Luggage',cart:'Trolley',bin:'Bin',radio:'Radio',lantern:'Work light'}[q.kind]
+ q.name={case:'Luggage',cart:'Trolley',bin:'Trash bin',radio:'Radio',lantern:'Work light'}[q.kind]
  }
  if(q.active&&(q.small||['works','cargo','aid'].includes(q.kind))){
- Object.assign(q,{ox:q.x,oy:q.y,rx:q.w/2,ry:q.h/2,dx:0,dy:0,vx:0,vy:0,grind:0,moved:false,name:q.small?q.name:q.kind==='aid'?'Medical case':'Freight'});bodyInit(q)
+ Object.assign(q,{ox:q.x,oy:q.y,rx:q.w/2,ry:q.h/2,dx:0,dy:0,vx:0,vy:0,grind:0,moved:false,name:q.small?q.name:q.kind==='aid'?'Medical case':'Freight'});bodyInit(q);if(q.baseTurn!=null)q.turn=q.baseTurn
  movers.push(q);carMask(q,true);continue
  }
  for(let r of [0,10]){

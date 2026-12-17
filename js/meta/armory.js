@@ -12,7 +12,7 @@ function armoryHTML(){
  return `<div class="armory">
  <div class="aLeft"><nav class="hubTabs">${[['all','All weapons'],['main','Primaries'],['side','Sidearms']].map(([id,t])=>`<button class="${armoryFilter===id?'on':''}" onclick="armoryFilter='${id}';armoryRefresh()">${t}</button>`).join('')}</nav><div class="aGuns">${gunCards}</div></div>
  <div class="aRight"><div class="aHero" style="--tone:${r.color}"><img ${gunImg(i)}><div><b>${guns[i][0]}</b><small>${r.name} · ${gunFamilies[i]||''}</small>
- <span>${power(i).toFixed(1)} dmg × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM · ${cap(i)} mag · ${reloadTime(i).toFixed(2)} s reload</span></div></div>
+ <span>${gunDesc(i)?gunDesc(i)+' · ':''}${power(i).toFixed(1)} dmg × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM · ${cap(i)} mag · ${reloadTime(i).toFixed(2)} s reload</span></div></div>
  <div class="row"><button onclick="armoryKit(true)">Fit full kit</button><button onclick="armoryKit(false)">Remove all</button><button onclick="armoryAmmo()">Refill ammo</button></div>
  <h4>Attachments · ${fits.length} fit this gun</h4><div class="aParts">${fits.map(part).join('')}</div>
  <h4 class="dim">Not compatible</h4><div class="aParts dim">${rest.map(part).join('')}</div></div></div>`

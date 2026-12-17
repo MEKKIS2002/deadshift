@@ -129,7 +129,7 @@ const guns=[
  ['M249',1450,70,32,.10,1,2.65,'Heavy assault rifle'],
  ['AWM',1350,6,154,.63,1,1.6,'Sniper · Pierces four · +50% view'],
  ['AUG A3',950,24,22,.105,1,1.3,'Slows targets on hit'],
- ['FAMAS',0,36,30,.11,1,1.45,'Single shots · alt-fire 3-round burst'],
+ ['FAMAS',0,36,30,.11,1,1.45,'Single shots · Alt-fire (RMB): 3-round burst'],
  ['XM-29 Frag',0,18,84,.16,1,1.9,'Full-auto 20mm explosive rounds · blast kills up to 3'],
  ['P90',0,40,38,.09,1,1.35,'Chains to two nearby targets']]
 const rarities=[
@@ -144,10 +144,10 @@ const pistols=[
  ['P92',320,16,25,.18,1,.86,'Fast reload',0,.019,.345,192,.57],
  ['Desert Eagle',340,8,43,.31,1,1.05,'Heavy single shots',0,.014,.293,160,.94],
  ['Skorpion',620,21,19,.105,1,1.12,'Rapid automatic fire',1,.038,.435,210,.51],
- ['Beretta 93R',640,15,26,.2,1,1.08,'Single shots · alt-fire 3-round burst',1,.04,.395,168,.78],
+ ['Beretta 93R',640,15,26,.2,1,1.08,'Single shots · Alt-fire (RMB): 3-round burst',1,.04,.395,168,.78],
  ['R45',980,8,75,.32,1,1.2,'Pierces two targets',2,.007,.218,120,1.12],
  ['P18C',990,15,38,.17,1,1.22,'Slows targets on hit',2,.017,.303,180,.69],
- ['Sawed-off',0,2,24,.26,6,1.05,'Two barrels · alt-fire both at once',3,.079,.41,40,.86],
+ ['Sawed-off',0,2,24,.26,6,1.05,'Two barrels · Alt-fire (RMB): both barrels at once',3,.079,.41,40,.86],
  ['Colt Python',0,10,90,.32,1,1.08,'Pierces three targets',3,.006,.186,120,1.18],
  ['Five-seveN',0,18,49,.135,1,1.13,'Chains to one nearby target',4,.011,.247,198,.74],
  ['Mateba 6',0,8,128,.36,1,1.24,'Slows and pierces two targets',4,.008,.21,112,1.25]
@@ -162,7 +162,7 @@ for(let entry of pistols){
 // description, rarity tier, spread pattern, reserve, sound mass, family.
 const extras=[
  ['Micro UZI',300,25,13,.085,1,1.25,'Very fast fire · short range',0,.042,.46,300,.6,'SMG'],
- ['S686',420,2,13,.22,8,1.7,'Two barrels · alt-fire both at once',0,.15,.66,60,1.22,'Shotgun'],
+ ['S686',420,2,13,.22,8,1.7,'Two barrels · Alt-fire (RMB): both barrels at once',0,.15,.66,60,1.22,'Shotgun'],
  ['Mini14',900,20,48,.22,1,1.55,'Light marksman rifle',1,.006,.2,120,.9,'Marksman'],
  ['AKM',880,30,31,.115,1,1.45,'Hard-hitting assault rifle',1,.026,.38,240,1.05,'Assault rifle'],
  ['Vector',800,25,16,.065,1,1.2,'Blistering fire rate',1,.03,.42,300,.7,'SMG']]

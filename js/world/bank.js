@@ -261,10 +261,10 @@ function buildBankBlock(){
  for(let k=0;k<3;k++)box(10780+k*120,-1700,1,60,'#111')
  label('DANGER  HIGH VOLTAGE',10935,-1650,11,'#e3b23c','center')
  fence(10740,-1870,390,false);fence(10740,-1870,240,true);fence(11130,-1870,240,true);fence(10740,-1630,390,false,[[170,230]])
- // Loading dock behind the vault wing, with a parked armoured van and bins.
+ // Loading dock behind the vault wing: parked armoured van and lootable dock bins.
  area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
  car(10680,-1525,false,'#55605a')
- for(let x of [9560,9620,10380]){counter(x,-1468,48,26,'#365a46');furnitureRect(x,-1468,48,26);box(x+4,-1465,40,4,'#22382c')}
+ for(let x of [9565,9605,10385])placeTrashBin(x,-1452,0)
  // Customer car park: three bay columns, a central aisle to the driveway.
  for(let [cx,face] of [[10960,1],[11172,-1],[11276,1],[11520,-1]]){
   for(let y=-1440;y<=-560;y+=60){
@@ -283,9 +283,10 @@ function buildBankBlock(){
  // Security booth and barrier arm at the driveway.
  rect(11205,-460,46,42);box(11200,-462,56,50,'#05090d88');box(11205,-460,46,42,'#2b3236');box(11208,-457,40,36,'#7c8a92');box(11210,-455,36,14,'#2b4f5e');box(11208,-424,40,3,'#c8a23a')
  box(11030,-430,170,5,'#d9d4c4');for(let k=0;k<170;k+=20)box(11030+k,-430,10,5,'#b52b25');dot(11200,-428,6,'#1a1f23')
- // Bank forecourt: planters, benches, bollards and two flagpoles.
+ // Bank forecourt: planters, benches, trash bins, bollards and two flagpoles.
  for(let x of [9480,9800,10500,10760])planter(x,-352,80,30)
  bench(9620,-346);bench(10600,-346)
+ placeTrashBin(9686,-340,-pi/2);placeTrashBin(10666,-340,-pi/2)
  for(let x=10140;x<=10440;x+=30)if(x<10190||x>10390)bollard(x,-385)
  for(let x of [10200,10380]){dot(x,-410,5,'#1a1f23');dot(x,-410,3,'#c9cbc0')}
  // West alley between the houses and the bank.
@@ -319,7 +320,8 @@ function buildNorthEast(){
  for(let [a,b,name,tone] of rowA)flatRoof(a,-2560,b,-2215,tone,name)
  for(let [a,b,name,tone] of rowB)flatRoof(a,-2165,b,-1915,tone,name)
  for(let x=9420;x<11580;x+=60)box(x,-2192,28,2,'#c9b65c55')
- // Bins and pallets in the gaps.
+ // Courtyard service trash bins in warehouse gaps & terrace lane.
+ for(let [x,y,t] of [[9914,-2380,pi/2],[10444,-2260,pi/2],[11020,-2380,pi/2],[9794,-2040,pi/2],[10784,-2040,pi/2],[11174,-2040,pi/2],[9412,-1240,pi/2],[9412,-760,pi/2]])placeTrashBin(x,y,t)
  function planterBush(u,v,ww,hh){
   pixPanel(u,v,ww,hh,'#5c5650',{shadow:true,mat:'stone',seed:u+v});furnitureRect(u,v,ww,hh)
   box(u+3,v+3,ww-6,hh-6,'#191410')

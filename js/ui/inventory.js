@@ -163,7 +163,7 @@ function inventory(trade=false,focus=null){
  let i=p[s],tag=j?'Sidearm':'Primary'
  if(i==null)return cell(tag)
  let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i]}
- return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:sellPrice([10,18,26,36,50][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
+ return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:sellPrice([10,18,26,36,50][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
  let g=p.kit[s]

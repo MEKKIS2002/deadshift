@@ -8,7 +8,7 @@ function take(i,cost,material='cash',rolled=false){
 const head=title=>`<section><div class=k>BLACKWATER &nbsp; / &nbsp; $ ${p.cash} &nbsp; / &nbsp; ⚙ ${p.scrap}</div><h2>${title}</h2>`
 const closeStation='<button class=go onclick="play()">Leave &nbsp; [E]</button></section>'
 function offer(i,rolled,price){
- let [name,cost,,,d,n,,desc]=guns[i];if(price!=null)cost=price
+ let [name,cost,,,d,n]=guns[i],desc=gunDesc(i);if(price!=null)cost=price
  screen('offer',head(name)+`<div class=k>${badge(i)} &nbsp; / &nbsp; ${rolled?'NIGHT CRATE / PAID':'WALL WEAPON / $ '+cost}</div><p>${desc}<br>${power(i).toFixed(1)}${n>1?' × '+n:''} DMG · ${cap(i)} MAG · ${(1/delay(i)).toFixed(1)} shots/sec</p><p>${swapText(i)}<br>${rolled?'Leaving forfeits this roll.':'Upgrades stay with the weapon for this raid.'}</p><div class=row><button ${!rolled&&(p[slotOf(i)]===i||p.cash<cost)?'disabled':''} onclick="take(${i},${rolled?0:cost},'cash',${!!rolled})">${rolled?'Take weapon':p[slotOf(i)]===i?'Already owned':'Buy · $ '+cost}</button><button onclick="play()">Leave</button></div></section>`)
 }
 let currentCase
@@ -244,7 +244,7 @@ function roll(){
  belt.children[pick].classList.add('won')
  layer.querySelector('.reel').classList.add('stopped')
  sound(910)
- slip.innerHTML='<p>'+badge(winner)+' · '+w[0]+' &nbsp; / &nbsp; '+power(winner).toFixed(1)+(w[5]>1?' × '+w[5]:'')+' DMG · '+cap(winner)+' MAG · '+(1/delay(winner)).toFixed(1)+' shots/sec<br>'+w[7]+' · '+swapText(winner)+'</p><button class=spin onclick="take('+winner+',0)">Take weapon</button> <button onclick="play()">Leave [E]</button>'
+ slip.innerHTML='<p>'+badge(winner)+' · '+w[0]+' &nbsp; / &nbsp; '+power(winner).toFixed(1)+(w[5]>1?' × '+w[5]:'')+' DMG · '+cap(winner)+' MAG · '+(1/delay(winner)).toFixed(1)+' shots/sec<br>'+gunDesc(winner)+' · '+swapText(winner)+'</p><button class=spin onclick="take('+winner+',0)">Take weapon</button> <button onclick="play()">Leave [E]</button>'
  mode='offer'
  }
  spin(start)
