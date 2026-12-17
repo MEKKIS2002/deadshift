@@ -2,13 +2,13 @@ function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
  p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return
- // Edge-of-screen cursor look-ahead: subtly pan vision toward crosshair near screen edges.
+ // Edge-of-screen cursor look-ahead: very lowkey subtle pan toward crosshair near outer edges.
  let lx=0,ly=0
  if(!spectating()){
-  let nx=(mouse.x-480)/480,ny=(mouse.y-270)/270,r=Math.hypot(nx,ny),edge=clamp((r-.34)/.66,0,1),s=edge*edge*(3-2*edge)
-  if(s>0&&r>0){lx=nx/r*58*s;ly=ny/r*38*s}
+  let nx=(mouse.x-480)/480,ny=(mouse.y-270)/270,r=Math.hypot(nx,ny),edge=clamp((r-.48)/.52,0,1),s=edge*edge*(3-2*edge)
+  if(s>0&&r>0){lx=nx/r*20*s;ly=ny/r*13*s}
  }
- let lrate=1-Math.exp(-dt*8.5)
+ let lrate=1-Math.exp(-dt*6.5)
  lookX+=(lx-lookX)*lrate;lookY+=(ly-lookY)*lrate
  if(!lx&&Math.abs(lookX)<.05)lookX=0
  if(!ly&&Math.abs(lookY)<.05)lookY=0

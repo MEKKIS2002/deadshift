@@ -152,22 +152,30 @@ function registerSprite(){
 function register(x,y){stampProp(registerSprite(),x,y)}
 // Cached 1:1 pixSheet potted plant (healthy & wilted variants)
 function plantSprite(wilted=false){
- return furnSprite(wilted?'plant_dry':'plant_live',22,22,S=>{
-  // Terracotta pot rim & soil
-  let pot=[[5,8,13],[6,6,15],[7,5,16],[8,5,16],[9,4,17],[10,4,17],[11,4,17],[12,4,17],[13,5,16],[14,5,16],[15,6,15],[16,8,13]]
+ return furnSprite(wilted?'plant_dry':'plant_live',24,24,S=>{
+  // Terracotta pot rim & dark potting soil
+  let pot=[[6,9,14],[7,7,16],[8,6,17],[9,6,17],[10,5,18],[11,5,18],[12,5,18],[13,5,18],[14,6,17],[15,6,17],[16,7,16],[17,9,14]]
   S.part(pot,'#8c543c',{light:.30,dark:-.34,line:-.76})
-  let soil=[[7,8,13],[8,7,14],[9,6,15],[10,6,15],[11,6,15],[12,6,15],[13,7,14],[14,8,13]]
-  S.part(soil,'#2d201a',{light:.14,dark:-.3,line:-.7})
-  let dk=wilted?'#4a3b22':'#223c28',mid=wilted?'#685531':'#3c633b',hi=wilted?'#8d7746':'#6c9452'
-  let fronds=wilted
-   ?[[2,9,5,3],[14,8,6,3],[9,2,3,5],[9,15,3,5],[5,5,4,4],[13,13,4,4]]
-   :[[1,9,7,4],[14,9,7,4],[9,1,4,7],[9,14,4,7],[3,4,6,5],[13,4,6,5],[3,13,6,5],[13,13,6,5]]
-  for(let [fx,fy,fw,fh] of fronds){
-   S.box(fx,fy,fw,fh,mid,1,{light:.24,dark:-.32,line:-.76})
+  let soil=[[8,9,14],[9,8,15],[10,7,16],[11,7,16],[12,7,16],[13,7,16],[14,8,15],[15,9,14]]
+  S.part(soil,'#241913',{light:.14,dark:-.3,line:-.7})
+  let pal=wilted?FOL_PALS.dry:FOL_PALS.oak,R=seeded(wilted?71:29)
+  // Radiating botanical palm/fern leaves tapering cleanly from central rosette
+  let n=wilted?7:9
+  for(let k=0;k<n;k++){
+   let a=k*(pi*2/n)+(R()-.5)*.35,len=wilted?(4.5+R()*3):(6.5+R()*3.5)
+   for(let s=1.5;s<=len;s+=.75){
+    let t=s/len,w=t<.35?1.5:t<.75?1.2:.6
+    let lx=11.5+Math.cos(a)*s,ly=11.5+Math.sin(a)*s
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+     if(Math.hypot(ox,oy)<=w){
+      let shade=oy<0||ox<0?(t>.5?pal[4]:pal[3]):pal[2]
+      S.set(lx+ox,ly+oy,shade)
+     }
+    }
+    if(t>.2&&t<.85)S.set(lx,ly,pal[5])
+   }
   }
-  // Center rosette + crisp leaf highlights
-  S.box(7,7,8,8,mid,2,{light:.28,dark:-.30,line:-.74})
-  S.rect(8,8,3,2,hi);S.set(5,10,hi);S.set(15,6,hi);S.set(10,4,hi);S.set(11,15,dk);S.set(10,10,dk)
+  S.set(11,11,pal[1]);S.set(12,11,pal[3]);S.set(11,12,pal[2])
  },true)
 }
 function plant(x,y,wilted=false){stampProp(plantSprite(wilted),x,y)}

@@ -1,60 +1,200 @@
-const treeSprites=new Map()
-function treeSprite(variant,dead){
- let key=(dead?'d':'l')+'|'+variant
+const treeSprites=new Map(),treeCanopies=[]
+function treeSprite(species,variant){
+ let key=species+'|'+variant
  let hit=treeSprites.get(key)
  if(hit)return hit
- let S=pixSheet(76,76),R=seeded(variant*997+(dead?41:7)),cx=38,cy=38
- function leafBlob(ux,uy,rx,ry,dk,mid,hi){
-  let rows=[]
-  for(let j=-ry;j<=ry;j++){
-   let t=j/Math.max(1,ry),hw=Math.round(rx*Math.sqrt(Math.max(0,1-t*t))-(R()<.4?0:1))
-   if(hw>=0)rows.push([Math.round(uy+j),Math.round(ux-hw),Math.round(ux+hw)])
+ let W=104,H=104,cx=52,cy=52,S=pixSheet(W,H),R=seeded(variant*997+species.charCodeAt(0)*37)
+ function paintBarkBranch(x0,y0,ang,len,w0,depth,tips){
+  let x=x0,y=y0,a=ang,bend=(R()-.5)*.42
+  let steps=Math.max(2,Math.round(len))
+  for(let s=0;s<=steps;s++){
+   let t=s/steps,w=Math.max(.55,w0*(1-t*.56))
+   a+=bend/steps+(R()-.5)*.16
+   x+=Math.cos(a);y+=Math.sin(a)
+   let rw=Math.ceil(w)
+   for(let oy=-rw;oy<=rw;oy++)for(let ox=-rw;ox<=rw;ox++){
+    let d=Math.hypot(ox,oy)
+    if(d<=w+.45){
+     let col=d>w-.3?'#1b120c':(ox+oy<-.3?'#694e38':(ox+oy>.5?'#362519':'#4d3726'))
+     S.set(Math.round(x+ox),Math.round(y+oy),col)
+    }
+   }
+   if(depth===1&&t>.5&&R()<.18)tips.push({x,y,a})
   }
-  S.part(rows,mid,{light:.26,dark:-.34,line:-.76})
-  S.rect(Math.round(ux-rx*.4),Math.round(uy-ry*.45),Math.max(1,Math.round(rx*.55)),Math.max(1,Math.round(ry*.4)),hi)
-  S.rect(Math.round(ux+rx*.1),Math.round(uy+ry*.2),Math.max(1,Math.round(rx*.4)),1,dk)
+  if(depth>0&&len>5){
+   let forks=depth===2?2+(R()<.45?1:0):2
+   for(let f=0;f<forks;f++){
+    let spread=(f-(forks-1)/2)*(.62+R()*.32)+(R()-.5)*.22
+    paintBarkBranch(x,y,a+spread,len*(.58+R()*.18),Math.max(.6,w0*.56),depth-1,tips)
+   }
+  }else tips.push({x,y,a})
  }
- S.box(cx-4,cy-4,8,8,'#4f3b2c',1,{light:.24,dark:-.35,line:-.78})
- for(let k=0;k<6;k++){
-  let a=k*pi/3+(R()-.5)*.4,len=14+Math.floor(R()*11)
-  for(let s=4;s<=len;s++){
-   let bx=Math.round(cx+Math.cos(a)*s),by=Math.round(cy+Math.sin(a)*s),w=s<len*.55?2:1
-   S.box(bx-1,by-1,w+2,w+2,'#1e1610',0,{light:0,dark:-.2,line:-.5})
-   S.rect(bx,by,w,w,s<len*.6?'#4b382a':'#634b38')
-  }
- }
- let pals=dead
-  ?[['#2e2415','#4d3b21','#6e542e'],['#362817','#5c4323','#805e32']]
-  :[['#152218','#263e29','#486d3d'],['#18271c','#2e4a30','#598346'],['#1c2a1a','#385230','#648f4d']]
- let clusters=dead?11:20,radMax=dead?20:24
- for(let j=0;j<clusters;j++){
-  let a=j*2.399+R()*.45,r=Math.sqrt((j+.5)/clusters)*radMax
-  let ux=cx+Math.cos(a)*r,uy=cy+Math.sin(a)*r
-  let [dk,mid,hi]=pals[(j+variant)%pals.length]
-  leafBlob(ux,uy,6+Math.floor(R()*4),5+Math.floor(R()*4),dk,mid,hi)
- }
- if(!dead){
-  for(let j=0;j<5;j++){
-   let ux=cx-4+Math.cos(j*1.4)*10,uy=cy-5+Math.sin(j*1.4)*9
-   leafBlob(ux,uy,5,4,'#223824','#3f6438','#6c9953')
+ // Gnarled root collar + thick textured trunk
+ for(let r=0;r<5;r++){
+  let ra=r*(pi*2/5)+(R()-.5)*.45
+  for(let s=2;s<=9;s++){
+   let rx=Math.round(cx+Math.cos(ra)*s),ry=Math.round(cy+Math.sin(ra)*s)
+   S.set(rx,ry,s<6?'#523a29':'#2c1f16');if(s<6)S.set(rx,ry+1,'#1e140e')
   }
  }
- let out=S.canvas(true,0)
+ for(let oy=-5;oy<=5;oy++)for(let ox=-5;ox<=5;ox++){
+  let d=Math.hypot(ox,oy)
+  if(d<=5)S.set(cx+ox,cy+oy,d>4.1?'#1a110b':ox+oy<-1.5?'#6a4f3a':ox+oy>2?'#332318':'#4e3928')
+ }
+ let tips=[],limbs=species==='pine'?5:(5+(variant%2))
+ for(let k=0;k<limbs;k++){
+  let a=k*(pi*2/limbs)+(R()-.5)*.38
+  paintBarkBranch(cx+Math.cos(a)*2.5,cy+Math.sin(a)*2.5,a,species==='bare'?19+R()*7:15+R()*5,2.4,species==='bare'?2:1,tips)
+ }
+ if(species==='pine'){
+  // Individual radiating conifer boughs built from layered serrated needle-frond sprays
+  let clusters=[]
+  let whorls=[
+   {n:8,rMin:16,rMax:30,rx:11,ry:7,tier:.36},
+   {n:7,rMin:10,rMax:21,rx:9.5,ry:6.5,tier:.78},
+   {n:6,rMin:5,rMax:13,rx:7.5,ry:5.5,tier:1.22}
+  ]
+  whorls.forEach((w,wi)=>{
+   for(let b=0;b<w.n;b++){
+    let a=b*(pi*2/w.n)+wi*.42+variant*.35+(R()-.5)*.22
+    let r=(w.rMin+w.rMax)*.5+(R()-.5)*4
+    clusters.push({
+     x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,
+     rx:w.rx+R()*2,ry:w.rx+R()*2,
+     tier:w.tier+R()*.15,phase:a,lobes:7,spike:.72
+    })
+   }
+  })
+  clusters.push({x:cx-1,y:cy-1,rx:8.5,ry:8,tier:1.65,phase:variant,lobes:6,spike:.6})
+  renderFoliage(S,clusters,FOL_PALS.pine,R,{sprigs:16})
+ }else if(species==='bare'){
+  // Storm-stripped deciduous tree: visible crooked winter branches + sparse dry leaf tufts
+  let clusters=[]
+  for(let j=0;j<Math.min(5,tips.length);j++){
+   if(R()>.58)continue
+   let tp=tips[(j*3+variant)%tips.length]
+   clusters.push({x:tp.x,y:tp.y,rx:4.5+R()*2.5,ry:4+R()*2,tier:.8+R()*.4,phase:R()*pi*2,lobes:4})
+  }
+  if(clusters.length)renderFoliage(S,clusters,FOL_PALS.dry,R,{sprigs:5})
+ }else{
+  // Full rounded deciduous broadleaf canopy: overlapping sub-domes + slight bough clefts
+  let pal=species==='autumn'?FOL_PALS.autumn:(variant%3===0?FOL_PALS.moss:FOL_PALS.oak)
+  let clusters=[]
+  // Outer & mid-ring leafy boughs forming a rich rounded (not star-clawed) crown silhouette
+  let ringN=8+(variant%3)
+  for(let j=0;j<ringN;j++){
+   let a=j*(pi*2/ringN)+variant*.4+(R()-.5)*.26,r=14+R()*11
+   if(R()<.08)continue // occasional organic gap
+   clusters.push({
+    x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,
+    rx:11.5+R()*4.5,ry:10.5+R()*4,
+    tier:.42+(1-r/28)*.45+R()*.18,phase:R()*pi*2,lobes:5+Math.floor(R()*3)
+   })
+  }
+  tips.forEach(tp=>{
+   if(R()<.18)return
+   clusters.push({
+    x:tp.x+(R()-.5)*4,y:tp.y+(R()-.5)*4,
+    rx:10+R()*4,ry:9+R()*3.5,
+    tier:.78+R()*.32,phase:R()*pi*2,lobes:5+Math.floor(R()*2)
+   })
+  })
+  // Central & sunward upper crown domes (tightly layered bough billows)
+  for(let u=0;u<5;u++){
+   let a=u*(pi*2/5)+variant*.7+(R()-.5)*.35,r=u===0?2:6+R()*6
+   clusters.push({
+    x:cx-2+Math.cos(a)*r,y:cy-2+Math.sin(a)*r,
+    rx:10+R()*3.5,ry:9+R()*3,
+    tier:1.25+R()*.35,phase:R()*pi*2,lobes:5+Math.floor(R()*2)
+   })
+  }
+  renderFoliage(S,clusters,pal,R,{sprigs:14})
+ }
+ let spr=S.canvas(false,0)
+ let shad=document.createElement('canvas');shad.width=W;shad.height=H
+ let sg=shad.getContext('2d');sg.fillStyle='#04080d'
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(S.px[y*W+x])sg.fillRect(x,y,1,1)
+ let out={spr,shad}
  treeSprites.set(key,out)
  return out
 }
-function planeTree(x,y){
- rect(x-16,y-16,32,32)
- pixPanel(x-17,y-17,34,34,'#4d483f',{shadow:false,mat:'stone',seed:x+y})
- box(x-14,y-14,28,28,'#1c1814');box(x-13,y-13,26,26,'#28211b')
- let R=seeded(x*31+y*17),dead=R()<.28,variant=Math.floor(R()*6)
- for(let k=0;k<18;k++){
-  let lx=x+Math.round((R()-.5)*46),ly=y+Math.round((R()-.5)*44)
-  box(lx,ly,2,1,dead?(k%2?'#755b3099':'#4d3c2299'):(k%2?'#4c6b3a88':'#2c3f2688'))
+function planeTree(x,y,isPark=false){
+ furnitureRect(x-(isPark?9:13),y-(isPark?9:13),isPark?18:26,isPark?18:26)
+ let R=seeded(x*31+y*17)
+ let roll=R(),species=isPark?(roll<.28?'pine':roll<.46?'autumn':roll<.54?'bare':'oak'):(roll<.14?'bare':roll<.35?'autumn':'oak')
+ let variant=Math.floor(R()*8)
+ if(!isPark){
+  pixPanel(x-16,y-16,32,32,'#4d483f',{shadow:false,mat:'stone',seed:x+y})
+  box(x-13,y-13,26,26,'#1a1511');box(x-12,y-12,24,24,'#241d17')
+  // Wrought-iron sidewalk tree grate bars
+  for(let g=-10;g<=10;g+=5){box(x+g,y-12,1,24,'#11151888');box(x-12,y+g,24,1,'#11151888')}
+ }else{
+  // Natural soil/mulch ring & crooked roots on park grass (no concrete sidewalk box!)
+  for(let k=0;k<14;k++){let a=R()*pi*2,d=5+R()*11;dot(x+Math.cos(a)*d,y+Math.sin(a)*d,3+R()*3,k%2?'#1d1812aa':'#262e1caa')}
+  for(let k=0;k<5;k++){
+   let a=k*(pi*2/5)+R()*.5
+   for(let s=3;s<14;s++)box(Math.round(x+Math.cos(a)*s),Math.round(y+Math.sin(a)*s),2,2,s<8?'#453223':'#2a1e15')
+  }
  }
- ctx.save();ctx.globalAlpha=.42;oval(x+6,y+8,29,24,'#04080d',0,ctx);ctx.restore()
- let spr=treeSprite(variant,dead),sm=ctx.imageSmoothingEnabled
+ // Trunk collar baked at ground level + scattered fallen leaves/needles
+ for(let oy=-4;oy<=4;oy++)for(let ox=-4;ox<=4;ox++)if(ox*ox+oy*oy<=20)box(x+ox,y+oy,1,1,ox+oy<-2?'#634a35':'#3b2a1d')
+ let leafCol=species==='autumn'?['#8f642799','#69461a99']:species==='bare'?['#694a2499','#4a351b99']:['#48663588','#293b2288']
+ for(let k=0;k<18;k++){
+  let lx=x+Math.round((R()-.5)*56),ly=y+Math.round((R()-.5)*52)
+  box(lx,ly,2,1,leafCol[k%2])
+ }
+ let {spr,shad}=treeSprite(species,variant),sm=ctx.imageSmoothingEnabled
  ctx.imageSmoothingEnabled=false
+ ctx.save();ctx.globalAlpha=species==='bare'?.32:.40
+ ctx.drawImage(shad,Math.round(x-shad.width/2)+7,Math.round(y-shad.height/2)+9)
+ ctx.restore()
+ ctx.imageSmoothingEnabled=sm
+ treeCanopies.push({x,y,spr})
+}
+function drawTreeCanopies(){
+ if(!treeCanopies.length||inBase())return
+ let vw=540*view()+90,vh=340*view()+90,sm=c.imageSmoothingEnabled
+ c.imageSmoothingEnabled=false
+ for(let t of treeCanopies){
+  if(Math.abs(t.x-p.x)>vw||Math.abs(t.y-p.y)>vh)continue
+  let near=Math.hypot(t.x-p.x,t.y-p.y)<44
+  if(near){c.save();c.globalAlpha=.56}
+  c.drawImage(t.spr,Math.round(t.x-t.spr.width/2),Math.round(t.y-t.spr.height/2))
+  if(near)c.restore()
+ }
+ c.imageSmoothingEnabled=sm
+}
+function parkBush(x,y,r=15,variant=0){
+ let w=r*2+8,h=r*2+8
+ let pal=[FOL_PALS.oak,FOL_PALS.box,FOL_PALS.moss,FOL_PALS.autumn][variant%4]
+ let spr=propSprite('parkbush|'+r+'|'+(variant%6),w,h,(S,sw,sh)=>{
+  let R=seeded(variant*173+r*19),cx=sw/2,cy=sh/2
+  // Inner branching woody twigs
+  for(let k=0;k<6;k++){
+   let a=k*(pi/3)+(R()-.5)*.45
+   for(let s=1;s<r*.75;s++)S.set(cx+Math.cos(a)*s,cy+Math.sin(a)*s,s<r*.4?'#2a1e15':'#3e2d1f')
+  }
+  // Radial irregular organic lobes (never rectangular grid!)
+  let clusters=[{x:cx-1,y:cy-1,rx:r*.56,ry:r*.52,tier:1.3,phase:R()*pi*2,lobes:5}]
+  let nBoughs=5+(variant%3)
+  for(let b=0;b<nBoughs;b++){
+   let a=b*(pi*2/nBoughs)+(R()-.5)*.4,distB=r*(.32+R()*.22)
+   clusters.push({
+    x:cx+Math.cos(a)*distB,y:cy+Math.sin(a)*distB,
+    rx:r*(.38+R()*.18),ry:r*(.35+R()*.18),
+    tier:.48+R()*.45,phase:R()*pi*2,lobes:4+Math.floor(R()*3)
+   })
+  }
+  renderFoliage(S,clusters,pal,R,{sprigs:10})
+  if(variant%5===2){
+   for(let b=0;b<5;b++){
+    let ba=R()*pi*2,br=R()*(r*.65)
+    let bx=Math.round(cx+Math.cos(ba)*br),by=Math.round(cy+Math.sin(ba)*br)
+    if(S.get(bx,by)){S.set(bx,by,'#9c3b36');S.set(bx+1,by,'#d96c5b')}
+   }
+  }
+ },true)
+ let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
  ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
  ctx.imageSmoothingEnabled=sm
 }
@@ -395,8 +535,20 @@ function memorialPark(){
  if(walls.some(q=>x+u>q.x-55&&x+u<q.x+q.w+55&&y+v>q.y-55&&y+v<q.y+q.h+55))continue
  trees.push([u,v])
  let tx=Math.round(x+u),ty=Math.round(y+v)
- for(let k=0;k<20;k++)box(tx+rnd(74)-37,ty+rnd(70)-35,2,2,k%2?'#9c6b3680':'#7c7a3e70')
- planeTree(tx,ty)
+ planeTree(tx,ty,true)
+ }
+ // Organic park shrubs, brambles & low undergrowth tucked around lawn clearings
+ let bushes=[]
+ for(let i=0;i<180&&bushes.length<55;i++){
+  let u=28+rnd(w-56),v=28+rnd(h-56)
+  if(Math.hypot(u-900,v-660)<205||trees.some(([a,b])=>Math.hypot(u-a,v-b)<42)||bushes.some(([a,b])=>Math.hypot(u-a,v-b)<24))continue
+  if(paths.some(path=>path.slice(1).some(([c,d],j)=>{
+  let [a,b]=path[j],s=clamp(((u-a)*(c-a)+(v-b)*(d-b))/((c-a)**2+(d-b)**2),0,1)
+  return Math.hypot(u-a-(c-a)*s,v-b-(d-b)*s)<56
+  })))continue
+  if(walls.some(q=>x+u>q.x-28&&x+u<q.x+q.w+28&&y+v>q.y-28&&y+v<q.y+q.h+28))continue
+  bushes.push([u,v])
+  parkBush(x+u,y+v,9+Math.floor(rnd(7)),i)
  }
 }
 citySteps.push(()=>{

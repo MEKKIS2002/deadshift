@@ -217,7 +217,20 @@ function buildBankBlock(){
  }
  function bollard(x,y){dot(x+1,y+2,5,'#05090d88');dot(x,y,4,'#1a1f23');dot(x,y,3,'#c8a23a')}
  function bench(x,y,v=false){let w=v?14:46,h=v?46:14;box(x-1,y,w+3,h+4,'#05090d88');box(x,y,w,h,'#3a2c22');for(let k=2;k<(v?h:w);k+=6)v?box(x+1,y+k,w-2,3,'#7a5a3e'):box(x+k,y+1,3,h-2,'#7a5a3e');furnitureRect(x,y,w,h)}
- function planter(x,y,w,h){counter(x,y,w,h,'#5c5650');furnitureRect(x,y,w,h);box(x+3,y+3,w-6,h-6,'#2c2620');for(let k=0;k<w*h/120;k++){let R=seeded(x*3+y+k);dot(x+6+R()*(w-12),y+6+R()*(h-12),3+R()*3,R()<.5?'#3d4a32':'#56603e')}}
+ function planter(x,y,w,h){
+  counter(x,y,w,h,'#5c5650');furnitureRect(x,y,w,h);box(x+3,y+3,w-6,h-6,'#1f1813')
+  let spr=propSprite('bankplanter|'+w+'|'+h,w-4,h-4,(S,sw,sh)=>{
+   let R=seeded(x*7+y*13)
+   paintBushArea(S,1,1,sw-2,sh-2,R,FOL_PALS.box,1.0)
+   for(let k=0;k<Math.round(w*h/190);k++){
+    let fx=4+Math.floor(R()*Math.max(1,sw-8)),fy=4+Math.floor(R()*Math.max(1,sh-8))
+    if(R()<.45){S.set(fx,fy,'#b89b52');S.set(fx+1,fy,'#7d5e29')}
+   }
+  },false)
+  let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+  ctx.drawImage(spr,Math.round(x+1),Math.round(y+1))
+  ctx.imageSmoothingEnabled=sm
+ }
  function post(x,y,a){lights.push({x:x+Math.cos(a)*25,y:y+Math.sin(a)*25,baseX:x,baseY:y,post:true,col:'#ffd9a0',radius:163,a})}
  function building(pts,name,col='#c9b98a55'){
   roof(pts)
@@ -309,15 +322,14 @@ function buildNorthEast(){
  // Bins and pallets in the gaps.
  function planterBush(u,v,ww,hh){
   pixPanel(u,v,ww,hh,'#5c5650',{shadow:true,mat:'stone',seed:u+v});furnitureRect(u,v,ww,hh)
-  box(u+3,v+3,ww-6,hh-6,'#182419')
-  let spr=propSprite('bush|'+ww+'|'+hh,ww-4,hh-4,(S,sw,sh)=>{
+  box(u+3,v+3,ww-6,hh-6,'#191410')
+  let vtag=(Math.abs(Math.round(u))%3)
+  let spr=propSprite('bush|'+ww+'|'+hh+'|'+vtag,ww+2,hh+2,(S,sw,sh)=>{
    let R=seeded(u*7+v*13)
-   for(let j=4;j<=sh-4;j+=4)for(let i=4;i<=sw-4;i+=4){
-    pxLeafCluster(S,i,j,4,3,'#17291a','#335432','#628e4b',R)
-   }
+   paintBushArea(S,2,2,sw-4,sh-4,R,vtag===0?FOL_PALS.oak:vtag===1?FOL_PALS.box:FOL_PALS.moss,1.1)
   },false)
   let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
-  ctx.drawImage(spr,Math.round(u+1),Math.round(v+1))
+  ctx.drawImage(spr,Math.round(u-2),Math.round(v-2))
   ctx.imageSmoothingEnabled=sm
  }
  // Side courtyard shrubs.
@@ -334,10 +346,19 @@ function buildNorthEast(){
  // Forecourt in front of the bank, open all the way to the street.
  area(9380,-376,2220,216,'#4a5055',24)
  for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>10950&&x<11210))planterBush(x,-300,46,22)
- // East edge of the map: a high old perimeter wall, softened with ivy.
+ // East edge of the map: a high old perimeter wall, softened with creeping ivy.
  wall(11578,-2560,22,2400)
  let R=seeded(1157)
- for(let y=-2550;y<-170;y+=6){if(R()<.55){let l=4+R()*14;box(11572-l*.3,y,l,4,R()<.5?'#2f4a2c':'#3e5a34');if(R()<.3)dot(11574,y+2,2,'#56703f')}}
+ for(let y=-2550;y<-170;y+=8){
+  if(R()<.58){
+   let len=5+Math.floor(R()*11),vy=y
+   for(let s=0;s<len;s++){
+    let wx=11579-Math.round(s*.55+Math.sin(y*.1+s)*1.5),wy=vy+Math.round((s%3===0?1:0)*(R()<.5?1:-1))
+    box(wx-1,wy-1,3,3,'#0d170f');box(wx,wy,2,2,s%2?'#2c4829':'#3d6134')
+    if(s%3===1)box(wx,wy,1,1,'#5f8748')
+   }
+  }
+ }
 }
 citySteps.push(()=>{
 buildNorthEast()

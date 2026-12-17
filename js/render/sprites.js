@@ -14,7 +14,114 @@ function stampSprite(spr,dx,dy){
  c.drawImage(spr,Math.round(dx),Math.round(dy))
  c.imageSmoothingEnabled=sm
 }
-// Integer pixel-art foliage cluster built from notched organic leaf shapes (no smooth circles).
+const FOL_PALS={
+ oak:['#09110a','#122014','#1c311c','#294527','#3a5c32','#517641'],
+ box:['#08100a','#101d13','#182d1d','#244226','#335731','#4a713f'],
+ moss:['#0b120a','#152212','#21331a','#2f4723','#425e2e','#5b793d'],
+ pine:['#070f0b','#0d1c15','#152b20','#1f3d2d','#2b523b','#3d694c'],
+ autumn:['#140f09','#261b0e','#3e2c15','#5c401c','#7c5826','#9b7334'],
+ dry:['#140f0a','#231a10','#362818','#4c3821','#634a2c','#7e613a']
+}
+// Organic pixel-art foliage field: renders layered, serrated leaf clusters with natural
+// outer silhouette, inter-bough ambient occlusion, woody twig hints and dappled leaf texture.
+function renderFoliage(S,clusters,pal,R,{sprigs=12}={}){
+ let W=S.w,H=S.h,N=W*H
+ let ht=new Float32Array(N),grp=new Uint16Array(N)
+ clusters.forEach((cl,ci)=>{
+  let {x:cx,y:cy,rx,ry,tier=1,phase=0,lobes=5,spike=0}=cl
+  let radX=Math.max(2,Math.ceil(rx*1.35)),radY=Math.max(2,Math.ceil(ry*1.35))
+  let x0=Math.max(0,Math.floor(cx-radX)),x1=Math.min(W-1,Math.ceil(cx+radX))
+  let y0=Math.max(0,Math.floor(cy-radY)),y1=Math.min(H-1,Math.ceil(cy+radY))
+  for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
+   let dx=(px-cx)/Math.max(1,rx),dy=(py-cy)/Math.max(1,ry)
+   let r=Math.hypot(dx,dy);if(r>1.28)continue
+   let a=Math.atan2(dy,dx)
+   let lobe=.84+.15*Math.sin(a*lobes+phase)+.09*Math.cos(a*(lobes+2)-phase*1.4)
+   if(spike>0){
+    // Starburst conifer boughs: deeper narrow needle-frond valleys and pointed tips
+    let star=Math.abs(Math.cos((a+phase)*lobes*.5))
+    lobe=(1-spike)*.88+spike*(.42+.68*Math.pow(star,1.4))
+   }
+   let jitter=(((px*97^py*193^(ci*53))&7)/7-.5)*.14
+   let lim=lobe+jitter
+   if(r<=lim){
+    let q=r/Math.max(.15,lim)
+    let h=tier+(1-q*q)*.78+(-dx-dy)*.12
+    let idx=py*W+px
+    if(h>ht[idx]){ht[idx]=h;grp[idx]=ci+1}
+   }
+  }
+  // Tiny protruding leaf tips around outer perimeter to break up geometric curves
+  for(let s=0;s<sprigs;s++){
+   let a=phase+s*(pi*2/Math.max(1,sprigs))+(R()-.5)*.35
+   let ex=Math.round(cx+Math.cos(a)*rx*(.88+R()*.22)),ey=Math.round(cy+Math.sin(a)*ry*(.88+R()*.22))
+   if(ex<1||ex>=W-1||ey<1||ey>=H-1)continue
+   let idx=ey*W+ex
+   if(ht[idx]<=tier){ht[idx]=tier+.16;grp[idx]=ci+1}
+   if(R()<.55){
+    let ex2=Math.round(ex+Math.cos(a)),ey2=Math.round(ey+Math.sin(a))
+    if(ex2>=1&&ex2<W-1&&ey2>=1&&ey2<H-1){let i2=ey2*W+ex2;if(ht[i2]<=tier){ht[i2]=tier+.08;grp[i2]=ci+1}}
+   }
+  }
+ })
+ let minT=1e9,maxT=-1e9
+ for(let i=0;i<N;i++)if(ht[i]>0){if(ht[i]<minT)minT=ht[i];if(ht[i]>maxT)maxT=ht[i]}
+ let span=Math.max(.35,maxT-minT)
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+  let idx=py*W+px,h=ht[idx];if(h<=0)continue
+  let g=grp[idx]
+  // Only true exterior pixels (or tiny canopy gaps) get the dark botanical outline
+  let edge=px===0||px===W-1||py===0||py===H-1||!ht[idx-1]||!ht[idx+1]||!ht[idx-W]||!ht[idx+W]
+  if(edge){S.set(px,py,pal[0]);continue}
+  // Inter-bough ambient occlusion when tucked under a higher overlapping bough
+  let ao=0
+  for(let ni of [idx-1,idx+1,idx-W,idx+W,idx-W-1]){
+   if(grp[ni]&&grp[ni]!==g&&ht[ni]-h>.12)ao-=.28
+  }
+  // Micro botanical leaf scales (2x1 / 1x1 alternating leaf flecks) for crisp realistic canopy grain
+  let leaf=(Math.floor(px/2)*73+py*151^(g*37))&15
+  let hash=leaf/15-.5
+  let norm=(h-minT)/span+ao+hash*.22
+  let si=norm<.20?1:norm<.44?2:norm<.68?3:norm<.87?4:5
+  S.set(px,py,pal[si])
+ }
+}
+// Paint an organic multi-stemmed bush filling area (x0, y0, bw, bh) with optional twig gaps.
+function paintBushArea(S,x0,y0,bw,bh,R,pal,density=1){
+ // Thin dark woody branches peeking underneath foliage gaps
+ let cx=x0+bw/2,cy=y0+bh/2,twigs=Math.max(4,Math.round((bw+bh)/12))
+ for(let k=0;k<twigs;k++){
+  let a=k*(pi*2/twigs)+(R()-.5)*.45,len=Math.min(bw,bh)*.44*(.6+R()*.4)
+  for(let s=1;s<=len;s+=1){
+   let tx=Math.round(cx+Math.cos(a)*s),ty=Math.round(cy+Math.sin(a)*s)
+   if(tx>=x0&&tx<x0+bw&&ty>=y0&&ty<y0+bh)S.set(tx,ty,s<len*.5?'#2a1e16':'#3d2c1e')
+  }
+ }
+ let clusters=[],cols=Math.max(2,Math.round(bw/9*density)),rows=Math.max(2,Math.round(bh/8*density))
+ for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+  let fx=(cols===1?.5:q/(cols-1)),fy=(rows===1?.5:r/(rows-1))
+  let lx=x0+3+fx*Math.max(1,bw-6)+(R()-.5)*4
+  let ly=y0+3+fy*Math.max(1,bh-6)+(R()-.5)*4
+  let distC=Math.hypot(fx-.5,fy-.5)
+  let tier=.55+(1-distC)*.7+R()*.35
+  clusters.push({
+   x:lx,y:ly,
+   rx:4.2+R()*3.2,ry:3.8+R()*2.8,
+   tier,phase:R()*pi*2,lobes:4+Math.floor(R()*3)
+  })
+ }
+ // Add 2-3 elevated central crown leaf mounds for organic domed silhouette
+ let crowns=Math.max(2,Math.round(bw*bh/280))
+ for(let c=0;c<crowns;c++){
+  clusters.push({
+   x:x0+bw*(.25+R()*.5),y:y0+bh*(.25+R()*.5),
+   rx:4.5+R()*3,ry:4+R()*2.5,
+   tier:1.25+R()*.35,phase:R()*pi*2,lobes:5
+  })
+ }
+ renderFoliage(S,clusters,pal,R,{sprigs:Math.max(4,Math.round(6*density))})
+}
+// Integer disc helper for non-foliage round shapes (e.g. rope spools).
 function pxLeafCluster(S,cx,cy,rx,ry,dk,mid,hi,R){
  let rows=[]
  for(let j=-ry;j<=ry;j++){
@@ -67,33 +174,36 @@ function paintCrates(S,w,h,R,kind){
   S.box(x,3,bw,H-6,'#68513c',0,{light:.26,dark:-.3,line:-.72})
   S.rect(x+2,5,bw-4,H-10,'#17130f')
   if(kind==='hedge'){
-   let pals=[['#18291b','#2d4a31','#588248'],['#1c2e20','#335235','#648f4d'],['#21331e','#3c5936','#6d9953']]
-   let [dk,mid,hi]=pals[k%pals.length]
-   let rows=Math.max(2,Math.round((H-12)/6)),cols=Math.max(2,Math.round((bw-6)/6))
-   for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
-    let lx=x+4+q*(bw-8)/Math.max(1,cols-1)+(R()-.5)*2
-    let ly=7+r*(H-14)/Math.max(1,rows-1)+(R()-.5)*2
-    pxLeafCluster(S,lx,ly,4+Math.floor(R()*2),3+Math.floor(R()*2),dk,mid,hi,R)
+   let pal=[FOL_PALS.box,FOL_PALS.moss,FOL_PALS.oak][k%3]
+   paintBushArea(S,x+1,4,bw-2,H-8,R,pal,1.05)
+   // Stray leaf shoots & dark twig tips breaking over planter edge
+   for(let i=0;i<6;i++){
+    let px=x+2+Math.floor(R()*Math.max(1,bw-4)),py=3+Math.floor(R()*Math.max(1,H-6))
+    if(!S.get(px,py))S.set(px,py,i%3?pal[4]:'#2c1f16')
    }
-   // Leafy pixel shoots peeking over rim
-   for(let i=0;i<5;i++){
-    let px=x+3+Math.floor(R()*Math.max(1,bw-6)),py=5+Math.floor(R()*Math.max(1,H-10))
-    S.set(px,py,hi);S.set(px+1,py+1,dk)
+  }else if(kind==='flowers'){
+   // Leafy understory bed + wild botanical blossom clusters
+   paintBushArea(S,x+2,5,bw-4,H-10,R,FOL_PALS.moss,.92)
+   let bloom=[
+    ['#541d26','#a83c48','#e67b85'],
+    ['#523e14','#b88228','#f2c45a'],
+    ['#342a52','#6b589e','#a898dc'],
+    ['#52563c','#9ea882','#e4e6cf']
+   ][k%4]
+   let nFl=Math.max(5,Math.round((bw*H)/45))
+   for(let f=0;f<nFl;f++){
+    let fx=x+4+Math.floor(R()*Math.max(1,bw-8)),fy=7+Math.floor(R()*Math.max(1,H-14))
+    S.set(fx,fy,bloom[0]);S.set(fx+1,fy,bloom[1]);S.set(fx,fy+1,bloom[1])
+    if(R()<.65)S.set(fx-1,fy,bloom[1]);if(R()<.55)S.set(fx,fy-1,bloom[2])
+    S.set(fx+1,fy+1,bloom[2])
    }
   }else{
-   let pal=kind==='flowers'
-    ?[['#38262d','#993f4c','#df7882'],['#40341a','#b87a2c','#f2bf58'],['#2b2640','#5e538c','#9c8fd4'],['#303a28','#728554','#c4cca6']]
-    :[['#3d1814','#8f2d23','#cf5545'],['#473212','#ad6a20','#e69f42'],['#233818','#446b2f','#7da852'],['#2d1c2e','#5c365c','#966292']]
+   let pal=[['#3d1814','#8f2d23','#cf5545'],['#473212','#ad6a20','#e69f42'],['#233818','#446b2f','#7da852'],['#2d1c2e','#5c365c','#966292']]
    let [dk,mid,hi]=pal[k%pal.length]
    for(let py=7;py<H-7;py+=5)for(let px=x+4;px<x+bw-5;px+=5){
     let ox=Math.round((R()-.5)*2),oy=Math.round((R()-.5)*2)
-    if(kind==='flowers'){
-     S.box(px+ox,py+oy,4,4,'#2f4a2a',0,{light:.18,dark:-.3,line:-.72})
-     S.rect(px+ox+1,py+oy+1,2,2,mid);S.set(px+ox+1,py+oy+1,hi)
-    }else{
-     S.box(px+ox,py+oy,4,4,mid,1,{light:.24,dark:-.32,line:-.72})
-     S.set(px+ox+1,py+oy+1,hi)
-    }
+    S.box(px+ox,py+oy,4,4,mid,1,{light:.24,dark:-.32,line:-.72})
+    S.set(px+ox+1,py+oy+1,hi)
    }
   }
  }
