@@ -522,29 +522,15 @@ function buildNorthEast(){
  shapedRoof([[11255,-2055],[11515,-2055],[11515,-1935],[11255,-1935]],'#2b3236','BODY SHOP',11255)
 
  // Tiny Enterable Building #1: 1-door brick shed tucked into the west-center maze
- {
-  let bx=9735,by=-2060,bw=128,bh=126
-  let shed={x:bx,y:by,w:bw,h:bh,name:'SHED',kind:4};blocks.push(shed)
-  area(bx,by,bw,bh,'#3b3f44',18)
-  wall(bx-9,by-9,bw+18,18);wall(bx-9,by,18,bh);wall(bx+bw-9,by,18,bh)
-  partition(bx,by+bh,bw,false,Math.round(bw/2),true)
+ tinyBuilding(9735,-2060,128,126,'SHED',['S'],(bx,by)=>{
   crate(bx+14,by+14,28,24,'#6e5840');searchable(bx+14,by+14,28,24,'Crate','#6e5840')
   counter(bx+52,by+14,62,22,'#4d453d');furnitureRect(bx+52,by+14,62,22);searchable(bx+52,by+14,62,22,'Locker','#4d453d')
-  lamp(bx+bw/2,by+bh/2,'#d89b55',78)
-  cityDetail(shed)
- }
+ },'#3b3f44',true)
  // Tiny Enterable Building #2: 2-door cut-through corridor linking two separate central alleyways
- {
-  let bx=10240,by=-2325,bw=225,bh=120
-  let pass={x:bx,y:by,w:bw,h:bh,name:'PASSAGE',kind:4};blocks.push(pass)
-  area(bx,by,bw,bh,'#3a3e44',18)
-  wall(bx-9,by-9,bw+18,18);wall(bx-9,by+bh-9,bw+18,18)
-  partition(bx,by,bh,true,Math.round(bh/2),true);partition(bx+bw,by,bh,true,Math.round(bh/2),true)
+ tinyBuilding(10240,-2325,225,120,'PASSAGE',['W','E'],(bx,by)=>{
   counter(bx+26,by+14,72,22,'#544a40');furnitureRect(bx+26,by+14,72,22);searchable(bx+26,by+14,72,22,'Shelf','#544a40')
   crate(bx+142,by+14,28,24,'#67533c');searchable(bx+142,by+14,28,24,'Crate','#67533c')
-  lamp(bx+bw/2,by+bh/2,'#d89b55',85)
-  cityDetail(pass)
- }
+ },'#3a3e44',true)
 
  // Alley grates, small corner crates & dim security sconces (puddles placed by layoutWater via placeWater)
  for(let [x,y] of [[9415,-2045],[9982,-2200],[10565,-2110],[10912,-2160],[11242,-2190],[9420,-1660]])drainGrate(x,y)

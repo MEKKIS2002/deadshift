@@ -414,6 +414,20 @@ function storefront(x,y,w,h,name,col,kind){
  label(name.toUpperCase(),x+.53*w,y+h-45,12,col+'98','center','Impact')
  lamp(x+w-51,y+21,col,94)
 }
+// Build a compact enterable utility/cut-through building with exterior walls, doors and props.
+function tinyBuilding(x,y,w,h,name,exits=['S'],fill=null,tone='#3a3e44',lit=true){
+ let b={x,y,w,h,name,kind:4};blocks.push(b)
+ area(x,y,w,h,tone,18)
+ if(exits.includes('N'))partition(x,y,w,false,Math.round(w/2),true);else wall(x-9,y-9,w+18,18)
+ if(exits.includes('S'))partition(x,y+h,w,false,Math.round(w/2),true);else wall(x-9,y+h-9,w+18,18)
+ if(exits.includes('W'))partition(x,y,h,true,Math.round(h/2),true);else wall(x-9,y,18,h)
+ if(exits.includes('E'))partition(x+w,y,h,true,Math.round(h/2),true);else wall(x+w-9,y,18,h)
+ if(fill)fill(x,y,w,h)
+ if(lit)lamp(x+w/2,y+h/2,'#d89b55',Math.max(76,Math.round(Math.min(w,h)*.72)))
+ else unlit.push({x:x+8,y:y+8,w:w-16,h:h-16})
+ cityDetail(b)
+ return b
+}
 citySteps.push(()=>{
 storefront(690,-233,215,163,'Records','#df80bb',2)
 storefront(5312,96,134,182,'Wash & Fold','#64d5e2',0)

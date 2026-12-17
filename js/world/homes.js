@@ -70,22 +70,22 @@ for(let [idx,[x,y,w,h]] of [
  // Between Rowan House and Court Flats (split with cross-alleys)
  [6350,120,104,135],[6350,315,104,135],
  [6585,-12,195,162],[6585,208,195,144],[6585,408,195,102],
- // West canal strip (split into 3 distinct buildings with 2 cross-alleys to the quay)
- [7995,72,145,138],[7990,268,150,140],[7985,465,150,125],
- // East canal waterfront blocks (split with east-west alleys)
- [8475,115,215,140],[8475,315,215,145],[8475,520,215,140],[8475,720,215,125],
- // West of The Annex & Mariners Rest (broken from 727px strip into 4 alley-split buildings)
- [8848,68,136,138],[8848,266,136,138],[8848,464,136,140],[8848,664,136,155],
- // West of The Mews (split into 2 clean commercial blocks with cross-alley)
- [5435,990,185,175],[5435,1225,185,180],
+ // West canal strip (split with 2 cross-alleys & an enterable cut-through shed)
+ [7995,72,145,138],[7985,465,150,125],
+ // East canal waterfront blocks (split with alleys & enterable Waterworks room)
+ [8475,115,215,140],[8475,315,215,145],[8475,720,215,125],
+ // West of The Annex & Mariners Rest (3 solid + 1 enterable security booth)
+ [8848,68,136,138],[8848,464,136,140],[8848,664,136,155],
+ // West of The Mews (1 solid + 1 enterable depot cut-through)
+ [5435,990,185,175],
  // South of The Mews (replaced 39px sliver with 2 alley-split low buildings)
  [5430,1500,190,170],[5685,1585,215,90],[5960,1585,185,90],
  // West of Brass House (replaced 39px toothpick with 2 corner shops & cross-alley)
  [10412,72,128,125],[10412,257,128,132],
  // East of Brass House / north of Ivy House
  [10818,460,312,105],
- // Photo 2 mid-square (split monolith into 4 buildings around a '+' alley)
- [9765,1125,195,142],[10022,1125,210,142],[9765,1328,195,144],[10022,1328,210,144],
+ // Photo 2 mid-square (3 solid + 1 enterable corner Storage cut-through around '+' alley)
+ [9765,1125,195,142],[10022,1125,210,142],[10022,1328,210,144],
  // South-east canal & barracks strips (split into multiple buildings with alleys)
  [8030,2120,134,171],[8570,2081,142,171],[9700,1780,88,182],
  [10800,2144,155,135],[11015,2144,140,135],
@@ -97,9 +97,8 @@ for(let pts of [
  [[7660,925],[7930,1010],[7930,1115],[7660,1115]],
  [[7660,1173],[7778,1173],[7778,1365],[7660,1365]],
  [[7835,1173],[7935,1173],[7935,1410],[7835,1410]],
- // South-Mid (6520..6935) split into 3 clean blocks around a T-alley
+ // South-Mid (6728,1695 & 6763,1843 solid + enterable Lockup at 6525,1843)
  [[6728,1695],[6930,1605],[6930,1785],[6728,1785]],
- [[6525,1843],[6705,1843],[6705,2035],[6525,2035]],
  [[6763,1843],[6935,1843],[6935,2035],[6763,2035]],
  [[7350,1602],[7590,1602],[7685,1715],[7350,1715]],
  // Photo 1 upper triangle (replaced bowtie with 3 clean alley-split buildings)
@@ -140,6 +139,37 @@ for(let [cx,cy,w,h,col] of [
 for(let [lx,ly] of [[9995,1298],[9435,920],[9075,1365],[10645,1500],[10925,1635],[7805,1144],[6735,1814],[8580,490]]){
  lamp(lx,ly,'#e8a85a',96)
 }
+
+// Small enterable East-side buildings (single-door lockups/booths & 2-door alley cut-throughs)
+tinyBuilding(7990,268,148,136,'CANAL SHED',['W','E'],(x,y)=>{
+ counter(x+22,y+14,72,22,'#5d4e3f');furnitureRect(x+22,y+14,72,22);searchable(x+22,y+14,72,22,'Shelf','#5d4e3f')
+ cargoCrate(x+106,y+14,26,24,'#6b573e');furnitureRect(x+106,y+14,26,24);searchable(x+106,y+14,26,24,'Crate','#6b573e')
+},'#3c4046',true)
+
+tinyBuilding(8475,520,196,132,'WATERWORKS',['N','S'],(x,y)=>{
+ counter(x+14,y+24,24,78,'#4f5a60');furnitureRect(x+14,y+24,24,78);searchable(x+14,y+24,24,78,'Locker','#4f5a60')
+ cargoCrate(x+154,y+86,28,28,'#6a5640');furnitureRect(x+154,y+86,28,28);searchable(x+154,y+86,28,28,'Supply crate','#6a5640')
+},'#363d42',false)
+
+tinyBuilding(8848,266,134,132,'POST 4',['W'],(x,y)=>{
+ counter(x+72,y+14,48,24,'#635042');furnitureRect(x+72,y+14,48,24);searchable(x+72,y+14,48,24,'Cabinet','#635042')
+ cargoCrate(x+90,y+88,28,28,'#5a6448');furnitureRect(x+90,y+88,28,28);searchable(x+90,y+88,28,28,'Box','#5a6448')
+},'#3b3d42',true)
+
+tinyBuilding(5435,1225,176,165,'DEPOT',['W','E'],(x,y)=>{
+ counter(x+32,y+14,84,24,'#5b4b3d');furnitureRect(x+32,y+14,84,24);searchable(x+32,y+14,84,24,'Workbench','#5b4b3d')
+ cargoCrate(x+128,y+14,32,26,'#735d42');furnitureRect(x+128,y+14,32,26);searchable(x+128,y+14,32,26,'Cargo crate','#735d42')
+},'#3a3c40',false)
+
+tinyBuilding(9765,1328,188,138,'STORAGE',['N','E'],(x,y)=>{
+ counter(x+14,y+14,24,84,'#594a3d');furnitureRect(x+14,y+14,24,84);searchable(x+14,y+14,24,84,'Shelf','#594a3d')
+ cargoCrate(x+14,y+102,28,24,'#6c5840');furnitureRect(x+14,y+102,28,24);searchable(x+14,y+102,28,24,'Crate','#6c5840')
+},'#393d44',true)
+
+tinyBuilding(6525,1843,170,150,'LOCKUP',['N'],(x,y)=>{
+ counter(x+14,y+108,82,24,'#4d545a');furnitureRect(x+14,y+108,82,24);searchable(x+14,y+108,82,24,'Locker','#4d545a')
+ cargoCrate(x+122,y+106,30,28,'#6a5640');furnitureRect(x+122,y+106,30,28);searchable(x+122,y+106,30,28,'Crate','#6a5640')
+},'#373b40',false)
 // Old market square: fan-paved courtyard, perimeter stalls, stepped fountain.
 area(7066,826,448,527,'#575655',14)
 for(let i=0;i<2300;i++)box(7068+rnd(440),829+rnd(519),2+rnd(9),2,i%3?'#101c2927':'#d9c0882d')
