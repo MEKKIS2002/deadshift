@@ -60,15 +60,15 @@ function torch(){
 
 function atmosphere(t,title){
  c.save()
- box(p.x-920,p.y-530,1840,1060,'#04102660')
+ box(p.x-920,p.y-530,1840,1060,typeof eastGridOut!=='undefined'&&eastGridOut&&p.x>=5300&&inside(p.x,p.y)?.name!=='Blackwater Savings'?'#02061096':'#04102660')
  c.globalCompositeOperation='lighter'
  for(let l of lights)if(dist(l,p)<680*view()){
- let {x,y,col,radius}=l,phase=t*1.7+x*.17+y
+ let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)
+ if(lv<=0)continue
  if(!title&&(inside(x,y)||inside(p.x,p.y))&&!clearSight(l))continue
- c.globalAlpha=.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0)
- if(inDrain(l))c.globalAlpha*=current(l)
+ c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
  if(l.post){
- c.globalAlpha*=current(l);c.save();c.clip(lightShape(l,radius*1.25))
+ c.save();c.clip(lightShape(l,radius*1.25))
  glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
  continue
  }

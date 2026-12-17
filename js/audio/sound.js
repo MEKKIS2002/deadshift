@@ -262,7 +262,12 @@ function drainAudio(){
  playFX('drip',.28,source,pitch);playFX('drip',.071,source,pitch,.17)
  }
 }
+function eastPowered(q){return q.x>=5300&&!q.bank&&!q.generator&&q.name!=='Blackwater Savings'}
 function current(l){
+ if(typeof eastGridOut!=='undefined'&&eastGridOut&&eastPowered(l)){
+  let dt=time-(eastGridBlackoutAt||0)
+  return dt>=0&&dt<.35?(Math.sin(dt*60)>0?.42:0):0
+ }
  if(l.bank&&!bank.power)return 0
  if(l.precinctSide&&!precinct.power[l.precinctSide])return 0
  if((l.x===3441||l.x===1556||l.x===465)&&inDrain(l)&&Math.sin(time*2.41+l.x)>.31&&Math.sin(time*38+l.y)>.03)return .07

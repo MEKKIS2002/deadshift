@@ -3,6 +3,7 @@ function poly(points,col,stroke,width=1){
  if(col){ctx.fillStyle=col;ctx.fill()}
  if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
 }
+const roofGlows=[]
 function roof(pts){
  roofs.push(pts)
  let col=['#222935','#29333a','#242e3d','#312e35'][Math.floor(rnd(4))]
@@ -22,8 +23,11 @@ function roof(pts){
  }
  ctx.restore()
  for(let i=0;i<pts.length;i++){
- let [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length],l=Math.hypot(u-x,v-y)
- rot(x,y,Math.atan2(v-y,u-x),()=>{for(let a=16;a<l-20;a+=32){let on=rnd(1)<.23;box(a,-4,18,6,on?'#f7bd7c':'#15202d');if(on)glow(a+8,0,38,'#f7b16d42')}})}
+ let [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length],l=Math.hypot(u-x,v-y),ang=Math.atan2(v-y,u-x),dx=(u-x)/l,dy=(v-y)/l
+ rot(x,y,ang,()=>{for(let a=16;a<l-20;a+=32){let on=rnd(1)<.23,wx=x+dx*a,wy=y+dy*a
+  if(on&&wx>=5300){box(a,-4,18,6,'#15202d');roofGlows.push({x:wx,y:wy,ang})}
+  else{box(a,-4,18,6,on?'#f7bd7c':'#15202d');if(on)glow(a+8,0,38,'#f7b16d42')}
+ }})}
 }
 function row(x,y,w,h){
  let cut=24+Math.floor(rnd(33));let gap=Math.floor(rnd(24));x+=gap;w-=gap

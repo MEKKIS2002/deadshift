@@ -739,7 +739,9 @@ function northBlocks(){
  }
  for(let u=x+20;u<x+w-33;u+=71){
  box(u+5,ridge+33,34,30,'#10141d99');box(u,ridge+28,31,29,'#1a1e29')
- box(u+3,ridge+31,25,18,'#48515b');box(u+4,ridge+51,22,4,u%3?'#778896':'#fbd391')
+ box(u+3,ridge+31,25,18,'#48515b')
+ if(u%3===0&&u>=5300){box(u+4,ridge+51,22,4,'#38424d');roofGlows.push({x:u+4,y:ridge+51,dormer:true})}
+ else box(u+4,ridge+51,22,4,u%3?'#778896':'#fbd391')
  box(u+13,ridge+50,3,6,'#222a35')
  }
  for(let u=x+30;u<x+w-25;u+=119){

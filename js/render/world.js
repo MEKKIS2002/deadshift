@@ -1,11 +1,25 @@
 function world(t){
  if(p.x<510||p.y<170||p.x>10690||p.y>2220){c.fillStyle=skyline;c.fillRect(p.x-920,p.y-540,1840,1080)}
  c.drawImage(floor,-OX,-OY);tide(t);wetStreet(t);drainMotion(t);manholes()
+ if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
+  for(let q of roofGlows){
+   if(Math.abs(q.x-p.x)>950||Math.abs(q.y-p.y)>560)continue
+   if(q.dormer)box(q.x,q.y,22,4,'#fbd391')
+   else rot(q.x,q.y,q.ang,()=>{box(0,-4,18,6,'#f7bd7c');glow(8,0,38,'#f7b16d42')})
+  }
+ }
  for(let l of lights)if(dist(l,p)<630*view()){
+ let lv=current(l)
  if(mode!=='home'&&(inside(l.x,l.y)||inside(p.x,p.y))&&!clearSight(l))continue
  if(l.post)streetFixture(l)
- else glow(l.x,l.y,76,l.col+(Math.sin(t*3+l.x)>.78?'0a':'25'))
+ else if(lv>0){
+  c.save();c.globalAlpha*=lv
+  if(eastPowered(l)){glow(l.x,l.y,l.radius,l.col+'44');glow(l.x,l.y,33,l.col+'8c');box(l.x-6,l.y-3,12,6,l.col)}
+  glow(l.x,l.y,76,l.col+(Math.sin(t*3+l.x)>.78?'0a':'25'))
+  c.restore()
  }
+ }
+ if(typeof drawTransformers==='function')drawTransformers(t)
  if(Math.abs(p.x-1807)<960&&Math.abs(p.y-725)<630)for(let q of arcScreens)rot(q.x,q.y,q.a,()=>{
  let tick=Math.floor(t*5+q.i*3)
  box(-9,-7,18,12,'#0b1127')

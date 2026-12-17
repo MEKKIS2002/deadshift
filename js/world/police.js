@@ -145,6 +145,7 @@ for(let i=0;i<340;i++){
 }
 for(let l of lights){
  let {x,y,col,radius}=l
+ if(eastPowered(l)){if(!l.post)box(x-6,y-3,12,6,'#1f242b');continue}
  glow(x,y,radius,col+'44');glow(x,y,33,col+'8c');box(x-6,y-3,12,6,col)
  if(!inside(x,y)&&y<2000)for(let j=0;j<25;j++)box(x-12+rnd(17),y+10+rnd(83),rnd(19),2,col+'36')
 }

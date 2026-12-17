@@ -133,6 +133,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  playFX('boom',1,a,.84+rnd(.26));playFX('break',.64,a,.74,.06)
  if(d<600)playFX('subway',.34,null,1.45,.09)
  for(let car of cars)if(car!==q&&!car.wreck&&dist(car,a)<radius+22)motorHit(car,damage*.55)
+ if(typeof transformers!=='undefined')for(let tr of transformers)if(!tr.dead&&Math.hypot(tr.x+tr.w/2-a.x,tr.y+tr.h/2-a.y)<radius+42)transformerHit(tr.x+tr.w/2,tr.y+tr.h/2,damage*.9,true)
  for(let t of [...cars,...movers])if(t!==q){let d=dist(a,t)||1;if(d<radius){let kick=(1-d/radius)*245/d,face=bodyFace(t,a);applyPush(t,face.x,face.y,(t.x-a.x)*kick,(t.y-a.y)*kick)}}
 }
 function fireball(b){

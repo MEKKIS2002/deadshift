@@ -17,7 +17,7 @@ function inBeam(m,see=false){
 function ambientAt(q){
  for(let f of movers)if(f.on&&dist(q,f)<159&&line(q,f,0,eyeLevel))return 1-dist(q,f)/175
  if(unlit.some(b=>q.x>b.x&&q.x<b.x+b.w&&q.y>b.y&&q.y<b.y+b.h))return 0
- let n=shelter(q) ? .55 : 0
+ let sh=shelter(q),n=sh&&!(typeof eastGridOut!=='undefined'&&eastGridOut&&eastPowered({x:q.x,bank:sh.name==='Blackwater Savings'}))?.55:0
  for(let l of lights){
  let d=dist(q,l)
  if(d<l.radius&&line(q,l,0,eyeLevel))n+=current(l)*(1-d/l.radius)
