@@ -269,7 +269,17 @@ function drawBody(b,settle){
  playFX('flesh',.14+.09*b.scale,b,.52+rnd(.21))
  if(wet)playFX('splash',.115,b,.66+rnd(.3))
  if(b.wallHit)playFX('masonry',.115,b,.7)
- for(let j=0;j<8;j++)mote(x,y,b.a+rnd(5)-2.5,30+rnd(85),wet?1.1:8+rnd(10),.18+rnd(.17),wet?6:5)
+ if(wet){
+  for(let j=0;j<6;j++)mote(x,y,b.a+rnd(5)-2.5,24+rnd(68),1.05,.16+rnd(.15),6)
+ }else{
+  let drops=rnd(1)<.6?(2+Math.floor(rnd(4))):0
+  for(let j=0;j<drops;j++)mote(x,y,b.a+rnd(5)-2.5,22+rnd(66),.85+rnd(.9),.14+rnd(.13),5)
+  let mistChance=(b.lost||b.head||b.wallHit)?.55:.32
+  if(rnd(1)<mistChance){
+   let puffs=1+Math.floor(rnd(3))
+   for(let j=0;j<puffs;j++)mote(x+(rnd(2)-1)*6,y+(rnd(2)-1)*6,rnd(pi*2),10+rnd(32),5+rnd(4.5),.22+rnd(.22),2)
+  }
+ }
  }
  }
  if(!settle&&(Math.abs(p.x-x)>480*view()+48||Math.abs(p.y-y)>270*view()+48))return

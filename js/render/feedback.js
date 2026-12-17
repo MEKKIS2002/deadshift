@@ -17,7 +17,7 @@ function impulse(a,force){
  cameraX=clamp(cameraX+Math.cos(a)*force,-6,6)
  cameraY=clamp(cameraY+Math.sin(a)*force,-6,6)
 }
-const clouds=['#ad9d8a','#b1c2d2','#981b29'].map(col=>{
+const clouds=['#ad9d8a','#b1c2d2','#48080e'].map(col=>{
  let tile=document.createElement('canvas');tile.width=tile.height=64
  let g=tile.getContext('2d')
  for(let j=0;j<22;j++){
@@ -28,8 +28,20 @@ const clouds=['#ad9d8a','#b1c2d2','#981b29'].map(col=>{
  }
  return tile
 })
+// Varied, irregular dark-crimson mist puffs for blood vapor (never solid red circles).
+const bloodClouds=['#3b060b','#4c0a11','#2a0407','#570e15'].map((col,idx)=>{
+ let tile=document.createElement('canvas');tile.width=tile.height=64
+ let g=tile.getContext('2d'),R=seeded(901+idx*37)
+ for(let j=0;j<9;j++){
+  let a=j*.75+R()*1.4,d=4+R()*14,x=32+Math.cos(a)*d,y=32+Math.sin(a)*d,r=5+R()*8.5
+  let grad=g.createRadialGradient(x,y,0,x,y,r)
+  grad.addColorStop(0,col+'44');grad.addColorStop(.55,col+'20');grad.addColorStop(1,col+'00')
+  g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)
+ }
+ return tile
+})
 function mote(x,y,a,speed,size,life,kind){
- motes.push({x,y,v:Math.cos(a)*speed,u:Math.sin(a)*speed,size,life,kind,start:time})
+ motes.push({x,y,v:Math.cos(a)*speed,u:Math.sin(a)*speed,size,life,kind,start:time,rot:rnd(pi*2),var:Math.floor(rnd(4)),tint:rnd(.14)})
  if(motes.length>340)motes.splice(0,24)
 }
 // Bake a unique chip once per strike, with a broken bevel and a recessed core.
@@ -295,9 +307,13 @@ function drawFeedback(){
  c.globalAlpha=(1-k)*.69
  let lift=8*Math.sin(pi*k)
  stroke(x,y-lift,x-f.v*.017,y-lift-f.u*.017,1,'#bedce5')
- }else if(f.kind===5){c.globalAlpha=1-k*k;stroke(x,y+t*t*80,x-f.v*.027,y+t*t*80-f.u*.027,f.size,'#780c19');dot(x,y+t*t*80,f.size*.55,'#a81e28')}else if(f.kind<=2){
+ }else if(f.kind===5){c.globalAlpha=1-k*k;stroke(x,y+t*t*80,x-f.v*.027,y+t*t*80-f.u*.027,f.size,'#620914');dot(x,y+t*t*80,f.size*.55,'#85131f')}else if(f.kind===2){
+ let size=f.size*(.44+.92*k)
+ c.globalAlpha=(1-k)**2*(.42+(f.tint||0))
+ rot(x,y-t*13,f.rot||0,()=>c.drawImage(bloodClouds[(f.var||0)%bloodClouds.length],-size,-size,size*2,size*2))
+ }else if(f.kind<=1){
  let size=f.size*(.46+1.7*k)
- c.globalAlpha=(1-k)**2*(f.kind===2?.84:f.kind===0?.83:.49)
+ c.globalAlpha=(1-k)**2*(f.kind===0?.83:.49)
  c.drawImage(clouds[f.kind],x-size,y-size-t*21,size*2,size*2)
  }else{
  c.globalAlpha=1-k*k;y+=t*t*180

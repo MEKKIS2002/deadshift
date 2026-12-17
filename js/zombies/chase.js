@@ -156,7 +156,7 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  if(m.k===3&&leap(m,d,dt))return;
  m.rethink=(m.rethink||0)-dt
  if(follower)m.goal=packTarget(m)
- else if(!m.goal||m.rethink<=0||dist(m,m.goal)<2||m.goal===p&&!line(m,p)){
+ else if(!m.goal||m.rethink<=0||dist(m,m.goal)<(m.goal===p?2:12)||m.goal===p&&!line(m,p)){
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}

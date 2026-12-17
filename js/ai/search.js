@@ -119,12 +119,15 @@ function infectedSight(m){
  // (lowered while sneaking, so only up close). Light vision never gives you away.
  let beam=torchOn(m,d)
  let front=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.6
- // In real darkness they only make you out very close and straight ahead, unless a light is on you.
+ // In real darkness they spot you up close from any angle, or further ahead—even closer if your flashlight is off.
+ let closeDark=keys.shift?44:58
+ if(!(m.rise>0)&&d<=closeDark&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
  if(!beam&&!(p.flare>0)&&playerInDark()){
   let ahead=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.8
-  if(d>(m.tracking?150:85)||!ahead&&d>30){m.exposure=null;return false}
+  let lim=m.tracking?150:(!p?.torchOff?115:85)
+  if(d>lim||!ahead&&d>closeDark){m.exposure=null;return false}
  }
- if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&!front&&!beam){m.exposure=null;return false}
+ if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&!front&&!beam&&d>closeDark){m.exposure=null;return false}
  let wait=0
  for(let g of doors)if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
  for(let bus of buses)if(Math.abs(bus.x-p.x)<d+125&&Math.abs(bus.y-p.y)<d+125)

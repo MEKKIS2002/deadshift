@@ -32,8 +32,8 @@ function scatterHit(m,dead,a,shot){
  if(lit(m)&&clearSight(m)){
   let streaks=dead?(tier===3?22:tier===2?13:tier===1?(messy?10:6):4):(head?10:tier>=2?7:3)
   for(let j=0;j<streaks;j++)mote(ex,ey-lift,a+(rnd(2)-1)*(.22+fan),force*(72+rnd(230)),1+rnd(1.6),.11+rnd(.13),5)
-  let cloudsN=dead?(tier===3?9:tier===2?5:messy?4:2):(head||tier===3?4:1)
-  for(let k=0;k<cloudsN;k++)mote(ex,ey-lift,a+rnd(1.3)-.65,45+rnd(140),force*(tier===3||head?21:12),.16+rnd(.2),2)
+  let cloudsN=dead?(tier===3?5:tier===2?3:messy?2:(rnd(1)<.45?1:0)):((head||tier===3)&&rnd(1)<.65?2:rnd(1)<.3?1:0)
+  for(let k=0;k<cloudsN;k++)mote(ex,ey-lift,a+rnd(1.3)-.65,30+rnd(95),force*(tier===3||head?11:6.5)*(.7+rnd(.55)),.16+rnd(.18),2)
  }
  // Floor spray scaled by weapon class and mood
  if(dead||tier>=2||head||rnd(1)<.45){

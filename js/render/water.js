@@ -187,10 +187,10 @@ function nightStreets(t){
   dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
   if(p.flare>0){dc.rotate(aimAngle());dc.scale(v,v);light(40,0,170,.9)}
  }else{
-  light(0,0,100,.84)
+  light(0,0,p?.torchOff?46:100,p?.torchOff?.68:.84)
   dc.rotate(aimAngle());dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
   if(p.flare>0)light(40,0,170,.9)
-  lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)
+  if(!p?.torchOff){lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)}
  }
  dc.restore();dc.restore();dc.restore()
  c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-w+r.x,p.y-h+r.y,r.w,r.h)

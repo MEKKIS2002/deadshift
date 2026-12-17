@@ -241,6 +241,19 @@ function paintNets(S,w,h,R,looted){
   }
  }
 }
+// Slatted wooden shipping crate for breakable alley & yard boxes.
+function paintWoodCrate(S,w,h,R,tint='#705a42'){
+ let W=w-2,H=h-2,tone=tint||'#705a42'
+ S.box(1,1,W,H,tone,1,{light:.26,dark:-.34,line:-.78})
+ if(W>12&&H>12){
+  S.box(3,3,W-6,H-6,shadeHex(tone,-.12),0,{light:.18,dark:-.28,line:-.7})
+  let hz=W>=H
+  if(hz)for(let x=6;x<W-4;x+=5){S.rect(x,4,1,H-8,shadeHex(tone,-.35));S.rect(x+1,4,1,H-8,shadeHex(tone,.18))}
+  else for(let y=6;y<H-4;y+=5){S.rect(4,y,W-8,1,shadeHex(tone,-.35));S.rect(4,y+1,W-8,1,shadeHex(tone,.18))}
+  for(let [bx,by] of [[2,2],[W-5,2],[2,H-5],[W-5,H-5]]){S.rect(bx,by,3,3,'#242a2e');S.set(bx+1,by+1,'#8c969e')}
+  if(W>=20&&H>=18){S.rect(Math.floor(W*.32),Math.floor(H*.34),7,5,'#cfc09e');S.rect(Math.floor(W*.32)+1,Math.floor(H*.34)+2,5,1,'#4d4034')}
+ }
+}
 // Freight shipping crate & enameled medical field chest.
 function paintFreight(S,w,h,R,tint,aid){
  let W=w-2,H=h-2
@@ -421,6 +434,7 @@ function drawStreetSets(t){
    let spr=propSprite(key,w,h,S=>{
     if(q.kind==='works')paintSkip(S,S.w,S.h,R)
     else if(q.kind==='nets')paintNets(S,S.w,S.h,R,q.looted)
+    else if(q.kind==='crates')paintWoodCrate(S,S.w,S.h,R,col)
     else if(q.kind==='cargo'||q.kind==='aid')paintFreight(S,S.w,S.h,R,col,q.kind==='aid')
     else if(q.kind==='cafe')paintCafe(S,S.w,S.h,col)
     else paintCrates(S,S.w,S.h,R,q.kind)

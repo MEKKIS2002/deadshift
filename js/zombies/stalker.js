@@ -4,13 +4,13 @@ function makeStalker(m){
 }
 // Anything standing in the visible torch cone, out to where the light fades.
 function torchOn(m){
- if(has('nv')||nvVision())return false
+ if(has('nv')||nvVision()||p?.torchOff)return false
  let {u,d}=beamSpace(m),lamp=has('lamp')
  let reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
  return d<reach&&u>d*(lamp?.9:.92)&&clearSight(m)
 }
 function inBeam(m,see=false){
- if((has('nv')||nvVision())&&!see)return false
+ if((has('nv')||nvVision()||p?.torchOff)&&!see)return false
  let {u,d}=beamSpace(m)
  return d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)&&clearSight(m)
 }

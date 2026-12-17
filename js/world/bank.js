@@ -463,10 +463,9 @@ area(10740,-1870,380,240,'#3a3f42',20)
  for(let k=0;k<3;k++)box(10775+k*120,-1700,1,60,'#111')
  label('DANGER  HIGH VOLTAGE',10930,-1650,11,'#e3b23c','center')
  fence(10740,-1870,380,false);fence(10740,-1870,240,true,[[90,155]]);fence(11120,-1870,240,true,[[85,150]]);fence(10740,-1630,380,false,[[160,230]],[[160,230]])
- // Loading dock behind the vault wing: parked armoured van and lootable dock bins.
+ // Loading dock behind the vault wing: parked armoured van.
  area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
  car(10680,-1525,false,'#55605a')
- placeTrashBin(10385,-1452,0)
  // Customer car park: three bay columns, a central aisle to the driveway.
  for(let [cx,face] of [[10960,1],[11172,-1],[11276,1],[11520,-1]]){
   for(let y=-1440;y<=-560;y+=60){
@@ -501,12 +500,11 @@ area(10740,-1870,380,240,'#3a3f42',20)
   box(9384,y-6,20,12,'#111519');box(9386,y-4,16,8,'#2a3238')
   for(let gx=-6;gx<=6;gx+=4)box(9394+gx,y-3,2,6,'#0b0e12')
  }
- // Brick pilaster piers along the bank's west exterior wall + subtle moss/grime & 1 alley bin
+ // Brick pilaster piers along the bank's west exterior wall + subtle moss/grime
  for(let y=-1390;y<-460;y+=140){
   box(9417,y-8,12,16,'#181c22');box(9419,y-6,8,12,'#4b535b')
   box(9356,y+12,8,12,'#26342844')
  }
- placeTrashBin(9404,-980,pi/2)
  for(let by of [-1145,-1095])bollard(9364,by)
 }
 // North-east district around the bank: a stepped West terrace with Westward exits, a maze
@@ -617,11 +615,11 @@ function buildNorthEast(){
 
  // Alley grates, non-overlapping corner crates, drums & dim security sconces
  for(let [x,y] of [[9415,-2045],[9982,-2200],[10565,-2110],[10912,-2160],[11242,-2190],[9420,-1660]])drainGrate(x,y)
- for(let [x,y,w,h,col] of [[11277,-2416,26,22,'#725c42'],[10315,-2092,24,20,'#5b5c62'],[9465,-2154,24,20,'#6a5640']])crate(x,y,w,h,col)
+ for(let [x,y,w,h,col] of [[11277,-2416,26,22,'#725c42'],[10315,-2092,24,20,'#5b5c62'],[9465,-2154,24,20,'#6a5640']])placeWoodCrate(x+w/2,y+h/2,w,h,col)
  for(let [x,y,col] of [[10212,-2280,'#485842']])drum(x,y,col)
  for(let [x,y] of [[9445,-2145],[9690,-2095],[9982,-2295],[10212,-2265],[10492,-2265],[10912,-2265],[11242,-2170],[9440,-1570],[11505,-1885]])wallLamp(x,y)
  // Sparse alley trash bins placed with clear margin from walls and crates
- for(let [x,y,t] of [[9710,-2520,pi/2],[10752,-2458,pi/2],[11546,-2195,-pi/2]])placeTrashBin(x,y,t)
+ for(let [x,y,t] of [[9710,-2520,pi/2],[11546,-2195,-pi/2]])placeTrashBin(x,y,t)
  // Maze rats nesting along dead ends, grates & tight alleys
  if(typeof rats!=='undefined')for(let [rx,ry,u,v] of [[9435,-2150,1,0],[9710,-2490,0,1],[9982,-2340,0,1],[10212,-2210,0,-1],[10492,-2310,0,1],[10752,-2450,0,1],[11290,-2395,0,1],[11544,-2040,0,1],[9420,-1525,-1,0]])rats.push({x:rx,y:ry,u,v,start:-100})
  function planterBush(u,v,ww,hh){

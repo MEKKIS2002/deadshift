@@ -43,10 +43,26 @@ bus(1542,435,true,'#b95647')
 bus(2614,1770,false,'#c68b3c')
 bus(2147,1182,false,'#5188a1')
 for(let [x,y,v,k] of [[293,630,0,0],[954,684,0,1],[1215,918,0,3],[1544,1448,1,0],[194,1301,0,2],[734,1827,0,2],[1325,1732,0,1],[1850,1730,0,3],[2706,804,1,0],[2970,931,0,2],[668,835,1,3],[1590,150,1,0],[810,325,0,1],[1580,770,1,3],[2822,1410,1,2],[3000,1820,0,0],[1820,448,0,1],[2630,232,1,1],[480,1720,0,3],[2150,363,0,2],[2406,1104,0,0]])car(x,y,v,['#995053','#bb903f','#576f81','#69807b'][k])
-for(let x of [0,820,1780,2370,2910]){
- let w=x===0?475:x===820?580:x===1780?200:x===2370?160:240
- area(x,1916,w,92,'#303e46')
- for(let i=0;i<w-94;i+=100){rect(x+i,1920,90,82);area(x+i,1920,90,82,'#202933',9);box(x+i+4,1924,82,4,'#56606a')}
+// North Storm-Drain Utility Strip (y=1918..2020): street gutter catch-basins, utility kiosks & 6 stepped municipal portals.
+area(0,1968,2020,52,'#464e53',26);area(2320,1968,2880,52,'#464e53',26)
+for(let x of [0,2320])box(x,1968,x===0?2020:2880,3,'#252c31')
+// Stormwater pump-house enclosures cleanly spaced between entrances and West River (x=2020..2320)
+for(let [px,pw,ph] of [[180,170,48],[840,220,48],[1140,180,48],[2420,180,48],[2960,240,48],[3340,220,48],[3960,240,48],[4360,240,48]]){
+ area(px-8,1918,pw+16,54,'#384148',18)
+ rect(px,1922,pw,ph);area(px,1922,pw,ph,'#232c34',12)
+ box(px+3,1924,pw-6,4,'#5d676f');box(px+3,1928,pw-6,2,'#10161c')
+ for(let vx=px+18;vx<px+pw-24;vx+=44){
+  box(vx,1934,26,22,'#171e24');box(vx+2,1936,22,18,'#353f46');dot(vx+13,1945,6,'#182026')
+ }
+ box(px+pw-22,1958,14,10,'#3e464c');box(px+pw-20,1960,10,6,'#d8a13f')
+}
+// 6 Stepped municipal access portals leading straight to the north sewer doors
+for(let [idx,gx] of [632,1476,1644,2696,3712,4852].entries()){
+ area(gx-56,1964,112,56,'#525958',18)
+ for(let s=0;s<5;s++){box(gx-44,1972+s*9,88,7,s%2?'#4a5150':'#5d6461');box(gx-44,1978+s*9,88,2,'#182024')}
+ for(let sx of [gx-49,gx+45]){box(sx,1968,4,52,'#20262b');box(sx+1,1969,2,50,'#c99c42')}
+ box(gx-44,1966,88,4,'#c99c42aa');label('SECTOR 0'+(idx+1),gx,1962,9,'#d4c89a','center')
+ lamp(gx,1992,'#f2ae5c',110)
 }
 })
 // Surveyed cross sections of the shallow runoff. Upper and lower banks vary independently.
@@ -63,4 +79,4 @@ function flooded(q){
  let [a,b]=banksAt(q.x)
  return q.y>a&&q.y<b&&!drainBridges.some(x=>Math.abs(q.x-x)<36)
 }
-const drainBridges=[373,999,1536,2254,2840,3270,4272,4932]
+const drainBridges=[240,790,1410,1890,2670,3440,4260,4920]

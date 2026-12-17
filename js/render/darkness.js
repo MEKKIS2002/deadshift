@@ -61,7 +61,7 @@ function drawSpill(){
 // Indoors the torch bounces off nearby walls and faintly lifts the rest of the room.
 // The tighter the space, the stronger the spill. Outdoors nothing comes back.
 function bounce(g){
- if(spectating()||lampDown()>.6)return
+ if(spectating()||lampDown()>.6||p?.torchOff)return
  let a=aimAngle(),reach=(has('lamp')?397:305)*view()*aimScale()[0]
  let hit=Math.min(beamDistance(a),reach),k=clamp(1-(hit-40)/(reach*.95),0,1)*(1-lampDown())
  if(k<.04)return
@@ -107,7 +107,7 @@ function lit(q){
  let room=unlit.find(r=>q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h);if(!room||spillAt(room,q)>.24)return true
  if(nvVision())return Math.hypot(q.x-p.x,q.y-p.y)<540*view()&&clearSight(q)
  let {u,d}=beamSpace(q)
- return Math.hypot(q.x-p.x,q.y-p.y)<19||d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)
+ return Math.hypot(q.x-p.x,q.y-p.y)<19||!p?.torchOff&&d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)
 }
 const blackout=document.createElement('canvas');blackout.width=1800;blackout.height=1040
 const dc=blackout.getContext('2d')
@@ -128,9 +128,11 @@ function darkness(){
   nvG.addColorStop(0,'rgba(255,255,255,.94)');nvG.addColorStop(.74,'rgba(255,255,255,.84)');nvG.addColorStop(1,'rgba(255,255,255,.22)')
   dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
  }else{
-  if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
-  dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
-  dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,8,0,0,31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
+  if(!p?.torchOff){
+   if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
+   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
+  }
+  dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,6,0,0,p?.torchOff?22:31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
  }
  dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
 }

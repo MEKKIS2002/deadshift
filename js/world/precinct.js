@@ -642,8 +642,8 @@ function buildPrecinct(){
  }
  for(let j=0;j<10;j++)box(X+1170+j*15,Y+1290,8,92,'#ccc5a677')
  for(let x of [890,1590]){planeTree(X+x,Y+1323);lamp(X+x,Y+1323,'#ffc179',132)}
- // Lootable trash bins by precinct front entrance and courtyard corners.
- placeTrashBin(X+795,Y+1295,0);placeTrashBin(X+1685,Y+1295,0);placeTrashBin(X-28,Y+520,pi/2);placeTrashBin(X+w+28,Y+520,-pi/2)
+ // Lootable trash bins by precinct front entrance and east corner.
+ placeTrashBin(X+795,Y+1295,0);placeTrashBin(X+w+28,Y+520,-pi/2)
  for(let x of [1136,1344]){box(X+x-44,Y+1272,88,23,'#111e36');label('POLICE',X+x,Y+1290,18,'#d1e7f3','center','Impact')}
  collectBuildingCaseSpots(precinct,[[0,0,305,225],[1285,595,280,260],[700,300,200,200]])
 }
@@ -698,9 +698,9 @@ function memorialPark(){
  box(u-38,v-9,81,25,'#05091172')
  for(let k=-10;k<=10;k+=5){pixPanel(u-40,v+k,80,4,k===-10?'#4b3b2f':'#7d583c',{shadow:false,mat:'wood',seed:u+k})}
  for(let k of [-33,29]){pixPanel(u+k,v-12,5,25,'#2a3238',{shadow:false,mat:'metal'})}
- placeTrashBin(u+(i<900?-58:58),v,i<900?pi/2:-pi/2)
+ if(i===270||i===1426)placeTrashBin(u+(i<900?-58:58),v,i<900?pi/2:-pi/2)
  }
- placeTrashBin(cx-195,cy-35,pi/2);placeTrashBin(cx+195,cy+35,-pi/2)
+ placeTrashBin(cx-195,cy-35,pi/2)
  for(let [i,j] of [[315,308],[555,794],[1110,560],[1340,1035],[1630,527],[110,990]]){
  dot(x+i,y+j,10,'#172129');dot(x+i,y+j,5,'#edc894');lamp(x+i,y+j,'#ffc074',125)
  }

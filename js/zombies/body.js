@@ -80,11 +80,27 @@ function steer(m,target,dt,d){
  let step=Math.min(len,speed*dt*(1-Math.min(brake,.53)),free?Math.max(0,d-(m.heavy?32:contactSize[m.k])):Infinity)
  let vx=ux+side*rx,vy=uy+side*ry
  let ahead=Math.min(19,len)
- if(!line(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})||!clearRoute(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})){vx=ux;vy=uy}
+ if(!line(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})||!clearRoute(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})){
+  vx=ux+side*.35*rx;vy=uy+side*.35*ry
+  if(!line(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})||!clearRoute(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})){vx=ux;vy=uy}
+ }
  let norm=Math.hypot(vx,vy)||1
  let pos={x:m.x+vx*step/norm,y:m.y+vy*step/norm}
  if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){pos.x=m.x+ux*step;pos.y=m.y+uy*step}
-if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){m.slide??=rnd(1)<.5?1:-1;for(let k of [1,1.55,2,-1,-1.55]){let a=Math.atan2(uy,ux)+k*m.slide,q={x:m.x+Math.cos(a)*step,y:m.y+Math.sin(a)*step};if(!blocked(q.x,q.y,10)&&clearRoute(m,q)){pos=q;break}}if(!clearRoute(m,pos))return}
+ if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){
+  if(!m.slide||time>(m.slideAt||0)){m.slide=rnd(1)<.5?1:-1;m.slideAt=time+.55}
+  let base=Math.atan2(uy,ux),look=Math.max(step,10),picked=null,fallback=null
+  for(let ang of [.38,.72,1.08,1.46])for(let sgn of [m.slide,-m.slide]){
+   let a=base+ang*sgn,q={x:m.x+Math.cos(a)*step,y:m.y+Math.sin(a)*step}
+   if(blocked(q.x,q.y,10)||!clearRoute(m,q))continue
+   fallback??={q,sgn}
+   let far={x:m.x+Math.cos(a)*look,y:m.y+Math.sin(a)*look}
+   if(!blocked(far.x,far.y,10)&&clearRoute(m,far)){picked={q,sgn};break}
+  }
+  let win=picked||fallback
+  if(win){pos=win.q;m.slide=win.sgn;m.slideAt=time+.55}
+  if(!clearRoute(m,pos))return
+ }
  if(touchesPlayer(m,pos.x,pos.y))return
 
  if(!blocked(pos.x,pos.y,10)){m.x=pos.x;m.y=pos.y}

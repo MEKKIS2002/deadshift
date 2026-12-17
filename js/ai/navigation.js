@@ -10,8 +10,12 @@ function baseGraph(){
  carMask(q,true)
  for(let s of [-1,1])for(let t of [-1,1])point(q.x+s*(q.rx+16),q.y+t*(q.ry+16))
 }
-for(let b of walls)for(let x of [b.x-14,b.x+b.w+14])for(let y of [b.y-14,b.y+b.h+14])point(x,y)
-for(let pts of roofs)if(!pts.outskirts)for(let [x,y] of pts)for(let j=0;j<8;j++)point(x+17*Math.cos(j*pi/4),y+17*Math.sin(j*pi/4))
+for(let b of walls)for(let x of [b.x-16,b.x+b.w+16])for(let y of [b.y-16,b.y+b.h+16])point(x,y)
+for(let pts of roofs)if(!pts.outskirts)for(let [x,y] of pts)for(let j=0;j<8;j++){
+ let cx=Math.cos(j*pi/4),sy=Math.sin(j*pi/4)
+ if(!blocked(x+25*cx,y+25*sy,10))point(x+25*cx,y+25*sy)
+ else point(x+17*cx,y+17*sy)
+}
 for(let [x,y] of dockNodes)point(x,y)
 for(let x=-320;x<11500;x+=158)for(let y of [2440,2504,2560,2640])point(x,y)
 for(let g of doors)if(g.span&&!g.window)point(g.x,g.y)
@@ -148,8 +152,15 @@ function placeTrashBin(x,y,turn=0){
  for(let i of [-1,1])for(let j of [-1,1])point(x+i*28,y+j*24)
  return true
 }
+function placeWoodCrate(x,y,w=26,h=24,tint='#705a42',turn=0){
+ x=Math.round(x);y=Math.round(y)
+ if(x<24||x>11560||y<-2540||y>2450||inside(x,y)||inDrain({x,y}))return false
+ streetSites.push({x,y,w,h,kinds:['crates'],area:'alley',fixedCrate:true,crateTint:tint,baseTurn:turn,active:false})
+ for(let i of [-1,1])for(let j of [-1,1])point(x+i*(w/2+17),y+j*(h/2+17))
+ return true
+}
 // Shifting stall lanes around the market, loading rows along the quay, roadworks in the west.
-const smallKinds=['case','case','case','lantern','radio','bin','cart','drum']
+const smallKinds=['case','case','case','lantern','radio','cart','drum']
 citySteps.push(()=>{
 for(let [x,y,v] of [[7207,967,1],[7315,909,0],[7388,1003,1],[7178,1122,1],[7369,1162,0],[7218,1270,0],[7320,1320,0],[7510,1150,1],[7076,1120,1]]){
  reserveSite(x,y,v?36:78,v?78:36,['flowers','cafe','produce'],'square')
@@ -184,10 +195,10 @@ for(let i=0;i<160;i++){
  let bx=Math.round(80+R()*11100),by=Math.round(-1900+R()*4350)
  if(bx>2000&&bx<2340||bx>8180&&bx<8430)continue
  if(inside(bx,by)||inDrain({x:bx,y:by})||nearWater({x:bx,y:by}))continue
- reserveSite(bx,by,24,24,i%5===0?['cargo']:['case'],'yard')
+ reserveSite(bx,by,24,24,i%5===0?['cargo']:['crates'],'yard')
 }
-// Market square edge bins, quay loading bins & side-alley / storefront building bins.
-for(let [x,y,t] of [[7054,932,0],[7542,932,pi],[7054,1346,0],[7542,1346,pi],[6680,2248,pi/2],[7420,2248,pi/2],[8660,2248,pi/2],[9450,2248,pi/2],[10280,2248,pi/2]])placeTrashBin(x,y,t)
+// Market square edge bins, quay loading bins & sparse building/alley bins.
+for(let [x,y,t] of [[7054,932,0],[7420,2248,pi/2],[9450,2248,pi/2]])placeTrashBin(x,y,t)
 const placedAlleyBins=[]
 for(let b of blocks){
  if(b.kind===7||b.w>1500)continue
@@ -197,7 +208,8 @@ for(let b of blocks){
   [b.x+32,b.y+b.h+22,0],[b.x+b.w-32,b.y+b.h+22,0]
  ]
  for(let [bx,by,ang] of candidates){
-  if(placedAlleyBins.some(q=>Math.hypot(q.x-bx,q.y-by)<195))continue
+  if(placedAlleyBins.length>=10||seeded(Math.round(bx)*11+Math.round(by)*17)()>.45)continue
+  if(placedAlleyBins.some(q=>Math.hypot(q.x-bx,q.y-by)<620))continue
   if(placeTrashBin(bx,by,ang))placedAlleyBins.push({x:bx,y:by})
  }
 }
@@ -223,17 +235,17 @@ function changeSets(){
  for(let q of streetSites){
  let enabled=q.area==='square'?.72:q.area==='quay'?.64:.45
  q.small=q.area==='curb';if(q.small)enabled=.72
- q.active=q.binPlace||Math.random()<enabled&&!nearWater(q,62)&&![...vents,...lights.filter(l=>l.post),...stations.filter(a=>a.type!=='crate')].some(n=>Math.abs(n.x-q.x)<q.w/2+52&&Math.abs(n.y-q.y)<q.h/2+52)
+ q.active=q.binPlace||q.fixedCrate||Math.random()<enabled&&!nearWater(q,62)&&![...vents,...lights.filter(l=>l.post),...stations.filter(a=>a.type!=='crate')].some(n=>Math.abs(n.x-q.x)<q.w/2+52&&Math.abs(n.y-q.y)<q.h/2+52)
  q.kind=q.kinds[Math.floor(rnd(q.kinds.length))]
- q.tint=['#8c4841','#427775','#8c6a46','#546288','#8e614d'][Math.floor(rnd(5))]
+ q.tint=q.crateTint||['#8c4841','#427775','#8c6a46','#546288','#8e614d'][Math.floor(rnd(5))]
  let tall=q.kind==='cargo'||q.kind==='aid'
  q.looted=false
  if(q.small){
  q.on=false;q.playing=false
  q.name={case:'Luggage',cart:'Trolley',bin:'Trash bin',radio:'Radio',lantern:'Work light'}[q.kind]
  }
- if(q.active&&(q.small||['works','cargo','aid'].includes(q.kind))){
- Object.assign(q,{ox:q.x,oy:q.y,rx:q.w/2,ry:q.h/2,dx:0,dy:0,vx:0,vy:0,grind:0,moved:false,name:q.small?q.name:q.kind==='aid'?'Medical case':'Freight'});bodyInit(q);if(q.baseTurn!=null)q.turn=q.baseTurn
+ if(q.active&&(q.small||['works','cargo','aid','crates','produce'].includes(q.kind))){
+ Object.assign(q,{ox:q.x,oy:q.y,rx:q.w/2,ry:q.h/2,dx:0,dy:0,vx:0,vy:0,grind:0,moved:false,name:q.small?q.name:q.kind==='aid'?'Medical case':q.kind==='crates'?'Wooden crate':q.kind==='produce'?'Produce crates':'Freight'});bodyInit(q);if(q.baseTurn!=null)q.turn=q.baseTurn
  movers.push(q);carMask(q,true);continue
  }
  for(let r of [0,10]){
@@ -414,9 +426,9 @@ function waypoint(m){
  for(let q of nodes){
  if(q.cost>=best||Math.abs(q.x-m.x)>850||Math.abs(q.y-m.y)>850)continue
  let d=dist(m,q)
- if(d<850&&d+q.cost<best&&d>2&&line(m,q)){target=q;best=d+q.cost}
+ if(d<850&&d+q.cost<best&&d>4&&line(m,q)){target=q;best=d+q.cost}
  }
- if(target&&target.next&&line(m,target.next))target=target.next
+ for(let step=0;step<3&&target&&target.next&&line(m,target.next);step++)target=target.next
  return target||destination
 }
 const outfits=['#6c796d','#9f5744','#536783','#754964','#77674d','#416a62','#a6a398','#9b7441','#383d46','#7c8d93','#4c4d67','#8c4739','#969060','#347187','#b49782','#5b6250']

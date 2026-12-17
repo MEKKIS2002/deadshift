@@ -88,7 +88,7 @@ function atmosphere(t,title){
  let a=aimAngle()
  rot(p.x,p.y,a,()=>{
  c.scale(view(),view())
- if(!nvVision()){
+ if(!nvVision()&&!p?.torchOff){
   if(has('lamp'))c.scale(1.3,1.9);lampScale(c)
   c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(has('nv')?greenTorch():torch(),0,-157);c.globalAlpha=1
   glow(0,0,87,'#ffe6b52a')
@@ -223,7 +223,7 @@ function beamDistance(angle){
 // Infected standing in the flashlight cone block a little of it: a soft shadow
 // falls behind each body, fading with distance.
 function zombieShadows(){
- if(spectating()||nvVision())return
+ if(spectating()||nvVision()||p?.torchOff)return
  let lamp=has('lamp'),reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
  c.save()
  for(let m of z){

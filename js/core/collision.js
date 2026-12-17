@@ -69,7 +69,8 @@ function slideSlope(dx,dy,free){
 }
 function move(dx,dy,recoil=false){
  if(!dx&&!dy)return
- if(!recoil)for(let q of [...movers,...cars])if(!q.broken&&containsBody(frameOf(q),p.x+dx,p.y+dy,11)){
+ if(!recoil)for(let list of [movers,cars])for(let q of list){
+ if(q.broken||Math.abs(q.x-p.x)>160||Math.abs(q.y-p.y)>160||!containsBody(frameOf(q),p.x+dx,p.y+dy,11))continue
  let face=bodyFace(q),weight=q.small?3.4:q.kind?2:1.65
  if((q.x-p.x)*dx+(q.y-p.y)*dy>0){
   if(q.small)moveMotor(q,dx*1.35,dy*1.35,(rnd(2)-1)*.04)

@@ -29,12 +29,17 @@ function heading(q){return (q.v?pi/2:0)+(q.turn||0)}
 function nose(q,d){let a=heading(q);return {x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d}}
 // Rasterize at pixel centers so movement, rays and impact points share the same rotated edges.
 function bodyPixels(f,r,map,bit,on){
- let {x,y,c,s,u,v}=f
+ let {c,s,u,v}=f,ix=Math.round(f.x),iy=Math.round(f.y)
  u+=r;v+=r
  let w=Math.ceil(f.w+r*1.415),h=Math.ceil(f.h+r*1.415)
  for(let j=-h;j<h;j++){
- let a=(-w+.5)*c+(j+.5)*s,b=(j+.5)*c-(-w+.5)*s,k=(y+j+OY)*X+x-w+OX
- for(let i=-w;i<w;i++,k++,a+=c,b-=s)if(Math.abs(a)<u&&Math.abs(b)<v){
+ let row=iy+j+OY
+ if(row<0||row>=Y){if(!bit)return false;continue}
+ let a=(-w+.5)*c+(j+.5)*s,b=(j+.5)*c-(-w+.5)*s,rowOff=row*X
+ for(let i=-w;i<w;i++,a+=c,b-=s)if(Math.abs(a)<u&&Math.abs(b)<v){
+ let col=ix+i+OX
+ if(col<0||col>=X){if(!bit)return false;continue}
+ let k=rowOff+col
  if(!bit){if(map[k]&15)return false}
  else if(on)map[k]|=bit
  else map[k]&=~bit
@@ -44,16 +49,16 @@ function bodyPixels(f,r,map,bit,on){
 }
 function carMask(q,on){
  let f=frameOf(q)
- bodyPixels(f,0,solids,q.small||q.wreck||q.kind==='works'?4:2,on)
+ bodyPixels(f,0,solids,q.small||q.wreck||['works','crates','produce'].includes(q.kind)?4:2,on)
  bodyPixels(f,10,pads,2,on)
 }
 function bodyInit(q){
  q.navX=q.x;q.navY=q.y;q.turn=q.turn0||0;q.spin=q.pendingTurn=0
- // Tiny street props slide effortlessly when bumped; cars stay heavy.
- q.mass=q.small?(q.kind==='drum'?.55:.3):q.kind?4:q.wreck?7:17
+ // Tiny street props & wooden crates slide easily when bumped; cars stay heavy.
+ q.mass=q.small?(q.kind==='drum'?.55:.3):q.kind==='crates'?.42:q.kind==='produce'?.95:q.kind?4:q.wreck?7:17
  q.inertia=q.mass*(q.rx*q.rx+q.ry*q.ry)/3
- q.breakable=['case','cargo','crates'].includes(q.kind)
- q.maxHp=q.kind==='cargo'?48:q.kind==='crates'?36:24
+ q.breakable=['case','cargo','crates','produce'].includes(q.kind)
+ q.maxHp=q.breakable?(q.kind==='cargo'?40:q.kind==='produce'?32:26):1250
  q.hp=q.maxHp;q.broken=false
 }
 function damageBox(q,dmg,hx=q.x,hy=q.y){
@@ -103,6 +108,7 @@ let lastBodyFlow=-1
 function moveMotor(q,dx,dy,turn=0,placing=false){
  if(!dx&&!dy&&!turn)return true
  let x=q.x+dx,y=q.y+dy,a=(q.turn||0)+turn,f=frameOf(q,x,y,a),w=f.w,h=f.h
+ if(!placing&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
  if(x-w<4-OX||y-h<4-OY||x+w>X-OX-4||y+h>Y-OY-4)return false
  if(p.vaulting&&containsBody(f,p.vaulting.x,p.vaulting.y,11))return false
  if([...doors,...stations,...vents,...loot,...floorGuns,...caches,...(q.launch?[]:drops)].some(t=>containsBody(f,t.x,t.y,18)))return false
@@ -115,7 +121,11 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  }
  if(buses.some(b=>bodyContact(f,{x:b.x,y:b.y,rx:b.v?44:121,ry:b.v?121:44})))return false
  carMask(q,false)
- let ok=bodyPixels(f,0,solids,0)
+ let ok=true,steps=placing?1:Math.max(1,Math.ceil(Math.hypot(dx,dy)/4))
+ for(let st=1;st<=steps&&ok;st++){
+  let t=st/steps,tf=st===steps?f:frameOf(q,q.x+dx*t,q.y+dy*t,(q.turn||0)+turn*t)
+  ok=bodyPixels(tf,0,solids,0)
+ }
  carMask(q,true)
  if(!ok){if(!placing&&(dx||dy)){let arm=0,n=0;for(let i of [-1,1])for(let j of [-1,1]){let t=worldPoint(f,i*(f.u-.5),j*(f.v-.5));if(blocked(t.x,t.y,0)){arm+=(t.x-x)*q.vy-(t.y-y)*q.vx;n++}}if(n)q.spin=clamp(q.spin-arm*q.mass/(n*q.inertia)*.42,-3,3)}return false}
  let hit=m=>containsBody(f,Math.floor(m.x)+.5,Math.floor(m.y)+.5,10)
@@ -147,7 +157,8 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  }
  carMask(q,false)
  if(ok){
- q.x=x;q.y=y;q.turn=a;q.moved=true;lastShadow='';guide=streetGrid=null;if(!q.small)lampRevision++;if(time-lastBodyFlow>.24||lastBodyFlow>time){destination.x=-10000;lastBodyFlow=time};changedBodies.add(q)
+ q.x=x;q.y=y;q.turn=a;q.moved=true
+if(!q.small){lastShadow='';lampRevision++;changedBodies.add(q);if(time-lastBodyFlow>.24||lastBodyFlow>time){guide=streetGrid=null;destination.x=-10000;lastBodyFlow=time}}
  if(!placing&&time>q.grind){playFX(q.small?'clang':'hinge',q.small?.16:.24,q,q.small?1.34:.68);q.grind=time+1.7}
  }
  carMask(q,true);for(let b of neighbors)bodyPixels(frameOf(b),10,pads,2,true);return true
