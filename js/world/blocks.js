@@ -340,9 +340,10 @@ function frontage(horizontal,near,far,outer,depths,sign){
  }
 }
 citySteps.push(()=>{
-frontage(true,-400,740,-375,[-195,-107,-219,-165,-288],1)
+frontage(true,-160,740,-375,[-224,-219,-185,-288],1)
 frontage(true,2320,2510,-375,[-148],1)
-frontage(false,-360,2760,-415,[-165,-280,-395,-395,-245,-316,-272,-204,-274,-193,-356,-280,-234,-210,-202,-253],1)
+frontage(false,-360,1670,-415,[-165,-280,-395,-395,-245,-316,-395,-395,-360,-230],1)
+frontage(false,1870,2760,-415,[-234,-210,-202,-253,-220],1)
 })
 
 
@@ -415,7 +416,7 @@ function storefront(x,y,w,h,name,col,kind){
 }
 citySteps.push(()=>{
 storefront(690,-233,215,163,'Records','#df80bb',2)
-storefront(5326,99,150,191,'Wash & Fold','#64d5e2',0)
+storefront(5312,96,134,182,'Wash & Fold','#64d5e2',0)
 storefront(-328,93,150,201,'Parcel Post','#e4a873',3)
 
 
@@ -797,9 +798,13 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  })
  doors.push({x:vertical?q:mid,y:vertical?mid:q,a:vertical?pi/2:0,outer,v:vertical,span})
  }
- function shell(pts,exits){
+ function shell(pts,doorPts){
  b.shape=pts.map(([u,v])=>[X(u)-x,Y(v)-y])
- for(let i=0;i<pts.length;i++)segment(...pts[i],...pts[(i+1)%pts.length],exits[i],true)
+ for(let i=0;i<pts.length;i++){
+ let [ax,ay]=pts[i],[bx,by]=pts[(i+1)%pts.length],horiz=Math.abs(ay-by)<.5
+ let d=doorPts.find(([u,v])=>horiz?(Math.abs(v-ay)<.5&&u>Math.min(ax,bx)+20&&u<Math.max(ax,bx)-20):(Math.abs(u-ax)<.5&&v>Math.min(ay,by)+20&&v<Math.max(ay,by)-20))
+ segment(ax,ay,bx,by,d?d[horiz?0:1]:null,true)
+ }
  }
  function V(u,v,d,t){segment(u,v,u,d,t)}
  function HZ(v,u,d,t){segment(u,v,d,v,t)}
@@ -843,9 +848,17 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  if(L>=560&&D>=428)plans.push(4,4,4)
  let layout=pick(plans.filter(k=>k!==b.last))
  b.layout=layout;b.zones=[]
- let porchX=between(L*.41,L*.59),porchDepth=between(17,31)
+ let porchX=between(L*.41,L*.59),porchDepth=between(17,31),porchHalf=Math.min(78,Math.floor(L*.15))
  let front=porchX,back=null,east=null,west=null
- surface(0,0,L,D,'oak')
+ let pts=null,frontDoorY=D-porchDepth,backDoorY=0,eastDoorX=L,westDoorX=0
+ function deck(i,j,a,d,stepSide='bottom'){
+  if(a<16||d<10)return
+  surface(i,j,a,d,'porch')
+  for(let k=0;k<3;k++){
+   let [l,t,ra,rd]=stepSide==='bottom'?bounds(i,j+d-3-k*4,a,2):stepSide==='top'?bounds(i,j+1+k*4,a,2):stepSide==='left'?bounds(i+1+k*4,j,2,d):bounds(i+a-3-k*4,j,2,d)
+   box(Math.min(X(l),X(l+ra)),Y(t),ra,rd,'#292932')
+  }
+ }
  function room(kind,i,j,a,d,side){
  let [l,t,r,s]=bounds(i,j,a,d)
  b.zones.push({kind,x:Math.min(X(l),X(l+r)),y:Y(t),w:r,h:s})
@@ -888,30 +901,31 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  if(Math.random()<.6)dark(l,t,r,s)
  else illuminate(i+a*.54,j+d*.51)
  }
- function common(i,j,a,d,kitchenLeft){
+ function common(i,j,a,d,kitchenLeft,kitchenY=j+d,loungeY=j+d){
  let kitchenWidth=Math.min(134,Math.round(a*.38))
  let u=kitchenLeft?i+14:i+a-14-kitchenWidth
- let v=j+d-41
+ let v=kitchenY-41,vl=loungeY-41
  surface(kitchenLeft?i:i+a-kitchenWidth-24,v-48,kitchenWidth+24,89,'kitchen')
  item('counter',u,v,kitchenWidth,27,'N')
  item('counter',kitchenLeft?u:u+kitchenWidth-27,v-48,27,48,kitchenLeft?'E':'W')
  let tx=kitchenLeft?u+53:u+5,ty=v-69
  item('table',tx,ty,Math.min(70,kitchenWidth-58),55)
  let lx=kitchenLeft?i+a-122:i+14
- item('rug',lx,v-70,108,88)
+ item('rug',lx,vl-70,108,88)
  // Sofa at south wall faces NORTH toward coffee table & TV
- item('sofa',lx+4,v-6,98,31,'N')
- if(d>205)item('coffee',lx+27,v-51,48,24)
- if(d>238)item('tv',lx+17,v-97,70,16,'S')
- item('plant',lx+(kitchenLeft?86:2),v-45,17,17)
+ item('sofa',lx+4,vl-6,98,31,'N')
+ let ld=loungeY-j,kd=kitchenY-j
+ if(ld>205)item('coffee',lx+27,vl-51,48,24)
+ if(ld>238)item('tv',lx+17,vl-97,70,16,'S')
+ item('plant',lx+(kitchenLeft?86:2),vl-45,17,17)
  // Enrich wider living/dining common areas so big houses don't leave huge barren floors
  if(a>=380){
   let ax=kitchenLeft?lx-34:lx+110
-  item('armchair',ax,v-46,28,28,kitchenLeft?'E':'W')
-  if(a>=450)item('sidetable',lx+(kitchenLeft?104:-22),v-2,20,20,'N')
+  item('armchair',ax,vl-46,28,28,kitchenLeft?'E':'W')
+  if(a>=450)item('sidetable',lx+(kitchenLeft?104:-22),vl-2,20,20,'N')
   // Kitchen-side dining set or island tucked outside doorway lane
   let dx=kitchenLeft?u+kitchenWidth+26:u-114
-  if(d>195&&Math.abs(dx+40-porchX)>75){
+  if(kd>195&&Math.abs(dx+40-porchX)>75){
    item('rug',dx-8,v-76,96,74)
    item('table',dx,v-66,80,54)
   }else if(a>=520){
@@ -921,29 +935,43 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  if(a>=540){
   // Wide mansion lounge centerpiece: parlor piano / pool / fireplace / bookcase
   let mx=kitchenLeft?lx-132:lx+134
-  let clearRow=d>228?j+112:j+18
-  if(a>=680&&d>=200&&Math.abs(mx+42-porchX)>78){
+  let clearRow=Math.min(ld,kd)>228?j+112:j+18
+  if(a>=680&&Math.min(ld,kd)>=200&&Math.abs(mx+42-porchX)>78&&clearRow+92<Math.min(vl,v)-32){
    item('rug',mx-10,clearRow+8,104,68)
    item('pool',mx,clearRow+16,84,46)
   }
   let px=kitchenLeft?i+14:i+a-76
   item('piano',px,clearRow+4,62,28,'S')
   item('bookcase',kitchenLeft?i+a-20:i+12,clearRow+8,18,74,kitchenLeft?'W':'E')
-  if(d>200)item('fireplace',lx+22,v-96,58,20,'S')
+  if(ld>200)item('fireplace',lx+22,vl-96,58,20,'S')
  }
- illuminate(i+a*.5,j+d*.42)
+ illuminate(i+a*.5,j+Math.min(ld,kd)*.42)
  }
  if(layout===3){
- // A bedroom corridor behind the reception rooms, with an office off the entrance hall.
+ // Stepped 3-tier L/courtyard villa: notched rear bedroom wing & staggered front terrace.
  let depth=between(148,Math.min(206,D-203)),hall=between(75,87),frontLine=depth+hall
  let office=Math.round(L*.246),bath=between(111,135),second=between(.33*L,.39*L)
+ let topCut=between(24,Math.min(36,depth-112))
+ let loungeStep=D-frontLine>=144?between(20,Math.min(36,D-frontLine-108)):0
+ let studyStep=loungeStep>16&&D-frontLine>=144?between(8,Math.min(18,loungeStep-6)):0
+ let loungeY=D-loungeStep,studyY=D-studyStep
+ let start=Math.round(L*.60),foyer=start-91
+ porchHalf=Math.floor((start-foyer)/2);porchX=front=Math.round((start+foyer)/2)
+ porchDepth=between(20,30);frontDoorY=loungeY-porchDepth
+ surface(0,topCut,second,frontLine-topCut,'oak')
+ surface(second,0,L-second,frontLine,'oak')
+ surface(0,frontLine,office,studyY-frontLine,'oak')
+ surface(office,frontLine,foyer-office,loungeY-frontLine,'oak')
+ surface(foyer,frontLine,start-foyer,frontDoorY-frontLine,'oak')
+ surface(start,frontLine,L-start,D-frontLine,'oak')
+ deck(foyer,frontDoorY,start-foyer,loungeY-frontDoorY,'bottom')
  let boundsX=[0,second,second+bath,L]
  if(L>690)boundsX.splice(3,0,Math.round((L+second+bath)/2))
  for(let i=1;i<boundsX.length;i++){
- let u=boundsX[i-1],a=boundsX[i]-u
+ let u=boundsX[i-1],a=boundsX[i]-u,top=i===1?topCut:0
  partitionRoom(u,depth,u+a,depth,u+between(50,a-50))
- if(u)partitionRoom(u,0,u,depth)
- room(i===2?'bath':'bed',u,0,a,depth,'bottom')
+ if(u)partitionRoom(u,top,u,depth)
+ room(i===2?'bath':'bed',u,top,a,depth-top,'bottom')
  }
  west=depth+Math.round(hall/2)
  item('rug',32,depth+17,L-64,hall-34)
@@ -953,43 +981,53 @@ rot(x0+l/2,y0+m/2,ang,()=>{
   if(L>680)item('bookcase',L-82,depth+hall-26,64,18,'N')
  }
  partitionRoom(0,frontLine,office,frontLine,office-51)
- partitionRoom(office,frontLine,office,D)
- room('study',0,frontLine,office,D-frontLine,'top')
- let start=Math.round(L*.60),foyer=start-91
- porchX=front=Math.round((start+foyer)/2)
+ partitionRoom(office,frontLine,office,Math.min(studyY,loungeY))
+ room('study',0,frontLine,office,studyY-frontLine,'top')
  partitionRoom(office,frontLine,foyer,frontLine)
  partitionRoom(start,frontLine,L,frontLine,L-64)
- if(D-frontLine>160){
- partitionRoom(foyer,D-100,foyer,D)
- partitionRoom(start,D-93,start,D)
+ if(loungeY-frontLine>150){
+ partitionRoom(foyer,frontDoorY-62,foyer,frontDoorY)
+ partitionRoom(start,loungeY-72,start,frontDoorY)
  }
  let lounge=foyer-office
- item('rug',office+13,frontLine+14,lounge-26,D-frontLine-28)
- item('sofa',office+14,D-72,Math.min(118,lounge-27),32,'N')
+ item('rug',office+13,frontLine+14,lounge-26,loungeY-frontLine-28)
+ item('sofa',office+14,loungeY-72,Math.min(118,lounge-27),32,'N')
  item('tv',office+16,frontLine+13,Math.min(93,lounge-32),19,'S')
- if(D-frontLine>180)item('coffee',office+23,D-121,Math.min(64,lounge-39),31)
+ if(loungeY-frontLine>180)item('coffee',office+23,loungeY-121,Math.min(64,lounge-39),31)
  if(lounge>=185){
-  item('armchair',office+lounge-42,D-118,28,28,'W')
-  item('sidetable',office+lounge-36,D-68,20,20,'N')
+  item('armchair',office+lounge-42,loungeY-118,28,28,'W')
+  item('sidetable',office+lounge-36,loungeY-68,20,20,'N')
  }
- item('plant',office+14,D-37,22,22)
+ item('plant',office+14,loungeY-37,22,22)
  surface(L-93,frontLine+6,93,D-frontLine-6,'kitchen')
  item('counter',L-42,frontLine+74,28,D-frontLine-88,'W')
  item('pantry',L-90,D-44,42,30,'N')
  item('table',start+18,D-89,Math.min(102,L-start-118),64)
  if(L-start>230)item('drawer',start+14,frontLine+14,74,26,'S')
  if(L-start>245&&D-frontLine>185)item('island',start+20,frontLine+54,60,28,'S')
- illuminate(office+lounge/2,D-79);illuminate(L-103,D-99)
+ illuminate(office+lounge/2,loungeY-79);illuminate(L-103,D-99)
+ pts=[[0,topCut],[second,topCut],[second,0],[L,0],[L,D],[start,D],[start,frontDoorY],[foyer,frontDoorY],[foyer,loungeY],[office,loungeY],[office,studyY],[0,studyY]]
  }else if(layout===4){
- // Split family wing, two service rooms and a kitchen overlooking a central lounge.
- let a=between(.28*L,.32*L),split=between(.45*D,.54*D),r=L-between(132,155)
- let top=between(126,151),bath=between(104,121),center=Math.round((a+r)/2)
- porchX=front=center;back=a+52
- partitionRoom(a,0,a,split,split-56)
- partitionRoom(a,split,a,D,split+55)
+ // U/H-winged courtyard estate: recessed upper & lower terraces flanked by projecting bedroom & kitchen wings.
+ let r=L-between(132,155),bath=between(104,121)
+ let a=Math.min(between(.28*L,.32*L),r-bath-116),split=between(.45*D,.54*D)
+ let top=between(136,156),topCut=between(30,Math.min(44,top-94))
+ let leftCut=between(16,28),leftBot=D-leftCut
+ let botCut=between(32,46),frontEdge=D-botCut
+ let center=Math.round((a+r)/2)
+ porchHalf=Math.min(68,Math.floor((r-a-84)/2))
+ porchX=front=center;porchDepth=between(18,26);frontDoorY=frontEdge-porchDepth
+ back=Math.round((a+r-bath)/2);backDoorY=topCut
+ surface(0,0,a,leftBot,'oak')
+ surface(a,topCut,r-a,frontEdge-topCut,'oak')
+ surface(r,0,L-r,D,'oak')
+ deck(a+6,Math.max(0,topCut-24),r-bath-a-12,Math.min(24,topCut),'top')
+ deck(front-porchHalf,frontDoorY,porchHalf*2,frontEdge-frontDoorY,'bottom')
+ partitionRoom(a,topCut,a,split,split-56)
+ partitionRoom(a,split,a,Math.min(leftBot,frontEdge),split+55)
  partitionRoom(0,split,a,split)
  room('bed',0,0,a,split,'right')
- room('bed',0,split,a,D-split,'right')
+ room('bed',0,split,a,leftBot-split,'right')
  partitionRoom(r-bath,0,r-bath,top)
  partitionRoom(r,0,r,top)
  partitionRoom(r-bath,top,r,top,r-Math.round(bath/2))
@@ -998,74 +1036,121 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  surface(r,0,L-r,top,'stone')
  item('washer',r+15,15,42,40,'S');item('wardrobe',r+60,14,L-r-74,29,'S')
  item('drawer',L-39,53,24,top-69,'W')
- partitionRoom(r,top+82,r,D-95)
+ partitionRoom(r,top+82,r,frontEdge-80)
  surface(r+5,top+91,L-r-5,D-top-91,'kitchen')
  item('counter',L-44,top+106,29,D-top-121,'W')
  item('pantry',L-93,D-46,45,32,'N')
  item('table',r+14,top+104,57,78)
- item('rug',a+77,top+80,r-a-94,D-top-162)
- item('sofa',r-50,top+94,33,Math.min(124,D-top-184),'W')
- item('tv',a+13,split+113,20,74,'E')
+ item('rug',a+77,top+80,r-a-94,frontEdge-top-162)
+ item('sofa',r-50,top+94,33,Math.min(124,frontEdge-top-184),'W')
+ item('tv',a+13,split+80,20,74,'E')
  if(r-a>243)item('coffee',r-118,top+124,40,65)
- if(r-a>205&&D-top>220){
+ if(r-a>205&&frontEdge-top>215){
   item('armchair',r-112,top+88,28,28,'S')
-  item('sidetable',r-42,top+224,20,20,'W')
+  item('sidetable',r-42,Math.min(frontEdge-38,top+214),20,20,'W')
   item('piano',a+108,top+16,62,28,'S')
-  item('fireplace',a+Math.round((r-a)*.35),D-34,58,20,'N')
+  if(a+84<front-porchHalf)item('fireplace',a+16,frontEdge-34,58,20,'N')
  }
- item('plant',r-42,D-61,23,23)
- // Upper sitting foyer above lounge: desk, rug, armchair & bookcase
- item('rug',a+18,16,Math.max(70,r-bath-a-34),Math.max(54,top-68))
+ item('plant',r-42,frontEdge-56,23,23)
+ // Upper sitting foyer above lounge
+ item('rug',a+18,topCut+12,Math.max(66,r-bath-a-34),Math.max(44,top-topCut-48))
  item('desk',a+20,top-53,76,30,'N')
- if(r-bath-a>145)item('armchair',r-bath-46,18,28,28,'W')
+ if(r-bath-a>145)item('armchair',r-bath-46,topCut+14,28,28,'W')
  if(r-bath-a>185)item('bookcase',a+104,top-38,68,18,'N')
  illuminate(r-102,top+107);illuminate(L-77,D-80)
+ pts=[[0,0],[a,0],[a,topCut],[r-bath,topCut],[r-bath,0],[L,0],[L,D],[r,D],[r,frontEdge],[front+porchHalf,frontEdge],[front+porchHalf,frontDoorY],[front-porchHalf,frontDoorY],[front-porchHalf,frontEdge],[a,frontEdge],[a,leftBot],[0,leftBot]]
  }else if(layout===0||layout===2){
-
- // Private rooms open onto a common hall, with the lounge and kitchen on opposite ends.
+ // Stepped L-bungalow / staggered front-wing house.
  let depth=between(D*.405,D*.48),count=L>635&&layout===2?4:3
  let bath=layout===0?1:pick([0,count-1]),bathW=between(104,Math.min(144,L*.3))
- let u=0
+ let stepBackSide=bath===0?'right':bath===count-1?'left':pick(['left','right'])
+ let backCut=D>=305?between(22,Math.min(40,Math.max(22,Math.round(depth-102)))):0
+ let stepStart=0,stepEnd=0,u=0,seams=[]
  for(let k=0;k<count;k++){
  let n=count-k,available=L-u-(bath>=k?bathW:0)
  let width=k===bath?bathW:Math.round(available/(n-(bath>=k?1:0)))
  if(k!==bath&&n-(bath>=k?1:0)>1)width+=between(-9,9)
- let deep=depth+(layout===2?between(-16,17):0)
- deep=Math.max(116,Math.min(D-148,deep))
+ let deep=depth+(layout===2?between(-14,15):0)
+ deep=Math.max(120,Math.min(D-148,deep))
+ let cutHere=(backCut>0&&((stepBackSide==='left'&&k===0)||(stepBackSide==='right'&&k===count-1)))
+ if(cutHere){
+  deep=Math.max(deep,128)
+  backCut=Math.min(backCut,deep-102)
+  if(stepBackSide==='left')stepEnd=u+width
+  else stepStart=u
+ }
+ let roomTop=cutHere?backCut:0
  let door=u+between(47,width-47)
- if(k)b.seams.push([u,Math.max(deep,b.prevDepth)])
- b.prevDepth=deep
+ if(k)seams.push([u,Math.max(deep,b.prevDepth),cutHere||b.prevCut?backCut:0])
+ b.prevDepth=deep;b.prevCut=cutHere
  partitionRoom(u,deep,u+width,deep,door)
- room(k===bath?'bath':k===3&&Math.random()<.45?'study':'bed',u,0,width,deep,'bottom')
+ room(k===bath?'bath':k===3&&Math.random()<.45?'study':'bed',u,roomTop,width,deep-roomTop,'bottom')
  u+=width
  }
- for(let [u,v] of b.seams)partitionRoom(u,0,u,v)
+ for(let [su,sv,st] of seams)partitionRoom(su,st,su,sv)
+ let kitchenLeft=Math.random()<.5
+ let kitchenW=Math.min(134,Math.round(L*.38))
+ let kClear=kitchenLeft?kitchenW+28:136,lClear=kitchenLeft?136:kitchenW+28
+ let minPX=Math.max(L*.41,kClear+44),maxPX=Math.min(L*.59,L-lClear-44)
+ if(minPX<=maxPX){
+  porchX=front=between(minPX,maxPX)
+  porchHalf=Math.min(72,Math.floor(Math.min(porchX-kClear,L-lClear-porchX))-4)
+  porchHalf=Math.max(42,porchHalf)
+ }else{
+  porchHalf=Math.min(54,Math.floor(L*.14))
+  porchX=front=Math.round((kClear+(L-lClear))/2)
+ }
+ let frontCut=(D-depth>=184&&L>=410)?between(20,Math.min(34,D-depth-154)):0
+ let stepFrontSide=frontCut>0?pick(['left','right']):null
+ let leftFrontY=stepFrontSide==='left'?D-frontCut:D,rightFrontY=stepFrontSide==='right'?D-frontCut:D
+ porchDepth=between(16,25)
+ frontDoorY=Math.min(leftFrontY,rightFrontY)-porchDepth
  let mid=depth+between(51,68)
- if(D-depth>228){
- let hall=depth+94,entry=Math.round(L*.5)
- partitionRoom(0,hall,entry-60,hall)
- partitionRoom(entry+60,hall,L,hall)
+ if(stepBackSide==='left'&&stepEnd>0){
+  surface(0,backCut,stepEnd,depth-backCut,'oak');surface(stepEnd,0,L-stepEnd,depth,'oak')
+ }else if(stepBackSide==='right'&&stepStart>0){
+  surface(0,0,stepStart,depth,'oak');surface(stepStart,backCut,L-stepStart,depth-backCut,'oak')
+ }else{
+  surface(0,0,L,depth,'oak')
+ }
+ surface(0,depth,porchX-porchHalf,leftFrontY-depth,'oak')
+ surface(porchX-porchHalf,depth,porchHalf*2,frontDoorY-depth,'oak')
+ surface(porchX+porchHalf,depth,L-porchX-porchHalf,rightFrontY-depth,'oak')
+ deck(porchX-porchHalf,frontDoorY,porchHalf*2,Math.min(leftFrontY,rightFrontY)-frontDoorY,'bottom')
+ if(Math.min(leftFrontY,rightFrontY)-depth>228){
+ let hall=depth+94,entry=porchX
+ partitionRoom(0,hall,entry-52,hall)
+ partitionRoom(entry+52,hall,L,hall)
  item('rug',28,depth+30,L-56,43)
- item('bookcase',entry+72,hall+11,Math.min(105,L-entry-95),19,'S')
+ item('bookcase',entry+64,hall+11,Math.min(105,L-entry-86),19,'S')
  if(L>520){
   item('halltable',44,hall-26,48,18,'N')
-  item('plant',entry-96,hall-26,18,18)
+  item('plant',entry-88,hall-26,18,18)
   if(L>680)item('vase',L-42,depth+24,18,18)
  }
  }
  if(Math.random()<.5)west=mid
  else east=mid
- common(0,depth,L,D-depth,Math.random()<.5)
+ common(0,depth,L,D-depth,kitchenLeft,kitchenLeft?leftFrontY:rightFrontY,kitchenLeft?rightFrontY:leftFrontY)
+ let topPts=stepBackSide==='left'&&stepEnd>0?[[0,backCut],[stepEnd,backCut],[stepEnd,0],[L,0]]:stepBackSide==='right'&&stepStart>0?[[0,0],[stepStart,0],[stepStart,backCut],[L,backCut]]:[[0,0],[L,0]]
+ pts=[...topPts,[L,rightFrontY],[porchX+porchHalf,rightFrontY],[porchX+porchHalf,frontDoorY],[porchX-porchHalf,frontDoorY],[porchX-porchHalf,leftFrontY],[0,leftFrontY]]
  }else{
- // Two bedroom wings and a through hall. A recessed kitchen faces the dining area.
+ // Symmetrical double-wing H/courtyard house: two projecting wings framing recessed rear & front patios.
  let left=between(.29*L,.33*L),right=L-between(.27*L,.32*L)
- let a=between(D*.46,D*.55),d=between(D*.42,D*.54)
+ let backCut=D>=340?between(24,38):between(18,26)
+ let frontCut=D>=340?between(26,42):between(20,28)
+ let a=between(Math.max(D*.46,backCut+96),D*.55),d=between(Math.max(D*.42,backCut+96),D*.54)
  let center=Math.round((left+right)/2)
- front=center;porchX=center;back=between(left+47,right-47)
- partitionRoom(left,0,left,a,between(48,a-48))
+ porchHalf=Math.floor((right-left)/2);porchX=front=center;frontDoorY=D-frontCut
+ back=center;backDoorY=backCut
+ surface(0,0,left,D,'oak')
+ surface(left,backCut,right-left,frontDoorY-backCut,'oak')
+ surface(right,0,L-right,D,'oak')
+ deck(left+6,D-frontCut,right-left-12,Math.min(26,frontCut),'bottom')
+ partitionRoom(left,backCut,left,a,between(backCut+40,a-44))
  partitionRoom(0,a,left,a)
- partitionRoom(left,a,left,D,between(a+47,D-47))
- partitionRoom(right,0,right,d,between(46,d-46))
+ partitionRoom(left,a,left,frontDoorY,between(a+44,frontDoorY-44))
+ partitionRoom(right,backCut,right,d,between(backCut+40,d-44))
  partitionRoom(right,d,L,d)
  let upperBath=Math.random()<.5
  room(upperBath?'bath':'bed',0,0,left,a,'right')
@@ -1076,36 +1161,30 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  item('counter',right+10,d+15,L-right-53,27,'S')
  item('table',right+6,D-79,Math.min(79,L-right-58),52)
  if(D-d>194)item('pantry',L-53,D-56,38,37,'W')
- item('bookcase',left+16,31,22,Math.min(85,a-64),'E')
- item('rug',left+15,Math.round(D*.38),right-left-30,108)
- item('sofa',left+14,Math.round(D*.46),31,Math.min(92,Math.floor(D*.28)),'E')
- if(right-left>192)item('coffee',left+62,Math.round(D*.51),36,54)
- if(right-left>240)item('tv',right-39,Math.round(D*.42),21,78,'W')
- // Upper and lower parlors in tall through-halls (e.g. The Mews, East Hostel)
+ if(a-backCut>120&&Math.abs(left+27-back)>48)item('bookcase',left+16,backCut+32,22,Math.min(76,a-backCut-56),'E')
+ item('rug',left+15,Math.max(backCut+44,Math.round(D*.38)),right-left-30,Math.min(108,frontDoorY-backCut-92))
+ item('sofa',left+14,Math.round(D*.46),31,Math.min(86,Math.floor((frontDoorY-backCut)*.32)),'E')
+ if(right-left>192)item('coffee',left+62,Math.round(D*.50),36,52)
+ if(right-left>240)item('tv',right-39,Math.round(D*.42),21,76,'W')
+ // Upper and lower parlors in tall through-halls
  if(D>=440&&right-left>=170){
   let upW=right-left
-  item('rug',left+24,38,upW-48,Math.max(66,Math.round(D*.24)))
-  if(upW>=195&&D>=490)item('pool',left+Math.round((upW-84)/2),Math.round(D*.16),84,46)
-  else item('table',left+Math.round((upW-68)/2),Math.round(D*.14),68,50)
-  item('fireplace',right-36,Math.round(D*.16),20,56,'W')
-  item('armchair',left+54,Math.round(D*.38)+78,28,28,'N')
-  item('halltable',left+16,D-92,18,46,'E')
-  item('plant',right-38,D-72,20,20)
+  item('rug',left+24,backCut+26,upW-48,Math.max(58,Math.round(D*.22)))
+  if(upW>=195&&D>=490)item('pool',left+Math.round((upW-84)/2),Math.max(backCut+44,Math.round(D*.17)),84,46)
+  else item('table',left+Math.round((upW-68)/2),Math.max(backCut+42,Math.round(D*.16)),68,50)
+  item('fireplace',right-36,Math.max(backCut+42,Math.round(D*.17)),20,54,'W')
+  item('armchair',left+54,Math.round(D*.38)+72,28,28,'N')
+  item('halltable',left+16,frontDoorY-88,18,44,'E')
+  item('plant',right-38,frontDoorY-68,20,20)
  }
- illuminate(center,D*.56)
+ illuminate(center,D*.54)
+ pts=[[0,0],[left,0],[left,backCut],[right,backCut],[right,0],[L,0],[L,D],[right,D],[right,frontDoorY],[left,frontDoorY],[left,D],[0,D]]
  }
- let porchHalf=Math.min(78,Math.floor(L*.15)),pts=[[0,0],[L,0],[L,D],[porchX+porchHalf,D],[porchX+porchHalf,D-porchDepth],[porchX-porchHalf,D-porchDepth],[porchX-porchHalf,D],[0,D]]
- surface(porchX-porchHalf,D-porchDepth,porchHalf*2,porchDepth,'porch')
- for(let j=0;j<3;j++){
- let [l,t,a,d]=bounds(porchX-porchHalf,D-3-j*4,porchHalf*2,2)
- box(Math.min(X(l),X(l+a)),Y(t),a,d,'#292932')
+ let doorPts=[]
+ for(let [i,j] of [[back,backDoorY],[front,frontDoorY],[eastDoorX,east],[westDoorX,west]]){
+  if(i!=null&&j!=null)doorPts.push(pt(i,j))
  }
- let exits={}
- for(let [k,i,j] of [[0,back,0],[4,front,D-porchDepth],[1,L,east],[7,0,west]]){
- if(i==null||j==null)continue
- exits[k]=pt(i,j)[(k===1||k===7)!==rotate?1:0]
- }
- shell(pts.map(q=>pt(...q)),exits)
+ shell(pts.map(q=>pt(...q)),doorPts)
  for(let args of pending)if(args[0]==='rug')drawProp(...args)
  let core=['bed','toilet','shower','counter','sofa','sink']
  if(reserve){

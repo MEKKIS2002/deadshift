@@ -799,14 +799,14 @@ function northBlocks(){
  store(7995,-764,160,181,'Kiosk','#96c0ca',1)
  terrace(8463,-1012,263,395,2)
  terrace(8860,-555,400,202,0)
- terrace(838,-330,345,208,0)
+ terrace(922,-330,261,208,0)
  terrace(1240,-332,181,175,1)
  terrace(1664,-337,281,202,2)
  terrace(8010,-319,146,188,0)
  terrace(8465,-321,220,180,1)
  terrace(8890,-284,346,149,3)
  // Narrow rear street above the park and precinct.
- for(let [a,b,heights] of [[740,2020,[165,228,152,244,171]],[2320,3930,[241,189,226,145,203,165]],[4260,5770,[202,258,216,147,177,231]],[6150,8200,[184,231,150,221,169,243,159,235]],[8408,9450,[189,225,247,165]]]){
+ for(let [a,b,heights] of [[835,2020,[180,228,152,244,171]],[2320,3930,[241,189,226,145,203,165]],[4260,5770,[202,258,216,147,177,231]],[6150,8200,[184,231,150,221,169,243,159,235]],[8408,9278,[189,225,247]]]){
  let n=heights.length
  for(let j=0;j<n;j++){
  let l=Math.round(a+(b-a)*j/n),r=Math.round(a+(b-a)*(j+1)/n)
@@ -843,7 +843,8 @@ for(let [a,b] of [[-400,740]]){
 frontage(true,740,2020,-OY-8,[-2492,-2492,-2492],1)
 frontage(true,2320,8200,-OY-8,Array(16).fill(-2492),1)
 frontage(true,8408,9380,-OY-8,[-2492,-2492,-2492],1)
-frontage(false,-2492,-375,739,[812,798,829,768,805,776,816,795,796],1)
+frontage(false,-2492,-1455,739,[812,798,829,768],1)
+frontage(false,-1295,-535,739,[776,816,795],1)
 sealedBus(866,-452,true,'#977251');blockade(815,-1435,true,4);blockade(1550,-2075,true,3);blockade(9120,-2085,true,3)
 })
 // Blackwater Savings, laid out after the bank's ground-floor plan. A random generator
