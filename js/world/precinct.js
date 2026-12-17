@@ -1,26 +1,62 @@
+const treeSprites=new Map()
+function treeSprite(variant,dead){
+ let key=(dead?'d':'l')+'|'+variant
+ let hit=treeSprites.get(key)
+ if(hit)return hit
+ let S=pixSheet(76,76),R=seeded(variant*997+(dead?41:7)),cx=38,cy=38
+ function leafBlob(ux,uy,rx,ry,dk,mid,hi){
+  let rows=[]
+  for(let j=-ry;j<=ry;j++){
+   let t=j/Math.max(1,ry),hw=Math.round(rx*Math.sqrt(Math.max(0,1-t*t))-(R()<.4?0:1))
+   if(hw>=0)rows.push([Math.round(uy+j),Math.round(ux-hw),Math.round(ux+hw)])
+  }
+  S.part(rows,mid,{light:.26,dark:-.34,line:-.76})
+  S.rect(Math.round(ux-rx*.4),Math.round(uy-ry*.45),Math.max(1,Math.round(rx*.55)),Math.max(1,Math.round(ry*.4)),hi)
+  S.rect(Math.round(ux+rx*.1),Math.round(uy+ry*.2),Math.max(1,Math.round(rx*.4)),1,dk)
+ }
+ S.box(cx-4,cy-4,8,8,'#4f3b2c',1,{light:.24,dark:-.35,line:-.78})
+ for(let k=0;k<6;k++){
+  let a=k*pi/3+(R()-.5)*.4,len=14+Math.floor(R()*11)
+  for(let s=4;s<=len;s++){
+   let bx=Math.round(cx+Math.cos(a)*s),by=Math.round(cy+Math.sin(a)*s),w=s<len*.55?2:1
+   S.box(bx-1,by-1,w+2,w+2,'#1e1610',0,{light:0,dark:-.2,line:-.5})
+   S.rect(bx,by,w,w,s<len*.6?'#4b382a':'#634b38')
+  }
+ }
+ let pals=dead
+  ?[['#2e2415','#4d3b21','#6e542e'],['#362817','#5c4323','#805e32']]
+  :[['#152218','#263e29','#486d3d'],['#18271c','#2e4a30','#598346'],['#1c2a1a','#385230','#648f4d']]
+ let clusters=dead?11:20,radMax=dead?20:24
+ for(let j=0;j<clusters;j++){
+  let a=j*2.399+R()*.45,r=Math.sqrt((j+.5)/clusters)*radMax
+  let ux=cx+Math.cos(a)*r,uy=cy+Math.sin(a)*r
+  let [dk,mid,hi]=pals[(j+variant)%pals.length]
+  leafBlob(ux,uy,6+Math.floor(R()*4),5+Math.floor(R()*4),dk,mid,hi)
+ }
+ if(!dead){
+  for(let j=0;j<5;j++){
+   let ux=cx-4+Math.cos(j*1.4)*10,uy=cy-5+Math.sin(j*1.4)*9
+   leafBlob(ux,uy,5,4,'#223824','#3f6438','#6c9953')
+  }
+ }
+ let out=S.canvas(true,0)
+ treeSprites.set(key,out)
+ return out
+}
 function planeTree(x,y){
- rect(x-16,y-16,32,32);area(x-17,y-17,34,34,'#3f3a32',7)
- let R=seeded(x*31+y*17),dead=R()<.3,size=24+R()*10
- // Ground shadow and litter.
- ctx.save();ctx.globalAlpha=.55;oval(x+8,y+10,size+4,size*.8,'#04080d',0,ctx);ctx.restore()
- for(let k=0;k<26;k++)box(x+(R()-.5)*size*2.6,y+(R()-.5)*size*2.4,2,1,['#5a3e22aa','#6e5a2eaa','#3e3424aa'][k%3])
- // Bare limbs show through thin or dying crowns.
- ctx.lineCap='round'
- for(let k=0;k<7;k++){
-  let a=k*.9+R(),l=size*(.55+R()*.5),mx=x+Math.cos(a)*l*.5,my=y+Math.sin(a)*l*.5
-  ctx.strokeStyle='#241c17';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(mx+(R()-.5)*6,my+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke()
-  ctx.strokeStyle='#4a3c30';ctx.lineWidth=1.2;ctx.stroke()
+ rect(x-16,y-16,32,32)
+ pixPanel(x-17,y-17,34,34,'#4d483f',{shadow:false,mat:'stone',seed:x+y})
+ box(x-14,y-14,28,28,'#1c1814');box(x-13,y-13,26,26,'#28211b')
+ let R=seeded(x*31+y*17),dead=R()<.28,variant=Math.floor(R()*6)
+ for(let k=0;k<18;k++){
+  let lx=x+Math.round((R()-.5)*46),ly=y+Math.round((R()-.5)*44)
+  box(lx,ly,2,1,dead?(k%2?'#755b3099':'#4d3c2299'):(k%2?'#4c6b3a88':'#2c3f2688'))
  }
- dot(x,y,4,'#2a211b');dot(x-1,y-1,2,'#4f4234')
- let greens=dead?[['#2c2a1c','#4a4228','#6a5c34'],['#3a2a1a','#5a3e22','#7a5a30']]:[['#1a2620','#2e3d2c','#4c5c3a'],['#1e2a22','#34442e','#56643e'],['#24281c','#3e4628','#62683a']]
- let clumps=dead?9:22
- for(let j=0;j<clumps;j++){
-  let a=j*2.4+R()*.5,r=Math.sqrt(j/clumps)*size*.95,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r
-  let [dk,mid,hi]=greens[Math.floor(R()*greens.length)],rr=6+R()*4
-  dot(u+2,v+3,rr,'#0a1210a0');dot(u,v,rr,dk);dot(u-1,v-1,rr*.78,mid)
-  for(let k=0;k<5;k++)box(u-rr*.6+R()*rr*.9,v-rr*.7+R()*rr*.7,2,2,hi)
-  for(let k=0;k<6;k++){let t=R()*pi*2;box(u+Math.cos(t)*rr,v+Math.sin(t)*rr,1+(k%2),1,k%2?dk:mid)}
- }
+ ctx.save();ctx.globalAlpha=.42;oval(x+6,y+8,29,24,'#04080d',0,ctx);ctx.restore()
+ let spr=treeSprite(variant,dead),sm=ctx.imageSmoothingEnabled
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
+ ctx.imageSmoothingEnabled=sm
 }
 
 citySteps.push(()=>{
@@ -82,7 +118,7 @@ function buildPrecinct(){
  // Desks and filing cabinets have drawers: the cell and armory keys hide in three of them.
  function desk(x,y){
  let [u,v]=at(x,y);pixPanel(u,v,78,34,'#7a5c46',{shadow:true,mat:'wood',seed:x*7+y*13});furnitureRect(u,v,78,34)
- searchable(u,v,78,34,'Desk','#88664d');let f=furnitureLoot.at(-1);f.police=true;precinct.drawers.push(f)
+ searchable(u,v,78,34,'Desk','#7a5c46');let f=furnitureLoot.at(-1);f.police=true;precinct.drawers.push(f)
  // Dark desk blotter + pixel monitor + keyboard/mouse + case file + coffee mug
  box(u+5,v+4,40,26,'#22282e')
  stampProp(monitorSprite(true,true),u+23,v+10)
@@ -359,9 +395,8 @@ function memorialPark(){
  if(walls.some(q=>x+u>q.x-55&&x+u<q.x+q.w+55&&y+v>q.y-55&&y+v<q.y+q.h+55))continue
  trees.push([u,v])
  let tx=Math.round(x+u),ty=Math.round(y+v)
- for(let k=0;k<36;k++)box(tx+rnd(98)-49,ty+rnd(92)-46,3,2,k%2?'#bb783879':'#a09b4e66')
+ for(let k=0;k<20;k++)box(tx+rnd(74)-37,ty+rnd(70)-35,2,2,k%2?'#9c6b3680':'#7c7a3e70')
  planeTree(tx,ty)
- if(i%3===0)for(let k=0;k<20;k++)dot(tx+rnd(45)-22,ty+rnd(45)-22,7,k%2?'#674734':'#845b34')
  }
 }
 citySteps.push(()=>{

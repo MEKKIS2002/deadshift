@@ -307,7 +307,21 @@ function buildNorthEast(){
  for(let [a,b,name,tone] of rowB)flatRoof(a,-2165,b,-1915,tone,name)
  for(let x=9420;x<11580;x+=60)box(x,-2192,28,2,'#c9b65c55')
  // Bins and pallets in the gaps.
- for(let [x,y] of [[9900,-2140],[10310,-2060],[10770,-2120],[11160,-2010],[10430,-2420],[11005,-2330]]){counter(x,y,26,40,'#365a46');furnitureRect(x,y,26,40)}
+ function planterBush(u,v,ww,hh){
+  pixPanel(u,v,ww,hh,'#5c5650',{shadow:true,mat:'stone',seed:u+v});furnitureRect(u,v,ww,hh)
+  box(u+3,v+3,ww-6,hh-6,'#182419')
+  let spr=propSprite('bush|'+ww+'|'+hh,ww-4,hh-4,(S,sw,sh)=>{
+   let R=seeded(u*7+v*13)
+   for(let j=4;j<=sh-4;j+=4)for(let i=4;i<=sw-4;i+=4){
+    pxLeafCluster(S,i,j,4,3,'#17291a','#335432','#628e4b',R)
+   }
+  },false)
+  let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+  ctx.drawImage(spr,Math.round(u+1),Math.round(v+1))
+  ctx.imageSmoothingEnabled=sm
+ }
+ // Side courtyard shrubs.
+ for(let [x,y] of [[9900,-2140],[10310,-2060],[10770,-2120],[11160,-2010],[10430,-2420],[11005,-2330]])planterBush(x,y,26,40)
  // West terrace: one continuous row of narrow town houses with party walls.
  let cuts=[-2492,-2290,-2060,-1840,-1620,-1410,-1180,-960,-740,-560,-375]
  for(let j=0;j<cuts.length-1;j++){
@@ -319,7 +333,7 @@ function buildNorthEast(){
  }
  // Forecourt in front of the bank, open all the way to the street.
  area(9380,-376,2220,216,'#4a5055',24)
- for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>10950&&x<11210)){counter(x,-300,46,22,'#5c5650');furnitureRect(x,-300,46,22);box(x+3,-297,40,16,'#2c2620');for(let k=0;k<5;k++)dot(x+8+k*8,-289,4,k%2?'#3d4a32':'#56603e')}
+ for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>10950&&x<11210))planterBush(x,-300,46,22)
  // East edge of the map: a high old perimeter wall, softened with ivy.
  wall(11578,-2560,22,2400)
  let R=seeded(1157)

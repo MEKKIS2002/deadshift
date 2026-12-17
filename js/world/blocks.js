@@ -475,8 +475,9 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  }
  if(!placed)return
  furnitureRect(x0,y0,l,m);walls.at(-1).prop=kind
- const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box'}[kind]
- if(container)searchable(x0,y0,l,m,container,({wardrobe:"#866550",drawer:"#866550",desk:"#856043",counter:"#939289"})[kind])
+ let houseWood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style]
+ const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box',washer:'Washer'}[kind]
+ if(container)searchable(x0,y0,l,m,container,kind==='counter'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
  }
  
 rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
