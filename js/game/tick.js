@@ -1,7 +1,18 @@
 function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
- p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return;meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
+ p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return
+ // Edge-of-screen cursor look-ahead: subtly pan vision toward crosshair near screen edges.
+ let lx=0,ly=0
+ if(!spectating()){
+  let nx=(mouse.x-480)/480,ny=(mouse.y-270)/270,r=Math.hypot(nx,ny),edge=clamp((r-.34)/.66,0,1),s=edge*edge*(3-2*edge)
+  if(s>0&&r>0){lx=nx/r*58*s;ly=ny/r*38*s}
+ }
+ let lrate=1-Math.exp(-dt*8.5)
+ lookX+=(lx-lookX)*lrate;lookY+=(ly-lookY)*lrate
+ if(!lx&&Math.abs(lookX)<.05)lookX=0
+ if(!ly&&Math.abs(lookY)<.05)lookY=0
+ meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
  let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
  if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
  let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);if(!inBase()){vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}}

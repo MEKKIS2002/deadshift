@@ -22,7 +22,7 @@ function actor(m,hero,t){
   if(m.shade>.03&&'filter' in c){c.save();c.filter='brightness('+(1-.38*m.shade).toFixed(3)+')';drawHero(m,t);c.restore();return}
   return drawHero(m,t)
  }
- let a=hero?Math.atan2(mouse.y-270,mouse.x-480):m.a
+ let a=hero?aimAngle():m.a
  let k=m.k||0,r=hero?null:design(m),q=hero?null:pose(m,t),scale=hero?1:q.scale
  let cycle=hero?m.stride:q.cycle
  let swing=hero&&!m.walking?0:Math.sin(cycle)

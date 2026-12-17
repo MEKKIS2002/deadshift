@@ -292,7 +292,7 @@ function drawBase(t){
  let title=mode==='home'
  c.save()
  c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round(cameraY))
- box(0,0,960,540,'#05080b');c.translate(title?600:480,270);c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y))
+ box(0,0,960,540,'#05080b');c.translate(title?600:480-Math.round(lookX),270-(title?0:Math.round(lookY)));c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y))
  c.drawImage(baseArt,BX,BY)
  // Outside: the infected walking the fence line, and rain everywhere but under the roof.
  for(let m of walkers){

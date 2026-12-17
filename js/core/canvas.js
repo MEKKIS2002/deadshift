@@ -102,6 +102,11 @@ function pixText(g,t,x,y,size,col='#f8f6e2',align='left'){
 }
 function label(t,x,y,size,col='#f8f6e2',align='left'){pixText(ctx,t,x,y,size,col,align)}
 let gates=[]
+let lookX=0,lookY=0
+function aimScreen(){return typeof spectating==='function'&&spectating()?[480,270]:[480-lookX,270-lookY]}
+function aimVector(){let [sx,sy]=aimScreen();return [mouse.x-sx,mouse.y-sy]}
+function aimAngle(){let [dx,dy]=aimVector();return Math.atan2(dy,dx)}
+function aimWorld(){let [dx,dy]=aimVector();return {x:p.x+dx*view(),y:p.y+dy*view()}}
 // Map dimensions are swapped by useMap() when another map (the safehouse) is active.
 let OX=400,OY=2560,X=12000,Y=5820
 const lime='#f2b33d',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]

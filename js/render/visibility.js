@@ -6,7 +6,7 @@ function fadeSeen(q,now,key='_fa'){
 // Partly visible counts: test the centre and the corners of a small footprint.
 function seenWide(q,r=13){
  if(inSight(q))return true
- if(Math.abs(q.x-p.x)>480*view()+r||Math.abs(q.y-p.y)>270*view()+r||q.used)return false
+ if(Math.abs(q.x-p.x)>(480+Math.abs(lookX))*view()+r||Math.abs(q.y-p.y)>(270+Math.abs(lookY))*view()+r||q.used)return false
  for(let [u,v] of [[-r,-r],[r,-r],[-r,r],[r,r]]){let o={x:q.x+u,y:q.y+v};if(lit(o)&&clearSight(o))return true}
  return false
 }
@@ -21,7 +21,7 @@ function doorSeen(g){
 }
 function inSight(q){
  let dx=q.x-p.x,dy=q.y-p.y
- if(Math.abs(dx)>480*view()||Math.abs(dy)>270*view()||q.used)return false
+ if(Math.abs(dx)>(480+Math.abs(lookX))*view()||Math.abs(dy)>(270+Math.abs(lookY))*view()||q.used)return false
  if(machineLocations[q.type]){
  let f={x:q.x+clamp((p.x-q.x)*.5,-22,22),y:q.y+35}
  if(lit(f)&&clearSight(f))return true
@@ -40,13 +40,14 @@ function aimDistance(q){
  let t=q.type==='search'&&q.target.w?q.target:q
  let gate=q.span||q.wood!=null,machine=machineLocations[q.type]
  let w=gate?(q.v?8:q.span||48):machine?24:q.type==='crate'?25:q.type==='ammo'?21:q.type==='wall'?32:q.type==='dropped'?22:(t.w||20)/2,h=gate?(q.v?q.span||48:8):machine?35:q.type==='wall'?14:(t.h||20)/2
- return Math.hypot(Math.max(0,Math.abs(p.x+(mouse.x-480)*view()-t.x)-w),Math.max(0,Math.abs(p.y+(mouse.y-270)*view()-t.y)-h))
+ let {x:ax,y:ay}=aimWorld()
+ return Math.hypot(Math.max(0,Math.abs(ax-t.x)-w),Math.max(0,Math.abs(ay-t.y)-h))
 }
 // Generous aim assist: the cursor only has to be in the general area of the object.
 function aimed(q){return aimDistance(q)<=46*view()}
 function lootEdges(){
  // Interaction has a little forgiveness, but the outline follows the actual object.
- let x=p.x+(mouse.x-480)*view(),y=p.y+(mouse.y-270)*view()
+ let {x,y}=aimWorld()
  c.save();clipView();c.lineWidth=1.15*view();c.strokeStyle='rgba(255,255,255,.88)'
  function edge(q,w,h,angle=0){
  let dx=x-q.x,dy=y-q.y

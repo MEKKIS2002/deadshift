@@ -168,7 +168,7 @@ function drawMuzzleFlash(ox,oy){
 const gunTrim=i=>['#ada794','#a4afa5','#ccaf85','#9db6c6'][i%4]
 
 const patterns=[[.012,.31],[.035,.44],[.09,.4],[.009,.215],[.027,.32],[.018,.285],[.089,.51],[.043,.47],[.004,.15],[.023,.36],[.054,.39],[.024,.29],[.015,.335]]
-function spread(i,d=Math.hypot(mouse.x-480,mouse.y-270),heat=burstLevel(i)){
+function spread(i,d=Math.hypot(...aimVector()),heat=burstLevel(i)){
  let [min,max]=patterns[i]
  let close=1-Math.min(d/290,1)
  let raw=(min+(max-min)*Math.pow(close,1.7))*1.5*(.64+1.18*heat)
@@ -177,7 +177,7 @@ function spread(i,d=Math.hypot(mouse.x-480,mouse.y-270),heat=burstLevel(i)){
 
 }
 function shotAngle(i,j,count){
- let s=spread(i,undefined,p.volleyHeat||0),aim=Math.atan2(mouse.y-270,mouse.x-480)+(p.volleyDrift||0)
+ let s=spread(i,undefined,p.volleyHeat||0),aim=aimAngle()+(p.volleyDrift||0)
  if(count===1)return aim+(rnd(2)-1)*s
  return aim+((2*j+1)/count-1+(rnd(2)-1)*(has("fan",i)?.25:.92)/count)*s
 }

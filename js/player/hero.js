@@ -10,7 +10,7 @@ function heroPosture(dt){
  p.lean=(p.lean||0)+((wn!=null?1:0)-(p.lean||0))*Math.min(1,dt*8)
  if(wn!=null)p.wallA=p.wallA==null?wn:p.wallA+angDiff(wn,p.wallA)*Math.min(1,dt*10)
  // Legs follow movement; standing still they only turn when the aim swings far round.
- let a=Math.atan2(mouse.y-270,mouse.x-480)
+ let a=aimAngle()
  if(p.legA==null)p.legA=a
  let want=p.walking?p.heading:p.lean>.4?p.wallA:Math.abs(angDiff(a,p.legA))>1.1?a:p.legA
  p.legA+=angDiff(want,p.legA)*Math.min(1,dt*(p.walking?14:7))
@@ -105,7 +105,7 @@ function heroHandSprite(){
  })
 }
 function drawHero(m,t){
- let x=m.x,y=m.y,aim=Math.atan2(mouse.y-270,mouse.x-480)
+ let x=m.x,y=m.y,aim=aimAngle()
  let k=p.crouch||0,lean=p.lean||0,L=limp(),walk=p.walking,ph=p.stride||0
  let strike=p.swing!=null?clamp((time-p.swing)/.30,0,1):1
  let punch=strike<1&&!p.swingTool,jab=punch?Math.sin(pi*Math.min(1,strike*1.15)):0

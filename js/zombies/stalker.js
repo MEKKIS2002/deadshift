@@ -119,8 +119,8 @@ function stalk(m,d,dt){
  m.peek=m.restUntil=0
  m.retreat=Math.min(m.retreat,1.45-.39*pressure)
  }
- let a=Math.atan2(m.y-p.y,m.x-p.x),aim=Math.atan2(mouse.y-270,mouse.x-480)
- let front=Math.cos(a-aim),onScreen=Math.abs(m.x-p.x)<480*view()+12&&Math.abs(m.y-p.y)<270*view()+12
+ let a=Math.atan2(m.y-p.y,m.x-p.x),aim=aimAngle()
+ let front=Math.cos(a-aim),onScreen=Math.abs(m.x-p.x)<(480+Math.abs(lookX)+12)*view()&&Math.abs(m.y-p.y)<(270+Math.abs(lookY)+12)*view()
  let seen=onScreen&&front>.79&&clearSight(m),open=line(m,p)&&clearRoute(m,p)
  if((m.study-=dt)<=0){
  m.study=.33;m.cover=stalkCover(m);m.light=clamp(ambientAt(m),0,1)

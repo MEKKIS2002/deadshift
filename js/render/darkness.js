@@ -62,7 +62,7 @@ function drawSpill(){
 // The tighter the space, the stronger the spill. Outdoors nothing comes back.
 function bounce(g){
  if(spectating()||lampDown()>.6)return
- let a=Math.atan2(mouse.y-270,mouse.x-480),reach=(has('lamp')?397:305)*view()*aimScale()[0]
+ let a=aimAngle(),reach=(has('lamp')?397:305)*view()*aimScale()[0]
  let hit=Math.min(beamDistance(a),reach),k=clamp(1-(hit-40)/(reach*.95),0,1)*(1-lampDown())
  if(k<.04)return
  let x=Math.cos(a)*hit*.78,y=Math.sin(a)*hit*.78,r=110+hit*.95
@@ -81,10 +81,10 @@ function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)}
 function lampDown(){return p&&p.mods&&has('nv')?0:p?.lampDown||0}
 function lampScale(g){let d=lampDown();if(d>.01)g.scale(1-.68*d,1-.42*d);if(has('nv'))g.scale(1.08,.86);let [u,v]=aimScale();g.scale(u,v)}
 // Aiming far away focuses the torch: a touch longer and narrower. Kept subtle.
-function aimFocus(){return spectating()?0:clamp((Math.hypot(mouse.x-480,mouse.y-270)-70)/330,0,1)}
+function aimFocus(){return spectating()?0:clamp((Math.hypot(...aimVector())-70)/330,0,1)}
 function aimScale(){let f=aimFocus();return [1+.22*f,1-.3*f]}
 function beamSpace(q){
- let x=q.x-p.x,y=q.y-p.y,a=Math.atan2(mouse.y-270,mouse.x-480),[su,sv]=aimScale()
+ let x=q.x-p.x,y=q.y-p.y,a=aimAngle(),[su,sv]=aimScale()
  let u=(x*Math.cos(a)+y*Math.sin(a))/su,v=(y*Math.cos(a)-x*Math.sin(a))/sv
  return {u,v,d:Math.hypot(u,v)}
 }
@@ -113,7 +113,7 @@ function darkness(){
   nvG.addColorStop(0,'rgba(255,255,255,.94)');nvG.addColorStop(.74,'rgba(255,255,255,.84)');nvG.addColorStop(1,'rgba(255,255,255,.22)')
   dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
  }else{
-  if(here)bounce(dc);dc.scale(view(),view());dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
+  if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
   dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,8,0,0,31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
  }

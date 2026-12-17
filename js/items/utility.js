@@ -33,7 +33,7 @@ function sendItem(launch){
  if(i!=null&&i>=0&&p.bag[i])useItem(i,launch)
 }
 function throwSpot(launched){
- let dx=(mouse.x-480)*view(),dy=(mouse.y-270)*view(),distance=Math.hypot(dx,dy)||1
+ let [vx,vy]=aimVector(),dx=vx*view(),dy=vy*view(),distance=Math.hypot(dx,dy)||1
  let q={x:p.x,y:p.y}
  for(let j=3;j<=Math.min(launched?730:330,distance);j+=4){
  let x=p.x+dx*j/distance,y=p.y+dy*j/distance
@@ -60,7 +60,7 @@ function pushBody(m,dx,dy){
 function swingWeapon(){
  if(time<p.nextMelee)return;p.struck=false
  p.swingTool=p.melee;p.nextMelee=time+1;p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(.32,p.cd)
- p.arc=Math.atan2(mouse.y-270,mouse.x-480)
+ p.arc=aimAngle()
  playFX('drag',.4,null,2.1);fire=false
 }
 function meleeTick(dt){
@@ -196,7 +196,7 @@ function nadeStep(q,dt){
  if(q.z===0&&q.vz===0&&Math.hypot(q.vx,q.vy)<9)q.settled=true
 }
 function nadeThrow(q){
- let dx=(mouse.x-480)*view(),dy=(mouse.y-270)*view(),d=Math.min(330,Math.hypot(dx,dy))||1,a=Math.atan2(dy,dx)
+ let [vx,vy]=aimVector(),dx=vx*view(),dy=vy*view(),d=Math.min(330,Math.hypot(dx,dy))||1,a=Math.atan2(dy,dx)
  let T=.14+d/820
  Object.assign(q,{x:p.x+Math.cos(a)*10,y:p.y+Math.sin(a)*10,vx:Math.cos(a)*d/T*.86,vy:Math.sin(a)*d/T*.86,z:12,vz:900*T/2-6,phys:true,settled:false,travel:Infinity,fuseAt:T+(q.i===0?1.3:0),wind:rnd(2*pi)})
 }

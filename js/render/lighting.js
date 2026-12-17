@@ -80,7 +80,7 @@ function atmosphere(t,title){
  c.save();c.clip(lightShape(q,165));glow(q.x,q.y,162,'#ffac5363');glow(q.x,q.y,42,'#ffedb35a');c.restore()
  }
  if(!title)clipView()
- let a=Math.atan2(mouse.y-270,mouse.x-480)
+ let a=aimAngle()
  rot(p.x,p.y,a,()=>{
  c.scale(view(),view())
  if(!nvVision()){
@@ -134,7 +134,7 @@ function prepareView(){
  viewPath=new Path2D();viewX=p.x;viewY=p.y
  sc.globalCompositeOperation='destination-out';sc.beginPath()
  for(let [u,v] of rays){
- let a=1/(u||1e-9),b=1/(v||1e-9),d=view()*Math.min(Math.abs(496*a),Math.abs(286*b))
+ let a=1/(u||1e-9),b=1/(v||1e-9),d=view()*Math.min(Math.abs(570*a),Math.abs(335*b))
  for(let o of obs){
  let x1=o[0]*a,x2=o[2]*a,y1=o[1]*b,y2=o[3]*b
  let start=Math.max(Math.min(x1,x2),Math.min(y1,y2))
@@ -205,7 +205,7 @@ function roomOcclusion(){
  for(let g of doors)if(g.h&&dist(p,g)<600*view())faded(g,fadeSeen(g,doorSeen(g),'_fo'),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
 }
 function beamDistance(angle){
- let u=Math.cos(angle),v=Math.sin(angle),limit=Math.min(485*view()/Math.abs(u),275*view()/Math.abs(v))
+ let u=Math.cos(angle),v=Math.sin(angle),limit=Math.min(565*view()/Math.abs(u),330*view()/Math.abs(v))
  // The visibility polygon includes vehicle roofs, doors and individual board gaps.
  let lo=0,hi=limit
  for(let i=0;i<13;i++){
@@ -235,7 +235,7 @@ function zombieShadows(){
 }
 function aimBeam(){
  if((!has('laser')&&!has('blink'))||p.aimItem||p.re>0)return
- let a=Math.atan2(mouse.y-270,mouse.x-480),d=beamDistance(a);let blue=has('blink')
+ let a=aimAngle(),d=beamDistance(a);let blue=has('blink')
  // Sneaking points the laser at the floor just ahead, like the torch.
  d=Math.min(d,d*(1-lampDown())+lampDown()*48)
  // The beam stops on the first infected body in its path.
@@ -265,7 +265,7 @@ softShade.width=900;softShade.height=522
 // can reach the screen this frame, in whole layer pixels. Off-screen parts of
 // the light and shadow layers are skipped; on-screen pixels are unchanged.
 function screenPatch(w,h,scale=1,pad=0){
- let v=view(),jitter=(Math.abs(cameraX)+Math.abs(cameraY)+Math.abs(stompOffset())+shake)*Math.max(1,prefs.shake/100)+32
+ let v=view(),jitter=(Math.abs(cameraX)+Math.abs(cameraY)+Math.abs(stompOffset())+shake)*Math.max(1,prefs.shake/100)+Math.max(Math.abs(lookX),Math.abs(lookY))+36
  let hx=(480+jitter)*v*scale+pad,hy=(270+jitter)*v*scale+pad
  let x0=Math.max(0,Math.floor(w*scale/2-hx)),y0=Math.max(0,Math.floor(h*scale/2-hy))
  let x1=Math.min(w*scale,Math.ceil(w*scale/2+hx)),y1=Math.min(h*scale,Math.ceil(h*scale/2+hy))

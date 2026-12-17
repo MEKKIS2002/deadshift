@@ -110,7 +110,7 @@ function vaultWindow(g){
 // and standing barricades in doorways. Walls, cars, machines, doors and windows still stop you.
 function vaultDirection(){
  let mx=(keys.d?1:0)-(keys.a?1:0),my=(keys.s?1:0)-(keys.w?1:0)
- return mx||my?Math.atan2(my,mx):Math.atan2(mouse.y-270,mouse.x-480)
+ return mx||my?Math.atan2(my,mx):aimAngle()
 }
 function vaultSpot(a=vaultDirection()){
  if(!p.vault||p.vaulting||tearing||p.h<=0)return null

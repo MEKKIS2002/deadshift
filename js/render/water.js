@@ -176,10 +176,10 @@ function nightStreets(t){
   let nvR=540*v,nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)
   nvG.addColorStop(0,'rgba(255,255,255,.9)');nvG.addColorStop(.72,'rgba(255,255,255,.78)');nvG.addColorStop(1,'rgba(255,255,255,.18)')
   dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
-  if(p.flare>0){dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));dc.scale(v,v);light(40,0,170,.9)}
+  if(p.flare>0){dc.rotate(aimAngle());dc.scale(v,v);light(40,0,170,.9)}
  }else{
   light(0,0,100,.84)
-  dc.rotate(Math.atan2(mouse.y-270,mouse.x-480));dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
+  dc.rotate(aimAngle());dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
   if(p.flare>0)light(40,0,170,.9)
   lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)
  }
@@ -251,12 +251,12 @@ function rain(t){
  let [a,b,d,r]=rainSeeds[i],speed=340+300*d
  let y=((b*620+t*speed-p.y/v)%620+620)%620-36
  let x=((a*1040-t*(55+45*d)+Math.sin(t*.46+r)*27+Math.sin(t*1.24)*16*d-p.x/v)%1040+1040)%1040-30
- let spot={x:(x-480)*v+p.x,y:(y-270)*v+p.y}
+ let spot={x:(x-(480-lookX))*v+p.x,y:(y-(270-lookY))*v+p.y}
  if(inDrain(spot)||shelter(spot))continue
 let len=(4+14*d*d)*(.68+power*.34),slant=wind+.045*Math.sin(t*1.3+r)
  let k=Math.min(7,Math.floor(d*8))
  streaks[k].push(x,y,x-slant*len,y+len);tips[k].push(x-slant*len*.75,y+len*.75,x-slant*len,y+len)
- if(i%5===0){let age=(t*3+r)%1,u=a*960,v=b*540,at={x:p.x+(u-480)*view(),y:p.y+(v-270)*view()};if(age<.65&&!shelter(at)&&!inDrain(at)){c.globalAlpha=(.65-age)*.26;c.beginPath();c.ellipse(u,v,1+age*6,.4+age*2,0,0,pi*2);c.strokeStyle='#adcfe7';c.lineWidth=.7;c.stroke()}}
+ if(i%5===0){let age=(t*3+r)%1,u=a*960,v=b*540,at={x:p.x+(u-(480-lookX))*view(),y:p.y+(v-(270-lookY))*view()};if(age<.65&&!shelter(at)&&!inDrain(at)){c.globalAlpha=(.65-age)*.26;c.beginPath();c.ellipse(u,v,1+age*6,.4+age*2,0,0,pi*2);c.strokeStyle='#adcfe7';c.lineWidth=.7;c.stroke()}}
 
 
  }

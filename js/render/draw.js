@@ -24,7 +24,7 @@ function draw(t){
  let spec=spectating(),realX=p.x,realY=p.y,peek=!spec&&Math.hypot(p.peekX||0,p.peekY||0)>.5
  if(peek){p.x+=p.peekX;p.y+=p.peekY}
  if(spec){p.x=spectate.x;p.y=spectate.y}
- c.save();c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round((cameraY+stompOffset()+(rnd(2)-1)*shake)*prefs.shake/100));let title=mode==='home';box(0,0,960,540,'#081518');c.translate(title?600:480,270);c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y));if(!title)prepareView();world(t)
+ c.save();c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round((cameraY+stompOffset()+(rnd(2)-1)*shake)*prefs.shake/100));let title=mode==='home';box(0,0,960,540,'#081518');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y));if(!title)prepareView();world(t)
  atmosphere(t,title)
  if(!title&&!spec){shadows()
  if(inside(p.x,p.y)?.name==='Arcade')for(let q of arcScreens)if(line(p,{x:q.x-19*Math.sin(q.a),y:q.y+19*Math.cos(q.a)},0,eyeLevel)){

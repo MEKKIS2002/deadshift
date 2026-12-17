@@ -1,5 +1,5 @@
 function dropSpot(){
- let aim=Math.atan2(mouse.y-270,mouse.x-480),best={x:p.x,y:p.y},score=-1
+ let aim=aimAngle(),best={x:p.x,y:p.y},score=-1
  for(let radius of [36,26,16])for(let j=0;j<16;j++){
  let angle=aim+(j+3)*pi/8,q={x:p.x+Math.cos(angle)*radius,y:p.y+Math.sin(angle)*radius}
  if(blocked(q.x,q.y,10)||!line(p,q)||!clearRoute(p,q)||!clearSight(q))continue

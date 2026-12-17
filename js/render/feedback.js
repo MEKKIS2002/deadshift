@@ -320,7 +320,7 @@ function drawFeedback(){
  c.restore()
 }
 function shotEffect(i){
- let heavy=[2,4,8,11,17,20,22].includes(i),a=Math.atan2(mouse.y-270,mouse.x-480)
+ let heavy=[2,4,8,11,17,20,22].includes(i),a=aimAngle()
  let strength=clamp(Math.sqrt(guns[i][3]*guns[i][5]/32),.7,1.9)
  recordVolley(i);strength*=kickScale(i)*(1.46+.84*p.volleyHeat);p.kick=Math.min(13,3.9*strength+p.kick*.43);let quiet=has('silencer',i)
  p.flareDur=quiet?0:(.046+rnd(.026));p.flare=p.flareDur;p.flareSeed=rnd(100);p.flareScale=(heavy?1.28:sidearm(i)?.82:1)*(.82+rnd(.38));p.barrel=a

@@ -142,7 +142,7 @@ function drawGps(cv2){
   label(mod,ix+10,iy+9,11,open?'#eef3f0':'#8a949a')
  }
  // You, facing where you aim.
- rot(W/2,H/2,Math.atan2(mouse.y-270,mouse.x-480),()=>{g.beginPath();g.moveTo(10,0);g.lineTo(-6,-6.5);g.lineTo(-3,0);g.lineTo(-6,6.5);g.closePath();g.fillStyle='#09111b';g.lineWidth=4;g.strokeStyle='#09111b';g.stroke();g.fillStyle='#ffffff';g.fill()})
+ rot(W/2,H/2,aimAngle(),()=>{g.beginPath();g.moveTo(10,0);g.lineTo(-6,-6.5);g.lineTo(-3,0);g.lineTo(-6,6.5);g.closePath();g.fillStyle='#09111b';g.lineWidth=4;g.strokeStyle='#09111b';g.stroke();g.fillStyle='#ffffff';g.fill()})
  // North marker and a 10 m scale bar (about 23 units per metre).
  box(W-30,10,20,20,'#08121ccc');label('N',W-20,25,13,lime,'center')
  box(14,H-18,230*s,3,'#e8eddc');box(14,H-22,2,8,'#e8eddc');box(14+230*s-2,H-22,2,8,'#e8eddc');label('10 m',20+230*s,H-12,12,'#e8eddc')
