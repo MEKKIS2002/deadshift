@@ -1,6 +1,6 @@
 function stockBank(){
  const B=bank
- B.code=String(Math.floor(rnd(10000))).padStart(4,'0');B.codeOk=false;B.vaultOpen=false;B.official=null;B.thumbDropped=false;B.noteDropped=false
+ B.code=String(Math.floor(rnd(10000))).padStart(4,'0');B.codeOk=false;B.vaultOpen=false;B.vaultAnimStage=0;B.official=null;B.thumbDropped=false;B.noteDropped=false
  B.nextSpawn=0;B.entered=false;B.cash=1500+Math.floor(rnd(1001));B.entry='';B.noteShown=-99;B.power=true
  for(let r of B.dark){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
  for(let g of [...B.gates,B.vault]){g.wood=false;g.leaf=0;g.h=1;g.changed=-1;g.cell=g.steel=true}
@@ -56,6 +56,21 @@ function bankIdleTick(m,d,dt){
 // The bank keeps its own, silent reinforcement cycle: weak clerks and the odd guard.
 function bankTick(dt){
  const B=bank
+ if(B.vaultOpen&&B.vault&&B.vaultAnimStage<3){
+  let el=time-B.vault.changed
+  if(B.vaultAnimStage<1&&el>=0.88){
+   B.vaultAnimStage=1
+   playFX('iron',.85,B.vault,.42);playFX('snap',.75,B.vault,.55,.12);shake=Math.max(shake,4.5)
+   burst(B.vault.x-10,B.vault.y,'#c8d6dc',10)
+  }else if(B.vaultAnimStage<2&&el>=1.68){
+   B.vaultAnimStage=2
+   playFX('hinge',.95,B.vault,.44);shake=Math.max(shake,3)
+   for(let k=0;k<2;k++)burst(B.vault.x-14,B.vault.y+(k?34:-34),'#9eb0b8',7)
+  }else if(el>=2.75){
+   B.vaultAnimStage=3
+   playFX('iron',.7,B.vault,.36);shake=Math.max(shake,2.5);say('Vault open')
+  }
+ }
  if(!wavePlan)return
  if(!B.official&&dist(p,{x:B.x+B.w/2,y:B.y+B.h/2})<2400){
   let sites=bankSites();if(!sites.length)sites=B.sites.map(([u,v])=>({x:B.x+u,y:B.y+v,street:true}))
@@ -100,10 +115,10 @@ function bankGateUse(g){
  if(bank.vaultOpen)return
  if(!bank.codeOk)return keypad()
  if(!p.thumb){playFX('alarm',.35,g);say('Fingerprint required');return}
- bank.vaultOpen=true;g.h=0;g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
- playFX('hinge',.95,g,.5);playFX('iron',.8,g,.45,.3);shake=Math.max(shake,4)
+ bank.vaultOpen=true;bank.vaultAnimStage=0;g.h=0;g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
+ playFX('snap',.8,g,.7);playFX('coin',.55,g,.6,.15);shake=Math.max(shake,3)
  bank.nextSpawn=time+2
- say('Vault open')
+ say('Vault unlocking...')
 }
 function keypad(){
  bank.entry=''
@@ -200,17 +215,108 @@ function bankDraw(t){
   c.restore()
  }
 }
+let vaultDoorSpr=null,vaultWheelSpr=null
+function vaultDoorSprites(){
+ if(vaultDoorSpr)return{door:vaultDoorSpr,wheel:vaultWheelSpr}
+ // Heavy beveled octagonal/circular armored vault plug face (64x64 pixSheet)
+ let D=pixSheet(64,64),cx=31.5,cy=31.5
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  let d=Math.hypot(x-cx,y-cy)
+  if(d<=30.5){
+   let tl=x-cx+(y-cy)
+   if(d>28.5)D.set(x,y,'#14191e')
+   else if(d>25.5)D.set(x,y,tl<-8?'#949ea6':tl>12?'#363e45':'#636d75')
+   else if(d>22)D.set(x,y,tl<-6?'#adb7bf':tl>10?'#48525a':'#7b858e')
+   else if(d>19.5)D.set(x,y,'#20272d')
+   else if(d>9.5){
+    let ang=Math.atan2(y-cy,x-cx),seam=Math.abs(((ang+pi)%(pi/3))-pi/6)<.045
+    D.set(x,y,seam?'#3a434a':tl<-4?'#8f9aa2':tl>8?'#4a535b':'#6c767e')
+   }else{
+    D.set(x,y,d>8?'#1c2126':'#2f373e')
+   }
+  }
+ }
+ // 12 perimeter steel rivets + 4 brass lock-housing plates
+ for(let i=0;i<12;i++){
+  let a=i*pi/6,rx=Math.round(cx+Math.cos(a)*23.8),ry=Math.round(cy+Math.sin(a)*23.8)
+  D.rect(rx-1,ry-1,2,2,'#1b2025');D.set(rx-1,ry-1,'#cbd4da')
+ }
+ for(let i=0;i<4;i++){
+  let a=i*pi/2+pi/4,rx=Math.round(cx+Math.cos(a)*14.5),ry=Math.round(cy+Math.sin(a)*14.5)
+  D.box(rx-2,ry-2,5,5,'#8d6d2b',0,{light:.3,dark:-.34,line:-.78})
+ }
+ vaultDoorSpr=D.canvas(true,0)
+ // Separate rotating 6-spoke brass & chrome handwheel (32x32 pixSheet)
+ let W=pixSheet(32,32),wc=15.5
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  let d=Math.hypot(x-wc,y-wc)
+  if(d>=11.2&&d<=14.5)W.set(x,y,d>13.8||d<11.8?'#1a140a':(x-wc+y-wc)<-4?'#efd276':'#9e7a2c')
+ }
+ for(let i=0;i<6;i++){
+  let a=i*pi/3
+  for(let r=3;r<=12.5;r+=.6){
+   let sx=Math.round(wc+Math.cos(a)*r),sy=Math.round(wc+Math.sin(a)*r)
+   W.set(sx,sy,'#d4b258');W.set(sx+(i%2),sy+1,'#5e4616')
+  }
+  let hx=Math.round(wc+Math.cos(a)*14.5),hy=Math.round(wc+Math.sin(a)*14.5)
+  W.rect(hx-1,hy-1,2,2,'#cfd6da')
+ }
+ W.box(12,12,8,8,'#3a4248',1,{light:.3,dark:-.34,line:-.8})
+ W.rect(14,14,4,4,'#c8a448');W.set(14,14,'#fff0a8')
+ vaultWheelSpr=W.canvas(false,0)
+ return{door:vaultDoorSpr,wheel:vaultWheelSpr}
+}
 // Steel shutter and the round vault door, drawn in the doorway's frame.
 function steelArt(g){
  if(g.vault){
-  let f=clamp((time-g.changed)/1.6,0,1),open=g.h?0:f*f*(3-2*f)
-  rot(44,0,open*pi/2,()=>{
-   c.translate(-44,0)
-   dot(0,2,47,'#05090d88');dot(0,0,46,'#1a1f23');dot(0,0,43,'#7b8186');dot(0,0,38,'#9aa0a3');dot(0,0,30,'#6c7277')
-   for(let i=0;i<12;i++){let a=i*pi/6;dot(Math.cos(a)*40,Math.sin(a)*40,2.4,'#3a3f43')}
-   for(let i=0;i<3;i++)rot(0,0,i*pi/3+(g.h?0:open*2),()=>{box(-24,-2,48,4,'#2b3035');box(-24,-1,48,1,'#c8ccc9')})
-   dot(0,0,8,'#2b3035');dot(0,0,5,'#cfd3d0')
+  let k=(g.span||48)/48,sm=c.imageSmoothingEnabled
+  c.save();c.scale(1/k,1);c.imageSmoothingEnabled=false
+  let raw=g.h?0:clamp((time-g.changed)/2.8,0,1)
+  const ease=(a,b,t)=>{let u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)}
+  // Stage 1: Handwheel spins fast; Stage 2: Radial bolts retract & plug unseats; Stage 3: Swings outward on crane hinge
+  let wheelRot=ease(0,0.34,raw)*pi*3.5
+  let boltRetract=ease(0.30,0.58,raw)
+  let unseat=ease(0.46,0.64,raw)
+  let swing=ease(0.62,1.0,raw)
+  let {door,wheel}=vaultDoorSprites()
+
+  // Heavy stepped steel vault doorway frame & gleaming bolt-sockets (always fixed in wall)
+  box(-44,-13,88,26,'#0e1318')
+  pixPanel(-42,-11,10,22,'#464f57',{shadow:false,mat:'metal',seed:11})
+  pixPanel(32,-11,10,22,'#464f57',{shadow:false,mat:'metal',seed:22})
+  for(let by of [-6,0,5]){box(-36,by,5,3,'#11171c');box(-35,by+1,3,1,'#7d8a92')}
+  box(-32,-10,64,20,'#21282e');box(-32,-8,64,16,'#333b42')
+  for(let tx=-28;tx<=24;tx+=8)box(tx,-7,4,14,'#454f57')
+  box(-32,7,64,2,'#b8943c');box(-32,-9,64,2,'#705922')
+  // Live lock status beacon on frame jamb
+  dot(-37,10,3,'#11171c');dot(-37,10,1.8,raw===0?'#ff3b2f':raw<0.62?'#ffd24a':'#6dff8a')
+
+  // Swinging vault door assembly mounted on heavy crane hinge at (+40, +11)
+  rot(40,11,-swing*1.72,()=>{
+   c.translate(-40,-11)
+   let doorY=unseat*9
+   let boltLen=Math.round((1-boltRetract)*7)
+   for(let by of [-5,1,7]){
+    box(-35-boltLen,by-1+doorY,9+boltLen,4,'#14191e');box(-34-boltLen,by+doorY,7+boltLen,2,'#b8c4cc')
+    box(27,by-1+doorY,8+boltLen,4,'#14191e');box(28,by+doorY,6+boltLen,2,'#9aa6ae')
+   }
+   box(-36,-9+doorY,72,22,'#05090d88')
+   pixPanel(-35,-10+doorY,70,20,'#5d6770',{shadow:false,cut:1,mat:'metal',seed:303})
+   box(-32,-11+doorY,64,2,'#9aa5ad');box(-30,8+doorY,60,2,'#323940')
+   box(-26,-2+doorY,52,6,'#1f262c');box(-24,-1+doorY,48,2,'#828e96')
+
+   let faceY=10+doorY
+   c.drawImage(door,-32,faceY-32)
+   rot(0,faceY,wheelRot,()=>c.drawImage(wheel,-16,-16))
+
+   stroke(40,11,12,13+doorY*.7,7,'#161b20');stroke(40,11,12,13+doorY*.7,4.5,'#758088')
+   stroke(12,13+doorY*.7,0,faceY,6,'#161b20');stroke(12,13+doorY*.7,0,faceY,3.5,'#88939c')
+   dot(0,faceY,4.5,'#181d22');dot(0,faceY,2.8,'#c8a448')
+   pixPanel(35,6,11,11,'#5e6870',{shadow:true,cut:1,mat:'metal',seed:44})
+   dot(40,11,2.6,'#d8b454')
   })
+  c.imageSmoothingEnabled=sm
+  c.restore()
   return
  }
  if(!g.h){for(let s of [-1,1])box(s*44-4,-9,8,18,'#2a3035');return}

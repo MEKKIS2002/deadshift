@@ -1,6 +1,6 @@
 function interior(b){
  let {name,x,y,w,h}=b
- function furniture(u,v,w,h,kind){ctx.save();ctx.translate(-x,-y);furnishing(x+u,y+v,w,h,kind);ctx.restore()}
+ function furniture(u,v,w,h,kind,face=null){ctx.save();ctx.translate(-x,-y);furnishing(x+u,y+v,w,h,kind,face);ctx.restore()}
  function solid(u,v,a,d){furnitureRect(x+u,y+v,a,d)}
  function bench(u,v,a,d,col){solid(u,v,a,d);counter(u,v,a,d,col)}
  function light(u,v,col,r){lamp(x+u,y+v,col,r)}
@@ -136,8 +136,8 @@ function interior(b){
  light(182,113,'#ffa277',132);light(460,175,'#8ce4d6',130)
  }else if(name==='Clinic'){
  medCross(281,141,34,'#cb575260')
- for(let v of [79,188])furniture(278,v,71,43,'cot')
- furniture(27,h-47,83,27,'seat')
+ for(let v of [79,188])furniture(278,v,71,43,'cot','W')
+ furniture(27,h-47,83,27,'seat','N')
  searchable(x+109,y+114,26,71,'Drawers','#547879');bench(109,114,26,71,'#547879');register(122,135)
  light(213,55,'#a7efea',113)
  }else if(name==='Pier 9'){
@@ -167,8 +167,8 @@ function interior(b){
  for(let j=0;j<3;j++)box(u+5+j*7,v+26,13,9,'#c8c0a3')
  }
  for(let v of [44,h-42]){box(25,v,w-50,3,'#d6bf6883');stencils(102,v-5,42,'#decc846e')}
- furniture(148,15,74,27,'seat')
- furniture(18,h-38,75,25,'seat')
+ furniture(148,15,74,27,'seat','S')
+ furniture(18,h-38,75,25,'seat','N')
  light(124,143,'#a4ece1',122)
  }
  for(let j=0;j<w*h/2300;j++){

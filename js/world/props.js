@@ -298,34 +298,43 @@ function tireSprite(){
   S.rect(9,9,2,2,'#262c30');S.set(8,7,'#c4ccd0');S.set(11,12,'#363c42')
  },true)
 }
-// Shared complex furniture builders used across Precinct, Bank, Interiors, and Homes
-function drawLockerRow(x,y,n,wEach,h,tone){
- x=Math.round(x);y=Math.round(y)
- let W=n*wEach,base=grim(tone,.26),ink=shadeHex(base,-.74),hi=shadeHex(base,.28),lo=shadeHex(base,-.32)
- pixPanel(x,y,W,h,base,{shadow:true,mat:'metal',seed:x*13+y*7})
- for(let j=0;j<n;j++){
-  let u=x+j*wEach
-  if(j)box(u,y+1,1,h-2,ink)
-  if(j)box(u+1,y+1,1,h-2,hi+'55')
-  // Door inset & louver vents
-  let dw=wEach-4
-  if(dw>=6){
-   for(let k=0;k<3;k++){box(u+3,y+4+k*3,dw-2,1,ink);box(u+3,y+5+k*3,dw-2,1,hi+'40')}
-   // Recessed chrome latch & nameplate
-   box(u+wEach-6,y+Math.floor(h*.55),3,5,ink);box(u+wEach-5,y+Math.floor(h*.55)+1,1,3,'#c9d0cc')
-   box(u+3,y+h-6,Math.min(7,dw-3),2,'#c7bd9a')
-  }
- }
+function drawOriented(x,y,w,h,face,paint){
+ if(!face||face==='S')return paint(x,y,w,h)
+ let cx=x+w/2,cy=y+h/2,ang=face==='N'?pi:face==='W'?pi/2:-pi/2
+ let L=face==='N'?w:h,D=face==='N'?h:w
+ rot(cx,cy,ang,()=>paint(-L/2,-D/2,L,D))
 }
-function drawFilingCabinet(x,y,vertical,tone='#5d6870'){
- let w=vertical?26:58,h=vertical?58:26,base=grim(tone,.25),ink=shadeHex(base,-.74),hi=shadeHex(base,.28)
+// Shared complex furniture builders used across Precinct, Bank, Interiors, and Homes
+function drawLockerRow(x,y,n,wEach,h,tone,face='S'){
+ let W=n*wEach,L=face==='E'||face==='W'?h:W,D=face==='E'||face==='W'?W:h
+ drawOriented(Math.round(x),Math.round(y),L,D,face,(ox,oy)=>{
+  let base=grim(tone,.26),ink=shadeHex(base,-.74),hi=shadeHex(base,.28)
+  pixPanel(ox,oy,W,h,base,{shadow:true,mat:'metal',seed:Math.round(x*13+y*7)})
+  for(let j=0;j<n;j++){
+   let u=ox+j*wEach
+   if(j){box(u,oy+1,1,h-2,ink);box(u+1,oy+1,1,h-2,hi+'55')}
+   let dw=wEach-4
+   if(dw>=6){
+    for(let k=0;k<3;k++){box(u+3,oy+4+k*3,dw-2,1,ink);box(u+3,oy+5+k*3,dw-2,1,hi+'40')}
+    box(u+wEach-6,oy+Math.floor(h*.55),3,5,ink);box(u+wEach-5,oy+Math.floor(h*.55)+1,1,3,'#c9d0cc')
+    box(u+3,oy+h-6,Math.min(7,dw-3),2,'#c7bd9a')
+   }
+  }
+ })
+}
+function drawFilingCabinet(x,y,dirOrV,tone='#5d6870'){
+ if(typeof dirOrV==='string'){
+  let w=dirOrV==='E'||dirOrV==='W'?26:58,h=dirOrV==='E'||dirOrV==='W'?58:26
+  return drawOriented(x,y,w,h,dirOrV,(ox,oy)=>drawFilingCabinet(ox,oy,false,tone))
+ }
+ let w=dirOrV?26:58,h=dirOrV?58:26,base=grim(tone,.25),ink=shadeHex(base,-.74),hi=shadeHex(base,.28)
  pixPanel(x,y,w,h,base,{shadow:true,mat:'metal',seed:x*17+y*29})
  for(let k=1;k<3;k++){
-  if(vertical){box(x+1,y+k*19,w-2,1,ink);box(x+1,y+k*19+1,w-2,1,hi+'55')}
+  if(dirOrV){box(x+1,y+k*19,w-2,1,ink);box(x+1,y+k*19+1,w-2,1,hi+'55')}
   else{box(x+k*19,y+1,1,h-2,ink);box(x+k*19+1,y+1,1,h-2,hi+'55')}
  }
  for(let k=0;k<3;k++){
-  if(vertical){
+  if(dirOrV){
    box(x+7,y+6+k*19,12,4,ink);box(x+8,y+7+k*19,10,2,'#c8cabf')
    box(x+9,y+12+k*19,8,2,'#262d34');box(x+10,y+12+k*19,6,1,'#a8b0b4')
   }else{

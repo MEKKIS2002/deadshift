@@ -69,58 +69,66 @@ for(let [x,y,v,col] of [[3266,332,1,'#6a767c'],[3598,822,0,'#926052'],[3982,740,
 bus(4430,1770,false,'#b16134')
 })
 
-function furnishing(x,y,w,h,kind){
+function furnishing(x,y,w,h,kind,face=null){
  if(kind==='desk')searchable(x,y,w,h,'Desk','#705b4e')
  furnitureRect(x,y,w,h)
  x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h)
- let H=wallHash(x,y)
- if(kind==='bed'||kind==='cot'){
-  // Steel-framed cot or bed: beveled tubular frame, corner posts, quilted mattress, plump pillow & folded blanket.
-  pixPanel(x,y,w,h,'#4d545a',{shadow:true,mat:'metal',seed:x+y})
-  pixPanel(x+3,y+3,w-6,h-6,H<.3?'#847c6a':'#989182',{shadow:false,cut:1,mat:'fabric',seed:x*3+y})
-  // Plump pillow with crease shadow
-  pixPanel(x+5,y+5,16,h-10,'#bab3a0',{shadow:false,cut:1,mat:'fabric',light:.3,dark:-.28,line:-.65,seed:x+y*5})
-  box(x+8,y+Math.floor(h/2),10,1,'#78726466')
-  // Folded hospital/apartment blanket with turned cuff & fabric folds
-  let blCol=kind==='bed'?'#573f42':'#3e5459',blW=Math.max(10,w-27)
-  pixPanel(x+23,y+3,blW,h-6,blCol,{shadow:false,cut:1,mat:'fabric',seed:x*7+y})
-  box(x+24,y+4,4,h-8,'#c4bca6');box(x+28,y+4,1,h-8,shadeHex(blCol,-.55))
-  for(let i=31;i<w-6;i+=7){box(x+i,y+5,1,h-10,shadeHex(blCol,-.35));box(x+i+1,y+5,1,h-10,shadeHex(blCol,.22)+'55')}
-  if(H>.55){oval(x+w*.6,y+h*.5,9+H*6,6,'#4e0c0eb0',.3,ctx);oval(x+w*.66,y+h*.62,4,3,'#3a0809c0',0,ctx)}
-  if(H>.8){box(x+w-6,y+h/2,8,2,'#4e0c0e90');box(x+w+2,y+h/2+1,3,3,'#3a080990')}
-  // Tubular steel head/foot rails & corner posts
-  for(let u of [x,x+w-3]){box(u,y,3,h,'#181d22');box(u+1,y+1,1,h-2,'#828c94')}
-  for(let [px,py] of [[x,y],[x+w-3,y],[x,y+h-3],[x+w-3,y+h-3]]){box(px,py,3,3,'#14181c');box(px+1,py+1,1,1,'#aeb6bc')}
- }else if(kind==='seat'){
-  // Row of contoured moulded waiting-room seats on a steel beam with armrests & abandoned clutter.
-  box(x+2,y+h/2,w+1,6,'#05091170')
-  pixPanel(x,y+Math.floor(h/2)-2,w,5,'#363c42',{shadow:false,mat:'metal',seed:x+y})
-  for(let i=2;i<w-15;i+=21){
-   let k=wallHash(x+i,y)
-   if(k<.12){pixPanel(x+i+3,y+Math.floor(h/2)-3,13,6,'#20252a',{shadow:false,mat:'metal'});continue}
-   let col=k<.5?'#3d4c58':'#4f4940'
-   pixPanel(x+i,y+2,19,h-4,col,{shadow:true,cut:1,mat:'fabric',seed:x+i+y})
-   // Raised moulded backrest strip along top edge & armrest bars
-   box(x+i+2,y+3,15,4,shadeHex(col,.22));box(x+i+2,y+7,15,1,shadeHex(col,-.42))
-   box(x+i,y+4,2,h-8,'#1b2026');box(x+i+17,y+4,2,h-8,'#1b2026')
-   if(k>.78){pixPanel(x+i+4,y+9,9,7,'#cfc7ae',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65});box(x+i+6,y+11,5,1,'#5c564a');box(x+i+6,y+13,4,1,'#5c564a')}
-   else if(k>.62){pixPanel(x+i+4,y+8,8,8,['#684432','#3d5264','#545634'][Math.floor(k*30)%3],{shadow:false,cut:1,mat:'fabric'});box(x+i+6,y+7,4,2,'#191c20')}
-   else if(k>.56){dot(x+i+12,y+h/2+1,3,'#1a1e22');dot(x+i+12,y+h/2+1,2,'#cfc7ae')}
+ let ang=0,L=w,D=h
+ if(face){
+  if(kind==='bed'||kind==='cot'){
+   if(face==='E'||face==='W'){L=w;D=h;ang=face==='E'?0:pi}
+   else{L=h;D=w;ang=face==='S'?pi/2:-pi/2}
+  }else{
+   if(face==='N'||face==='S'){L=w;D=h;ang=face==='S'?0:pi}
+   else{L=h;D=w;ang=face==='W'?pi/2:-pi/2}
   }
-  if(H>.85)box(x+w*.4,y+h-4,w*.25,2,'#4e0c0e90')
- }else{
-  // Office desk: beveled scuffed timber/laminate top, pixel monitor, keyboard+mouse, papers, coffee mug.
-  pixPanel(x,y,w,h,'#5a4c42',{shadow:true,mat:'wood',seed:x*13+y*7})
-  for(let i=16;i<w-22;i+=48){
-   stampProp(monitorSprite(H<.45,false),x+i,y+9)
-   if(h>=26)stampProp(keyboardSprite(16),x+i+1,y+h-8)
-  }
-  for(let k=0;k<3;k++)rot(x+w-17+k*2,y+9+k*2,k*.35-.35,()=>{
-   box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c');box(-3,0,5,1,'#6b665c')
-  })
-  dot(x+w-8,y+h-7,3.5,'#181c20');dot(x+w-8,y+h-7,2.5,'#dad2be');dot(x+w-8,y+h-7,1.5,'#42291c')
-  if(H>.82)oval(x+w*.45,y+h*.5,6,4,'#4e0c0ea0',0,ctx)
  }
+ let paint=(ox,oy,W,H)=>{
+  let Hsh=wallHash(x,y)
+  if(kind==='bed'||kind==='cot'){
+   // Steel-framed cot or bed: beveled tubular frame, corner posts, quilted mattress, plump pillow & folded blanket.
+   pixPanel(ox,oy,W,H,'#4d545a',{shadow:true,mat:'metal',seed:x+y})
+   pixPanel(ox+3,oy+3,W-6,H-6,Hsh<.3?'#847c6a':'#989182',{shadow:false,cut:1,mat:'fabric',seed:x*3+y})
+   pixPanel(ox+5,oy+5,16,H-10,'#bab3a0',{shadow:false,cut:1,mat:'fabric',light:.3,dark:-.28,line:-.65,seed:x+y*5})
+   box(ox+8,oy+Math.floor(H/2),10,1,'#78726466')
+   let blCol=kind==='bed'?'#573f42':'#3e5459',blW=Math.max(10,W-27)
+   pixPanel(ox+23,oy+3,blW,H-6,blCol,{shadow:false,cut:1,mat:'fabric',seed:x*7+y})
+   box(ox+24,oy+4,4,H-8,'#c4bca6');box(ox+28,oy+4,1,H-8,shadeHex(blCol,-.55))
+   for(let i=31;i<W-6;i+=7){box(ox+i,oy+5,1,H-10,shadeHex(blCol,-.35));box(ox+i+1,oy+5,1,H-10,shadeHex(blCol,.22)+'55')}
+   if(Hsh>.55){oval(ox+W*.6,oy+H*.5,9+Hsh*6,6,'#4e0c0eb0',.3,ctx);oval(ox+W*.66,oy+H*.62,4,3,'#3a0809c0',0,ctx)}
+   if(Hsh>.8){box(ox+W-6,oy+H/2,8,2,'#4e0c0e90');box(ox+W+2,oy+H/2+1,3,3,'#3a080990')}
+   for(let u of [ox,ox+W-3]){box(u,oy,3,H,'#181d22');box(u+1,oy+1,1,H-2,'#828c94')}
+   for(let [px,py] of [[ox,oy],[ox+W-3,oy],[ox,oy+H-3],[ox+W-3,oy+H-3]]){box(px,py,3,3,'#14181c');box(px+1,py+1,1,1,'#aeb6bc')}
+  }else if(kind==='seat'){
+   box(ox+2,oy+H/2,W+1,6,'#05091170')
+   pixPanel(ox,oy+Math.floor(H/2)-2,W,5,'#363c42',{shadow:false,mat:'metal',seed:x+y})
+   for(let i=2;i<W-15;i+=21){
+    let k=wallHash(x+i,y)
+    if(k<.12){pixPanel(ox+i+3,oy+Math.floor(H/2)-3,13,6,'#20252a',{shadow:false,mat:'metal'});continue}
+    let col=k<.5?'#3d4c58':'#4f4940'
+    pixPanel(ox+i,oy+2,19,H-4,col,{shadow:true,cut:1,mat:'fabric',seed:x+i+y})
+    box(ox+i+2,oy+3,15,4,shadeHex(col,.22));box(ox+i+2,oy+7,15,1,shadeHex(col,-.42))
+    box(ox+i,oy+4,2,H-8,'#1b2026');box(ox+i+17,oy+4,2,H-8,'#1b2026')
+    if(k>.78){pixPanel(ox+i+4,oy+9,9,7,'#cfc7ae',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65});box(ox+i+6,oy+11,5,1,'#5c564a');box(ox+i+6,oy+13,4,1,'#5c564a')}
+    else if(k>.62){pixPanel(ox+i+4,oy+8,8,8,['#684432','#3d5264','#545634'][Math.floor(k*30)%3],{shadow:false,cut:1,mat:'fabric'});box(ox+i+6,oy+7,4,2,'#191c20')}
+    else if(k>.56){dot(ox+i+12,oy+H/2+1,3,'#1a1e22');dot(ox+i+12,oy+H/2+1,2,'#cfc7ae')}
+   }
+   if(Hsh>.85)box(ox+W*.4,oy+H-4,W*.25,2,'#4e0c0e90')
+  }else{
+   pixPanel(ox,oy,W,H,'#5a4c42',{shadow:true,mat:'wood',seed:x*13+y*7})
+   for(let i=16;i<W-22;i+=48){
+    stampProp(monitorSprite(Hsh<.45,false),ox+i,oy+9)
+    if(H>=26)stampProp(keyboardSprite(16),ox+i+1,oy+H-8)
+   }
+   for(let k=0;k<3;k++)rot(ox+W-17+k*2,oy+9+k*2,k*.35-.35,()=>{
+    box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c');box(-3,0,5,1,'#6b665c')
+   })
+   dot(ox+W-8,oy+H-7,3.5,'#181c20');dot(ox+W-8,oy+H-7,2.5,'#dad2be');dot(ox+W-8,oy+H-7,1.5,'#42291c')
+   if(Hsh>.82)oval(ox+W*.45,oy+H*.5,6,4,'#4e0c0ea0',0,ctx)
+  }
+ }
+ if(ang)rot(x+w/2,y+h/2,ang,()=>paint(-L/2,-D/2,L,D))
+ else paint(x,y,w,h)
 }
 function complex(x,y,w,h,name,type){
  let apartment=type===0,hospital=type===1
@@ -157,7 +165,7 @@ function complex(x,y,w,h,name,type){
  wall((j?a:a+side)-9,south,18,y+h-south)
  partition(a,south,side,false,side/2)
  furnishing(a+12,south+51,Math.min(90,Math.floor(side/2)-37),28,j?'desk':'seat')
- furnishing(a+side-12-Math.min(93,Math.floor(side/2)-37),y+h-72,Math.min(93,Math.floor(side/2)-37),34,j?'seat':'desk')
+ furnishing(a+side-12-Math.min(93,Math.floor(side/2)-37),y+h-72,Math.min(93,Math.floor(side/2)-37),34,j?'seat':'desk','N')
  if(j===0)unlit.push({x:a+7,y:south+7,w:side-14,h:y+h-south-14})
  else lamp(a+side/2,south+90,'#ffc282',137)
  label(j?'OFFICE':'STORAGE',a+side/2,south-24,11,'#9daeb22a','center')
@@ -480,7 +488,7 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  if(container)searchable(x0,y0,l,m,container,kind==='counter'||kind==='island'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
  }
  let ang=l<m?pi/2:0,L=Math.max(l,m),D=Math.min(l,m)
- const southFront=['sofa','armchair','tv','desk','wardrobe','drawer','bookcase','fireplace','piano','halltable','sidetable','island']
+ const southFront=['sofa','armchair','tv','desk','wardrobe','drawer','bookcase','fireplace','piano','halltable','sidetable','island','counter','sink','washer','pantry','shower']
  const touch=(rx,ry,rw,rh)=>walls.some(r=>!r.low&&rx<r.x+r.w&&rx+rw>r.x&&ry<r.y+r.h&&ry+rh>r.y)
  if(southFront.includes(kind)){
   if(!face){
@@ -489,10 +497,11 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
   }
   if(face==='N'||face==='S'){L=l;D=m;ang=face==='S'?0:pi}
   else{L=m;D=l;ang=face==='W'?pi/2:-pi/2}
- }else if(kind==='bed'){
+ }else if(kind==='bed'||kind==='toilet'){
   if(!face){
-   if(l>=m){let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4);face=tE&&!tW?'W':'E'}
-   else{let tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6);face=tS&&!tN?'N':'S'}
+   let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4),tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6)
+   if(l>=m)face=kind==='toilet'&&(tN||tS)&&!tW&&!tE?(tS&&!tN?'N':'S'):(tE&&!tW?'W':'E')
+   else face=kind==='toilet'&&(tW||tE)&&!tN&&!tS?(tE&&!tW?'W':'E'):(tS&&!tN?'N':'S')
   }
   if(face==='E'||face==='W'){L=l;D=m;ang=face==='E'?0:pi}
   else{L=m;D=l;ang=face==='S'?pi/2:-pi/2}
@@ -796,7 +805,7 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  function HZ(v,u,d,t){segment(u,v,d,v,t)}
  function dark(u,v,a,d){unlit.push({x:Math.min(X(u),X(u+a))+6,y:Y(v)+6,w:Math.round(a*sx)-12,h:Math.round(d*sy)-12})}
  function lampAt(a,b){lamp(X(a),Y(b),'#e6ac74',115)}
- function bathroom(u,v){prop('shower',u+10,v+9,41,41);prop('toilet',u+61,v+12,29,21);prop('sink',u+10,v+60,39,20)}
+ function bathroom(u,v){prop('shower',u+10,v+9,41,41,0,'S');prop('toilet',u+61,v+12,22,30,0,'S');prop('sink',u+10,v+60,39,20,0,'S')}
  function kitchen(u,v){prop('counter',u,v,126,28);prop('counter',u+98,v+28,28,69);prop('drawer',u-36,v,34,30)}
  function porch(u,v,a,d){
  floor(u,v,a,d,'porch')
@@ -842,13 +851,13 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  b.zones.push({kind,x:Math.min(X(l),X(l+r)),y:Y(t),w:r,h:s})
  surface(i,j,a,d,kind==='bath'?'bath':kind==='study'?'walnut':pick(['carpet','oak','walnut']))
  if(kind==='bath'){
- let back=side==='bottom'?j+13:j+d-52
+ let back=side==='bottom'?j+13:j+d-52,wallFace=side==='bottom'?'S':'N'
  item('rug',i+19,j+d*.5-12,Math.min(55,a-35),24)
  if(d>171)item('drawer',i+13,j+Math.round(d*.47),29,32,'E')
- item('shower',i+13,back,39,39)
- item('toilet',i+a-46,back+4,30,22)
- if(side==='bottom')item('sink',i+13,j+56,31,21,'E')
- else item('sink',i+13,j+14,37,23,'E')
+ item('shower',i+13,back,39,39,wallFace)
+ item('toilet',i+a-40,side==='bottom'?j+13:j+d-43,22,30,wallFace)
+ if(side==='bottom')item('sink',i+13,j+56,22,33,'E')
+ else item('sink',i+13,j+14,23,37,'E')
  return
  }
  let left=pick([true,false]),atTop=side==='bottom'||(side!=='top'&&Math.random()<.5)
@@ -866,7 +875,8 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  let bedFace=bedH>bedW?(atTop?'S':'N'):(left?'E':'W')
  item('bed',bx,by,bedW,bedH,bedFace)
  if(a>bedW+69)item('drawer',left?bx+bedW+5:bx-34,atTop?by:by+bedH-28,29,26,atTop?'S':'N')
- if(a>bedW+95)item('sidetable',left?bx+bedW+7:bx-28,atTop?by+bedH-22:by,20,20,atTop?'N':'S')
+ if(bedH>bedW&&a>bedW+95)item('sidetable',left?bx+bedW+38:bx-58,by,20,20,atTop?'S':'N')
+ else if(bedH<=bedW&&d>bedH+44)item('sidetable',left?bx:bx+bedW-20,atTop?by+bedH+4:by-24,20,20,left?'E':'W')
  }
  if(side==='bottom'||side==='top')item('wardrobe',left?i+a-38:i+14,atTop?j+15:j+d-82,23,67,left?'W':'E')
  else item('wardrobe',i+(left?14:a-84),atTop?j+d-37:j+13,70,23,atTop?'N':'S')
@@ -965,7 +975,7 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  item('plant',office+14,D-37,22,22)
  surface(L-93,frontLine+6,93,D-frontLine-6,'kitchen')
  item('counter',L-42,frontLine+74,28,D-frontLine-88,'W')
- item('pantry',L-90,D-44,42,30)
+ item('pantry',L-90,D-44,42,30,'N')
  item('table',start+18,D-89,Math.min(102,L-start-118),64)
  if(L-start>230)item('drawer',start+14,frontLine+14,74,26,'S')
  if(L-start>245&&D-frontLine>185)item('island',start+20,frontLine+54,60,28,'S')
@@ -986,12 +996,12 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  partitionRoom(r,top,L,top,r+60)
  room('bath',r-bath,0,bath,top,'bottom')
  surface(r,0,L-r,top,'stone')
- item('washer',r+15,15,42,40);item('wardrobe',r+60,14,L-r-74,29,'S')
+ item('washer',r+15,15,42,40,'S');item('wardrobe',r+60,14,L-r-74,29,'S')
  item('drawer',L-39,53,24,top-69,'W')
  partitionRoom(r,top+82,r,D-95)
  surface(r+5,top+91,L-r-5,D-top-91,'kitchen')
  item('counter',L-44,top+106,29,D-top-121,'W')
- item('pantry',L-93,D-46,45,32)
+ item('pantry',L-93,D-46,45,32,'N')
  item('table',r+14,top+104,57,78)
  item('rug',a+77,top+80,r-a-94,D-top-162)
  item('sofa',r-50,top+94,33,Math.min(124,D-top-184),'W')
@@ -1065,7 +1075,7 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  item('counter',L-43,d+16,28,Math.min(112,D-d-31),'W')
  item('counter',right+10,d+15,L-right-53,27,'S')
  item('table',right+6,D-79,Math.min(79,L-right-58),52)
- if(D-d>194)item('pantry',L-53,D-56,38,37)
+ if(D-d>194)item('pantry',L-53,D-56,38,37,'W')
  item('bookcase',left+16,31,22,Math.min(85,a-64),'E')
  item('rug',left+15,Math.round(D*.38),right-left-30,108)
  item('sofa',left+14,Math.round(D*.46),31,Math.min(92,Math.floor(D*.28)),'E')

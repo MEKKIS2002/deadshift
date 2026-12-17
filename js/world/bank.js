@@ -56,23 +56,41 @@ function buildBank(){
  }
  function chair(x,y,col='#2e363e',a=0){stampProp(chairSprite(col,'office'),X+x,Y+y,a)}
  function armchair(x,y,col='#b79a3e',a=0){let [u,v]=at(x-14,y-14);furnitureRect(u,v,28,28);stampProp(armchairSprite(col),X+x,Y+y,a)}
- function desk(x,y,name='Desk'){
-  let [u,v]=at(x,y);pixPanel(u,v,92,40,'#6a5240',{shadow:true,mat:'wood',seed:x*7+y*11});furnitureRect(u,v,92,40)
-  searchable(u,v,92,40,name,'#6a5240');let f=furnitureLoot.at(-1)
-  box(u+6,v+4,38,32,'#20262c')
-  stampProp(monitorSprite(true,true),u+24,v+11)
-  stampProp(keyboardSprite(20),u+26,v+28)
-  pixPanel(u+48,v+7,20,18,'#d7d1bf',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65})
-  box(u+51,v+11,14,1,'#706e65');box(u+51,v+15,11,1,'#706e65');box(u+51,v+19,13,1,'#706e65')
-  // Desk phone & coffee mug
-  pixPanel(u+73,v+22,12,11,'#292f36',{shadow:false,mat:'metal'});box(u+75,v+24,3,7,'#161b20');box(u+80,v+25,3,4,'#7a848c')
-  dot(u+78,v+12,3.5,'#181c20');dot(u+78,v+12,2.5,'#e0d8c6');dot(u+78,v+12,1.5,'#452c1e')
-  chair(x+46,y+56)
+ function desk(x,y,name='Desk',face='S',variant=null){
+  let hz=face==='N'||face==='S',W=hz?92:40,H=hz?40:92,[u,v]=at(x,y)
+  let vId=variant??Math.floor(wallHash(u,v)*4)
+  let woodCol=['#6a5240','#5c4637','#725844','#523e31'][vId%4]
+  furnitureRect(u,v,W,H);searchable(u,v,W,H,name,woodCol);let f=furnitureLoot.at(-1)
+  drawOriented(u,v,W,H,face,(ox,oy)=>{
+   pixPanel(ox,oy,92,40,woodCol,{shadow:true,mat:'wood',seed:x*7+y*11})
+   box(ox+6,oy+4,38,32,'#20262c')
+   if(vId%3===0){
+    stampProp(monitorSprite(true,true),ox+24,oy+11)
+    stampProp(keyboardSprite(20),ox+26,oy+28)
+   }else if(vId%3===1){
+    stampProp(monitorSprite(vId%2===0,false),ox+20,oy+10)
+    stampProp(keyboardSprite(16),ox+21,oy+28)
+    // Brass banker's lamp & bill counter
+    dot(ox+11,oy+10,4,'#1a221c');dot(ox+11,oy+10,2.8,'#4e8c56');box(ox+9,oy+8,4,1,'#d4c272')
+   }else{
+    // Laptop + open ledger + brass nameplate
+    pixPanel(ox+12,oy+6,22,10,'#262c32',{shadow:false,mat:'metal'});box(ox+14,oy+7,18,6,'#244d54');box(ox+15,oy+8,10,1,'#7ee0c6')
+    pixPanel(ox+12,oy+18,22,11,'#3a4148',{shadow:false,mat:'metal'});box(ox+14,oy+20,18,6,'#1a2026')
+   }
+   pixPanel(ox+48,oy+7,20,18,'#d7d1bf',{shadow:false,mat:'stone',light:.2,dark:-.22,line:-.65})
+   box(ox+51,oy+11,14,1,vId%2?'#8c3832':'#706e65');box(ox+51,oy+15,11,1,'#706e65');box(ox+51,oy+19,13,1,'#706e65')
+   pixPanel(ox+73,oy+22,12,11,'#292f36',{shadow:false,mat:'metal'});box(ox+75,oy+24,3,7,'#161b20');box(ox+80,oy+25,3,4,'#7a848c')
+   dot(ox+78,oy+12,3.5,'#181c20');dot(ox+78,oy+12,2.5,vId%2?'#e0d8c6':'#b8c8cc');dot(ox+78,oy+12,1.5,'#452c1e')
+  })
+  let chCol=['#2e363e','#3a444d','#4a3b34','#26343c'][vId%4]
+  let [cx,cy,ca]=face==='S'?[x+46,y+52,0]:face==='N'?[x+46,y-12,pi]:face==='E'?[x+52,y+46,-pi/2]:[x-12,y+46,pi/2]
+  chair(cx,cy,chCol,ca)
   return f
  }
- function cabinet(x,y,vertical=false){
+ function cabinet(x,y,dirOrV=false){
+  let vertical=typeof dirOrV==='string'?(dirOrV==='E'||dirOrV==='W'):!!dirOrV
   let ww=vertical?26:58,hh=vertical?58:26,[u,v]=at(x,y)
-  drawFilingCabinet(u,v,vertical,'#5d6870');furnitureRect(u,v,ww,hh)
+  drawFilingCabinet(u,v,dirOrV,'#5d6870');furnitureRect(u,v,ww,hh)
   searchable(u,v,ww,hh,'Filing cabinet','#5d6870');let f=furnitureLoot.at(-1)
   B.cabs.push(f);return f
  }
@@ -117,60 +135,95 @@ function buildBank(){
  glass(true,867,0,600,[[85,155],[430,510]])
  // Structural columns where the grid falls in open floor.
  for(let [x,y] of [[693,347],[1027,347],[693,600],[1027,600]])pillar(x,y)
- // Manager suite.
- sofa(30,30,130,34,'#6b3d34');prop(70,92,64,36,'#4b3a2e');armchair(190,60,'#8a5a40')
- desk(180,210,'Executive desk');cabinet(285,20,true);plant(X+300,Y+270)
- // UPS and pantry.
- genPad(345,40)
- prop(330,160,28,100,'#7a6b58','Pantry cupboard');{let [u,v]=at(425,150);drawFridge(u,v,34,28,'#c9cdc6');furnitureRect(u,v,34,28);searchable(u,v,34,28,'Fridge','#c9cdc6')}area(X+380,Y+190,60,50,'#4a3c30',10)
- // Waiting area: paired armchairs, a round rug and table, lounge chairs on the glass.
+ // Manager suite: plush rug, sofa/coffee/armchair conversation corner, bookcase, visitor seating & executive desk.
+ area(X+24,Y+24,186,120,'#523234',16);box(X+30,Y+30,174,108,'#6a414444')
+ sofa(30,30,130,34,'#6b3d34');prop(64,86,64,34,'#4b3a2e');armchair(192,82,'#8a5a40',pi/2)
+ prop(12,148,22,96,'#594132','Bookcase')
+ desk(166,196,'Executive desk','S',1);chair(188,180,'#6a4636',pi);chair(234,180,'#6a4636',pi)
+ cabinet(282,18,'W');plant(X+300,Y+270)
+ // UPS and pantry: generator + breaker panel + microwave counter + fridge + cafe bistro corner.
+ genPad(345,40);prop(418,24,34,70,'#424d54','Breaker panel')
+ prop(330,154,28,112,'#7a6b58','Pantry cupboard')
+ {let [u,v]=at(422,150);drawOriented(u,v,28,34,'W',(ox,oy)=>drawFridge(ox,oy,34,28,'#c9cdc6'));furnitureRect(u,v,28,34);searchable(u,v,28,34,'Fridge','#c9cdc6')}
+ area(X+372,Y+202,78,66,'#4a3c30',10);dot(X+410,Y+235,14,'#5d4736');dot(X+410,Y+235,11,'#785e49');furnitureRect(X+396,Y+221,28,28)
+ stampProp(chairSprite('#5c3d34','stool'),X+388,Y+235,0);stampProp(chairSprite('#5c3d34','stool'),X+432,Y+235,0)
+ // Waiting area: paired armchairs oriented toward the central round rug & table, plus side tables & plants.
  ctx.save();ctx.globalAlpha=.7;for(let r of [62,54])dot(X+627,Y+187,r,r>60?'#4b2d2a':'#6b3b33');ctx.restore()
  for(let i=0;i<12;i++)rot(X+627,Y+187,i*pi/6,()=>box(22,-3,26,6,'#b7934f66'))
  dot(X+627,Y+187,16,'#3a2a1f');dot(X+627,Y+187,12,'#6a4c35');furnitureRect(X+611,Y+171,32,32)
- for(let [x,y] of [[540,40],[580,40],[680,40],[720,40],[520,140]])armchair(x,y)
- for(let y of [40,220,280,360])armchair(830,y,'#a88b3a')
- // Dressing room and toilets.
- cabinet(20,440,true);{let [u,v]=at(165,390);pixPanel(u,v,26,130,'#5d6870',{shadow:true,mat:'metal',seed:u+v});furnitureRect(u,v,26,130);searchable(u,v,26,130,'Lockers','#5d6870');for(let j=0;j<5;j++){let ly=v+j*26;if(j)box(u+1,ly,24,1,'#161e24');box(u+5,ly+5,14,2,'#192329');box(u+5,ly+9,14,2,'#192329');box(u+19,ly+14,3,5,'#c7c2a4')}}
- for(let k=0;k<3;k++){box(X+20+k*60,Y+560,4,70,'#6d767a');box(X+24+k*60,Y+560,50,4,'#6d767a');stampProp(toiletSprite(),X+50+k*60,Y+605,pi/2)}
- prop(20,700,100,24,'#c9cdc6','Sink counter')
- for(let k=0;k<3;k++){pixPanel(X+30+k*28,Y+704,18,14,'#52646c',{shadow:false,mat:'metal'});box(X+38+k*28,Y+702,2,6,'#d8e0de')}
- // Conference.
- prop(262,420,64,130,'#5b4433');for(let k=0;k<2;k++)chair(342,455+k*60,'#2e363e',-pi/2);cabinet(340,360,true)
- // Office B.
- desk(385,430);cabinet(460,360,true)
- // Server and safe rooms.
- for(let k=0;k<2;k++){let [u,v]=at(270+k*40,612);drawServerRack(u,v,32,26);furnitureRect(u,v,32,26);if(!k)searchable(u,v,32,26,'Server rack','#20272c')}
+ for(let [x,y] of [[540,40],[580,40],[680,40],[720,40]])armchair(x,y,'#b79a3e',0)
+ for(let y of [135,195])armchair(502,y,'#a88b3a',-pi/2)
+ prop(534,154,22,44,'#594534')
+ for(let y of [52,116,220,280,350])armchair(834,y,'#a88b3a',pi/2)
+ prop(820,162,24,30,'#594534','Magazine rack')
+ plant(X+488,Y+36);plant(X+842,Y+36)
+ // Dressing room and toilets: West lockers & changing bench; enclosed West-wall toilet stalls clear of doorway.
+ cabinet(16,440,'E');prop(72,400,20,76,'#74543c')
+ {let [u,v]=at(162,380);drawLockerRow(u,v,5,22,26,'#5d6870','W');furnitureRect(u,v,26,110);searchable(u,v,26,110,'Lockers','#5d6870')}
+ for(let k=0;k<3;k++){
+  let ty=560+k*46
+  box(X+14,Y+ty,52,3,'#6d767a');box(X+14,Y+ty+42,52,3,'#6d767a');box(X+63,Y+ty,3,34,'#6d767a')
+  furnitureRect(X+16,Y+ty+4,30,28);stampProp(toiletSprite(),X+32,Y+ty+22,0)
+ }
+ prop(20,712,110,24,'#c9cdc6','Sink counter')
+ for(let k=0;k<3;k++){pixPanel(X+30+k*32,Y+716,18,14,'#52646c',{shadow:false,mat:'metal'});box(X+38+k*32,Y+730,2,6,'#d8e0de')}
+ // Conference: long table with oriented chairs on both sides + head + documents + side cabinet.
+ prop(262,420,62,132,'#5b4433')
+ for(let k=0;k<3;k++){chair(340,442+k*44,'#2e363e',-pi/2);chair(246,442+k*44,'#2e363e',pi/2)}
+ chair(293,404,'#2e363e',pi)
+ for(let k=0;k<3;k++){box(X+274,Y+436+k*44,18,14,'#cfc5ad');box(X+298,Y+440+k*44,12,8,'#857258')}
+ cabinet(334,360,'W')
+ // Office B: desk, bookcase, visitor chair, cabinet & cooler.
+ desk(385,430,'Desk','S',2);chair(431,412,'#3a424a',pi);cabinet(454,360,'W')
+ prop(384,554,84,22,'#5d4635','Bookcase');stampProp(coolerSprite(),X+472,Y+560);furnitureRect(X+460,Y+548,24,24)
+ // Server and safe rooms: racks, patch bench, generator & safe.
+ for(let k=0;k<3;k++){let [u,v]=at(260+k*38,612);drawServerRack(u,v,32,26);furnitureRect(u,v,32,26);if(!k)searchable(u,v,32,26,'Server rack','#20272c')}
+ prop(206,608,46,24,'#374046','Network bench')
  genPad(205,655)
  {let [u,v]=at(440,612);drawSafeProp(u,v,44,40);furnitureRect(u,v,44,40);searchable(u,v,44,40,'Office safe','#3d4246')}
  // Stairs.
  {let [u,v]=at(15,780);box(u,v,100,200,'#1e2226');for(let k=0;k<200;k+=12){box(u+4,v+k,92,9,'#555a5e');box(u+4,v+k,92,2,'#80868a')}box(u+45,v,10,200,'#2a2e32')}
- // Workstations.
- desk(272,782);desk(388,782);desk(272,898);desk(388,898)
- // B.M. office.
- desk(560,900);cabinet(655,845,true);genPad(505,945)
- // Lobby: curved teller counter bulging into the hall, tellers behind it.
+ // Workstations: opposing cubicle pairs with copier & cooler.
+ desk(272,782,'Desk','S',0);desk(388,782,'Desk','S',1)
+ desk(272,916,'Desk','N',2);desk(388,916,'Desk','N',0)
+ prop(222,844,32,32,'#8f9797','Copier');stampProp(coolerSprite(),X+470,Y+748);furnitureRect(X+458,Y+736,24,24)
+ // B.M. office: executive rug, visitor chairs, desk & cabinet.
+ area(X+532,Y+864,136,104,'#343e4c',16)
+ desk(560,900,'Desk','S',0);chair(584,884,'#6a4636',pi);chair(628,884,'#6a4636',pi)
+ cabinet(655,845,'W');genPad(505,945);plant(X+672,Y+976)
+ // Lobby: curved teller counter bulging into the hall, tellers oriented radially toward their stations.
  {
   let cx=X+500,cy=Y+620,r=140
   ctx.lineCap='butt'
   for(let [lw,col] of [[30,'#05090d99'],[26,'#14100d'],[22,'#5e4632'],[6,'#c9c2b0']]){ctx.beginPath();ctx.arc(cx,cy+(lw===30?4:0),r,-1.05,1.05);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.stroke()}
   for(let a=-1.05;a<1.05;a+=.11){let u=cx+Math.cos(a)*r,v=cy+Math.sin(a)*r;furnitureRect(u-11,v-11,22,22)}
-  for(let a of [-.7,-.23,.23,.7]){let u=cx+Math.cos(a)*(r-26),v=cy+Math.sin(a)*(r-26);register(u,v);searchable(u-14,v-12,28,24,'Teller drawer','#5e4632');chair(u-X-24,v-Y)}
+  for(let a of [-.7,-.23,.23,.7]){let u=cx+Math.cos(a)*(r-26),v=cy+Math.sin(a)*(r-26);register(u,v);searchable(u-14,v-12,28,24,'Teller drawer','#5e4632');chair(u-X-Math.cos(a)*22,v-Y-Math.sin(a)*22,'#2e363e',a+pi/2)}
  }
- for(let y of [520,600,680])armchair(710,y,'#a88b3a')
+ // Lobby seating facing west + stanchion queue + customer writing counter
+ for(let y of [520,600,680])armchair(710,y,'#a88b3a',pi/2)
+ prop(746,562,32,84,'#5e4632','Deposit counter');box(X+752,Y+574,18,12,'#cfc5ad');box(X+752,Y+618,18,12,'#cfc5ad')
+ for(let y of [550,600,650]){dot(X+662,Y+y,4,'#2b2218');dot(X+662,Y+y,2.8,'#c8a23a')}
+ stroke(X+662,Y+550,X+662,Y+650,2,'#9c3232')
  {let [u,v]=at(960,790);pixPanel(u,v,46,28,'#3a4650',{shadow:true,cut:1,mat:'metal',seed:u+v});furnitureRect(u,v,46,28);searchable(u,v,46,28,'ATM','#3b4650');box(u+6,v+4,24,11,'#101c22');box(u+7,v+5,22,9,'#58c4b8');box(u+8,v+6,10,2,'#c2f5ee');box(u+33,v+5,8,10,'#1b232a');box(u+34,v+6,6,2,'#5ef08a');box(u+7,v+18,22,5,'#141b21');box(u+9,v+20,18,1,'#a8b4ba')}
  plant(X+520,Y+370);plant(X+1000,Y+700)
  ctx.save();ctx.globalAlpha=.32;for(let rr of [56,50,34]){ctx.beginPath();ctx.arc(X+850,Y+480,rr,0,pi*2);ctx.lineWidth=3;ctx.strokeStyle='#d8c58a';ctx.stroke()}
  label('B',X+850,Y+494,36,'#d8c58a','center','Impact');ctx.restore()
  label('BLACKWATER  SAVINGS',X+850,Y+560,13,'#c9b98a66','center')
- // Open-plan office and the control room.
- desk(990,380);desk(1090,380);desk(990,480);desk(1090,480)
- for(let y=260;y<=640;y+=60)armchair(1365,y,'#7c3b3b')
- cabinet(1340,215,false);cabinet(900,660,false)
+ // Open-plan office: opposing facing desk pods + copier/cooler + properly oriented east-wall lounge armchairs.
+ desk(970,380,'Desk','S',0);desk(1090,380,'Desk','S',2);desk(970,516,'Desk','N',1);desk(1090,516,'Desk','N',0)
+ prop(900,446,32,32,'#8f9797','Copier');stampProp(coolerSprite(),X+902,Y+504);furnitureRect(X+890,Y+492,24,24)
+ for(let y=260;y<=640;y+=60)armchair(1366,y,'#7c3b3b',pi/2)
+ prop(1312,350,24,42,'#5d4635');prop(1312,530,24,42,'#5d4635')
+ cabinet(1332,216,'S');cabinet(900,668,'N');cabinet(1358,660,'W')
+ // Control room: security desk + CCTV monitors + server rack + locker + generator
  prop(1190,20,190,36,'#3c4248','Security desk')
  for(let k=0;k<3;k++){box(X+1198+k*60,Y+24,50,20,'#0f171d');box(X+1201+k*60,Y+27,44,14,k%2?'#2f6b72':'#2a5560')}
- for(let k=0;k<3;k++)chair(1220+k*60,74);genPad(1320,145)
- // Vault hall: bench and keypad beside the vault door.
+ for(let k=0;k<3;k++)chair(1220+k*60,70,'#2e363e',0)
+ {let [su,sv]=at(1188,150);drawServerRack(su,sv,36,34);furnitureRect(su,sv,36,34)}
+ genPad(1320,145)
+ // Vault hall: bench, guard logbook stand & keypad beside the vault door.
  prop(1045,950,150,28,'#3d4247')
+ prop(1044,764,74,28,'#464e55','Guard logbook');chair(1081,806,'#2e363e',0)
  {let [u,v]=at(1200,795);box(u,v,14,22,'#0b1014');box(u+2,v+2,10,12,'#3d474f');for(let k=0;k<6;k++)box(u+3+(k%3)*3,v+4+Math.floor(k/3)*4,2,2,'#cfd5d0')}
  // Vault: deposit box wall and the loot.
  for(let y=760;y<990;y+=10){box(X+1378,Y+y,14,8,'#8c8f86');box(X+1380,Y+y+3,4,2,'#2e3234')}
