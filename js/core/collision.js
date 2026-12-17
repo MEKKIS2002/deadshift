@@ -32,9 +32,9 @@ citySteps.push(()=>{
 // Collision bits: structure 1, car 2, furniture 4. Walking checks all three.
 const eyeLevel=1|2|8
 function highBlocked(x,y){
- return x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&eyeLevel)
+ return x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids&&solids.length>=X*Y&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&eyeLevel))
 }
-function blocked(x,y,r){return x<r-OX||x>=X-OX-r||y<r-OY||y>=Y-OY-r||15&(r?pads:solids)[(Math.floor(y)+OY)*X+Math.floor(x)+OX]}
+function blocked(x,y,r){let m=r?pads:solids;return x<r-OX||x>=X-OX-r||y<r-OY||y>=Y-OY-r||(m&&m.length>=X*Y?(15&m[(Math.floor(y)+OY)*X+Math.floor(x)+OX]):0)}
 function overlapsGate(g,x,y){
  return Math.abs(x-g.x)<(g.v?17:(g.span||48)+1)&&Math.abs(y-g.y)<(g.v?(g.span||48)+1:17)
 }

@@ -478,7 +478,15 @@ storefront(-328,93,150,201,'Parcel Post','#e4a873',3)
 
 
 
-frontage(false,-360,2760,11615,[11442,11500,11425,11547,11493,11428,11531,11472,11502,11452,11534,11440,11531,11451,11520,11496],-1)
+// East-South border matching the West edge: stepped roof() blocks split by walkable alleyways & road-stub blockades.
+frontage(false,-155,320,11615,[11448,11512,11432],-1)
+frontage(false,390,855,11615,[11498,11436,11540],-1)
+frontage(false,925,1350,11615,[11456,11524,11438],-1)
+frontage(false,1420,1950,11615,[11488,11432,11536,11462],-1)
+frontage(false,2020,2360,11615,[11516,11442],-1)
+frontage(false,2430,2760,11615,[11496,11542],-1)
+blockade(11480,860,true,2);blockade(11480,1955,true,2);blockade(11480,2365,true,2)
+for(let [bx,by] of [[11510,355],[11510,1385]]){furnitureRect(bx,by,24,20);cargoCrate(bx,by,24,20,'#6e5940')}
 for(let b of blocks)cityDetail(b)
 })
 

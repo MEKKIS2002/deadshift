@@ -1328,9 +1328,19 @@ for(let [a,b] of [[-400,740]]){
  for(let [x0,y0,x1,y1] of pieces)if(x1-x0>8&&y1-y0>8){roof([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);roofs.at(-1).outskirts=true}
  }
 }
-frontage(true,740,2020,-OY-8,[-2492,-2492,-2492],1)
-frontage(true,2320,8200,-OY-8,Array(16).fill(-2492),1)
-frontage(true,8408,9380,-OY-8,[-2492,-2492,-2492],1)
+// Varied North border frontage matching the left side: stepped setbacks & alley gaps exiting north off-map.
+frontage(true,740,1210,-OY-8,[-2492,-2526],1)
+frontage(true,1275,2020,-OY-8,[-2504,-2492,-2528],1)
+frontage(true,2320,3050,-OY-8,[-2492,-2532,-2492],1)
+frontage(true,3115,3920,-OY-8,[-2522,-2492,-2510],1)
+frontage(true,3985,4250,-OY-8,[-2525],1)
+frontage(true,4315,5150,-OY-8,[-2492,-2528,-2492],1)
+frontage(true,5215,5770,-OY-8,[-2506,-2532],1)
+frontage(true,5835,6140,-OY-8,[-2526],1)
+frontage(true,6205,7120,-OY-8,[-2492,-2528,-2496],1)
+frontage(true,7185,8200,-OY-8,[-2518,-2492,-2530],1)
+frontage(true,8408,8890,-OY-8,[-2492,-2528],1)
+frontage(true,8955,9340,-OY-8,[-2504,-2526],1)
 frontage(false,-2492,-1455,739,[812,798,829,768],1)
 frontage(false,-1295,-535,739,[776,816,795],1)
 sealedBus(866,-452,true,'#977251');blockade(815,-1435,true,4);blockade(1550,-2075,true,3);blockade(9120,-2085,true,3)

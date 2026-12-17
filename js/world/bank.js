@@ -427,31 +427,32 @@ function buildBankBlock(){
  paintCurbStrip(10386,-440,5,274,false)
  for(let s of [-1,1]){dot(10288+s*98,-414,7,'#101820');dot(10288+s*98,-415,5,'#9aa0a0')}
  // Bank parking lot: connects north into the city service road (x=11340..11430) and south straight onto the East avenue (x=11300).
+ // Leaves x=11468..11615 clear on the east edge for stepped border buildings & alleyways.
  asphalt(10868,-1470,732,1095)
  asphalt(11340,-1498,90,34)
  paintCurbStrip(11334,-1498,6,34,false)
  paintCurbStrip(11430,-1498,6,34,false)
  paintCurbStrip(10868,-1468,466,6,true)
- paintCurbStrip(11430,-1468,162,6,true)
+ paintCurbStrip(11430,-1468,42,6,true)
  paintCurbStrip(10862,-1465,6,1090,false)
  paintCurbStrip(10868,-378,389,6,true)
- paintCurbStrip(11343,-378,257,6,true)
+ paintCurbStrip(11343,-378,125,6,true)
  asphalt(11257,-470,86,102)
  paintCurbStrip(11251,-470,6,98,false)
  paintCurbStrip(11343,-470,6,98,false)
  for(let y=-456;y<-376;y+=38)box(11299,y,2,18,'#eac36a88')
  for(let k=0;k<48;k++){
   let R=seeded(10900+k*31)
-  dot(10910+R()*640,-1430+R()*1020,6+R()*9,'#0a111848')
+  dot(10910+R()*540,-1430+R()*1020,6+R()*9,'#0a111848')
  }
  // East sidewalk ramp apron by Bank parking entrance & lane edge wear
- for(let y=-1440;y<-420;y+=79){box(11062,y,5,74,'#0a15201e');box(11382,y,5,74,'#0a15201e')}
+ for(let y=-1440;y<-420;y+=79){box(11035,y,5,74,'#0a15201e');box(11305,y,5,74,'#0a15201e')}
  // North strip of buildings facing the service lane, spaced for four distinct South maze exits.
  building([[9455,-1880],[10095,-1880],[10095,-1600],[9455,-1600]],'ARMORED TRANSPORT')
  for(let k=0;k<4;k++){let x=9482+k*155;box(x,-1606,120,12,'#1a1f23');for(let j=0;j<120;j+=8)box(x+j,-1605,6,10,'#5a646b');box(x,-1596,120,3,'#c8a23a99')}
  building([[10170,-1880],[10675,-1880],[10675,-1620],[10170,-1620]],'CITY RECORDS')
  for(let x of [10225,10550]){box(x,-1626,70,10,'#20272c');box(x+4,-1624,62,6,'#3f4a52')}
- building([[11185,-1880],[11510,-1880],[11510,-1630],[11185,-1630]],'PAWN & LOAN','#e0a05a88')
+ building([[11185,-1880],[11500,-1880],[11500,-1630],[11185,-1630]],'PAWN & LOAN','#e0a05a88')
  box(11245,-1636,195,8,'#1a1f23');for(let k=0;k<195;k+=10)box(11247+k,-1634,6,4,'#d8b067')
 // Transformer yard: the street supply the bank generator stands in for.
 area(10740,-1870,380,240,'#3a3f42',20)
@@ -466,10 +467,10 @@ area(10740,-1870,380,240,'#3a3f42',20)
  // Loading dock behind the vault wing: parked armoured van.
  area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
  car(10680,-1525,false,'#55605a')
- // Customer car park: three bay columns, a central aisle to the driveway.
- for(let [cx,face] of [[10960,1],[11172,-1],[11276,1],[11520,-1]]){
+ // Customer car park: bay columns kept inside x<=11455 so East border buildings/alleys sit cleanly outside.
+ for(let [cx,face] of [[10945,1],[11135,-1],[11225,1],[11400,-1]]){
   for(let y=-1440;y<=-560;y+=60){
-   box(cx-55,y,110,2,'#cfcab599')
+   box(cx-52,y,104,2,'#cfcab599')
    let R=seeded(cx*7+y*3)
    if(R()<.45){
     car(cx+face*2,y+30,false,['#995053','#bb903f','#576f81','#69807b','#7d7a72'][Math.floor(R()*5)])
@@ -477,14 +478,14 @@ area(10740,-1870,380,240,'#3a3f42',20)
     if((face<0)===(R()<.5))cars.at(-1).turn0=pi
    }
   }
-  box(cx-55,-500,110,2,'#cfcab599')
+  box(cx-52,-500,104,2,'#cfcab599')
  }
- for(let y of [-1420,-1080,-740])for(let x of [11065,11385]){box(x-30,y,60,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
- for(let [x,y,a] of [[10878,-1350,0],[10878,-1060,0],[10878,-640,0],[11582,-1200,pi],[11582,-840,pi],[9770,-1589,pi/2],[10150,-1589,pi/2],[10845,-1589,pi/2],[11215,-1589,pi/2]]){dot(x,y,6,'#1a1f23');post(x,y,a)}
- // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & evac approach.
+ for(let y of [-1420,-1080,-740])for(let x of [11040,11310]){box(x-28,y,56,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
+ for(let [x,y,a] of [[10878,-1350,0],[10878,-1060,0],[10878,-640,0],[11458,-1200,pi],[11458,-840,pi],[9770,-1589,pi/2],[10150,-1589,pi/2],[10845,-1589,pi/2],[11215,-1589,pi/2]]){dot(x,y,6,'#1a1f23');post(x,y,a)}
+ // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & East border alley.
  fence(10868,-1470,1000,true,[[160,230],[430,520],[720,790],[900,970]],[[430,520],[900,970]])
- fence(11592,-1470,1090,true)
- fence(10868,-470,382,false,[[40,105],[220,290]]);fence(11350,-470,242,false,[[80,150]])
+ fence(11468,-1470,1000,true,[[180,260],[540,620],[860,940]])
+ fence(10868,-470,382,false,[[40,105],[220,290]]);fence(11350,-470,118,false,[[35,90]])
  // Security booth and barrier arm at the x=11300 driveway gate.
  rect(11362,-460,46,42);box(11357,-462,56,50,'#05090d88');box(11362,-460,46,42,'#2b3236');box(11365,-457,40,36,'#7c8a92');box(11367,-455,36,14,'#2b4f5e');box(11365,-424,40,3,'#c8a23a')
  box(11254,-430,104,5,'#d9d4c4');for(let k=0;k<104;k+=16)box(11254+k,-430,8,5,'#b52b25');dot(11358,-428,6,'#1a1f23')
@@ -574,14 +575,14 @@ function buildNorthEast(){
  for(let [sx,sy] of [[9560,-2360],[9840,-2140],[10250,-2210],[10740,-2380],[11080,-2060],[11420,-2100]])box(sx,sy,18,12,'#22332655')
  for(let [lx,ly] of [[9460,-1925],[10220,-1925],[11270,-1925]])for(let k=0;k<72;k+=12)box(lx+k,ly,6,3,'#c9b65c55')
 
- // Dense interlocking blocks forming narrow 45-62px corridors & dead-end pockets.
- shapedRoof([[9435,-2555],[9685,-2555],[9685,-2395],[9435,-2395]],'#2b333b','COLD STORAGE',9435)
- shapedRoof([[9735,-2555],[9955,-2555],[9955,-2340],[9735,-2340]],'#312f36',null,9735)
- shapedRoof([[10010,-2555],[10310,-2555],[10310,-2375],[10120,-2375],[10120,-2420],[10010,-2420]],'#2e3239',null,10010)
+ // Dense interlocking blocks extending cleanly past the top map border (-2568) like the west edge.
+ shapedRoof([[9435,-2568],[9685,-2568],[9685,-2395],[9435,-2395]],'#2b333b','COLD STORAGE',9435)
+ shapedRoof([[9735,-2568],[9955,-2568],[9955,-2340],[9735,-2340]],'#312f36',null,9735)
+ shapedRoof([[10010,-2568],[10310,-2568],[10310,-2375],[10120,-2375],[10120,-2420],[10010,-2420]],'#2e3239',null,10010)
  // North bridge joining N4 and N5 to create a north dead-end pocket (x: 10725..10780)
- shapedRoof([[10365,-2555],[10975,-2555],[10975,-2295],[10780,-2295],[10780,-2485],[10725,-2485],[10725,-2375],[10365,-2375]],'#34302f','HARBOR TEXTILES',10365)
+ shapedRoof([[10365,-2568],[10975,-2568],[10975,-2295],[10780,-2295],[10780,-2485],[10725,-2485],[10725,-2375],[10365,-2375]],'#34302f','HARBOR TEXTILES',10365)
  // Depot 7 with a deep southern U-shaped dead-end pocket (11240..11340, -2440..-2340)
- shapedRoof([[11030,-2555],[11560,-2555],[11560,-2340],[11340,-2340],[11340,-2440],[11240,-2440],[11240,-2340],[11030,-2340]],'#30353a','DEPOT 7',11030)
+ shapedRoof([[11030,-2568],[11510,-2568],[11510,-2340],[11340,-2340],[11340,-2440],[11240,-2440],[11240,-2340],[11030,-2340]],'#30353a','DEPOT 7',11030)
 
  // West & West-Center cramped labyrinth around the NW West Terrace Exit (-2110..-1980)
  shapedRoof([[9435,-2345],[9675,-2345],[9675,-2170],[9435,-2170]],'#2f3536',null,9435)
@@ -648,19 +649,20 @@ function buildNorthEast(){
  terrace(9272,-1412,82,160,1)
  shapedRoof([[9282,-555],[9356,-555],[9356,-438],[9340,-422],[9282,-422]],'#343137',null,9284)
  for(let bx of [9366,9420])bollard(bx,-412)
- for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>11210&&x<11390))planterBush(x,-300,46,22)
- // East edge of the map: a high old perimeter wall, softened with creeping ivy.
- wall(11578,-2560,22,2400)
- let R=seeded(1157)
- for(let y=-2550;y<-170;y+=8){
-  if(R()<.58){
-   let len=5+Math.floor(R()*11),vy=y
-   for(let s=0;s<len;s++){
-    let wx=11579-Math.round(s*.55+Math.sin(y*.1+s)*1.5),wy=vy+Math.round((s%3===0?1:0)*(R()<.5?1:-1))
-    box(wx-1,wy-1,3,3,'#0d170f');box(wx,wy,2,2,s%2?'#2c4829':'#3d6134')
-    if(s%3===1)box(wx,wy,1,1,'#5f8748')
-   }
-  }
+ for(let x of [9400,9800,10500,10760])planterBush(x,-300,46,22)
+ // Natural East border matching the West edge: stepped roof() buildings with back-alleys & blockaded lanes.
+ // North-East maze right edge & service lane mouth (no hard cutoff wall)
+ frontage(false,-2568,-2340,11615,[11548],-1)
+ frontage(false,-2275,-2035,11615,[11546],-1)
+ frontage(false,-1970,-1630,11615,[11536,11552],-1)
+ blockade(11525,-1568,true,2)
+ // Car park east flank & forecourt approach: stepped West-style roof() frontages separated by alleyways
+ frontage(false,-1445,-1205,11615,[11495],-1)
+ frontage(false,-1135,-895,11615,[11508],-1)
+ frontage(false,-825,-575,11615,[11492],-1)
+ frontage(false,-505,-165,11615,[11504,11488],-1)
+ for(let [ax,ay] of [[11545,-2310],[11545,-2005],[11535,-1170],[11535,-860],[11535,-540]]){
+  crate(ax,ay,24,20,'#6d5940');wallLamp(ax+24,ay-10,80)
  }
 }
 citySteps.push(()=>{
