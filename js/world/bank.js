@@ -487,37 +487,73 @@ function shapedRoof(pts,tone,name,seed){
 }
 function buildNorthEast(){
  const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#282e33',48);let R=seeded(x*7+y);for(let k=0;k<w*h/850;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#191e22aa':'#4a525855')}
- const alleyPuddle=(x,y,rx,ry)=>{oval(x,y,rx+3,ry+2,'#0c141c88',0,ctx);oval(x,y,rx,ry,'#162a3699',0,ctx);oval(x-rx*.25,y-ry*.2,rx*.42,ry*.35,'#4c74843a',0,ctx)}
  const drainGrate=(x,y)=>{box(x-12,y-8,24,16,'#111519');box(x-10,y-6,20,12,'#2a3238');for(let i=-8;i<=8;i+=4)box(x+i,y-5,2,10,'#0b0e12')}
- const crate=(x,y,w=32,h=28,col='#705a42')=>{furnitureRect(x,y,w,h);cargoCrate(x,y,w,h,col)}
- const wallLamp=(x,y,r=102)=>{lights.push({x,y,col:'#e8a85a',radius:r});box(x-2,y-2,5,4,'#181c20');box(x-1,y-1,3,2,'#ffc97a')}
- // Ground under the north alleyway maze.
+ const crate=(x,y,w=28,h=24,col='#705a42')=>{furnitureRect(x,y,w,h);cargoCrate(x,y,w,h,col)}
+ const wallLamp=(x,y,r=88)=>{lights.push({x,y,col:'#e8a85a',radius:r});box(x-2,y-2,5,4,'#181c20');box(x-1,y-1,3,2,'#ffc97a')}
+ // Ground under the cramped north alleyway maze.
  asphalt(9380,-2560,2220,680)
- // Three wider cobbled/stone courtyard openings breaking up the maze.
- area(9455,-2255,290,275,'#3a4046',24) // West Loading Plaza (connects to NW West Terrace Exit)
- area(10135,-2315,445,255,'#3d4145',24) // Central Brick Courtyard
- area(10960,-2380,340,285,'#353b41',24) // East Maintenance Yard
- // Architectural stepped/L/T-shaped back-alley buildings forming winding corridors, alcoves & exits.
- shapedRoof([[9450,-2555],[9845,-2555],[9845,-2410],[9695,-2410],[9695,-2290],[9450,-2290]],'#2b333b','COLD STORAGE',9450)
- shapedRoof([[9910,-2555],[10310,-2555],[10310,-2340],[10140,-2340],[10140,-2420],[9910,-2420]],'#312f36',null,9910)
- shapedRoof([[10375,-2555],[10885,-2555],[10885,-2295],[10725,-2295],[10725,-2410],[10515,-2410],[10515,-2330],[10375,-2330]],'#34302f','HARBOR TEXTILES',10375)
- shapedRoof([[10955,-2555],[11560,-2555],[11560,-2265],[11390,-2265],[11390,-2405],[10955,-2405]],'#30353a','DEPOT 7',10955)
- // Middle maze blocks creating tight turns around the three plazas & leading south into the bank lane.
- shapedRoof([[9765,-2335],[10060,-2335],[10060,-2130],[9930,-2130],[9930,-2195],[9765,-2195]],'#2f3536',null,9765)
- shapedRoof([[9755,-2065],[10105,-2065],[10105,-1935],[9755,-1935]],'#2b3438',null,9755)
- shapedRoof([[10170,-2040],[10420,-2040],[10420,-1995],[10605,-1995],[10605,-1935],[10170,-1935]],'#2c3340','LAUNDRY',10170)
- shapedRoof([[10675,-2230],[10885,-2230],[10885,-1940],[10675,-1940],[10675,-2090],[10600,-2090],[10600,-2210],[10675,-2210]],'#2a3238','MERIDIAN PRINT',10675)
- shapedRoof([[10955,-2075],[11245,-2075],[11245,-1935],[10955,-1935]],'#33302c',null,10955)
- shapedRoof([[11320,-2200],[11510,-2200],[11510,-1945],[11320,-1945]],'#2b3236','BODY SHOP',11320)
- // Subtle alley grime, puddles, grates, wooden crates & dim security lamps in courtyards & turns.
- for(let [x,y,rx,ry] of [[9585,-2120,26,15],[10345,-2185,32,18],[11120,-2240,28,16],[9985,-2095,18,10],[10638,-1910,20,10],[11542,-2060,14,22]])alleyPuddle(x,y,rx,ry)
- for(let [x,y] of [[9505,-2045],[10250,-2240],[10490,-2105],[11040,-2165],[11275,-2000],[9420,-1660]])drainGrate(x,y)
- for(let [x,y,w,h,col] of [[9670,-2245,30,28,'#755e43'],[9706,-2242,26,24,'#596548'],[10150,-2160,32,28,'#6a5640'],[10525,-2285,30,26,'#5b5c62'],[11235,-2365,34,28,'#725c42'],[11240,-2332,26,24,'#4f5a46']])crate(x,y,w,h,col)
- for(let [x,y] of [[9460,-2265],[9730,-2035],[10142,-2305],[10565,-2075],[10970,-2375],[11305,-2195],[9440,-1570],[11500,-1885]])wallLamp(x,y)
- // Lootable alley & courtyard trash bins tucked cleanly into recesses and corners.
- for(let [x,y,t] of [[9465,-2248,0],[9695,-2002,pi],[9394,-2095,pi/2],[9404,-2370,pi/2],[9885,-2370,0],[9780,-2105,pi/2],[9404,-1800,pi/2],[10152,-2295,0],[10535,-2295,pi],[10138,-1965,pi/2],[10642,-2005,-pi/2],[10345,-2480,pi/2],[10975,-2365,0],[11280,-2250,-pi/2],[10918,-2200,pi/2],[11544,-2140,-pi/2],[11544,-1760,-pi/2],[9412,-1240,pi/2],[9412,-760,pi/2]])placeTrashBin(x,y,t)
- // Maze rats nesting in the damp alleys, grates and plazas (unobstructed scurry paths).
- if(typeof rats!=='undefined')for(let [rx,ry,u,v] of [[9395,-2055,1,0],[9650,-2220,0,1],[9875,-2380,0,1],[10215,-2275,1,0],[10505,-2120,-1,0],[10640,-1965,0,1],[11035,-2315,1,0],[11544,-2040,0,1],[9420,-1525,-1,0]])rats.push({x:rx,y:ry,u,v,start:-100})
+
+ // Dense interlocking blocks forming narrow 45-62px corridors & dead-end pockets.
+ shapedRoof([[9435,-2555],[9685,-2555],[9685,-2395],[9435,-2395]],'#2b333b','COLD STORAGE',9435)
+ shapedRoof([[9735,-2555],[9955,-2555],[9955,-2340],[9735,-2340]],'#312f36',null,9735)
+ shapedRoof([[10010,-2555],[10310,-2555],[10310,-2375],[10120,-2375],[10120,-2420],[10010,-2420]],'#2e3239',null,10010)
+ // North bridge joining N4 and N5 to create a north dead-end pocket (x: 10725..10780)
+ shapedRoof([[10365,-2555],[10975,-2555],[10975,-2295],[10780,-2295],[10780,-2485],[10725,-2485],[10725,-2375],[10365,-2375]],'#34302f','HARBOR TEXTILES',10365)
+ // Depot 7 with a deep southern U-shaped dead-end pocket (11240..11340, -2440..-2340)
+ shapedRoof([[11030,-2555],[11560,-2555],[11560,-2340],[11340,-2340],[11340,-2440],[11240,-2440],[11240,-2340],[11030,-2340]],'#30353a','DEPOT 7',11030)
+
+ // West & West-Center cramped labyrinth around the NW West Terrace Exit (-2110..-1980)
+ shapedRoof([[9435,-2345],[9675,-2345],[9675,-2170],[9435,-2170]],'#2f3536',null,9435)
+ shapedRoof([[9495,-2120],[9675,-2120],[9675,-1935],[9445,-1935],[9445,-1990],[9495,-1990]],'#2b3438',null,9495)
+ shapedRoof([[9730,-2290],[9955,-2290],[9955,-2115],[9730,-2115]],'#333135',null,9730)
+ shapedRoof([[10010,-2365],[10185,-2365],[10185,-2115],[10010,-2115]],'#2d353a',null,10010)
+ shapedRoof([[9910,-2065],[10135,-2065],[10135,-1935],[9910,-1935]],'#2a3136',null,9910)
+
+ // Center & East-Center tight maze blocks + U-shaped dead-end pocket inside M4
+ shapedRoof([[10190,-2155],[10465,-2155],[10465,-2060],[10385,-2060],[10385,-2105],[10270,-2105],[10270,-2060],[10190,-2060]],'#312f36',null,10190)
+ shapedRoof([[10185,-2010],[10540,-2010],[10540,-1935],[10185,-1935]],'#2c3340','LAUNDRY',10185)
+ shapedRoof([[10520,-2325],[10725,-2325],[10725,-2135],[10520,-2135]],'#2f363c',null,10520)
+ shapedRoof([[10595,-2085],[10885,-2085],[10885,-1935],[10595,-1935]],'#2a3238','MERIDIAN PRINT',10595)
+
+ // East cramped corridor cluster leaving narrow alleys + 63px far-east ivy alley
+ shapedRoof([[10940,-2245],[11215,-2245],[11215,-2095],[10940,-2095]],'#323034',null,10940)
+ shapedRoof([[11270,-2290],[11515,-2290],[11515,-2110],[11270,-2110]],'#2d3438',null,11270)
+ shapedRoof([[10940,-2040],[11195,-2040],[11195,-1935],[10940,-1935]],'#33302c',null,10940)
+ shapedRoof([[11255,-2055],[11515,-2055],[11515,-1935],[11255,-1935]],'#2b3236','BODY SHOP',11255)
+
+ // Tiny Enterable Building #1: 1-door brick shed tucked into the west-center maze
+ {
+  let bx=9735,by=-2060,bw=128,bh=126
+  let shed={x:bx,y:by,w:bw,h:bh,name:'SHED',kind:4};blocks.push(shed)
+  area(bx,by,bw,bh,'#3b3f44',18)
+  wall(bx-9,by-9,bw+18,18);wall(bx-9,by,18,bh);wall(bx+bw-9,by,18,bh)
+  partition(bx,by+bh,bw,false,Math.round(bw/2),true)
+  crate(bx+14,by+14,28,24,'#6e5840');searchable(bx+14,by+14,28,24,'Crate','#6e5840')
+  counter(bx+52,by+14,62,22,'#4d453d');furnitureRect(bx+52,by+14,62,22);searchable(bx+52,by+14,62,22,'Locker','#4d453d')
+  lamp(bx+bw/2,by+bh/2,'#d89b55',78)
+  cityDetail(shed)
+ }
+ // Tiny Enterable Building #2: 2-door cut-through corridor linking two separate central alleyways
+ {
+  let bx=10240,by=-2325,bw=225,bh=120
+  let pass={x:bx,y:by,w:bw,h:bh,name:'PASSAGE',kind:4};blocks.push(pass)
+  area(bx,by,bw,bh,'#3a3e44',18)
+  wall(bx-9,by-9,bw+18,18);wall(bx-9,by+bh-9,bw+18,18)
+  partition(bx,by,bh,true,Math.round(bh/2),true);partition(bx+bw,by,bh,true,Math.round(bh/2),true)
+  counter(bx+26,by+14,72,22,'#544a40');furnitureRect(bx+26,by+14,72,22);searchable(bx+26,by+14,72,22,'Shelf','#544a40')
+  crate(bx+142,by+14,28,24,'#67533c');searchable(bx+142,by+14,28,24,'Crate','#67533c')
+  lamp(bx+bw/2,by+bh/2,'#d89b55',85)
+  cityDetail(pass)
+ }
+
+ // Alley grates, small corner crates & dim security sconces (puddles placed by layoutWater via placeWater)
+ for(let [x,y] of [[9415,-2045],[9982,-2200],[10565,-2110],[10912,-2160],[11242,-2190],[9420,-1660]])drainGrate(x,y)
+ for(let [x,y,w,h,col] of [[9696,-2440,24,20,'#6e5840'],[10738,-2440,24,20,'#596548'],[11275,-2425,26,22,'#725c42'],[10315,-2095,24,20,'#5b5c62'],[9450,-2155,22,20,'#6a5640']])crate(x,y,w,h,col)
+ for(let [x,y] of [[9445,-2145],[9690,-2095],[9982,-2295],[10212,-2265],[10492,-2265],[10912,-2265],[11242,-2170],[9440,-1570],[11505,-1885]])wallLamp(x,y)
+ // Lootable alley trash bins tucked into dead ends, tight turns & side lanes
+ for(let [x,y,t] of [[9710,-2520,pi/2],[10752,-2470,pi/2],[11290,-2405,0],[10328,-2075,0],[9405,-2460,pi/2],[9405,-2260,pi/2],[9405,-1800,pi/2],[9455,-1965,0],[9702,-2200,pi/2],[9885,-1965,pi/2],[10155,-2260,pi/2],[10492,-2175,pi/2],[10665,-2110,0],[10912,-2200,pi/2],[11085,-2270,0],[11242,-2000,pi/2],[11544,-2200,-pi/2],[11544,-1760,-pi/2],[9412,-1240,pi/2],[9412,-760,pi/2]])placeTrashBin(x,y,t)
+ // Maze rats nesting along dead ends, grates & tight alleys
+ if(typeof rats!=='undefined')for(let [rx,ry,u,v] of [[9405,-2055,1,0],[9710,-2490,0,1],[9982,-2340,0,1],[10212,-2210,0,-1],[10492,-2310,0,1],[10752,-2450,0,1],[11290,-2395,0,1],[11544,-2040,0,1],[9420,-1525,-1,0]])rats.push({x:rx,y:ry,u,v,start:-100})
  function planterBush(u,v,ww,hh){
   pixPanel(u,v,ww,hh,'#5c5650',{shadow:true,mat:'stone',seed:u+v});furnitureRect(u,v,ww,hh)
   box(u+3,v+3,ww-6,hh-6,'#191410')
@@ -530,8 +566,6 @@ function buildNorthEast(){
   ctx.drawImage(spr,Math.round(u-2),Math.round(v-2))
   ctx.imageSmoothingEnabled=sm
  }
- // Courtyard planters along the wider central & east openings.
- for(let [x,y] of [[10360,-2305],[11125,-2365],[10465,-2045]])planterBush(x,y,40,24)
  // West terrace: three stretches leaving two clear West exits (-2110..-1980 and -1560..-1420).
  for(let cuts of [[-2492,-2290,-2110],[-1980,-1770,-1560],[-1420,-1220,-1020,-800,-580,-375]]){
   for(let j=0;j<cuts.length-1;j++){

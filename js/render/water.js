@@ -38,13 +38,13 @@ function waterTile(w,h,l,x,y){
  }
  return tile
 }
-function placeWater(x,y,l,style,angle){
- if(y>1950||shelter({x,y})||blocked(x,y,10))return
- if(puddles.some(q=>Math.hypot(q.x-x,q.y-y)<345))return
+function placeWater(x,y,l,style,angle,minGap=345,scale=1){
+ if(y>1950||shelter({x,y})||blocked(x,y,scale<1?4:10))return
+ if(puddles.some(q=>Math.hypot(q.x-x,q.y-y)<minGap))return
  let phase=rnd(2*pi),flip=rnd(1)<.5?-1:1
- let major=36+rnd(34),minor=17+rnd(16)
- if(style===2||style===6){major=26+rnd(17);minor=major*(.68+rnd(.28))}
- if(style===4||style===7){major=60+rnd(21);minor=10+rnd(8)}
+ let major=(36+rnd(34))*scale,minor=(17+rnd(16))*scale
+ if(style===2||style===6){major=(26+rnd(17))*scale;minor=major*(.68+rnd(.28))}
+ if(style===4||style===7){major=(60+rnd(21))*scale;minor=(10+rnd(8))*scale}
  let cs=Math.cos(angle),sn=Math.sin(angle)
  let w=Math.ceil(major*Math.abs(cs)+minor*Math.abs(sn))+3,h=Math.ceil(major*Math.abs(sn)+minor*Math.abs(cs))+3
  if(x<w-OX||x>X-OX-w||y<h-OY||y+h>2010)return
@@ -73,14 +73,14 @@ function placeWater(x,y,l,style,angle){
  let noise=.105*Math.sin(i*.33+j*.14+phase)+.07*Math.cos(j*.58-i*.18)+.045*Math.sin(i*1.9+j*.83)
  let wet=i<w&&Math.abs(u)<1&&Math.abs(v)<1&&depth(u,v)+noise<1
  if(wet){
- if(blocked(x+i,y+j,10))return
+ if(blocked(x+i,y+j,scale<1?3:10))return
  if(start===null)start=i
  count++
  if(rnd(1)<.042)points.push([i,j])
  }else if(start!==null){edge.rect(start,j,i-start,1);start=null}
  }
  }
- if(count<470||!points.length)return
+ if(count<Math.round(470*scale*scale)||!points.length)return
  puddles.push({x,y,w,h,phase,edge,points,count,style,angle,tile:waterTile(w,h,l,x,y),l})
 }
 function placeStreetLamps(){
@@ -206,6 +206,11 @@ function layoutWater(){
  placeWater(Math.round(l.x+rnd(34)-17),Math.round(l.y+42+rnd(99)),l,style,angle)
  if(before!==puddles.length){variants.splice(index,1);break}
  }
+ }
+ // Real animated rain puddles placed inside the cramped North-of-Bank alleyways & East split alleys.
+ for(let [idx,[px,py,ang]] of [[9435,-2050,0],[9705,-2185,pi/2],[9982,-2200,pi/2],[10212,-2195,pi/2],[10492,-2225,pi/2],[10912,-2155,pi/2],[11242,-2205,pi/2],[11544,-2040,pi/2],[9995,-1298,0],[9435,920,0]].entries()){
+  let near=lights.find(q=>dist(q,{x:px,y:py})<240)||lights[0]
+  placeWater(px,py,near,idx%2?4:7,ang,170,px>=9350&&py<=-1400&&px!==9435?.55:.75)
  }
 }
 
