@@ -55,7 +55,11 @@ function evidenceArt(q){
  })
 }
 function cokeArt(q){
- rot(q.x,q.y,q.angle,()=>{box(-9,-5,20,13,'#05080e88');box(-10,-7,20,13,'#cfd0c8');box(-10,-7,20,3,'#f4f4ee');box(-3,-7,6,13,'#9a8c5a88');box(-7,-2,14,4,'#b6b8ae')})
+ rot(q.x,q.y,q.angle,()=>{
+  oval(0,3,10,5,'#06091299')
+  let spr=valuableSprite(q),sm=c.imageSmoothingEnabled
+  c.imageSmoothingEnabled=false;c.drawImage(spr,-10,-8);c.imageSmoothingEnabled=sm
+ })
 }
 function precinctDraw(t){
  const P=precinct

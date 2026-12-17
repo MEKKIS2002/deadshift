@@ -145,11 +145,14 @@ function nightStreets(t){
  dc.setTransform(1,0,0,1,0,0);dc.save();dc.beginPath();dc.rect(r.x,r.y,r.w,r.h);dc.clip()
  dc.setTransform(1,0,0,1,w-p.x,h-p.y)
  dc.clearRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
- dc.fillStyle='rgba(1,5,15,.74)';dc.fillRect(p.x-w-1,p.y-h-1,2*w+2,2*h+2)
- if(typeof eastGridOut!=='undefined'&&eastGridOut&&p.x+w+1>5300){
-  let ex=Math.max(5300,p.x-w-1),ew=p.x+w+1-ex
-  dc.clearRect(ex,p.y-h-1,ew,2*h+2)
-  dc.fillStyle='rgba(0,3,10,.9)';dc.fillRect(ex,p.y-h-1,ew,2*h+2)
+ {
+  let x0=p.x-w-1,y0=p.y-h-1,ww=2*w+2,hh=2*h+2,f0=EAST_GRID_X-EAST_GRID_FADE,f1=EAST_GRID_X+EAST_GRID_FADE
+  if(typeof eastGridOut!=='undefined'&&eastGridOut&&x0+ww>f0){
+   let g=dc.createLinearGradient(f0,0,f1,0)
+   g.addColorStop(0,'rgba(1,5,15,.74)');g.addColorStop(1,'rgba(0,3,10,.9)')
+   dc.fillStyle=g
+  }else dc.fillStyle='rgba(1,5,15,.74)'
+  dc.fillRect(x0,y0,ww,hh)
  }
  dc.save();dc.globalCompositeOperation='destination-out'
  function light(x,y,r,alpha){dc.globalAlpha=alpha;dc.drawImage(streetLight(),x-r,y-r,r*2,r*2)}

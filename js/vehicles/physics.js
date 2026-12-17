@@ -49,9 +49,28 @@ function carMask(q,on){
 }
 function bodyInit(q){
  q.navX=q.x;q.navY=q.y;q.turn=q.turn0||0;q.spin=q.pendingTurn=0
- // Burned-out wrecks are gutted shells: well under half the weight of a car.
- q.mass=q.small?(q.kind==='drum'?1.8:1):q.kind?4:q.wreck?7:17
+ // Tiny street props slide effortlessly when bumped; cars stay heavy.
+ q.mass=q.small?(q.kind==='drum'?.55:.3):q.kind?4:q.wreck?7:17
  q.inertia=q.mass*(q.rx*q.rx+q.ry*q.ry)/3
+ q.breakable=['case','cargo','crates'].includes(q.kind)
+ q.maxHp=q.kind==='cargo'?48:q.kind==='crates'?36:24
+ q.hp=q.maxHp;q.broken=false
+}
+function damageBox(q,dmg,hx=q.x,hy=q.y){
+ if(!q||!q.breakable||q.broken)return false
+ q.hp-=dmg
+ burst(hx,hy,'#9c7850',q.hp<=0?15:5)
+ playFX(q.hp<=0?'break':'wood'+Math.floor(rnd(3)),q.hp<=0?.55:.32,q,q.hp<=0?.95:1.1)
+ if(q.hp<=0){
+  q.broken=true;carMask(q,false);refreshTrafficLinks()
+  if(!q.looted){
+   q.looted=true;let r=rnd(1)
+   if(r<.42)spill(q,'scrap',1+Math.floor(rnd(2)))
+   else if(r<.72)spill(q,'cash',18+Math.floor(rnd(22)))
+   else if(r<.9)spill(q,'ammo',4+Math.floor(rnd(6)),p.main!=null&&rnd(1)<.5?1:0)
+  }
+ }
+ return true
 }
 function applyPush(q,x,y,jx,jy){
  q.vx+=jx/q.mass;q.vy+=jy/q.mass
@@ -135,7 +154,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
 }
 function resetMotors(){
  for(let edge of checkedLinks)edge.closed=false;checkedLinks.clear();changedBodies.clear()
- for(let q of movers){carMask(q,false);q.x=q.ox;q.y=q.oy;q.moved=false;q.launch=null}
+ for(let q of movers){carMask(q,false);q.x=q.ox;q.y=q.oy;q.moved=false;q.launch=null;q.broken=false;q.hp=q.maxHp}
  movers.length=0
  for(let q of cars)carMask(q,false)
  for(let q of cars){

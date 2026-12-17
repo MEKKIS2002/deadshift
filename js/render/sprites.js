@@ -411,7 +411,7 @@ function radioTick(item,dt){
 
 function drawStreetSets(t){
  for(let q of streetSites){
-  if(!q.active||Math.abs(p.x-q.x)>530*view()+80||Math.abs(p.y-q.y)>315*view()+80)continue
+  if(!q.active||q.broken||Math.abs(p.x-q.x)>530*view()+80||Math.abs(p.y-q.y)>315*view()+80)continue
   rot(q.x,q.y,(q.h>q.w?pi/2:0)+(q.turn||0),()=>{
    if(q.small)return drawSmall(q,t)
    let w=Math.max(q.w,q.h),h=Math.min(q.w,q.h),col=q.tint

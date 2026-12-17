@@ -217,9 +217,9 @@ function reportNoise(q,r,exact=false){
  if(!fromPlayer&&(time-(a.heardPlayer??-99)<30||time-(a.lastSeen?.seenAt??-99)<30||a.members.some(m=>m.mustReach||m.alertUntil>time&&m.infoAt>time-30)))continue
  // A survivor's shot: those close by (about 20 m) know the spot; everyone else only
  // learns it was somewhere within about 100 m of you, vaguer the farther they are.
- let noise=exact?20:fromPlayer?(d<450?25:Math.min(2300,Math.max(150,d*.4))):Math.min(780,d*.21)
+ let noise=exact?0:fromPlayer?(d<450?25:Math.min(2300,Math.max(150,d*.4))):Math.min(780,d*.21)
  for(let i=0;i<14;i++){
- let ang=rnd(2*pi),v=fromPlayer?noise*Math.sqrt(rnd(1)):noise*(.35+rnd(.65)),x=q.x+v*Math.cos(ang),y=q.y+v*Math.sin(ang)
+ let ang=rnd(2*pi),v=exact?(i?14:0):fromPlayer?noise*Math.sqrt(rnd(1)):noise*(.35+rnd(.65)),x=q.x+v*Math.cos(ang),y=q.y+v*Math.sin(ang)
  if(!blocked(x,y,10)){
   let spot={x,y,house:inside(x,y),at:time}
   rememberHunt(a,spot);a.contact=true
@@ -296,7 +296,10 @@ function waveTickAI(){
 }
 function gunReport(quiet=false){
  p.peace=0
- let radius=Infinity,noise=.07
+ let sdt=Math.max(0,time-(p.shotHeatAt??time))
+ p.shotHeatAt=time
+ let prevShot=Math.max(0,(p.shotHeat||0)-sdt*(quiet?1.8:1.35)),shotHeat=p.shotHeat=prevShot+1
+ let radius=Infinity,noise=.07,exact=false
  if(quiet){
   let dt=Math.max(0,time-(p.quietAt??time))
   p.quietAt=time
@@ -306,13 +309,18 @@ function gunReport(quiet=false){
    let excess=clamp((heat-4.5)/3.5,0,1)
    radius=460+Math.round(excess*300)
    noise=.035+.025*excess
+   if(heat>=5.5){p.fireExposedUntil=Math.max(p.fireExposedUntil||0,time+3);exact=true}
    if(prev<4.5&&time>(p.quietWarn??-9)+4){p.quietWarn=time;say('Suppressed fire too rapid · nearby infected alerted')}
   }else{
    radius=165;noise=.015
   }
+ }else if(shotHeat>=3){
+  // Continuous loud gunfire pinpoints your exact spot briefly for infected even in the dark.
+  p.fireExposedUntil=Math.max(p.fireExposedUntil||0,time+3)
+  exact=true
  }
  precinctNoise(noise)
- reportNoise(p,radius)
+ reportNoise(p,radius,exact)
 }
 function splitSearch(a){
  a.bearing??=rnd(2*pi);if(a.lead.group||a.members.length<2)return

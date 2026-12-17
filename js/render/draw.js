@@ -60,15 +60,7 @@ if(!title){drawCompanions(t);drawTreeCanopies()}
   }
  }
 }lootEdges()
-if(dist(p,broker)<520&&clearSight(broker)){
- rot(4800,3080,0,()=>{
- let dy=Math.sin(t*2)*.6
- box(-14,-6+dy,28,19,'#382b27');box(-11,-5+dy,22,17,'#714934')
- for(let s of [-1,1]){stroke(s*12,7,s*16,-12,8,'#51382c');dot(s*16,-13,4,'#ce996b')}
- oval(0,dy,10,9,'#312725');box(-7,-7+dy,14,10,'#c08a58');box(-6,-6+dy,12,3,'#302523')
- oval(0,3+dy,10,7,'#223642');box(-8,-3+dy,16,4,'#405364');box(-6,-3+dy,12,1,'#d4af64')
- })
- }
+if(dist(p,broker)<720&&(spec||clearSight(broker)))drawBroker(t)
  let elapsed=time-stormTime
  if(elapsed>=0&&elapsed<1.1&&!inDrain(p)&&!shelter(p)){
  c.save();clipView()

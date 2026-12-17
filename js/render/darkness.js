@@ -73,9 +73,24 @@ function bounce(g){
 function nvEquipped(){return !!(p?.kit?.helmet?.nv&&p.kit.helmet.life>0)}
 function nvVision(){return nvEquipped()&&!p.nvOff}
 function nvTint(){return nvVision()}
-// You stand in real darkness: an unlit room with no light spilling in from a doorway.
-function playerInDark(){let room=unlit.find(r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h);return !!room&&spillAt(room,p)<=.24}
-function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)}
+// You stand in real darkness: an unlit room with no light spilling in from a doorway, or outdoors inside a blacked-out power zone.
+function eastBlackoutAt(x,y){
+ if(typeof eastGridOut==='undefined'||!eastGridOut||x<EAST_GRID_X)return false
+ let h=inside(x,y)
+ if(h?.name==='Blackwater Savings'&&(typeof bank==='undefined'||bank.power))return false
+ let pt={x,y}
+ if(lights.some(l=>Math.abs(l.x-x)<210&&Math.abs(l.y-y)<210&&current(l)>.35&&dist(pt,l)<(l.radius||95)&&line(pt,l,0,eyeLevel)))return false
+ if(movers.some(f=>f.on&&dist(pt,f)<150&&line(pt,f,0,eyeLevel)))return false
+ if(stations.some(q=>['bench','shop','field','crate'].includes(q.type)&&dist(pt,q)<64))return false
+ if(cars.some(c=>(c.beacon&&!c.wreck&&dist(pt,c)<125||(c.on||c.timer>0&&Math.sin(time*14)>0)&&dist(pt,nose(c,120))<145)&&line(pt,c,0,eyeLevel)))return false
+ return true
+}
+function playerInDark(){
+ let room=unlit.find(r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)
+ if(room)return spillAt(room,p)<=.24
+ return eastBlackoutAt(p.x,p.y)
+}
+function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)||eastBlackoutAt(x,y)}
 // Sneaking lowers the torch to a small pool on the ground just ahead, unless you fire.
 // Light vision is never lowered: the green light keeps its full reach while sneaking.
 function lampDown(){return p&&p.mods&&has('nv')?0:p?.lampDown||0}

@@ -109,6 +109,7 @@ function aimAngle(){let [dx,dy]=aimVector();return Math.atan2(dy,dx)}
 function aimWorld(){let [dx,dy]=aimVector();return {x:p.x+dx*view(),y:p.y+dy*view()}}
 // Map dimensions are swapped by useMap() when another map (the safehouse) is active.
 let OX=400,OY=2560,X=12000,Y=5820
+const EAST_GRID_X=7600,EAST_GRID_FADE=640
 const lime='#f2b33d',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
 // Keep the city floor canvas tiny until Blackwater is selected and deployed.
 const floor=document.createElement('canvas');floor.width=1;floor.height=1

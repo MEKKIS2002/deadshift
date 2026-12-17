@@ -4,33 +4,85 @@ function solidAt(x,y){
  return (solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&15)!==0
 }
 function heroPosture(dt){
- // Back to the wall: look for the nearest solid edge around you while sneaking.
- let wn=null
- if(keys.shift&&!p.vaulting){let best=99;for(let j=0;j<16;j++){let a=j*pi/8;for(let r=12;r<=23;r+=2.75){if(solidAt(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)){if(r<best){best=r;wn=a+pi}break}}}}
- p.lean=(p.lean||0)+((wn!=null?1:0)-(p.lean||0))*Math.min(1,dt*8)
- if(wn!=null)p.wallA=p.wallA==null?wn:p.wallA+angDiff(wn,p.wallA)*Math.min(1,dt*10)
+ // Smooth wall-hug detection when sneaking (Shift) or standing beside corner cover.
+ let wn=null,wxSum=0,wySum=0,wallHits=0
+ if(!p.vaulting){
+  for(let j=0;j<32;j++){
+   let ang=j*pi/16,cs=Math.cos(ang),sn=Math.sin(ang)
+   for(let r=11;r<=26;r+=2){
+    if(highBlocked(p.x+cs*r,p.y+sn*r)){
+     let w=28-r
+     wxSum-=cs*w;wySum-=sn*w;wallHits++
+     break
+    }
+   }
+  }
+  if(wallHits)wn=Math.atan2(wySum,wxSum)
+ }
+ let leanGoal=keys.shift&&wn!=null?1:0
+ p.lean=(p.lean||0)+(leanGoal-(p.lean||0))*Math.min(1,dt*9)
+ if(wn!=null)p.wallA=p.wallA==null?wn:p.wallA+angDiff(wn,p.wallA)*Math.min(1,dt*12)
  // Legs follow movement; standing still they only turn when the aim swings far round.
  let a=aimAngle()
  if(p.legA==null)p.legA=a
  let want=p.walking?p.heading:p.lean>.4?p.wallA:Math.abs(angDiff(a,p.legA))>1.1?a:p.legA
  p.legA+=angDiff(want,p.legA)*Math.min(1,dt*(p.walking?14:7))
- // Peeking: leaning on a wall close to its end, aim past the corner and the head and
- // gun lean round it. You see from there, but your body stays hidden behind the wall.
+ // Corner peeking: ONLY when sneaking (Shift) near cover; finds the smallest L-step around a corner that opens a blocked sightline (including 90+ degrees down corridors).
  let px=0,py=0
- if(p.lean>.5&&!p.walking&&p.wallA!=null){
+ if(!p.vaulting&&keys.shift&&wn!=null&&p.wallA!=null){
+  const rayReach=(sx,sy,ang,maxD)=>{
+   let cs=Math.cos(ang),sn=Math.sin(ang)
+   for(let d=6;d<=maxD;d+=6)if(highBlocked(sx+cs*d,sy+sn*d))return d-6
+   return maxD
+  }
+  let direct=rayReach(p.x,p.y,a,180),bestGain=18,bestCost=1e9
+  let coverA=p.wallA+pi,intoCover=Math.cos(angDiff(a,coverA))
+  let csF=-Math.cos(p.wallA),snF=-Math.sin(p.wallA)
+  let candidates=[]
+  // 1) Wall-tangent corner scan (steps along cover edge, then around corner lip)
   for(let side of [-1,1]){
-   let ta=p.wallA+side*pi/2;if(Math.cos(angDiff(a,ta))<.15)continue
-   for(let d=10;d<=30;d+=2){
-    let fx=p.x+Math.cos(ta)*d,fy=p.y+Math.sin(ta)*d
-    if(solidAt(fx,fy))break
-    if(!solidAt(fx-Math.cos(p.wallA)*16,fy-Math.sin(p.wallA)*16)){let r=Math.min(30,d+12);px=Math.cos(ta)*r;py=Math.sin(ta)*r;break}
+   let ta=p.wallA+side*pi/2,sideAlign=Math.cos(angDiff(a,ta))
+   if(sideAlign<-.35||Math.max(sideAlign,intoCover)<=.05)continue
+   let csT=Math.cos(ta),snT=Math.sin(ta)
+   for(let d=6;d<=38;d+=2){
+    let fx=p.x+csT*d,fy=p.y+snT*d
+    if(highBlocked(fx,fy))break
+    if(!highBlocked(fx+csF*16,fy+snF*16)&&!highBlocked(fx+csF*26,fy+snF*26)){
+     candidates.push({csT,snT,csF,snF,sideR:clamp(d+11,14,28),fwdR:10+6*clamp(intoCover,0,1)})
+     break
+    }
    }
-   if(px||py)break
+  }
+  // 2) Aim-perpendicular corridor scan (sidestep left/right of aim, then forward down corridor)
+  if(direct<130){
+   let csA=Math.cos(a),snA=Math.sin(a)
+   for(let side of [-1,1]){
+    let pa=a+side*pi/2,csP=Math.cos(pa),snP=Math.sin(pa)
+    for(let d of [10,16,22,28])candidates.push({csT:csP,snT:snP,csF:csA,snF:snA,sideR:d,fwdR:14})
+   }
+  }
+  for(let cand of candidates){
+   let mx=p.x+cand.csT*cand.sideR,my=p.y+cand.snT*cand.sideR
+   let tx=mx+cand.csF*cand.fwdR,ty=my+cand.snF*cand.fwdR
+   if(highBlocked(mx,my)||blocked(tx,ty,0)||!line(p,{x:mx,y:my},0,eyeLevel)||!line({x:mx,y:my},{x:tx,y:ty},0,eyeLevel))continue
+   let gain=rayReach(tx,ty,a,180)-direct,cost=Math.hypot(tx-p.x,ty-p.y)
+   if(gain>bestGain||(gain>=bestGain-8&&gain>18&&cost<bestCost)){
+    bestGain=gain;bestCost=cost;px=tx-p.x;py=ty-p.y;p.peekSide=cand
+   }
   }
  }
- // Never peek into a solid spot.
- if((px||py)&&solidAt(p.x+px,p.y+py)){px=py=0}
- p.peekX=(p.peekX||0)+(px-(p.peekX||0))*Math.min(1,dt*10);p.peekY=(p.peekY||0)+(py-(p.peekY||0))*Math.min(1,dt*10)
+ // Ease back cleanly using the 2-segment around-the-corner path if needed.
+ if(px||py){
+  let ok=0,ps=p.peekSide
+  for(let f=1;f>=.25;f-=.15){
+   let mx=p.x+ps.csT*ps.sideR*f,my=p.y+ps.snT*ps.sideR*f
+   let tx=p.x+px*f,ty=p.y+py*f
+   if(!highBlocked(mx,my)&&!blocked(tx,ty,0)&&line(p,{x:mx,y:my},0,eyeLevel)&&line({x:mx,y:my},{x:tx,y:ty},0,eyeLevel)){ok=f;break}
+  }
+  px*=ok;py*=ok
+ }
+ let rate=px||py?11:8
+ p.peekX=(p.peekX||0)+(px-(p.peekX||0))*Math.min(1,dt*rate);p.peekY=(p.peekY||0)+(py-(p.peekY||0))*Math.min(1,dt*rate)
  // Low ready while moving without shooting: muzzle drops a little to the side.
  let low=p.walking&&!keys.shift&&!fire&&!p.re&&time-(p.shotAt??-9)>1.2?1:0
  p.low=(p.low||0)+(low-(p.low||0))*Math.min(1,dt*6)
@@ -126,9 +178,12 @@ function drawHero(m,t){
  jab=Math.max(jab,th>0?1:rel*.8)
  let jacket='#46545e',sleeve='#39454e',pants='#383f47',pantsHi='#4c5560',ink='#0c1014'
  let bx=x-Math.cos(wallA)*2.5*lean,by=y-Math.sin(wallA)*2.5*lean
- oval(bx+3,by+5,15+2*k,13-1*k,'#01091389',legA)
+ // Keep visual body lean subtle and cohesive (max 9.5 px) so torso, head, and legs stay connected.
+ let pkX=p.peekX||0,pkY=p.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
+ let vx=pkX*visS,vy=pkY*visS,lx=bx+vx*.25,ly=by+vy*.25
+ oval(lx+3,ly+5,15+2*k,13-1*k,'#01091389',legA)
  // Legs.
- rot(bx,by,legA,()=>{
+ rot(lx,ly,legA,()=>{
   for(let s of [-1,1]){
    let bad=s>0,amp=walk?8.5*(1-.45*k)*(bad?1-.55*L:1):0
    let sw=Math.sin(ph)*s,lift=Math.max(0,Math.cos(ph)*s)*(walk?1:0)
@@ -148,8 +203,8 @@ function drawHero(m,t){
   }
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroPelvisSprite(),-6,-9);c.imageSmoothingEnabled=smooth
  })
- // Torso, pack and slung gear. Peeking leans the whole upper body toward the corner.
- rot(bx+(p.peekX||0)*.3,by+(p.peekY||0)*.3,torsoA,()=>{
+ // Torso, pack and slung gear. Peeking leans upper body slightly without stretching sprites apart.
+ rot(bx+vx*.60,by+vy*.60,torsoA,()=>{
   if(L>0){c.rotate(Math.sin(ph)*.08*L*(walk?1:.3));c.translate(0,Math.max(0,Math.sin(ph))*1.4*L)}
   c.translate(3.5*k,0);c.scale(1-.16*k,1-.08*k)
   // Weight shifts from foot to foot: a small sway and twist in each crouched step.
@@ -164,8 +219,8 @@ function drawHero(m,t){
   c.imageSmoothingEnabled=smooth
   if(m.kit?.vest)vestArt(m.kit.vest)
  })
- // Arms, weapon and head lean out round a corner when peeking.
- let pk=Math.hypot(p.peekX||0,p.peekY||0)>.5,ax=bx+(p.peekX||0)*.42,ay=by+(p.peekY||0)*.42
+ // Arms, weapon and head lean gently with the torso without separating.
+ let pk=pkD>.5,ax=bx+vx*.95,ay=by+vy*.95
  rot(ax,ay,armA,()=>{
   let d=torsoA-armA,sh=s=>{let u=-1+2.5*k,v=s*10.6;return [u*Math.cos(d)-v*Math.sin(d),u*Math.sin(d)+v*Math.cos(d)]}
   let tool=strike<1&&p.swingTool

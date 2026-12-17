@@ -127,9 +127,9 @@ function muzzleTipDist(i){
  return (sidearm(i)?12:5)+1.5*(p.crouch||0)-p.kick+gunLength(i)+muzzleExtra(i)
 }
 function muzzleOrigin(i,a){
- let ox=p.x+(p.peekX||0)*.42,oy=p.y+(p.peekY||0)*.42
+ let pkX=p.peekX||0,pkY=p.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
  let lean=p.lean||0,wallA=p.wallA??a
- ox-=Math.cos(wallA)*2.5*lean;oy-=Math.sin(wallA)*2.5*lean
+ let ox=p.x-Math.cos(wallA)*2.5*lean+pkX*visS*.95,oy=p.y-Math.sin(wallA)*2.5*lean+pkY*visS*.95
  let d=muzzleTipDist(i),cx=Math.cos(a),sy=Math.sin(a),last={x:ox,y:oy}
  for(let s=4;s<=d;s+=3){
   let nx=ox+cx*s,ny=oy+sy*s

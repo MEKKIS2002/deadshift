@@ -2,10 +2,6 @@ function buildBank(){
  const B=bank,{x:X,y:Y,w,h}=B
  blocks.push(B)
  const at=(x,y)=>[X+x,Y+y]
- // Pavement where the rooftops were cut back, plus the approach.
- area(X-40,Y-40,w+80,h+40,'#4a5055',24)
- area(10187,Y+h,202,282,'#4f565b',24)
- for(let s of [-1,1]){dot(X+860+s*98,Y+h+26,7,'#101820');dot(X+860+s*98,Y+h+25,5,'#9aa0a0')}
  // Floors.
  let marble=(x,y,ww,hh)=>{
   area(X+x,Y+y,ww,hh,'#7c776b',40)
@@ -123,7 +119,7 @@ function buildBank(){
  V(320,0,300);H(320,140,147,[74]);V(467,0,300,[220]);H(0,300,467,[250,400])
  // Hallway doors into dressing, conference and office B.
  H(0,347,493,[100,290,440])
- V(200,347,413);H(0,540,200,[100]);H(0,760,213,[165]);V(213,760,240,[120])
+ V(200,347,413);H(0,540,200,[100]);H(0,760,213,[145]);V(213,760,240,[120])
  V(373,347,253);H(200,600,293);V(347,600,120);H(200,720,293,[80,220])
  V(493,347,373,[150])
  // B.M. office facing the entrance stairs.
@@ -144,7 +140,7 @@ function buildBank(){
  // UPS and pantry: generator + breaker panel + microwave counter + fridge + cafe bistro corner.
  genPad(345,40);prop(418,24,34,70,'#424d54','Breaker panel')
  prop(330,154,28,112,'#7a6b58','Pantry cupboard')
- {let [u,v]=at(422,150);drawOriented(u,v,28,34,'W',(ox,oy)=>drawFridge(ox,oy,34,28,'#c9cdc6'));furnitureRect(u,v,28,34);searchable(u,v,28,34,'Fridge','#c9cdc6')}
+ {let [u,v]=at(438,262);drawOriented(u,v,28,34,'W',(ox,oy)=>drawFridge(ox,oy,34,28,'#c9cdc6'));furnitureRect(u,v,28,34);searchable(u,v,28,34,'Fridge','#c9cdc6')}
  area(X+372,Y+202,78,66,'#4a3c30',10);dot(X+410,Y+235,14,'#5d4736');dot(X+410,Y+235,11,'#785e49');furnitureRect(X+396,Y+221,28,28)
  stampProp(chairSprite('#5c3d34','stool'),X+388,Y+235,0);stampProp(chairSprite('#5c3d34','stool'),X+432,Y+235,0)
  // Waiting area: paired armchairs oriented toward the central round rug & table, plus side tables & plants.
@@ -186,7 +182,7 @@ function buildBank(){
  // Workstations: opposing cubicle pairs with copier & cooler.
  desk(272,782,'Desk','S',0);desk(388,782,'Desk','S',1)
  desk(272,916,'Desk','N',2);desk(388,916,'Desk','N',0)
- prop(222,844,32,32,'#8f9797','Copier');stampProp(coolerSprite(),X+470,Y+748);furnitureRect(X+458,Y+736,24,24)
+ prop(222,786,32,32,'#8f9797','Copier');stampProp(coolerSprite(),X+470,Y+748);furnitureRect(X+458,Y+736,24,24)
  // B.M. office: executive rug, visitor chairs, desk & cabinet.
  area(X+532,Y+864,136,104,'#343e4c',16)
  desk(560,900,'Desk','S',0);chair(584,884,'#6a4636',pi);chair(628,884,'#6a4636',pi)
@@ -305,10 +301,54 @@ function drawTransformers(t){
   if(time-eastGridBlackoutAt<8&&rnd(1)<.08)dot(x+16+rnd(w-32),y+18+rnd(h-36),2,'#ffb558')
  }
 }
+function paintCityAsphalt(x,y,w,h,seed=x+y){
+ box(x,y,w,h,'#293542')
+ let R=seeded(seed)
+ for(let k=0;k<w*h/750;k++)box(x+R()*w,y+R()*h,2+R()*8,1,R()<.5?'#101b285c':'#8a9ba826')
+}
+function worldWalk(x,y,w,h,col='#404a54',tile=28){
+ box(x,y,w,h,col)
+ let x0=-OX+Math.ceil((x+OX)/tile)*tile,y0=-OY+Math.ceil((y+OY)/tile)*tile
+ for(let i=x0;i<x+w;i+=tile){box(i,y,1,h,'#0c152444');box(i+1,y,1,h,'#c2d4da0c')}
+ for(let i=y0;i<y+h;i+=tile){box(x,i,w,1,'#10121c55');box(x,i+1,w,1,'#ffffff10')}
+}
+function paintCurbStrip(x,y,w,h,horiz=true){
+ // Concrete curb + expansion joints matching roads.js
+ box(x,y,w,h,'#808383')
+ let R=seeded(x*3+y*5)
+ if(horiz){
+  box(x,y+h-2,w,2,'#141f2c')
+  box(x,y,w,1,'#b6c1bf65')
+  for(let j=0;j<w-6;j+=45){
+   box(x+j,y+1,2,h-2,'#151f2855')
+   if(R()<.14){box(x+j+6,y+h-4,24,6,'#10161d');for(let n=8;n<28;n+=4)box(x+j+n,y+h-3,2,4,'#697276')}
+  }
+ }else{
+  box(x+w-2,y,2,h,'#141f2c')
+  box(x,y,1,h,'#b6c1bf65')
+  for(let j=0;j<h-6;j+=45)box(x+1,y+j,w-2,2,'#151f2855')
+ }
+}
+function paintBrickWall(x,y,w,h,horiz=true){
+ wall(x,y,w,h)
+ let R=seeded(x*11+y*7)
+ box(x-2,y+2,w+5,h+5,'#04080e77')
+ box(x,y,w,h,'#151b22')
+ box(x+1,y+1,w-2,h-2,'#5e473f')
+ let step=36
+ if(horiz){
+  for(let u=x+4;u<x+w-8;u+=10)box(u,y+2,7,h-4,R()<.5?'#6c5248':'#4c3933')
+  for(let u=x;u<=x+w-8;u+=step){box(u-2,y-2,10,h+4,'#22282f');box(u,y,6,h,'#88867c');box(u+1,y+1,4,h-2,'#a5a296')}
+ }else{
+  for(let v=y+4;v<y+h-8;v+=10)box(x+2,v,w-4,7,R()<.5?'#6c5248':'#4c3933')
+  for(let v=y;v<=y+h-8;v+=step){box(x-2,v-2,w+4,10,'#22282f');box(x,v,w,6,'#88867c');box(x+1,v+1,w-2,4,'#a5a296')}
+ }
+}
+function bollard(x,y){dot(x+1,y+2,5,'#05090d88');dot(x,y,4,'#1a1f23');dot(x,y,3,'#c8a23a')}
 function buildBankBlock(){
  transformers.length=0;eastGridOut=false;eastGridBlackoutAt=-100
- const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#2b3136',48);let R=seeded(x+y);for(let k=0;k<w*h/900;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#1c2125aa':'#4a525855')}
- const walk=(x,y,w,h)=>area(x,y,w,h,'#4a5055',24)
+ const asphalt=(x,y,w,h)=>paintCityAsphalt(x,y,w,h)
+ const walk=(x,y,w,h)=>area(x,y,w,h,'#434c55',28)
  function fence(x,y,len,v,gaps=[],driveway=[]){
   let prev=0
   const post=(px,py,hazard=false)=>{
@@ -359,7 +399,6 @@ function buildBankBlock(){
    prev=b
   }
  }
- function bollard(x,y){dot(x+1,y+2,5,'#05090d88');dot(x,y,4,'#1a1f23');dot(x,y,3,'#c8a23a')}
  function bench(x,y,v=false){let w=v?14:46,h=v?46:14;box(x-1,y,w+3,h+4,'#05090d88');box(x,y,w,h,'#3a2c22');for(let k=2;k<(v?h:w);k+=6)v?box(x+1,y+k,w-2,3,'#7a5a3e'):box(x+k,y+1,3,h-2,'#7a5a3e');furnitureRect(x,y,w,h)}
  function planter(x,y,w,h){
   counter(x,y,w,h,'#5c5650');furnitureRect(x,y,w,h);box(x+3,y+3,w-6,h-6,'#1f1813')
@@ -382,16 +421,31 @@ function buildBankBlock(){
   for(let k=0;k<2;k++){box(cx-60+k*80,cy-40,38,30,'#0e1822');box(cx-58+k*80,cy-38,34,26,'#525d66');dot(cx-41+k*80,cy-25,9,'#192532')}
   if(name){box(cx-name.length*4-8,cy+12,name.length*8+16,20,'#0c131b');label(name,cx,cy+27,12,col,'center')}
  }
- // Ground: asphalt service lane and car park, pavement everywhere people walk.
- walk(9380,-1900,2220,1525)
- asphalt(9380,-1580,2220,110)
- // Connect the West exits cleanly into the adjacent avenues & Tailor lane.
- asphalt(9160,-2110,240,130)
- asphalt(9264,-1580,120,160)
+ // Ground: aligned bank main entrance plaza (sidewalks share the city's unified -OX/-OY 28px grid).
+ worldWalk(10187,-440,202,272,'#4b535b',28)
+ paintCurbStrip(10185,-440,5,274,false)
+ paintCurbStrip(10386,-440,5,274,false)
+ for(let s of [-1,1]){dot(10288+s*98,-414,7,'#101820');dot(10288+s*98,-415,5,'#9aa0a0')}
+ // Bank parking lot: connects north into the city service road (x=11340..11430) and south straight onto the East avenue (x=11300).
  asphalt(10868,-1470,732,1095)
- asphalt(10995,-376,202,216)
- // Lane markings.
- for(let x=9420;x<11580;x+=60)box(x,-1527,30,3,'#c9b65c88')
+ asphalt(11340,-1498,90,34)
+ paintCurbStrip(11334,-1498,6,34,false)
+ paintCurbStrip(11430,-1498,6,34,false)
+ paintCurbStrip(10868,-1468,466,6,true)
+ paintCurbStrip(11430,-1468,162,6,true)
+ paintCurbStrip(10862,-1465,6,1090,false)
+ paintCurbStrip(10868,-378,389,6,true)
+ paintCurbStrip(11343,-378,257,6,true)
+ asphalt(11257,-470,86,102)
+ paintCurbStrip(11251,-470,6,98,false)
+ paintCurbStrip(11343,-470,6,98,false)
+ for(let y=-456;y<-376;y+=38)box(11299,y,2,18,'#eac36a88')
+ for(let k=0;k<48;k++){
+  let R=seeded(10900+k*31)
+  dot(10910+R()*640,-1430+R()*1020,6+R()*9,'#0a111848')
+ }
+ // East sidewalk ramp apron by Bank parking entrance & lane edge wear
+ for(let y=-1440;y<-420;y+=79){box(11062,y,5,74,'#0a15201e');box(11382,y,5,74,'#0a15201e')}
  // North strip of buildings facing the service lane, spaced for four distinct South maze exits.
  building([[9455,-1880],[10095,-1880],[10095,-1600],[9455,-1600]],'ARMORED TRANSPORT')
  for(let k=0;k<4;k++){let x=9482+k*155;box(x,-1606,120,12,'#1a1f23');for(let j=0;j<120;j+=8)box(x+j,-1605,6,10,'#5a646b');box(x,-1596,120,3,'#c8a23a99')}
@@ -412,7 +466,7 @@ area(10740,-1870,380,240,'#3a3f42',20)
  // Loading dock behind the vault wing: parked armoured van and lootable dock bins.
  area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
  car(10680,-1525,false,'#55605a')
- for(let x of [9565,9605,10385])placeTrashBin(x,-1452,0)
+ placeTrashBin(10385,-1452,0)
  // Customer car park: three bay columns, a central aisle to the driveway.
  for(let [cx,face] of [[10960,1],[11172,-1],[11276,1],[11520,-1]]){
   for(let y=-1440;y<=-560;y+=60){
@@ -427,22 +481,33 @@ area(10740,-1870,380,240,'#3a3f42',20)
   box(cx-55,-500,110,2,'#cfcab599')
  }
  for(let y of [-1420,-1080,-740])for(let x of [11065,11385]){box(x-30,y,60,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
- for(let [x,y] of [[11065,-1300],[11065,-900],[11065,-560],[11385,-1200],[11385,-935],[10900,-1520],[10100,-1520],[9700,-1520]]){dot(x,y,6,'#1a1f23');post(x,y,y<-1500?pi/2:0)}
+ for(let [x,y,a] of [[10878,-1350,0],[10878,-1060,0],[10878,-640,0],[11582,-1200,pi],[11582,-840,pi],[9770,-1589,pi/2],[10150,-1589,pi/2],[10845,-1589,pi/2],[11215,-1589,pi/2]]){dot(x,y,6,'#1a1f23');post(x,y,a)}
  // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & evac approach.
  fence(10868,-1470,1000,true,[[160,230],[430,520],[720,790],[900,970]],[[430,520],[900,970]])
  fence(11592,-1470,1090,true)
- fence(10868,-470,127,false,[[40,105]]);fence(11197,-470,403,false,[[110,185],[295,365]])
- // Security booth and barrier arm at the driveway.
- rect(11205,-460,46,42);box(11200,-462,56,50,'#05090d88');box(11205,-460,46,42,'#2b3236');box(11208,-457,40,36,'#7c8a92');box(11210,-455,36,14,'#2b4f5e');box(11208,-424,40,3,'#c8a23a')
- box(11030,-430,170,5,'#d9d4c4');for(let k=0;k<170;k+=20)box(11030+k,-430,10,5,'#b52b25');dot(11200,-428,6,'#1a1f23')
+ fence(10868,-470,382,false,[[40,105],[220,290]]);fence(11350,-470,242,false,[[80,150]])
+ // Security booth and barrier arm at the x=11300 driveway gate.
+ rect(11362,-460,46,42);box(11357,-462,56,50,'#05090d88');box(11362,-460,46,42,'#2b3236');box(11365,-457,40,36,'#7c8a92');box(11367,-455,36,14,'#2b4f5e');box(11365,-424,40,3,'#c8a23a')
+ box(11254,-430,104,5,'#d9d4c4');for(let k=0;k<104;k+=16)box(11254+k,-430,8,5,'#b52b25');dot(11358,-428,6,'#1a1f23')
  // Bank forecourt: planters, benches, trash bins, bollards and two flagpoles.
  for(let x of [9480,9800,10500,10760])planter(x,-352,80,30)
  bench(9620,-346);bench(10600,-346)
- placeTrashBin(9686,-340,-pi/2);placeTrashBin(10666,-340,-pi/2)
+ placeTrashBin(9686,-340,-pi/2)
  for(let x=10140;x<=10440;x+=30)if(x<10190||x>10390)bollard(x,-385)
  for(let x of [10200,10380]){dot(x,-410,5,'#1a1f23');dot(x,-410,3,'#c9cbc0')}
- // West alley between the houses and the bank.
- for(let y=-1430;y<-480;y+=140){counter(9386,y,30,40,'#4a3a2e');furnitureRect(9386,y,30,40)}
+ // West alley between Tailor/Linden Flats & Blackwater Savings: flush world-grid sidewalk, central drain & facade pilasters.
+ box(9392,-1410,4,1020,'#17202a')
+ for(let y=-1340;y<-440;y+=160){
+  box(9384,y-6,20,12,'#111519');box(9386,y-4,16,8,'#2a3238')
+  for(let gx=-6;gx<=6;gx+=4)box(9394+gx,y-3,2,6,'#0b0e12')
+ }
+ // Brick pilaster piers along the bank's west exterior wall + subtle moss/grime & 1 alley bin
+ for(let y=-1390;y<-460;y+=140){
+  box(9417,y-8,12,16,'#181c22');box(9419,y-6,8,12,'#4b535b')
+  box(9356,y+12,8,12,'#26342844')
+ }
+ placeTrashBin(9404,-980,pi/2)
+ for(let by of [-1145,-1095])bollard(9364,by)
 }
 // North-east district around the bank: a stepped West terrace with Westward exits, a maze
 // of winding back-alleys and open courtyards north of the bank, and the ivy perimeter wall.
@@ -486,12 +551,30 @@ function shapedRoof(pts,tone,name,seed){
  if(name){let wd=name.length*7+14;box(rx-wd/2,ry+2,wd,17,'#0c131b');label(name,rx,ry+15,11,'#c9b98a88','center')}
 }
 function buildNorthEast(){
- const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#282e33',48);let R=seeded(x*7+y);for(let k=0;k<w*h/850;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#191e22aa':'#4a525855')}
+ const asphalt=(x,y,w,h)=>paintCityAsphalt(x,y,w,h,x*7+y)
  const drainGrate=(x,y)=>{box(x-12,y-8,24,16,'#111519');box(x-10,y-6,20,12,'#2a3238');for(let i=-8;i<=8;i+=4)box(x+i,y-5,2,10,'#0b0e12')}
  const crate=(x,y,w=28,h=24,col='#705a42')=>{furnitureRect(x,y,w,h);cargoCrate(x,y,w,h,col)}
+ const pallet=(x,y,w=32,h=24)=>{box(x+2,y+2,w,h,'#060a0e66');pixPanel(x,y,w,h,'#5a432d',{shadow:false,mat:'wood',seed:x+y});for(let px=x+3;px<x+w-3;px+=7)box(px,y+2,4,h-4,'#826142');furnitureRect(x,y,w,h)}
+ const drum=(x,y,col='#465662')=>{dot(x+2,y+3,10,'#05090d77');dot(x,y,9,'#14191e');dot(x,y,7.5,col);dot(x-1,y-1,4,shadeHex(col,.22));dot(x+3,y+2,1.5,'#191d21');furnitureRect(x-9,y-9,18,18)}
+ const acBox=(x,y,hz=true)=>{let w=hz?22:12,h=hz?12:22;box(x+1,y+2,w,h,'#05090d66');box(x,y,w,h,'#181e24');box(x+1,y+1,w-2,h-2,'#5e6870');dot(x+w/2,y+h/2,Math.min(w,h)*.34,'#1a242c')}
  const wallLamp=(x,y,r=88)=>{lights.push({x,y,col:'#e8a85a',radius:r});box(x-2,y-2,5,4,'#181c20');box(x-1,y-1,3,2,'#ffc97a')}
- // Ground under the cramped north alleyway maze.
- asphalt(9380,-2560,2220,680)
+ // Ground under the north alleyway maze: seamless slate asphalt ending flush at the south curb (-1904).
+ asphalt(9392,-2560,2208,656)
+ asphalt(9370,-2560,24,462)
+ // Bollards framing the NW road mouth into the north alley spine (zero mismatched 16px patch).
+ for(let by of [-2076,-1996])bollard(9398,by)
+ // Alley drainage channels along the spine corridors & damp moss patches in shaded corners
+ for(let [cx,cy,cw,ch] of [[9412,-2540,4,430],[9980,-2540,4,400],[10490,-2340,4,280],[11240,-2310,4,390],[9440,-2102,480,4],[9980,-2110,580,4]])box(cx,cy,cw,ch,'#16202a')
+ // Full concrete sidewalk curb lip along south edge (y=-1904) with flush asphalt curb-cuts at alley mouths
+ paintCurbStrip(9435,-1904,2143,7,true)
+ for(let [ax,aw] of [[9676,58],[9866,46],[10134,54],[10540,56],[10885,56],[11195,60],[11514,62]]){
+  box(ax,-1906,aw,10,'#37424d')
+  box(ax,-1904,2,7,'#808383');box(ax+aw-2,-1904,2,7,'#808383')
+  box(ax+4,-1900,aw-8,2,'#141f2c55')
+ }
+ // Subtle oil/grime stains, moss patches and weathered utility stencils in loading alleys
+ for(let [sx,sy] of [[9560,-2360],[9840,-2140],[10250,-2210],[10740,-2380],[11080,-2060],[11420,-2100]])box(sx,sy,18,12,'#22332655')
+ for(let [lx,ly] of [[9460,-1925],[10220,-1925],[11270,-1925]])for(let k=0;k<72;k+=12)box(lx+k,ly,6,3,'#c9b65c55')
 
  // Dense interlocking blocks forming narrow 45-62px corridors & dead-end pockets.
  shapedRoof([[9435,-2555],[9685,-2555],[9685,-2395],[9435,-2395]],'#2b333b','COLD STORAGE',9435)
@@ -532,14 +615,15 @@ function buildNorthEast(){
   crate(bx+142,by+14,28,24,'#67533c');searchable(bx+142,by+14,28,24,'Crate','#67533c')
  },'#3a3e44',true)
 
- // Alley grates, small corner crates & dim security sconces (puddles placed by layoutWater via placeWater)
+ // Alley grates, non-overlapping corner crates, drums & dim security sconces
  for(let [x,y] of [[9415,-2045],[9982,-2200],[10565,-2110],[10912,-2160],[11242,-2190],[9420,-1660]])drainGrate(x,y)
- for(let [x,y,w,h,col] of [[9696,-2440,24,20,'#6e5840'],[10738,-2440,24,20,'#596548'],[11275,-2425,26,22,'#725c42'],[10315,-2095,24,20,'#5b5c62'],[9450,-2155,22,20,'#6a5640']])crate(x,y,w,h,col)
+ for(let [x,y,w,h,col] of [[11277,-2416,26,22,'#725c42'],[10315,-2092,24,20,'#5b5c62'],[9465,-2154,24,20,'#6a5640']])crate(x,y,w,h,col)
+ for(let [x,y,col] of [[10212,-2280,'#485842']])drum(x,y,col)
  for(let [x,y] of [[9445,-2145],[9690,-2095],[9982,-2295],[10212,-2265],[10492,-2265],[10912,-2265],[11242,-2170],[9440,-1570],[11505,-1885]])wallLamp(x,y)
- // Lootable alley trash bins tucked into dead ends, tight turns & side lanes
- for(let [x,y,t] of [[9710,-2520,pi/2],[10752,-2470,pi/2],[11290,-2405,0],[10328,-2075,0],[9405,-2460,pi/2],[9405,-2260,pi/2],[9405,-1800,pi/2],[9455,-1965,0],[9702,-2200,pi/2],[9885,-1965,pi/2],[10155,-2260,pi/2],[10492,-2175,pi/2],[10665,-2110,0],[10912,-2200,pi/2],[11085,-2270,0],[11242,-2000,pi/2],[11544,-2200,-pi/2],[11544,-1760,-pi/2],[9412,-1240,pi/2],[9412,-760,pi/2]])placeTrashBin(x,y,t)
+ // Sparse alley trash bins placed with clear margin from walls and crates
+ for(let [x,y,t] of [[9710,-2520,pi/2],[10752,-2458,pi/2],[11546,-2195,-pi/2]])placeTrashBin(x,y,t)
  // Maze rats nesting along dead ends, grates & tight alleys
- if(typeof rats!=='undefined')for(let [rx,ry,u,v] of [[9405,-2055,1,0],[9710,-2490,0,1],[9982,-2340,0,1],[10212,-2210,0,-1],[10492,-2310,0,1],[10752,-2450,0,1],[11290,-2395,0,1],[11544,-2040,0,1],[9420,-1525,-1,0]])rats.push({x:rx,y:ry,u,v,start:-100})
+ if(typeof rats!=='undefined')for(let [rx,ry,u,v] of [[9435,-2150,1,0],[9710,-2490,0,1],[9982,-2340,0,1],[10212,-2210,0,-1],[10492,-2310,0,1],[10752,-2450,0,1],[11290,-2395,0,1],[11544,-2040,0,1],[9420,-1525,-1,0]])rats.push({x:rx,y:ry,u,v,start:-100})
  function planterBush(u,v,ww,hh){
   pixPanel(u,v,ww,hh,'#5c5650',{shadow:true,mat:'stone',seed:u+v});furnitureRect(u,v,ww,hh)
   box(u+3,v+3,ww-6,hh-6,'#191410')
@@ -552,18 +636,21 @@ function buildNorthEast(){
   ctx.drawImage(spr,Math.round(u-2),Math.round(v-2))
   ctx.imageSmoothingEnabled=sm
  }
- // West terrace: three stretches leaving two clear West exits (-2110..-1980 and -1560..-1420).
- for(let cuts of [[-2492,-2290,-2110],[-1980,-1770,-1560],[-1420,-1220,-1020,-800,-580,-375]]){
-  for(let j=0;j<cuts.length-1;j++){
-   let a=cuts[j],b=cuts[j+1],tone=['#2c2a30','#30333a','#2a2f35','#33302f'][j%4]
-   flatRoof(9298,a,9381,b,tone,null,j*97+Math.abs(a))
-   box(9298,a,83,4,'#14181c')
-   if(j>0){box(9330,a-6,20,12,'#3d342e');box(9333,a-4,6,8,'#120f0e');box(9341,a-4,6,8,'#120f0e')}
-  }
- }
- // Forecourt in front of the bank, open all the way to the street.
- area(9380,-376,2220,216,'#4a5055',24)
- for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>10950&&x<11210))planterBush(x,-300,46,22)
+ // Redesigned West Bank edge (clear of north frontage, service road, roofs & alleys, using seamless world-grid ground):
+ // 1. North stretch (y=-2482..-2110): chamfered brick annex + low masonry walled pocket opening to the NW road
+ shapedRoof([[9298,-2482],[9384,-2482],[9384,-2312],[9314,-2312],[9298,-2328]],'#353037',null,9300)
+ paintBrickWall(9298,-2312,14,108,false)
+ crate(9336,-2255,24,20,'#6e5840');wallLamp(9320,-2215,80)
+ // 2. Middle stretch (y=-1962..-1615): chamfered utility corner workshop + walled loading yard opening to service road sidewalk
+ shapedRoof([[9318,-1962],[9384,-1962],[9384,-1790],[9300,-1790],[9300,-1944]],'#2e363e',null,9320)
+ paintBrickWall(9302,-1790,14,92,false)
+ drum(9338,-1742,'#465662');drum(9366,-1722,'#6e4332')
+ // 3. South stretch (y=-1415..-375): pitched Blackwater terrace behind Tailor, open West Bank Alley past Linden Flats,
+ //    framed at the forecourt mouth by a small corner brick booth & bollards.
+ terrace(9272,-1412,82,160,1)
+ shapedRoof([[9282,-555],[9356,-555],[9356,-438],[9340,-422],[9282,-422]],'#343137',null,9284)
+ for(let bx of [9366,9420])bollard(bx,-412)
+ for(let x=9400;x<11590;x+=180)if(!(x>10140&&x<10400)&&!(x>11210&&x<11390))planterBush(x,-300,46,22)
  // East edge of the map: a high old perimeter wall, softened with creeping ivy.
  wall(11578,-2560,22,2400)
  let R=seeded(1157)
@@ -579,8 +666,8 @@ function buildNorthEast(){
  }
 }
 citySteps.push(()=>{
-buildNorthEast()
 buildBankBlock()
+buildNorthEast()
 buildBank()
 })
 

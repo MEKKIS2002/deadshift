@@ -6,7 +6,7 @@ function resetRooms(){
  for(let g of doors){
  let building=blocks.find(b=>g.x>=b.x-2&&g.x<=b.x+b.w+2&&g.y>=b.y-2&&g.y<=b.y+b.h+2)
  if(g.window){g.swingsLeft=null;g.glass=true;g.paneHP=120}
- g.wood=!g.window&&!!building&&!g.h;g.leaf=g.wood?gateMax(g):0
+ g.wood=!g.window&&!g.noBarricade&&!!building&&!g.h;g.leaf=g.wood?gateMax(g):0
  if(g.wood&&rnd(1)<(g.outer?.14:.44))g.h=g.leaf
  g.changed=-1
  }

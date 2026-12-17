@@ -30,7 +30,7 @@ function buildDrains(){
  for(let y of [a-14,b+9]){box(x-36,y,72,6,'#302f2b');stencils(x-32,y,64,'#c59d55')}
  }
  for(let end of [0,5200])wall(end-8,2020,16,380)
- for(let [x,width,pos] of [[0,800,632],[800,800,676],[1600,800,60],[2400,800,296],[3200,1000,512],[4200,1000,652]])partition(x,2020,width,false,pos,true)
+ for(let [x,width,pos] of [[0,800,632],[800,800,676],[1600,800,44],[2400,800,296],[3200,1000,512],[4200,1000,652]])partition(x,2020,width,false,pos,true)
  for(let [x,w,d] of [[0,900,243],[900,1150,600],[2050,990,501],[3040,1400,592],[4440,760,447]])partition(x,2396,w,false,d,true)
  // Dividing piers leave two routes between most chambers.
  for(let [x,a,b] of [[480,83,268],[1104,106,284],[1712,151,289],[2352,86,255],[2992,101,291],[3880,91,276],[4640,115,291]]){

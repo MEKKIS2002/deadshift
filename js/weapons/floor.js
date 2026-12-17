@@ -40,7 +40,7 @@ function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
 if(q.coke){cokeArt(q);continue}
  if(q.type==='evidenceCash'){evidenceArt(q);continue}
-if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(productArt(q.slot),-12,-11,24,22);else{oval(0,4,12,6,'#0b0e18aa');box(-6,-6,12,13,'#734022');box(-5,-5,10,10,'#f2bd59');box(-3,-3,6,6,q.color);box(-4,-4,5,2,'#fff4cd')}});continue}
+if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(productArt(q.slot),-12,-11,24,22);else{oval(0,3,10,5,'#080c1499');let spr=valuableSprite(q),sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(spr,-10,-8);c.imageSmoothingEnabled=sm}});continue}
  if(q.type==='wear'){rot(q.x,q.y,q.angle,()=>{c.imageSmoothingEnabled=false;let g=gearGround(q);c.drawImage(g,-g.width/2,-g.height/2);box(-5,Math.round(g.height/2)-1,10,2,rarities[q.tier].color)});continue}
  if(q.type==='key'){keyArt(q);continue}
  if(q.type==='note'){noteArt(q);continue}

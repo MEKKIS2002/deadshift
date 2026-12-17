@@ -119,7 +119,29 @@ function treeSprite(species,variant){
  treeSprites.set(key,out)
  return out
 }
+function pointInPoly(x,y,pts){
+ let inside=false
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  let [xi,yi]=pts[i],[xj,yj]=pts[j]
+  if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside
+ }
+ return inside
+}
+function nearRoofOrBlock(x,y,pad=16){
+ for(let b of blocks)if(x>=b.x-pad&&x<=b.x+b.w+pad&&y>=b.y-pad&&y<=b.y+b.h+pad)return true
+ for(let pts of roofs){
+  if(pointInPoly(x,y,pts))return true
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+   let [ax,ay]=pts[j],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy||1
+   let t=clamp(((x-ax)*dx+(y-ay)*dy)/len2,0,1)
+   if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<pad)return true
+  }
+ }
+ return false
+}
 function planeTree(x,y,isPark=false){
+ if(nearRoofOrBlock(x,y,isPark?12:16)||blocked(x,y,isPark?8:12))return
+ if(!isPark&&streets.some(r=>{let u=r.u-r.x,v=r.v-r.y,t=clamp(((x-r.x)*u+(y-r.y)*v)/(u*u+v*v||1),0,1);return Math.hypot(x-r.x-t*u,y-r.y-t*v)<r.r+4}))return
  furnitureRect(x-(isPark?9:13),y-(isPark?9:13),isPark?18:26,isPark?18:26)
  let R=seeded(x*31+y*17)
  let roll=R(),species=isPark?(roll<.28?'pine':roll<.46?'autumn':roll<.54?'bare':'oak'):(roll<.14?'bare':roll<.35?'autumn':'oak')
@@ -239,11 +261,10 @@ function parkBush(x,y,r=15,variant=0){
 }
 
 citySteps.push(()=>{
-for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8129,274],[8129,423],[8129,597],[8498,2131],[8524,2242],[8475,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6850,1724],[6847,1950],[9358,1936],[10248,1178]])planeTree(x,y)
+for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8156,274],[8156,423],[8156,597],[8498,2131],[8524,2242],[8442,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6952,1740],[6954,1940],[9335,1975],[10252,1215]])planeTree(x,y)
 for(let [x,y,v] of [[5654,826,0],[6150,678,0],[6540,344,1],[6970,1253,1],[7600,926,1],[7918,640,1],[7979,1197,1],[8700,985,0],[9090,784,0],[9830,449,0],[10291,760,1],[10780,659,0],[11323,427,1],[11204,1256,1],[10991,1929,0],[9960,1540,0],[8772,1977,0],[7260,1441,0],[6460,1764,0],[5600,1730,0],[6055,2450,0],[7840,2387,0],[9060,2353,0],[11048,2415,0]])car(x,y,v,['#984940','#476977','#bec1ad','#927349','#48505d'][cars.length%5])
 bus(6810,576,false,'#967448');bus(8010,1510,true,'#546f83');bus(8550,1937,false,'#983e33');bus(11282,643,true,'#cc9639')
 sealedBus(11250,2370,true,'#a85d47')
-blockade(11205,-120,false,5)
 })
 
 // North precinct. Coordinates in this plan are relative to the north-west corner.
@@ -578,7 +599,7 @@ function buildPrecinct(){
  seat(300,458,3,'N','#3d4f5c');cabinet(438,420,'W')
  cabinet(662,420,'W')
  for(let k=0;k<2;k++){prop(714+k*24,462,20,26,'#9aa0a0');dot(X+724+k*24,Y+470,5,'#1e262b');dot(X+724+k*24,Y+470,4,'#cad4d6');box(X+723+k*24,Y+464,2,5,'#7a868c')}
- vendingMachine(500,620,'S','#7a2e2e');vendingMachine(500,700,'E','#2e5c78');prop(16,620,30,90,'#7a7f80','Serving counter');cooler(16,840)
+ vendingMachine(436,614,'S','#7a2e2e');vendingMachine(488,614,'S','#2e5c78');prop(16,620,30,90,'#7a7f80','Serving counter');cooler(16,840)
  prop(200,914,84,30,'#7a7f80','Kitchen cabinet')
  cabinet(660,740,'E');potted(668,700);potted(1168,1086);cooler(870,616);board(780,604,110,'S');board(1100,1096,70,'N')
  cabinet(2060,150,'N');potted(2380,200,true)
@@ -586,7 +607,7 @@ function buildPrecinct(){
  cabinet(2358,330,'W');cooler(2050,470);potted(2380,480)
  cabinet(1302,1050,'N');potted(1740,1090)
  cabinet(2358,700,'W');potted(2380,830,true)
- fridge(2284,874,'S','#9aa4a4');prop(2190,1062,100,32,'#7a7f80','Kitchen counter');potted(1860,1010)
+ fridge(2284,874,'S','#9aa4a4');prop(2190,1062,100,32,'#7a7f80','Kitchen counter');potted(1816,1082)
  potted(862,1132);potted(1618,1132)
  // ---- Spine, main hall and the public lobby ----
  V(1190,0,500,[260]);V(1290,0,500,[260]);V(1190,600,510,[250])
@@ -716,9 +737,7 @@ memorialPark()
 for(let [i,q] of cars.filter(v=>!v.police&&v.y>150).entries())if(i%9===3)Object.assign(q,{police:true,model:0,color:'#1a2c42',beacon:i%18===3})
 })
 // The two riverbanks share the same road junctions as the older city.
-function northBlocks(){
- // Short terraces face the roads. Recessed courtyards and service lanes separate them.
- function terrace(x,y,w,h,style=0){
+function terrace(x,y,w,h,style=0){
  let cut=Math.min(32,Math.floor(h/5)),mid=Math.round(w*.56)
  let shapes=[
  [[0,0],[w,0],[w,h-cut],[w-cut,h],[0,h]],
@@ -740,7 +759,7 @@ function northBlocks(){
  for(let u=x+20;u<x+w-33;u+=71){
  box(u+5,ridge+33,34,30,'#10141d99');box(u,ridge+28,31,29,'#1a1e29')
  box(u+3,ridge+31,25,18,'#48515b')
- if(u%3===0&&u>=5300){box(u+4,ridge+51,22,4,'#38424d');roofGlows.push({x:u+4,y:ridge+51,dormer:true})}
+ if(u%3===0&&u>=EAST_GRID_X){box(u+4,ridge+51,22,4,'#38424d');roofGlows.push({x:u+4,y:ridge+51,dormer:true})}
  else box(u+4,ridge+51,22,4,u%3?'#778896':'#fbd391')
  box(u+13,ridge+50,3,6,'#222a35')
  }
@@ -749,7 +768,9 @@ function northBlocks(){
  }
  box(x,ridge-4,w,9,'#151c27');box(x,ridge-3,w,3,'#8d8882')
  ctx.restore();poly(outline,null,'#101521',8);poly(outline,null,'#636571',2)
- }
+}
+function northBlocks(){
+ // Short terraces face the roads. Recessed courtyards and service lanes separate them.
  function store(x,y,w,h,name,color,kind){
  area(x-16,y-16,w+32,h+32,'#55595c',16)
  storefront(x,y,w,h,name,color,kind)
@@ -794,7 +815,7 @@ function northBlocks(){
  terrace(7660,-1930,423,155,1)
  terrace(8498,-1910,317,309,0)
  terrace(8496,-1528,328,276,3)
- terrace(8996,-1934,268,432,2)
+ terrace(8996,-1934,268,330,2)
  store(9000,-1425,231,193,'Tailor','#c78288',2)
  terrace(7681,-1010,391,205,3)
  terrace(7680,-765,264,206,1)

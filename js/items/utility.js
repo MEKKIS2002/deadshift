@@ -69,6 +69,7 @@ function meleeTick(dt){
  let hits=0,tool=p.swingTool,gear=tool&&meleeGear[tool.index],force=(gear?.damage||14)*(p.meleeSkill||1)
 p.peace=0
  for(let g of [...doors,...buses.flatMap(b=>b.panes)])if(g.glass&&!g.h&&dist(p,g)<(gear?.reach||47)+10&&Math.cos(Math.atan2(g.y-p.y,g.x-p.x)-p.arc)>.38&&line(p,g,0,eyeLevel)){g.swingsLeft??=1+Math.floor(rnd(3));damagePane(g,Math.ceil(g.paneHP/g.swingsLeft--));hits++;break}
+ for(let q of movers)if(q.breakable&&!q.broken&&dist(p,q)<(gear?.reach||47)+(q.rx||14)+8&&Math.cos(Math.atan2(q.y-p.y,q.x-p.x)-p.arc)>.25&&line(p,q,0,1)){damageBox(q,force,q.x,q.y);hits++;break}
  for(let m of z){
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
  if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0)||!clearRoute(p,m))continue

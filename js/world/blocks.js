@@ -300,20 +300,63 @@ function decay(b){
   let u=x+R()*w,v=y+R()*h,a=R()*pi*2
   for(let k=0;k<12;k++){box(u,v,1,1,'#0b0d0fc0');u+=Math.cos(a)*3;v+=Math.sin(a)*3;a+=(R()-.5)*.9}
  }
- for(let i=0;i<w*h/30000;i++){
+ for(let i=0;i<w*h/36000;i++){
   let u=x+30+R()*(w-60),v=y+30+R()*(h-60)
   if(!free(u,v,10))continue
-  for(let k=0;k<7;k++)oval(u+(R()-.5)*16,v+(R()-.5)*12,4+R()*9,3+R()*6,'#3c090ac8',R()*3,ctx)
-  oval(u,v,10,7,'#2a0606d0',0,ctx)
-  let a=R()*pi*2,len=50+R()*110
-  for(let t=12;t<len;t+=3){
-   let px=u+Math.cos(a)*t,py=v+Math.sin(a)*t;if(!free(px,py,2))break
-   let wdt=Math.max(1,6*(1-t/len))
-   ctx.globalAlpha=.75*(1-t/len)+.15;box(px-wdt/2,py-wdt/2,wdt,wdt,'#3e0a0b');ctx.globalAlpha=1
-   a+=(R()-.5)*.12
+  let style=Math.floor(R()*6),pal=['#2b0608','#3c090a','#4a0c10','#350d0b'][Math.floor(R()*4)]
+  let edge=pal+'b8',core=pal+'de',a=R()*pi*2
+  if(style===0){
+   // Irregular multi-lobe coagulated arterial pool (no drag tail)
+   let lobes=5+Math.floor(R()*5)
+   for(let k=0;k<lobes;k++){let ang=R()*pi*2,d=R()*11;oval(u+Math.cos(ang)*d,v+Math.sin(ang)*d,4+R()*8,3+R()*6,edge,R()*3,ctx)}
+   oval(u,v,6+R()*5,4+R()*4,core,a,ctx)
+   for(let k=0;k<5;k++){let sa=R()*pi*2,sd=10+R()*16;if(free(u+Math.cos(sa)*sd,v+Math.sin(sa)*sd,2))oval(u+Math.cos(sa)*sd,v+Math.sin(sa)*sd,1+R()*2,1+R()*1.5,edge,sa,ctx)}
+  }else if(style===1){
+   // Directional high-velocity spray fan + mist droplets
+   let drops=12+Math.floor(R()*10)
+   oval(u,v,4+R()*3,3+R()*2,core,a,ctx)
+   for(let k=0;k<drops;k++){
+    let sa=a+(R()-.5)*.95,sd=8+R()*48,px=u+Math.cos(sa)*sd,py=v+Math.sin(sa)*sd
+    if(!free(px,py,2))continue
+    oval(px,py,1.4+R()*3.2,0.8+R()*1.4,k%3?edge:core,sa,ctx)
+   }
+  }else if(style===2){
+   // Twin smeared drag tracks / scuffed skid (wide organic smear, not thin tadpole)
+   oval(u,v,7+R()*4,5+R()*3,edge,a,ctx)
+   let len=34+R()*58,perp=a+pi/2
+   for(let t=6;t<len;t+=3){
+    let f=1-t/len,px=u+Math.cos(a)*t,py=v+Math.sin(a)*t
+    if(!free(px,py,2))break
+    ctx.globalAlpha=.45*f+.12
+    for(let s of [-2.8,2.8])oval(px+Math.cos(perp)*s,py+Math.sin(perp)*s,2.2*f+1,1.3*f+.6,pal,a,ctx)
+    ctx.globalAlpha=1
+    a+=(R()-.5)*.08
+   }
+  }else if(style===3){
+   // Staggered trail of bloody boot prints
+   let steps=5+Math.floor(R()*5)
+   for(let k=0;k<steps;k++){
+    let side=(k%2?1:-1)*5,px=u+Math.cos(a)*(k*15)-Math.sin(a)*side,py=v+Math.sin(a)*(k*15)+Math.cos(a)*side
+    if(!free(px,py,2))break
+    ctx.globalAlpha=clamp(.85-k/steps*.65,.18,.85)
+    rot(px,py,a,()=>{box(-3,-2,5,3,pal);box(3,-1.5,2,2.5,pal)})
+    ctx.globalAlpha=1
+    a+=(R()-.5)*.14
+   }
+  }else if(style===4){
+   // Scattered drip trail from a bleeding survivor
+   let len=28+R()*48,drops=8+Math.floor(R()*8)
+   for(let k=0;k<drops;k++){
+    let t=k/drops*len,px=u+Math.cos(a)*t+(R()-.5)*6,py=v+Math.sin(a)*t+(R()-.5)*6
+    if(!free(px,py,2))continue
+    oval(px,py,1.3+R()*2.4,1+R()*2,k<2?core:edge,R()*3,ctx)
+   }
+  }else{
+   // Jagged compact splatter cluster + faint wiped smudge
+   for(let k=0;k<9;k++){let px=u+(R()-.5)*22,py=v+(R()-.5)*18;if(free(px,py,2))oval(px,py,1.5+R()*4.5,1+R()*3,k<3?core:edge,R()*3,ctx)}
+   let wx=u+Math.cos(a)*14,wy=v+Math.sin(a)*14
+   if(free(wx,wy,3)){ctx.globalAlpha=.35;oval(wx,wy,9,4,pal,a,ctx);ctx.globalAlpha=1}
   }
-  if(R()<.6){let fa=a+pi*(R()<.5?.5:-.5)
-   for(let k=0;k<6;k++){let px=u+Math.cos(fa)*(18+k*11),py=v+Math.sin(fa)*(18+k*11)+(k%2?3:-3);if(free(px,py,2))oval(px,py,2,3.5,'#3a0a0b'+(k<2?'b0':'70'),fa,ctx)}}
  }
  for(let i=0;i<w*h/1100;i++){
   let u=x+R()*w,v=y+R()*h;if(!free(u,v,1))continue
@@ -1200,6 +1243,8 @@ rot(x0+l/2,y0+m/2,ang,()=>{
  }
  shell(pts.map(q=>pt(...q)),doorPts)
  for(let args of pending)if(args[0]==='rug')drawProp(...args)
+// Keep painted walls visually above rugs so no room wall is hidden underneath a rug.
+for(let mw of walls.slice(firstWall))if(mw.painted)wallBody(mw.x,mw.y,mw.w,mw.h,mw.home,true,mw.seed)
  let core=['bed','toilet','shower','counter','sofa','sink']
  if(reserve){
  for(let args of pending)if(core.includes(args[0]))drawProp(...args)
@@ -1267,6 +1312,8 @@ function usablePlan(b,rects,openings){
  let goals=[]
  for(let g of openings){
  if(g.outer&&wallOffers.some(([x,y])=>dist(g,{x,y})<74))return false
+ let sp=(g.span||48)-4
+ if(rects.some(r=>!r.low&&r.x<g.x+(g.v?10:sp)&&r.x+r.w>g.x-(g.v?10:sp)&&r.y<g.y+(g.v?sp:10)&&r.y+r.h>g.y-(g.v?sp:10)))return false
  for(let j of [-26,26]){
  let u=g.x+(g.v?j:0),v=g.y+(g.v?0:j)
  if(onPlan(b,u,v))goals.push(idx(u,v))

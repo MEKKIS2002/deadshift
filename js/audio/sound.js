@@ -262,7 +262,7 @@ function drainAudio(){
  playFX('drip',.28,source,pitch);playFX('drip',.071,source,pitch,.17)
  }
 }
-function eastPowered(q){return q.x>=5300&&!q.bank&&!q.generator&&q.name!=='Blackwater Savings'}
+function eastPowered(q){return q.x>=EAST_GRID_X&&!q.bank&&!q.generator&&q.name!=='Blackwater Savings'}
 function current(l){
  if(typeof eastGridOut!=='undefined'&&eastGridOut&&eastPowered(l)){
   let dt=time-(eastGridBlackoutAt||0)

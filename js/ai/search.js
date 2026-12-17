@@ -111,6 +111,8 @@ function infectedSight(m){
  if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
  m.calledNow=false
  let d=dist(p,m)
+ // Continuous gunfire briefly reveals your exact position even in darkness.
+ if(time<(p.fireExposedUntil||0)&&!(m.rise>0)&&d<700&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
  // Your raised torch gives you away to anything it lands on, even past normal sight,
  // within 0.5-0.8 s. Sneaking lowers it and only normal sight applies.
  // Sneaking: an infected only sees you if you are in front of it or your torch is on it
@@ -151,7 +153,8 @@ function senseHunts(){
  m.tracking=seen
  if(!seen&&m.stalker){
  let remaining=p.waveRemaining
- m.s=remaining<=2?153:remaining<=5?130:remaining<=10?107:84
+ let wantS=remaining<=2?153:remaining<=5?130:remaining<=10?107:84
+ m.s+=(wantS-m.s)*.018
  }
  if(seen&&m.party){
  spotters.push(m)

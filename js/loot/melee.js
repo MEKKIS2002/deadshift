@@ -158,6 +158,87 @@ function meleeArt(index,x,y,scale,angle=0){
 const floorGuns=[],gunTiles=[]
 function putOnFloor(q){floorGuns.push({...q,since:wave})}
 const valuableNames=['Silver crown','Old compass','Amber brooch','Gold watch','Ruby seal','Star sapphire']
+const valuableSprites=new Map()
+function valuableSprite(q){
+ let key=q?.coke?'Cocaine brick':q?.name||'Silver crown'
+ let hit=valuableSprites.get(key)
+ if(hit)return hit
+ let S=pixSheet(20,16)
+ if(key==='Silver crown'){
+  // Tarnished silver coronet with 5 spires, dark outline, and jewel inlays
+  S.box(3,10,14,4,'#8f9ba6',0,{light:.3,dark:-.34,line:-.78})
+  S.rect(4,11,12,1,'#d8e2ea');S.rect(4,13,12,1,'#535e68')
+  for(let [tx,h] of [[3,5],[6,7],[10,8],[13,7],[16,5]]){
+   S.rect(tx-1,10-h,3,h,'#181f26')
+   S.rect(tx,11-h,1,h-1,'#c7d2dc')
+   S.set(tx,10-h,'#eef5fa')
+  }
+  S.set(10,12,'#c43840');S.set(6,12,'#467aa6');S.set(14,12,'#467aa6')
+ }else if(key==='Old compass'){
+  // Antique brass pocket compass with suspension ring & red/steel needle
+  S.rect(8,0,4,3,'#241c12');S.rect(9,1,2,1,'#d6b058')
+  let rows=[[2,7,12],[3,5,14],[4,4,15],[5,3,16],[6,3,16],[7,3,16],[8,3,16],[9,3,16],[10,3,16],[11,4,15],[12,5,14],[13,7,12]]
+  S.part(rows,'#b38638',{light:.28,dark:-.34,line:-.78})
+  let dial=[[4,7,12],[5,5,14],[6,5,14],[7,4,15],[8,4,15],[9,5,14],[10,5,14],[11,7,12]]
+  S.part(dial,'#d6ceb4',{light:.15,dark:-.18,line:-.48})
+  S.set(10,5,'#3c444c');S.set(10,10,'#3c444c');S.set(6,8,'#3c444c');S.set(14,8,'#3c444c')
+  // Diagonal needle (N red-tipped, S dark steel) & glass glint
+  S.set(12,6,'#c4322e');S.set(11,7,'#e0544e');S.set(10,8,'#262c32');S.set(9,9,'#4b5660');S.set(8,10,'#384048')
+  S.set(7,6,'#ffffff');S.set(8,5,'#ffffff')
+ }else if(key==='Amber brooch'){
+  // Gold filigree bezel setting cradling warm layered honey-amber cabochon
+  let bezel=[[3,6,13],[4,4,15],[5,3,16],[6,2,17],[7,2,17],[8,2,17],[9,2,17],[10,3,16],[11,4,15],[12,6,13]]
+  S.part(bezel,'#c49638',{light:.3,dark:-.34,line:-.8})
+  S.rect(1,7,2,2,'#8f6720');S.rect(17,7,2,2,'#8f6720')
+  let gem=[[4,7,12],[5,5,14],[6,4,15],[7,4,15],[8,4,15],[9,4,15],[10,5,14],[11,7,12]]
+  S.part(gem,'#d96c1e',{light:.24,dark:-.36,line:-.58})
+  S.rect(7,6,6,3,'#f09f34');S.rect(8,6,3,2,'#ffc95c');S.set(8,6,'#fff3cc')
+  S.set(11,9,'#6e280d');S.set(12,8,'#6e280d')
+ }else if(key==='Gold watch'){
+  // Brushed gold wristwatch with leather/gold strap flanks & clean cream dial
+  S.box(1,5,18,6,'#5e4124',0,{light:.22,dark:-.32,line:-.78})
+  S.rect(2,6,3,4,'#7a542f');S.rect(15,6,3,4,'#7a542f')
+  let bezel=[[2,7,12],[3,5,14],[4,4,15],[5,4,15],[6,3,16],[7,3,16],[8,3,16],[9,3,16],[10,4,15],[11,4,15],[12,5,14],[13,7,12]]
+  S.part(bezel,'#dfb448',{light:.3,dark:-.34,line:-.8})
+  S.set(10,2,'#f6d978');S.set(10,13,'#9e7220');S.rect(10,14,1,1,'#5e4214')
+  let face=[[4,7,12],[5,6,13],[6,5,14],[7,5,14],[8,5,14],[9,5,14],[10,6,13],[11,7,12]]
+  S.part(face,'#ebe5cf',{light:.14,dark:-.16,line:-.45})
+  S.rect(9,6,1,3,'#1e242a');S.rect(9,8,3,1,'#1e242a');S.set(8,6,'#ffffff')
+ }else if(key==='Ruby seal'){
+  // Heavy gold signet ring tilted in 3/4 view set with a deep crimson faceted ruby
+  let band=[[5,6,13],[6,4,15],[7,4,15],[8,4,15],[9,5,14],[10,6,13],[11,7,12],[12,8,11]]
+  S.part(band,'#cfa038',{light:.28,dark:-.34,line:-.8})
+  S.rect(7,9,6,3,'#1b1f24');S.rect(8,10,4,2,'#342c24')
+  let head=[[2,5,14],[3,4,15],[4,3,16],[5,3,16],[6,3,16],[7,4,15],[8,5,14]]
+  S.part(head,'#e0b446',{light:.28,dark:-.32,line:-.78})
+  S.box(6,3,8,5,'#a81d29',0,{light:.26,dark:-.4,line:-.68})
+  S.rect(8,4,4,2,'#e34652');S.set(8,4,'#ffd2d8');S.set(12,6,'#5c0b13')
+ }else if(key==='Star sapphire'){
+  // Cushion-cut royal blue sapphire in platinum 4-prong cradle with 6-ray star glint
+  let rows=[[2,6,13],[3,4,15],[4,3,16],[5,2,17],[6,2,17],[7,2,17],[8,2,17],[9,2,17],[10,3,16],[11,4,15],[12,6,13]]
+  S.part(rows,'#285ab8',{light:.3,dark:-.42,line:-.82})
+  S.rect(5,4,9,7,'#3c7be0');S.rect(7,5,5,5,'#5da0fa')
+  // Platinum prong tips at corners
+  for(let [px,py] of [[4,3],[15,3],[4,11],[15,11]]){S.set(px,py,'#dbe4ec');S.set(px,py+(py<7?1:-1),'#8796a4')}
+  // Crisp 6-rayed asterism star
+  S.rect(6,7,8,1,'#b8e2ff');S.rect(9,4,2,7,'#b8e2ff')
+  S.set(7,5,'#9cd4ff');S.set(12,9,'#9cd4ff');S.set(12,5,'#9cd4ff');S.set(7,9,'#9cd4ff')
+  S.rect(9,7,2,1,'#ffffff')
+ }else{
+  // Pressed kilo cocaine brick wrapped in scuffed film & beige packing tape + torn powder corner
+  S.box(2,3,16,10,'#dcdad0',0,{light:.22,dark:-.28,line:-.78})
+  S.rect(3,4,14,2,'#f2f1eb');S.rect(3,11,14,1,'#aaa79c')
+  // Crossed beige parcel tape straps
+  S.rect(8,3,4,10,'#b59e66');S.rect(9,3,2,10,'#cbb67e');S.rect(8,11,4,1,'#7d6b42')
+  S.rect(2,7,16,2,'#9c8856');S.rect(2,7,16,1,'#bca66e')
+  // Subtle film creases & exposed white powder corner + contraband ink stamp
+  S.rect(4,5,3,2,'#ffffff');S.set(5,5,'#ffffff')
+  S.rect(13,4,2,2,'#282e36');S.set(14,5,'#545c66')
+ }
+ let out=S.canvas(false,0)
+ valuableSprites.set(key,out)
+ return out
+}
 function treasure(i=Math.floor(Math.pow(rnd(1),2)*valuableNames.length)){
  return {type:'treasure',name:valuableNames[i],color:['#bbc6cf','#8ac5b3','#ed8835','#fcdc74','#f0585e','#79afff'][i],angle:rnd(1),price:[10,16,22,30,40,50][i]}
 }

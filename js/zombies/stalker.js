@@ -113,7 +113,8 @@ function stalk(m,d,dt){
  let remaining=p.waveRemaining
  let pressure=remaining<=2?3:remaining<=5?2:remaining<=10?1:0
  let patience=[60,16,6,1.5][pressure]
- m.s=84+pressure*23
+ let wantS=84+pressure*23
+ m.s+=(wantS-m.s)*Math.min(1,dt*.25)
  if(pressure){
  m.ring=Math.min(m.ring,216-42*pressure)
  m.peek=m.restUntil=0

@@ -12,6 +12,9 @@ function interior(b){
  rot(u,v,(v%4)*pi/2,()=>{box(-3,-3,6,2,col);box(1,-3,2,5,col);box(-4,3,2,2,col)})
  }
  ctx.restore()
+ ctx.save();ctx.translate(-x,-y)
+ for(let rw of walls)if(rw.painted&&rw.x>=x-12&&rw.x+rw.w<=x+w+12&&rw.y>=y-12&&rw.y+rw.h<=y+h+12)wallBody(rw.x,rw.y,rw.w,rw.h,rw.home,true,rw.seed)
+ ctx.restore()
  for(let side of [1,-1]){
  let u=side===1?52:w-54,col=side===1?'#ef46ca':'#37dbf5'
  box(u,43,2,77,col);box(u,h-125,2,79,col)
@@ -40,8 +43,9 @@ function interior(b){
  for(let j=0;j<3;j++){
  cabinet(26,27+j*34,-pi/2,j);cabinet(26,h-28-j*34,-pi/2,j+1)
  cabinet(w-26,h-28-j*34,pi/2,3-j)
- cabinet(60+j*34,h-26,pi,j)
+ if(j<2)cabinet(60+j*34,h-26,pi,j)
  }
+ cabinet(236,80,0,2)
  cabinet(173,27,0,2)
  // Air hockey and the central carpet.
  let cx=139,cy=h/2
@@ -59,6 +63,9 @@ function interior(b){
  }else if(name==='Market'){
  ctx.save();poly(b.shape,null);ctx.clip();area(10,10,w-20,h-20,'#58544e',21)
  for(let j=16;j<w-32;j+=42)for(let k=16;k<h-32;k+=42)box(j,k,12,12,'#968d7925')
+ ctx.restore()
+ ctx.save();ctx.translate(-x,-y)
+ for(let rw of walls)if(rw.painted&&rw.x>=x-12&&rw.x+rw.w<=x+w+12&&rw.y>=y-12&&rw.y+rw.h<=y+h+12)wallBody(rw.x,rw.y,rw.w,rw.h,rw.home,true,rw.seed)
  ctx.restore()
  // Stockroom, four double-sided grocery rows and an open cross aisle.
  partitionLocal(124,h/2)

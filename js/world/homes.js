@@ -35,8 +35,8 @@ citySteps.push(()=>{
 buildHomes()
 // Quays and stone bridges. Water closes off the in-between sections.
 for(let [a,b] of [[-2560,-2098],[-1974,-1188],[-1052,-531],[-373,-101],[36,858],[1042,1855],[2025,2347],[2473,2494]]){
- furnitureRect(8200,a,208,b-a);area(8200,a,208,b-a,'#102c37',104)
- for(let j=0;j<(b-a)*1.1;j++)box(8214+rnd(166),a+rnd(b-a),3+rnd(21),1,'#70b9b742')
+ furnitureRect(8200,a,208,b-a);area(8200,a,208,b-a,'#0b202b',104)
+ for(let j=0;j<Math.floor((b-a)*.65);j++)box(8214+rnd(166),a+rnd(b-a),3+rnd(14),2,j%2?'#14313d30':'#05111b52')
  for(let x of [8200,8397]){
  area(x,a,11,b-a,'#706951',13)
  for(let i=a+14;i<b;i+=54){dot(x+5,i,5,'#132433');dot(x+5,i,3,'#827568')}

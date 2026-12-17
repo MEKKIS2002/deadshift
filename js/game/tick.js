@@ -54,6 +54,8 @@ for(let b of shots){
  for(let j=0;j<segments&&!b.dead;j++){
  let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
  if(hitTimber(b,x,y)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
+ let bh=movers.find(q=>q.breakable&&!q.broken&&containsBody(frameOf(q),x,y,2))
+ if(bh){damageBox(bh,power(b.i),x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));if(typeof transformerHit==='function')transformerHit(x,y,power(b.i));contactFX(b,x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  b.x=x;b.y=y
  for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){

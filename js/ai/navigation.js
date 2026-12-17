@@ -149,7 +149,7 @@ function placeTrashBin(x,y,turn=0){
  return true
 }
 // Shifting stall lanes around the market, loading rows along the quay, roadworks in the west.
-const smallKinds=['lantern','radio','case','bin','cart','drum']
+const smallKinds=['case','case','case','lantern','radio','bin','cart','drum']
 citySteps.push(()=>{
 for(let [x,y,v] of [[7207,967,1],[7315,909,0],[7388,1003,1],[7178,1122,1],[7369,1162,0],[7218,1270,0],[7320,1320,0],[7510,1150,1],[7076,1120,1]]){
  reserveSite(x,y,v?36:78,v?78:36,['flowers','cafe','produce'],'square')
@@ -175,7 +175,16 @@ for(let road of streets){
  let x=road.x+road.dx*d-road.dy*offset,y=road.y+road.dy*d+road.dx*offset
  let v=Math.abs(road.dy)>.72
  reserveSite(x,y,v?22:28,v?28:22,smallKinds,'curb')
+ if(d%338===74)reserveSite(x+(v?(side*16):28),y+(v?28:(side*16)),24,24,['case'],'curb')
  }
+}
+// Scatter extra breakable physical crates in yards, alleys, and docks away from doors and rivers.
+for(let i=0;i<160;i++){
+ let R=seeded(i*913+77)
+ let bx=Math.round(80+R()*11100),by=Math.round(-1900+R()*4350)
+ if(bx>2000&&bx<2340||bx>8180&&bx<8430)continue
+ if(inside(bx,by)||inDrain({x:bx,y:by})||nearWater({x:bx,y:by}))continue
+ reserveSite(bx,by,24,24,i%5===0?['cargo']:['case'],'yard')
 }
 // Market square edge bins, quay loading bins & side-alley / storefront building bins.
 for(let [x,y,t] of [[7054,932,0],[7542,932,pi],[7054,1346,0],[7542,1346,pi],[6680,2248,pi/2],[7420,2248,pi/2],[8660,2248,pi/2],[9450,2248,pi/2],[10280,2248,pi/2]])placeTrashBin(x,y,t)
