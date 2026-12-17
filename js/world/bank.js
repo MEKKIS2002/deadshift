@@ -361,12 +361,16 @@ function buildBankBlock(){
   for(let y=-1440;y<=-560;y+=60){
    box(cx-55,y,110,2,'#cfcab599')
    let R=seeded(cx*7+y*3)
-   if(R()<.45)car(cx+face*2,y+30,false,['#995053','#bb903f','#576f81','#69807b','#7d7a72'][Math.floor(R()*5)])
+   if(R()<.45){
+    car(cx+face*2,y+30,false,['#995053','#bb903f','#576f81','#69807b','#7d7a72'][Math.floor(R()*5)])
+    // Mix of backed-in and pulled-in cars: flip ~half 180 degrees relative to their bay aisle.
+    if((face<0)===(R()<.5))cars.at(-1).turn0=pi
+   }
   }
   box(cx-55,-500,110,2,'#cfcab599')
  }
  for(let y of [-1420,-1080,-740])for(let x of [11065,11385]){box(x-30,y,60,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
- for(let [x,y] of [[11065,-1300],[11065,-900],[11065,-560],[11385,-1200],[11385,-760],[10900,-1520],[10100,-1520],[9700,-1520]]){dot(x,y,6,'#1a1f23');post(x,y,y<-1500?pi/2:0)}
+ for(let [x,y] of [[11065,-1300],[11065,-900],[11065,-560],[11385,-1200],[11385,-935],[10900,-1520],[10100,-1520],[9700,-1520]]){dot(x,y,6,'#1a1f23');post(x,y,y<-1500?pi/2:0)}
  // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & evac approach.
  fence(10868,-1470,1000,true,[[160,230],[430,520],[720,790],[900,970]],[[430,520],[900,970]])
  fence(11592,-1470,1090,true)

@@ -48,7 +48,7 @@ function carMask(q,on){
  bodyPixels(f,10,pads,2,on)
 }
 function bodyInit(q){
- q.navX=q.x;q.navY=q.y;q.turn=q.spin=q.pendingTurn=0
+ q.navX=q.x;q.navY=q.y;q.turn=q.turn0||0;q.spin=q.pendingTurn=0
  // Burned-out wrecks are gutted shells: well under half the weight of a car.
  q.mass=q.small?(q.kind==='drum'?1.8:1):q.kind?4:q.wreck?7:17
  q.inertia=q.mass*(q.rx*q.rx+q.ry*q.ry)/3
