@@ -1,9 +1,22 @@
 function world(t){
- if(p.x<510||p.y<170||p.x>10690||p.y>2220){c.fillStyle=skyline;c.fillRect(p.x-920,p.y-540,1840,1080)}
+ let v=view(),hw=520*v+160,hh=300*v+160
+ if(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY){
+  let x0=p.x-hw,y0=p.y-hh,w=hw*2,h=hh*2,coastY=p.x<5600?2640:2550
+  if(y0<coastY){c.fillStyle=skyline;c.fillRect(x0,y0,w,Math.min(h,coastY-y0))}
+  if(y0+h>coastY){
+   let sy0=Math.max(y0,coastY),sh=y0+h-sy0
+   let wg=c.createLinearGradient(0,2400,0,3220);wg.addColorStop(0,'#214552');wg.addColorStop(.5,'#103344');wg.addColorStop(1,'#081c2c')
+   c.fillStyle=wg;c.fillRect(x0,sy0,w,sh)
+   for(let j=0;j<2;j++){
+    let wx=j?-OX-w:X-OX,ww=w
+    if(x0<wx+ww&&x0+w>wx){c.fillStyle='#242c34';c.fillRect(wx,coastY-10,ww,16);c.fillStyle='#939088';c.fillRect(wx,coastY-10,ww,9);c.fillStyle='#111d29';c.fillRect(wx,coastY,ww,3)}
+   }
+  }
+ }
  c.drawImage(floor,-OX,-OY);tide(t);wetStreet(t);drainMotion(t);manholes()
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
   for(let q of roofGlows){
-   if(Math.abs(q.x-p.x)>950||Math.abs(q.y-p.y)>560)continue
+   if(Math.abs(q.x-p.x)>520*v+80||Math.abs(q.y-p.y)>300*v+80)continue
    if(q.dormer)box(q.x,q.y,22,4,'#fbd391')
    else rot(q.x,q.y,q.ang,()=>{box(0,-4,18,6,'#f7bd7c');glow(8,0,38,'#f7b16d42')})
   }

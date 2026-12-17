@@ -4,17 +4,17 @@ function view(){return spectating()?spectate.zoom:p.zoom||1}
 const skyline=(()=>{
  let tile=document.createElement('canvas');tile.width=640;tile.height=448
  let g=tile.getContext('2d')
- g.fillStyle='#111825';g.fillRect(0,0,640,448)
+ g.fillStyle='#0e151f';g.fillRect(0,0,640,448)
  for(let i=0;i<6;i++){
  let x=i%3*212+4,y=Math.floor(i/3)*222+4
- g.fillStyle=['#202a37','#1e2834','#252e3a'][i%3];g.fillRect(x,y,206,215)
- for(let j=0;j<204;j+=17){g.fillStyle='#10182565';g.fillRect(x+j,y,2,215)}
- for(let j=0;j<6;j++){g.fillStyle=(j+i*3)%5?'#111a28':'#926744';g.fillRect(x+j*32+11,y+209,18,4)}
+ g.fillStyle=['#1c2530','#1e2732','#222a35'][i%3];g.fillRect(x,y,206,215)
+ for(let j=0;j<204;j+=22){g.fillStyle='#0b121c58';g.fillRect(x+j,y,2,215)}
+ for(let j=0;j<6;j++){g.fillStyle=(j+i*3)%5?'#101926':'#7b5638';g.fillRect(x+j*32+11,y+209,16,4)}
  for(let j=0;j<=i%3;j++){
  let u=x+21+44*j,v=y+30+i*16
- g.fillStyle='#111a25';g.fillRect(u,v,39,40);g.fillStyle='#333e48';g.fillRect(u+2,v+2,34,34)
- g.fillStyle='#18222d';g.beginPath();g.arc(u+19,v+19,13,0,pi*2);g.fill()
- for(let k=0;k<23;k+=4){g.fillStyle='#384252';g.fillRect(u+8+k,v+8,1,22)}
+ g.fillStyle='#101824';g.fillRect(u,v,39,40);g.fillStyle='#2f3a44';g.fillRect(u+2,v+2,34,34)
+ g.fillStyle='#17202b';g.beginPath();g.arc(u+19,v+19,13,0,pi*2);g.fill()
+ for(let k=0;k<23;k+=4){g.fillStyle='#34404d';g.fillRect(u+8+k,v+8,1,22)}
  }
  }
  return c.createPattern(tile,'repeat')
@@ -101,7 +101,7 @@ function tide(t){
  if(p.y+reach>3250)box(p.x-reach,3250,2*reach,720,'#081c2c')
  c.save()
  c.beginPath()
- for(let path of [sea,...decks]){
+ for(let path of [[[-3000,2640],...shore,[14600,2550],[14600,4800],[-3000,4800]],...decks]){
  path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
  }
  c.clip('evenodd')

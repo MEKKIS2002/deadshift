@@ -165,13 +165,14 @@ function paintYacht(){
 function paintCoast(){
  let g=ctx.createLinearGradient(0,2400,0,3220)
  g.addColorStop(0,'#214552');g.addColorStop(.5,'#103344');g.addColorStop(1,'#081c2c')
- poly(sea,g,'#141e28',15)
+ poly(sea,g)
  ctx.save();ctx.clip()
  for(let j=0;j<31000;j++){
  let x=rnd(X)-OX,y=2400+rnd(860)
  box(x,y,4+rnd(32),1+rnd(2),j%2?'#79c9cb20':'#0008164a')
  }
  ctx.restore()
+ ctx.beginPath();shore.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle='#141e28';ctx.lineWidth=15;ctx.stroke()
  for(let i=1;i<shore.length;i++){
  let [x,y]=shore[i-1],[u,v]=shore[i],l=Math.hypot(u-x,v-y)
  if(x===8200&&u===8408)continue

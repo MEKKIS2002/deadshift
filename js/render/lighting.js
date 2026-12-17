@@ -60,12 +60,12 @@ function torch(){
 
 function atmosphere(t,title){
  c.save()
- let tint='#04102660',f0=EAST_GRID_X-EAST_GRID_FADE,f1=EAST_GRID_X+EAST_GRID_FADE
- if(typeof eastGridOut!=='undefined'&&eastGridOut&&inside(p.x,p.y)?.name!=='Blackwater Savings'&&p.x+920>f0){
+ let tint='#04102660',f0=EAST_GRID_X-EAST_GRID_FADE,f1=EAST_GRID_X+EAST_GRID_FADE,lhw=540*view()+120,lhh=320*view()+120
+ if(typeof eastGridOut!=='undefined'&&eastGridOut&&inside(p.x,p.y)?.name!=='Blackwater Savings'&&p.x+lhw>f0){
   let g=c.createLinearGradient(f0,0,f1,0)
   g.addColorStop(0,'#04102660');g.addColorStop(1,'#02061096');tint=g
  }
- box(p.x-920,p.y-530,1840,1060,tint)
+ box(p.x-lhw,p.y-lhh,lhw*2,lhh*2,tint)
  c.globalCompositeOperation='lighter'
  for(let l of lights)if(dist(l,p)<680*view()){
  let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)

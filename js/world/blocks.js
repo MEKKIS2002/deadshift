@@ -386,7 +386,7 @@ citySteps.push(()=>{
 frontage(true,-160,740,-375,[-224,-219,-185,-288],1)
 frontage(true,2320,2510,-375,[-148],1)
 frontage(false,-360,1670,-415,[-165,-280,-395,-395,-245,-316,-395,-395,-360,-230],1)
-frontage(false,1870,2760,-415,[-234,-210,-202,-253,-220],1)
+frontage(false,1870,2626,-415,[-234,-210,-202,-253,-220],1)
 })
 
 
@@ -478,15 +478,32 @@ storefront(-328,93,150,201,'Parcel Post','#e4a873',3)
 
 
 
-// East-South border matching the West edge: stepped roof() blocks split by walkable alleyways & road-stub blockades.
-frontage(false,-155,320,11615,[11448,11512,11432],-1)
-frontage(false,390,855,11615,[11498,11436,11540],-1)
-frontage(false,925,1350,11615,[11456,11524,11438],-1)
-frontage(false,1420,1950,11615,[11488,11432,11536,11462],-1)
-frontage(false,2020,2360,11615,[11516,11442],-1)
-frontage(false,2430,2760,11615,[11496,11542],-1)
-blockade(11480,860,true,2);blockade(11480,1955,true,2);blockade(11480,2365,true,2)
-for(let [bx,by] of [[11510,355],[11510,1385]]){furnitureRect(bx,by,24,20);cargoCrate(bx,by,24,20,'#6e5940')}
+// East-South border matching the West edge: continuous stepped frontage, recessed back-alleys & enterable shops ending cleanly above the seawall (y=2550).
+frontage(false,-140,250,11615,[11568,11442,11520,11570],-1)
+tinyBuilding(11385,268,155,160,'HARDWARE',['W','N','S'],(bx,by)=>{
+ counter(bx+18,by+18,62,22,'#5e4f42');furnitureRect(bx+18,by+18,62,22);searchable(bx+18,by+18,62,22,'Shelf','#5e4f42')
+ cargoCrate(bx+110,by+114,28,24,'#6d5840');furnitureRect(bx+110,by+114,28,24);searchable(bx+110,by+114,28,24,'Crate','#6d5840')
+},'#393e44',true)
+frontage(false,250,445,11615,[11572,11572],-1)
+frontage(false,445,860,11615,[11486,11568,11438,11530,11570],-1)
+blockade(11480,860,true,2)
+frontage(false,860,1135,11615,[11570,11456,11568],-1)
+tinyBuilding(11360,1155,176,160,'DEPOT ANNEX',['W','N','S'],(bx,by)=>{
+ counter(bx+20,by+16,66,22,'#4e545b');furnitureRect(bx+20,by+16,66,22);searchable(bx+20,by+16,66,22,'Locker','#4e545b')
+ cargoCrate(bx+128,by+18,28,24,'#63503c');furnitureRect(bx+128,by+18,28,24);searchable(bx+128,by+18,28,24,'Crate','#63503c')
+},'#383d42',true)
+frontage(false,1135,1335,11615,[11572,11572],-1)
+frontage(false,1335,1630,11615,[11446,11568,11490],-1)
+frontage(false,1630,1880,11615,[11570,11570],-1)
+frontage(false,1880,2215,11615,[11462,11568,11438,11570],-1)
+blockade(11480,1975,true,2)
+tinyBuilding(11370,2235,168,150,'BOAT SUPPLY',['W','S'],(bx,by)=>{
+ counter(bx+24,by+16,60,22,'#534b42');furnitureRect(bx+24,by+16,60,22);searchable(bx+24,by+16,60,22,'Shelf','#534b42')
+ cargoCrate(bx+122,by+16,28,24,'#57636c');furnitureRect(bx+122,by+16,28,24);searchable(bx+122,by+16,28,24,'Crate','#57636c')
+},'#363e45',true)
+frontage(false,2215,2410,11615,[11572,11572],-1)
+frontage(false,2410,2528,11615,[11490],-1)
+for(let [bx,by] of [[11510,565],[11510,1475]]){furnitureRect(bx,by,24,20);cargoCrate(bx,by,24,20,'#6e5940')}
 for(let b of blocks)cityDetail(b)
 })
 

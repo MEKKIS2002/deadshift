@@ -583,6 +583,8 @@ function buildNorthEast(){
  shapedRoof([[10365,-2568],[10975,-2568],[10975,-2295],[10780,-2295],[10780,-2485],[10725,-2485],[10725,-2375],[10365,-2375]],'#34302f','HARBOR TEXTILES',10365)
  // Depot 7 with a deep southern U-shaped dead-end pocket (11240..11340, -2440..-2340)
  shapedRoof([[11030,-2568],[11510,-2568],[11510,-2340],[11340,-2340],[11340,-2440],[11240,-2440],[11240,-2340],[11030,-2340]],'#30353a','DEPOT 7',11030)
+ // Cap the North-East maze alley ends seamlessly across y=-2560 just like the West perimeter.
+ for(let [na,nb] of [[9685,9735],[9955,10010],[10310,10365],[10975,11030],[11510,11615]])frontage(true,na,nb,-OY-8,[-2544],1)
 
  // West & West-Center cramped labyrinth around the NW West Terrace Exit (-2110..-1980)
  shapedRoof([[9435,-2345],[9675,-2345],[9675,-2170],[9435,-2170]],'#2f3536',null,9435)
@@ -601,7 +603,12 @@ function buildNorthEast(){
  shapedRoof([[10940,-2245],[11215,-2245],[11215,-2095],[10940,-2095]],'#323034',null,10940)
  shapedRoof([[11270,-2290],[11515,-2290],[11515,-2110],[11270,-2110]],'#2d3438',null,11270)
  shapedRoof([[10940,-2040],[11195,-2040],[11195,-1935],[10940,-1935]],'#33302c',null,10940)
- shapedRoof([[11255,-2055],[11515,-2055],[11515,-1935],[11255,-1935]],'#2b3236','BODY SHOP',11255)
+ // Enterable Body Shop garage anchoring the North-East maze corner
+ tinyBuilding(11260,-2055,246,120,'BODY SHOP',['W','S','E'],(bx,by)=>{
+  counter(bx+20,by+14,68,22,'#4b535a');furnitureRect(bx+20,by+14,68,22);searchable(bx+20,by+14,68,22,'Shelf','#4b535a')
+  crate(bx+198,by+14,28,24,'#6e5840');searchable(bx+198,by+14,28,24,'Crate','#6e5840')
+  drum(bx+128,by+24,'#5a3b34')
+ },'#383d43',true)
 
  // Tiny Enterable Building #1: 1-door brick shed tucked into the west-center maze
  tinyBuilding(9735,-2060,128,126,'SHED',['S'],(bx,by)=>{
@@ -650,18 +657,22 @@ function buildNorthEast(){
  shapedRoof([[9282,-555],[9356,-555],[9356,-438],[9340,-422],[9282,-422]],'#343137',null,9284)
  for(let bx of [9366,9420])bollard(bx,-412)
  for(let x of [9400,9800,10500,10760])planterBush(x,-300,46,22)
- // Natural East border matching the West edge: stepped roof() buildings with back-alleys & blockaded lanes.
- // North-East maze right edge & service lane mouth (no hard cutoff wall)
- frontage(false,-2568,-2340,11615,[11548],-1)
- frontage(false,-2275,-2035,11615,[11546],-1)
- frontage(false,-1970,-1630,11615,[11536,11552],-1)
+ // Natural East border matching the West edge: continuous stepped roof() buildings with recessed alleys, blockaded lanes & enterable shops.
+ // North-East maze right edge & capped service road dead-end
+ frontage(false,-2568,-1600,11615,[11548,11572,11546,11572,11538,11568,11548],-1)
+ frontage(false,-1600,-1460,11615,[11572],-1)
  blockade(11525,-1568,true,2)
- // Car park east flank & forecourt approach: stepped West-style roof() frontages separated by alleyways
- frontage(false,-1445,-1205,11615,[11495],-1)
- frontage(false,-1135,-895,11615,[11508],-1)
- frontage(false,-825,-575,11615,[11492],-1)
- frontage(false,-505,-165,11615,[11504,11488],-1)
- for(let [ax,ay] of [[11545,-2310],[11545,-2005],[11535,-1170],[11535,-860],[11535,-540]]){
+ // Car park east flank: continuous stepped West-style frontage outside fence (11468)
+ frontage(false,-1460,-465,11615,[11498,11570,11506,11568,11494,11570,11504,11568],-1)
+ // Enterable Corner Mart on East Avenue below the Bank car park gate
+ tinyBuilding(11395,-410,152,156,'CORNER MART',['W','N','S'],(bx,by)=>{
+  for(let k of [0,1]){let ry=by+24+k*64;furnitureRect(bx+18,ry,28,38);searchable(bx+18,ry,28,38,'Shelf');products(bx+18,ry,28,38,k)}
+  furnitureRect(bx+108,by+24,28,68);searchable(bx+108,by+24,28,68,'Cabinet','#766251');counter(bx+108,by+24,28,68,'#766251')
+  register(bx+121,by+40)
+ },'#3a3f46',true)
+ frontage(false,-465,-240,11615,[11572,11572],-1)
+ frontage(false,-240,-140,11615,[11488],-1)
+ for(let [ax,ay] of [[11542,-2038],[11532,-1280],[11532,-1035],[11532,-785],[11532,-535]]){
   crate(ax,ay,24,20,'#6d5940');wallLamp(ax+24,ay-10,80)
  }
 }
