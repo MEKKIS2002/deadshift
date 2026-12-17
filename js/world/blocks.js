@@ -11,6 +11,7 @@ function lane(x,y,w,h){
  for(let k=-11;k<12;k+=4)box(u+k,y+j-6,2,12,'#505655')
  }
 }
+citySteps.push(()=>{
 lane(489,38,418,145);lane(643,32,67,231)
 roof([[500,42],[644,42],[644,122],[500,122]])
 roof([[500,178],[692,178],[692,238],[526,366],[500,338]])
@@ -25,6 +26,7 @@ lane(3400,1892,1414,115)
 for(let [x,y,w,h] of [[3410,1889,171,65],[3808,1930,172,67],[4049,1870,128,70],[4256,1924,162,75],[4524,1881,160,71]]){
  roof([[x,y],[x+w,y],[x+w,y+h],[x+34,y+h],[x+34,y+h-12],[x,y+h-12]])
 }
+})
 function laneDress(){
  for(let [u,v,a] of [[514,148,0],[669,62,pi/2],[2808,262,0],[2978,92,pi/2],[3123,203,pi],[3583,1974,0],[4391,1900,pi]]){
  rot(u,v,a,()=>{
@@ -50,6 +52,7 @@ function laneDress(){
  box(x+12,y+17,12,3,'#1a2024');box(x+13,y+18,10,1,'#b5aa86')
  }
 }
+citySteps.push(()=>{
 laneDress()
 
 for(let b of blocks)interior(b)
@@ -57,11 +60,14 @@ for(let y of bridges)for(let s of [-1,1])for(let j=0;j<12;j++){
  let x=2034+j*24
  rot(x,y+s*85,.6,()=>box(-4,-6,7,11,'#d0a15288'))
 }
+})
 
 const unlit=[]
 
+citySteps.push(()=>{
 for(let [x,y,v,col] of [[3266,332,1,'#6a767c'],[3598,822,0,'#926052'],[3982,740,0,'#556676'],[4260,318,1,'#c9b679'],[4650,846,0,'#667474'],[3330,1196,1,'#954e46'],[4972,1350,1,'#535e6b'],[3920,1830,0,'#6b7979'],[4610,1712,0,'#b78b50'],[5360,1500,1,'#516277']])car(x,y,v,col)
 bus(4430,1770,false,'#b16134')
+})
 
 function furnishing(x,y,w,h,kind){
  if(kind==='desk')searchable(x,y,w,h,'Desk','#705b4e')
@@ -260,9 +266,11 @@ function eastWing(b){
 }
 
 
+citySteps.push(()=>{
 complex(4364,48,756,552,'St. Alder',1)
 complex(3480,974,1260,632,'Union Terminal',2)
 for(let b of blocks.filter(q=>q.kind===5))eastWing(b)
+})
 // Years of abandonment over every public interior: stains, water damage, cracks,
 // rubbish, and blood that was dragged from room to room.
 function decay(b){
@@ -310,7 +318,7 @@ function decay(b){
  ctx.restore()
 }
 
-for(let [x,y] of [[3774,202],[4710,212],[3680,1935],[4180,1150],[4580,1934],[4810,1190],[4900,2290]])loot.push({x,y})
+citySteps.push(()=>{for(let [x,y] of [[3774,202],[4710,212],[3680,1935],[4180,1150],[4580,1934],[4810,1190],[4900,2290]])loot.push({x,y})})
 // Stepped city frontage. Each lot is solid right back to the map boundary.
 function frontage(horizontal,near,far,outer,depths,sign){
  let n=depths.length
@@ -323,9 +331,11 @@ function frontage(horizontal,near,far,outer,depths,sign){
  roof(points)
  }
 }
+citySteps.push(()=>{
 frontage(true,-400,740,-375,[-195,-107,-219,-165,-288],1)
 frontage(true,2320,2510,-375,[-148],1)
 frontage(false,-360,2760,-415,[-165,-280,-395,-395,-245,-316,-272,-204,-274,-193,-356,-280,-234,-210,-202,-253],1)
+})
 
 
 function sealedBus(x,y,v,col){
@@ -349,6 +359,7 @@ function blockade(x,y,v,n){
  }
 }
 
+citySteps.push(()=>{
 for(let [x,y] of [[640,2550],[1340,2552],[2240,2552],[3220,2555],[4130,2552]]){
  for(let j=0;j<5;j++)box(x+j*44,y-33,2,47,'#b7b19080')
  box(x,y+12,178,2,'#b7b19080')
@@ -365,6 +376,7 @@ blockade(-144,1700,true,4);blockade(11402,1700,true,4)
 blockade(29,2396,false,3);blockade(527,1913,false,3)
 blockade(3232,1905,false,4)
 blockade(-196,902,true,4);blockade(-151,-91,false,3)
+})
 // Small stores occupy gaps between the older city blocks.
 function storefront(x,y,w,h,name,col,kind){
  blocks.push({x,y,w,h,name,kind:4})
@@ -393,6 +405,7 @@ function storefront(x,y,w,h,name,col,kind){
  label(name.toUpperCase(),x+.53*w,y+h-45,12,col+'98','center','Impact')
  lamp(x+w-51,y+21,col,94)
 }
+citySteps.push(()=>{
 storefront(690,-233,215,163,'Records','#df80bb',2)
 storefront(5326,99,150,191,'Wash & Fold','#64d5e2',0)
 storefront(-328,93,150,201,'Parcel Post','#e4a873',3)
@@ -401,6 +414,7 @@ storefront(-328,93,150,201,'Parcel Post','#e4a873',3)
 
 frontage(false,-360,2760,11615,[11442,11500,11425,11547,11493,11428,11531,11472,11502,11452,11534,11440,11531,11451,11520,11496],-1)
 for(let b of blocks)cityDetail(b)
+})
 
 function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  let firstWall=walls.length

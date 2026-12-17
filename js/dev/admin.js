@@ -225,13 +225,15 @@ function testRun(cmd,j){
  case 'rich':p.cash+=10000;p.scrap+=500;break
  case 'heal':p.h=p.max;p.hit=0;break
  case 'wave':
+ if(inBase()){msg='Deploy to Blackwater first';break}
  clearActive();queue=[];shots=[];deployed=[];blasts=[];wave=read('wave')-1;next()
  lab.side=read('direction')-1
  if(lab.side>=0)fronts=[lab.side]
  msg='Wave '+wave+' ready'+(lab.f5?' · spawns paused':'');break
- case 'finish':hordeQueue=[];left=rest=0;lab.f5=false;clearActive();msg='Wave ends on resume';break
+ case 'finish':if(inBase()){msg='Deploy to Blackwater first';break}hordeQueue=[];left=rest=0;lab.f5=false;clearActive();msg='Wave ends on resume';break
  case 'clear':clearActive();msg='Active infected cleared';break
  case 'spawn':{
+ if(inBase()){msg='Deploy to Blackwater first';break}
  let k=lab.kind=read('enemy'),n=lab.count=read('count'),before=z.length
  flow()
  let near=[]
@@ -265,6 +267,7 @@ function testRun(cmd,j){
  case 'deal':setDeal(deals[read('deal')-1]?.[0]||null);break
  case 'choice':queue=[!!j];return upgrade()
  case 'travel':case 'coords':{
+ if(inBase()){msg='Deploy to Blackwater first';break}
  let [name,x,y,b]=cmd==='travel'?labPlaces()[lab.place=read('place')]:['Coordinates',read('x'),read('y')]
  let spot=labSpot(x,y,b,420)
  if(!spot){msg='No clear floor nearby';break}
@@ -293,4 +296,4 @@ function testRun(cmd,j){
  labPanel(msg)
 }
 
-sideEntries();placeStreetLamps();layoutWater();home();requestAnimationFrame(frame)
+citySteps.push(()=>{sideEntries();placeStreetLamps();layoutWater()});home();requestAnimationFrame(frame)

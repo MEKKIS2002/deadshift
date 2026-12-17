@@ -23,11 +23,13 @@ function planeTree(x,y){
  }
 }
 
+citySteps.push(()=>{
 for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8129,274],[8129,423],[8129,597],[8498,2131],[8524,2242],[8475,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6850,1724],[6847,1950],[9358,1936],[10248,1178]])planeTree(x,y)
 for(let [x,y,v] of [[5654,826,0],[6150,678,0],[6540,344,1],[6970,1253,1],[7600,926,1],[7918,640,1],[7979,1197,1],[8700,985,0],[9090,784,0],[9830,449,0],[10291,760,1],[10780,659,0],[11323,427,1],[11204,1256,1],[10991,1929,0],[9960,1540,0],[8772,1977,0],[7260,1441,0],[6460,1764,0],[5600,1730,0],[6055,2450,0],[7840,2387,0],[9060,2353,0],[11048,2415,0]])car(x,y,v,['#984940','#476977','#bec1ad','#927349','#48505d'][cars.length%5])
 bus(6810,576,false,'#967448');bus(8010,1510,true,'#546f83');bus(8550,1937,false,'#983e33');bus(11282,643,true,'#cc9639')
 sealedBus(11250,2370,true,'#a85d47')
 blockade(11205,-120,false,5)
+})
 
 // North precinct. Coordinates in this plan are relative to the north-west corner.
 // Two wings share one cross of corridors: the west wing (cells, changing rooms, dining,
@@ -290,7 +292,7 @@ function buildPrecinct(){
  for(let x of [890,1590]){planeTree(X+x,Y+1323);lamp(X+x,Y+1323,'#ffc179',132)}
  for(let x of [1136,1344]){box(X+x-44,Y+1272,88,23,'#111e36');label('POLICE',X+x,Y+1290,18,'#d1e7f3','center','Impact')}
 }
-buildPrecinct()
+citySteps.push(()=>buildPrecinct())
 
 function memorialPark(){
  let {x,y,w,h}=park
@@ -362,8 +364,10 @@ function memorialPark(){
  if(i%3===0)for(let k=0;k<20;k++)dot(tx+rnd(45)-22,ty+rnd(45)-22,7,k%2?'#674734':'#845b34')
  }
 }
+citySteps.push(()=>{
 memorialPark()
 for(let [i,q] of cars.filter(v=>!v.police&&v.y>150).entries())if(i%9===3)Object.assign(q,{police:true,model:0,color:'#1a2c42',beacon:i%18===3})
+})
 // The two riverbanks share the same road junctions as the older city.
 function northBlocks(){
  // Short terraces face the roads. Recessed courtyards and service lanes separate them.
@@ -477,6 +481,7 @@ function northBlocks(){
  }
  for(let [x,y] of [[2890,-68],[3748,-139],[4605,-284],[5267,-175],[6020,-110],[6976,-268],[7287,-130],[1390,-650],[1850,-843],[9120,-297],[8118,-893],[8541,-561],[5516,-863],[7385,-712],[2830,-688],[4890,-674]])planeTree(x,y)
 }
+citySteps.push(()=>{
 northBlocks()
 
 for(let [a,b] of [[-400,740]]){
@@ -493,6 +498,7 @@ frontage(true,2320,8200,-OY-8,Array(16).fill(-2492),1)
 frontage(true,8408,9380,-OY-8,[-2492,-2492,-2492],1)
 frontage(false,-2492,-375,739,[812,798,829,768,805,776,816,795,796],1)
 sealedBus(866,-452,true,'#977251');blockade(815,-1435,true,4);blockade(1550,-2075,true,3);blockade(9120,-2085,true,3)
+})
 // Blackwater Savings, laid out after the bank's ground-floor plan. A random generator
 // powers it; an electric security door guards the vault hall (the old gym corner). The
 // vault needs a 4-digit code from a sticky note hidden in one cabinet, and the thumb

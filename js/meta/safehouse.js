@@ -237,19 +237,22 @@ function paintBase(){
 }
 const baseLights=[[460,420,230,.9,'#ff9a3a22'],[460,860,220,.85,'#ff9a3a1c'],[910,500,260,1,'#ffb35a26'],[1000,704,200,1,'#ff6a2a30'],[910,930,200,.9,'#ffb35a1e'],[1400,400,210,.9,'#ffb35a1c'],[1420,810,300,1,'#bfe6ff1a'],[1222,640,120,.8,null]]
 // ------------------------------------------------------------------ enter / leave
-function enterBase(){
- ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
- if(profile.activeRun)runLost()
- useMap('city');reset(false)
+function initBaseScene(){
  if(!maps.safehouse)maps.safehouse={OX:-BX,OY:-BY,X:SW,Y:SH,...rasterMap(SW,SH,[...baseRects].sort((a,b)=>!!b.low-!!a.low))}
  useMap('safehouse')
  baseArt??=paintBase()
  baseSpots=baseSpotList()
  Object.assign(p,{x:BX+905,y:BY+760,heading:-pi/2,zoom:1})
  z=[];shots=[];fx=[];wave=0;time=0;rest=0;left=0;hordeQueue=[];queue=[];lab.f5=true;lab.f0=true
- p.h=p.max=100+skill.maxHp();p.speed*=skill.speed()
  spawnDummies()
- walkers=Array.from({length:9},(_,i)=>{let m={x:0,y:0,h:50,k:i%5===3?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/9+rnd(.05),dir:i%3?1:-1,pause:0};design(m);return m})
+ walkers=Array.from({length:9},(_,i)=>{let m={x:0,y:0,h:50,k:i%5===3?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/9+rnd(.05),dir:i%3?1:-1,pause:0};let [wx,wy,wa]=walkerPath(m.lap);m.x=BX+wx;m.y=BY+wy;m.a=wa+(m.dir<0?pi:0);design(m);return m})
+}
+function enterBase(){
+ ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
+ if(profile.activeRun)runLost()
+ resetRunState()
+ initBaseScene()
+ p.h=p.max=100+skill.maxHp();p.speed*=skill.speed()
  screen('play');keys.shift=false
  basePrompt=null
  if(interruptedRun){interruptedRun=false;notice='LAST RAID WAS INTERRUPTED · ITEMS LOST';ttl=5}
@@ -286,12 +289,16 @@ function baseTick(dt){
 }
 function baseUse(){if(basePrompt){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
 function drawBase(t){
+ let title=mode==='home'
  c.save()
  c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round(cameraY))
- box(0,0,960,540,'#05080b');c.translate(480,270);c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y))
+ box(0,0,960,540,'#05080b');c.translate(title?600:480,270);c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y))
  c.drawImage(baseArt,BX,BY)
  // Outside: the infected walking the fence line, and rain everywhere but under the roof.
- for(let m of walkers)if(Math.abs(m.x-p.x)<700&&Math.abs(m.y-p.y)<480){c.save();c.globalAlpha=.85;actor(m,false,t);c.restore()}
+ for(let m of walkers){
+  if(title){let [wx,wy,wa]=walkerPath(m.lap+t*m.s*.012*m.dir);m.x=BX+wx+Math.sin(t*.4+m.lap*40)*14;m.y=BY+wy+Math.cos(t*.33+m.lap*30)*10;m.a=wa+(m.dir<0?pi:0)+Math.sin(t*1.3+m.lap*9)*.15}
+  if(Math.abs(m.x-p.x)<700&&Math.abs(m.y-p.y)<480){c.save();c.globalAlpha=.85;actor(m,false,t);c.restore()}
+ }
  c.save();let out=new Path2D();out.rect(BX,BY,SW,SH);out.rect(BX+WH.x,BY+WH.y,WH.w,WH.h);c.clip(out,'evenodd')
  c.strokeStyle='#9fc4e655';c.lineWidth=1;c.beginPath()
  for(let i=0;i<260;i++){let a=rainSeeds[i],x=BX+((a[0]*SW+t*40*a[2])%SW),y=BY+((a[1]*SH+t*(500+300*a[2]))%SH);c.moveTo(x,y);c.lineTo(x-3,y+10+a[2]*8)}
@@ -330,6 +337,7 @@ function drawBase(t){
  c.restore()
  // Vignette and HUD.
  let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
+ if(title)return
  box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE FREIGHT · DAY 47',26,52,9,'#9fb0aa')
  box(686,14,260,46,'#0a1014cc');label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
  if(basePrompt){box(280,470,400,34,'#0a1014dd');label('[E]  '+basePrompt.label,480,492,12,'#f3f0dc','center')}

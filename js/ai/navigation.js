@@ -16,7 +16,7 @@ for(let [x,y] of dockNodes)point(x,y)
 for(let x=-320;x<11500;x+=158)for(let y of [2440,2504,2560,2640])point(x,y)
 for(let g of doors)if(g.span&&!g.window)point(g.x,g.y)
 }
-baseGraph()
+citySteps.push(()=>baseGraph())
 // Each street set reserves its own clear footprint and bypass space before building the nav graph.
 function wallSlots(){
  let out=[]
@@ -44,10 +44,13 @@ function wallSlots(){
 }
 
 function machineSites(){return wallSlots().filter(q=>!(q.x>1980&&q.x<2350||q.x>8160&&q.x<8450)).map(q=>({...q,w:48,h:68,active:false}))}
-const fixtures=machineSites()
+let fixtures=[]
+citySteps.push(()=>{
+fixtures=machineSites()
 for(let q of fixtures){
  for(let dx of [-43,0,43])point(q.x+dx,q.y+56)
 }
+})
 let priorStart=null
 function machineMask(q,on){
  q.active=on
@@ -131,6 +134,8 @@ function reserveSite(x,y,w,h,kinds,area){
  for(let i of [-1,1])for(let j of [-1,1])point(x+i*(w/2+17),y+j*(h/2+17))
 }
 // Shifting stall lanes around the market, loading rows along the quay, roadworks in the west.
+const smallKinds=['lantern','radio','case','bin','cart','drum']
+citySteps.push(()=>{
 for(let [x,y,v] of [[7207,967,1],[7315,909,0],[7388,1003,1],[7178,1122,1],[7369,1162,0],[7218,1270,0],[7320,1320,0],[7510,1150,1],[7076,1120,1]]){
  reserveSite(x,y,v?36:78,v?78:36,['flowers','cafe','produce'],'square')
 }
@@ -148,7 +153,6 @@ for(let road of streets){
  }
 }
 // Keep room for feet and a route around each small prop, even in a narrow lane.
-const smallKinds=['lantern','radio','case','bin','cart','drum']
 for(let road of streets){
  for(let d=74;d<road.len-48;d+=169){
  let side=Math.sin(d*.24+road.x+road.y)>0?1:-1
@@ -158,6 +162,7 @@ for(let road of streets){
  reserveSite(x,y,v?22:28,v?28:22,smallKinds,'curb')
  }
 }
+})
 
 // Associate affected links once, avoiding a second visibility graph build on restart.
 function indexSets(){
@@ -217,7 +222,7 @@ for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
 }
 indexSets();graphRevision++
 }
-linkGraph()
+citySteps.push(()=>linkGraph())
 let destination={x:-1000,y:-1000},revision=0
 // Only invalidate links that can cross a changed body's swept footprint.
 const changedBodies=new Set()

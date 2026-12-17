@@ -325,8 +325,10 @@ function buildNorthEast(){
  let R=seeded(1157)
  for(let y=-2550;y<-170;y+=6){if(R()<.55){let l=4+R()*14;box(11572-l*.3,y,l,4,R()<.5?'#2f4a2c':'#3e5a34');if(R()<.3)dot(11574,y+2,2,'#56703f')}}
 }
+citySteps.push(()=>{
 buildNorthEast()
 buildBankBlock()
 buildBank()
+})
 
 

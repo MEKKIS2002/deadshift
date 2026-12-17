@@ -2,11 +2,27 @@
 // raid maps) bring their own collision rasters and dimensions and live in their
 // own coordinate space far away from the city, so city objects never overlap.
 const maps={}
-let mapName='city'
+let mapName=null
+// Build Blackwater once on demand rather than during startup.
+function ensureCity(){
+ if(cityLoaded)return
+ let prev=mapName
+ OX=400;OY=2560;X=12000;Y=5820
+ floor.width=X;floor.height=Y
+ ctx=floor.getContext('2d');ctx.setTransform(1,0,0,1,OX,OY)
+ try{for(let step of citySteps)step()}finally{ctx=c}
+ cityLoaded=true;mapThumb=null
+ maps.city={OX,OY,X,Y,solids,pads}
+ if(prev&&prev!=='city'&&maps[prev]){({OX,OY,X,Y,solids,pads}=maps[prev]);mapName=prev}
+ else mapName='city'
+ lastShadow=''
+}
 function useMap(name){
- if(!maps.city)maps.city={OX,OY,X,Y,solids,pads}
+ if(name==='city'&&!cityLoaded)ensureCity()
+ if(mapName==='city'&&cityLoaded&&!maps.city)maps.city={OX,OY,X,Y,solids,pads}
  if(name===mapName)return
  let m=maps[name]
+ if(!m)return
  ;({OX,OY,X,Y,solids,pads}=m)
  mapName=name;lastShadow=''
 }

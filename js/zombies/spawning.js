@@ -74,8 +74,11 @@ function emerging(m,t){
  })
 }
 
-streetDrains()
-const openVents=vents.filter(v=>!blocked(v.x,v.y,10)&&nodes.some(n=>dist(v,n)<780&&line(v,n)))
+let openVents=[]
+citySteps.push(()=>{
+ streetDrains()
+ openVents=vents.filter(v=>!blocked(v.x,v.y,10)&&nodes.some(n=>dist(v,n)<780&&line(v,n)))
+})
 // A door closed or rebuilt on top of an infected must not trap it in the frame.
 function unwedge(m){
  let near=doorsNear(m.x-60,m.y-60,m.x+60,m.y+60)

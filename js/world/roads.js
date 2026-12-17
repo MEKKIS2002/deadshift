@@ -30,6 +30,7 @@ function row(x,y,w,h){
  if(rnd(1)<.5)roof([[x,y],[x+w-cut,y],[x+w,y+cut],[x+w,y+h],[x+cut,y+h],[x,y+h-cut]])
  else roof([[x,y],[x+w,y],[x+w,y+h-cut],[x+w-cut,y+h-cut],[x+w-cut,y+h],[x,y+h]])
 }
+citySteps.push(()=>{
 area(-OX,-OY,X,Y,'#404a54',28)
 // Define whole routes first. Curbs and pavement are unioned before painting any markings.
 function route(r,...points){
@@ -87,6 +88,13 @@ route(46,[7550,-2036],[9120,-2036])
 route(57,[7550,-1120],[8910,-1120])
 route(42,[8910,-2036],[8910,-1120],[8780,-494],[8780,-32])
 route(46,[7890,-190],[7890,-452])
+})
+function route(r,...points){
+ for(let j=1;j<points.length;j++){
+ let [x,y]=points[j-1],[u,v]=points[j],len=Math.hypot(u-x,v-y)
+ streets.push({x,y,u,v,r,len,dx:(u-x)/len,dy:(v-y)/len})
+ }
+}
 
 function paintRoads(){
  ctx.save();ctx.lineCap='round'
@@ -173,7 +181,7 @@ for(let i=0;i<a.len/65;i++){
  for(let x of [5760,6250,6850])crossing(x,-2036,0,66)
  ctx.restore()
 }
-paintRoads()
+citySteps.push(()=>paintRoads())
 
 function bus(x,y,v,col){
  let panes=[];buses.push({x,y,v,col,panes})
@@ -215,6 +223,7 @@ function road(x,y,len,a){rot(x,y,a,()=>{
  for(let i=0;i<len;i+=48){box(i,-2,25,4,'#cdb67a99');for(let s of [-1,1])box(i,s*80,45,2,'#c7c9b955')}
 })}
 
+citySteps.push(()=>{
 box(2020,-OY,300,2020+OY,'#102433')
 for(let i=0;i<5800;i++)box(2020+rnd(280),rnd(2020+OY)-OY,rnd(22)+2,rnd(3),i%2?'#48839836':'#050d1c6b')
 let lastBank=-OY
@@ -232,6 +241,7 @@ for(let y of [...bridges,2116]){
  }
  lastBank=y+96
 }
+})
 const arcScreens=[]
 function trimBar(x,y,w,h,col){
  box(x-2,y-2,w+4,h+4,'#101322');box(x,y,w,h,col);box(x+1,y+1,w-2,1,'#fff9e48c')

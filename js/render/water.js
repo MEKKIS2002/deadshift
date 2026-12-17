@@ -298,5 +298,5 @@ let len=(4+14*d*d)*(.68+power*.34),slant=wind+.045*Math.sin(t*1.3+r)
 
 
 // Sample the player collision mask for the two routes on the city map.
-const stride=8,cols=X/stride,rows=Y/stride
+const stride=8,cols=12000/stride,rows=5820/stride
 let streetGrid,guide,startingDoors

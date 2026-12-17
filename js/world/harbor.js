@@ -130,7 +130,7 @@ function paintCoast(){
  furnitureRect(x,y,33,32);cargoCrate(x,y,33,32);searchable(x,y,33,32,'Box')
  }
 }
-paintCoast()
+citySteps.push(()=>paintCoast())
 const broker={x:4800,y:3058,w:130,h:38,type:'broker'}
 function exchangeYacht(){
  for(let [x,y] of [[4560,2590],[5330,2588]]){
@@ -173,7 +173,7 @@ function exchangeYacht(){
  for(let x of [4220,4380,4560,4800,5150,5330])dockNodes.push([x,2972],[x,2811])
  dockNodes.push([4800,3010],[4560,2890],[5330,2860])
 }
-exchangeYacht()
+citySteps.push(()=>exchangeYacht())
 
 // Worn loading bays, mooring ropes and white stripes at the gangway thresholds.
 function lifering(x,y){
@@ -189,6 +189,7 @@ function freight(x,y,tone){
  for(let u of [2,129])for(let v of [2,42])box(x+u,y+v,8,6,'#2b2d2d')
  box(x+12,y+13,11,23,'#dbd7bb');box(x+13,y+14,8,8,'#b2462f');box(x+14,y+24,6,10,'#282c30')
 }
+citySteps.push(()=>{
 for(let [x,y,col] of [[6680,2380,'#8b4938'],[6880,2394,'#486979'],[7140,2430,'#a27e47'],[7395,2454,'#576e65'],[480,2450,'#8b4938'],[1430,2441,'#426976'],[3170,2475,'#794436'],[4520,2498,'#456674'],[5600,2470,'#944632'],[6010,2550,'#4d757e'],[8920,2399,'#714936'],[9910,2390,'#937044'],[10610,2510,'#486977']])freight(x,y,col)
 for(let i=0;i<6;i++){
  let x=[6640,6790,6940,7110,7360,7670][i]
@@ -215,6 +216,6 @@ for(let x of [6640,6790,6940]){
 for(let j=0;j<6;j++)box(6766+j*8,2695,6,28,j%2?'#a7b2b2':'#405974')
 for(let j=0;j<2;j++){box(6620+j*24,2686,16,16,'#463e31');box(6622+j*24,2688,12,12,'#bc853e')}
 joinWalls()
-
+})
 
 ctx=c

@@ -1,8 +1,8 @@
 const machineLocations={field:[[0,0],[0,0],[0,0]],shop:[[105,1003],[5075,91],[3054,473],[6620,1419],[10840,1237]],bench:[[1884,615],[3692,1017],[97,91],[5740,615],[8540,1731]]}
 
-for(let b of blocks)if(!b.residential&&(b.kind===5||b.civic||b.kind===7))decay(b)
-const mask=document.createElement('canvas');mask.width=X;mask.height=Y
+const mask=document.createElement('canvas')
 function collision(r){
+ mask.width=X;mask.height=Y
  ctx=mask.getContext('2d',{willReadFrequently:true});ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,X,Y);ctx.translate(OX,OY)
  // Black furniture and white structures share one collision raster. Structures win overlaps.
  marineMask(r)
@@ -14,7 +14,21 @@ function collision(r){
  for(let j=0;j<Y;j+=160){let data=ctx.getImageData(0,j,X,Math.min(160,Y-j)).data;for(let i=0;i<data.length/4;i++)a[j*X+i]=data[i*4+3]>128?(r||data[i*4]>127?1:4):0}
  ctx=c;return a
 }
-let solids=collision(0),pads=collision(10);const nodes=[];mask.width=1
+let solids=null,pads=null;const nodes=[]
+const slopes=[]
+citySteps.push(()=>{
+ for(let b of blocks)if(!b.residential&&(b.kind===5||b.civic||b.kind===7))decay(b)
+ solids=collision(0);pads=collision(10);mask.width=1
+ for(let outline of [...roofs,shore,...decks]){
+  for(let i=0;i<outline.length;i++){
+  if(outline===shore&&i===outline.length-1)break
+  let [x,y]=outline[i],[u,v]=outline[(i+1)%outline.length]
+  let len=Math.hypot(u-x,v-y)
+  if(u===x||v===y||len<8)continue
+  slopes.push({x,y,len,tx:(u-x)/len,ty:(v-y)/len})
+  }
+ }
+})
 // Collision bits: structure 1, car 2, furniture 4. Walking checks all three.
 const eyeLevel=1|2|8
 function highBlocked(x,y){
@@ -30,16 +44,6 @@ function playerBlocked(x,y){
 // Combined player and infected body radii. Only the player is solid to infected.
 const contactSize=[22,21,20,24]
 // Use the actual edge direction instead of the stair steps of the pixel collision map.
-const slopes=[]
-for(let outline of [...roofs,shore,...decks]){
- for(let i=0;i<outline.length;i++){
- if(outline===shore&&i===outline.length-1)break
- let [x,y]=outline[i],[u,v]=outline[(i+1)%outline.length]
- let len=Math.hypot(u-x,v-y)
- if(u===x||v===y||len<8)continue
- slopes.push({x,y,len,tx:(u-x)/len,ty:(v-y)/len})
- }
-}
 function slideSlope(dx,dy,free){
  let step=Math.hypot(dx,dy)
  if(step<.001||!blocked(p.x+dx,p.y+dy,10))return false

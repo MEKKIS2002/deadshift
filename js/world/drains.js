@@ -188,6 +188,6 @@ function drainMotion(t){
  c.restore()
 }
 
-buildDrains();outfallDebris()
+citySteps.push(()=>{buildDrains();outfallDebris()})
 // Subdivide two formerly sealed city blocks into accessible rear courts.
 const backLanes=[]

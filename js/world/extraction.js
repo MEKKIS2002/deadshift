@@ -81,8 +81,10 @@ function buildBoatDock(q){
  box(x-28,y+10,26,34,'#4a5a5a66');for(let i=0;i<26;i+=4)box(x-28+i,y+10,1,34,'#1a2020aa') // a heap of net
  for(let j=0;j<3;j++){ctx.strokeStyle='#c9b88a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+34,y-60+j*60);ctx.lineTo(x+50,y-52+j*60);ctx.stroke()} // mooring lines
 }
+citySteps.push(()=>{
 for(let q of extractSites){
  let old=ctx;ctx=floor.getContext('2d')
  if(q.id==='west')buildWest(q);else if(q.id==='east')buildEast(q);else buildBoatDock(q)
  ctx=old
 }
+})

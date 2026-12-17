@@ -42,8 +42,12 @@ function refreshHomes(){
  entrySites.length=0;sideEntries();destination.x=-10000
 }
 
-function reset(randomStart=true){resetLab();for(let r of rats)r.start=-100;nextPipe=nextDrip=0;alarmQueue=alarmDelay=0;fronts=[];stormTime=-100;nextStorm=11+rnd(8);nextAmbience=4+rnd(4);nextDrag=nextPulse=0;brownout=null;wheelTime=-1;pin=null;resetFeedback();floorGuns.length=0;hordeQueue=[];wavePlan=null;for(let v of vents){v.open=-10;v.hold=0}heartPhase=0;bodies=[];clearGround();weatherSeed=rnd(100);guide=null;deployed=[];blasts=[];for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}lastCall=lastClank=0;fragments=[];tracks=[];marker=hitAudio=0;lastShadow="";
- caches=[];drops=[];supplyTime=55+rnd(36);queue=[];doors.forEach(g=>{g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0});p={kit:{},coins:0,valuables:[],crewBots:[],peace:0,...marketSpawn,zoom:1,built:guns.map(()=>[]),mods:guns.map(()=>[]),ranks:{},deal:null,fort:0,salvage:0,guard:0,risk:1,spikes:0,cost:1,crew:0,bounty:0,quick:1,count:0,h:100,max:100,cash:100,scrap:0,receipts:{},finds:[],gun:0,side:0,main:null,ammo:[12],reserve:[packs[0]],bank:0,sideBank:0,item:-1,aimItem:false,nextMelee:0,bag:[0,0,0,0],energy:0,itemCD:0,pouch:0,magnet:0,luck:0,yieldBonus:0,cd:0,re:0,hit:0,speed:188,power:1,rate:1,wall:640,stride:0,heading:0,kick:0,flare:0,barrel:0,heal:0}
+function resetRunState(){resetLab();for(let r of rats)r.start=-100;nextPipe=nextDrip=0;alarmQueue=alarmDelay=0;fronts=[];stormTime=-100;nextStorm=11+rnd(8);nextAmbience=4+rnd(4);nextDrag=nextPulse=0;brownout=null;wheelTime=-1;pin=null;resetFeedback();floorGuns.length=0;hordeQueue=[];wavePlan=null;heartPhase=0;bodies=[];clearGround();weatherSeed=rnd(100);guide=null;deployed=[];blasts=[];lastCall=lastClank=0;fragments=[];tracks=[];marker=hitAudio=0;lastShadow="";
+ caches=[];drops=[];supplyTime=55+rnd(36);queue=[];p={kit:{},coins:0,valuables:[],crewBots:[],peace:0,cellKeys:new Set(),...marketSpawn,zoom:1,built:guns.map(()=>[]),mods:guns.map(()=>[]),ranks:{},deal:null,fort:0,salvage:0,guard:0,risk:1,spikes:0,cost:1,crew:0,bounty:0,quick:1,count:0,h:100,max:100,cash:100,scrap:0,receipts:{},finds:[],gun:0,side:0,main:null,ammo:[12],reserve:[packs[0]],bank:0,sideBank:0,item:-1,aimItem:false,nextMelee:0,bag:[0,0,0,0],energy:0,itemCD:0,pouch:0,magnet:0,luck:0,yieldBonus:0,cd:0,re:0,hit:0,speed:188,power:1,rate:1,wall:640,stride:0,heading:0,kick:0,flare:0,barrel:0,heal:0}
+ z=[];shots=[];fx=[];blood=[];wave=kills=time=rest=left=spawn=ttl=shake=0;destination.x=-10000
+}
+function reset(randomStart=true){resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
+ doors.forEach(g=>{g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
  if(randomStart&&playedOnce)refreshHomes()
@@ -58,7 +62,7 @@ function reset(randomStart=true){resetLab();for(let r of rats)r.start=-100;nextP
  let availableDoors=startingDoors.filter(g=>!g.span)
  for(let j=0;j<Math.round(doors.length*.1)&&availableDoors.length;j++)
  availableDoors.splice(Math.floor(rnd(availableDoors.length)),1)[0].h=640
- resetRooms();stockCells();stockBank();stockWalls();z=[];shots=[];fx=[];blood=[];wave=kills=time=rest=left=spawn=ttl=shake=0;gates.forEach(g=>g.h=100);resetHunts();for(let q of [...cars,...movers])if(rnd(1)<(q.kind?.87:.46))moveMotor(q,0,0,(rnd(2)-1)*(q.small?pi:q.kind?.56:.23),true);refreshTrafficLinks();destination.x=-10000
+ resetRooms();stockCells();stockBank();stockWalls();gates.forEach(g=>g.h=100);resetHunts();for(let q of [...cars,...movers])if(rnd(1)<(q.kind?.87:.46))moveMotor(q,0,0,(rnd(2)-1)*(q.small?pi:q.kind?.56:.23),true);refreshTrafficLinks();destination.x=-10000
 if(randomStart)for(let j=0;j<14;j++){
  let q=nodes[Math.floor(rnd(nodes.length))]
  if(q&&!blocked(q.x,q.y,12)&&!doors.some(g=>dist(g,q)<54)&&!floorGuns.some(v=>dist(v,q)<65))putOnFloor({x:q.x,y:q.y,...treasure(),angle:rnd(pi)})
@@ -133,8 +137,7 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
 function start(){useMap('city');ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
 function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
-if(profile.activeRun)runLost();useMap('city');heliLevel(0);reset(false);mouse={x:690,y:167}
- for(let [x,y,k] of [[315,-70,0],[184,-33,1],[212,98,0],[291,153,0],[10,111,0],[-95,-84,0],[-180,80,2],[-40,162,1],[50,-93,0],[98,33,3]])z.push({x:x+p.x,y:y+p.y,k,a:Math.atan2(-y,-x)})
+if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mouse={x:690,y:167}
  let last=profile.history[0]
  screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>DEAD<em>SHIFT</em></h1>
  <p class="pitch">Gear up in the safehouse, raid the drowned city, and get out before the night takes you.</p>

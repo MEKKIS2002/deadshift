@@ -105,7 +105,10 @@ let gates=[]
 // Map dimensions are swapped by useMap() when another map (the safehouse) is active.
 let OX=400,OY=2560,X=12000,Y=5820
 const lime='#f2b33d',cyan='#65e9fa',doors=[],stations=[],loot=[],vents=[],walls=[],cars=[],lights=[],blocks=[],bridges=[-1375,-452,410,1180,1770],avenues=[640,1600,2704]
-const floor=document.createElement('canvas');floor.width=X;floor.height=Y;ctx=floor.getContext('2d');ctx.translate(OX,OY)
+// Keep the city floor canvas tiny until Blackwater is selected and deployed.
+const floor=document.createElement('canvas');floor.width=1;floor.height=1
+let cityLoaded=false
+const citySteps=[]
 function rect(x,y,w,h){walls.push({x,y,w,h})}
 function furnitureRect(x,y,w,h){walls.push({x,y,w,h,low:true})}
 function area(x,y,w,h,col,tile=32){

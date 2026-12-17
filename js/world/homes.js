@@ -30,6 +30,7 @@ const homeLots=[
  [10255,1840,540,314,'The Barracks',3,1],
  [900,-1251,529,397,'Granary Court',0,0],[7685,-1714,407,466,'Parkview',1,0],[8928,-993,392,364,'Linden Flats',3,0],
 ]
+citySteps.push(()=>{
 buildHomes()
 // Quays and stone bridges. Water closes off the in-between sections.
 for(let [a,b] of [[-2560,-2098],[-1974,-1188],[-1052,-531],[-373,-101],[36,858],[1042,1855],[2025,2347],[2473,2494]]){
@@ -75,3 +76,4 @@ for(let [x,y,color] of [[7092,884,'#934535'],[7092,1005,'#366750'],[7406,1210,'#
  box(x,y+18,80,3,'#8e846c66')
 }
 lamp(7194,1295,'#f2aa63',170)
+})

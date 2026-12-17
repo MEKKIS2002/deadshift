@@ -98,6 +98,7 @@ function precinctLeash(m){
 
 
 // Old drag marks, shoe prints and scattered paper. No collision or glow.
+citySteps.push(()=>{
 for(let b of blocks){
  let {x,y,w,h}=b
  for(let i=0;i<w*h/(b===precinct?24000:b.residential?56000:9300);i++){
@@ -147,6 +148,7 @@ for(let l of lights){
  glow(x,y,radius,col+'44');glow(x,y,33,col+'8c');box(x-6,y-3,12,6,col)
  if(!inside(x,y)&&y<2000)for(let j=0;j<25;j++)box(x-12+rnd(17),y+10+rnd(83),rnd(19),2,col+'36')
 }
+})
 
 // The shoreline, walkable decks and gangways share outlines with the navigation mask.
 const shore=[[-400,2640],[-110,2640],[160,2554],[480,2554],[570,2680],[885,2680],[885,2530],[1540,2530],[1750,2700],[2020,2700],[2150,2600],[2380,2600],[2500,2520],[3090,2520],[3090,2680],[3600,2680],[3840,2550],[4350,2550],[4470,2610],[4720,2610],[4830,2730],[5200,2730],[5380,2580],[5870,2580],[6050,2720],[6240,2720],[6450,2550],[7720,2550],[7910,2680],[8200,2680],[8200,2494],[8408,2494],[8408,2700],[8670,2700],[8870,2510],[9210,2510],[9320,2400],[9680,2400],[9800,2530],[10270,2530],[10410,2690],[10950,2690],[11100,2550],[11600,2550]]
