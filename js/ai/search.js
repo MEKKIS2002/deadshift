@@ -183,8 +183,8 @@ function senseHunts(){
   if(m.raiding&&time>m.raiding)m.raiding=0
   if(m.mustReach){
    if(m.wave?.phase==='gather'&&m.mustReach===m.wave.rally){}
-   else if(dist(m,m.mustReach)<90){m.alertUntil=time+12;m.mustReach=null}
-   else if(time>m.alertUntil)m.mustReach=null
+   else if(dist(m,m.mustReach)<90){m.alertUntil=time+12;m.alertRun=0;m.mustReach=null}
+   else if(time>m.alertUntil){m.alertRun=0;m.mustReach=null}
    else if(m.party&&m.party.target!==m.mustReach&&!m.party.sighting&&dist(m.party.target,m.mustReach)>250){rememberHunt(m.party,m.mustReach);m.party.contact=true}
   }
  }

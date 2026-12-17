@@ -224,14 +224,16 @@ function reportNoise(q,r,exact=false){
   let spot={x,y,house:inside(x,y),at:time}
   rememberHunt(a,spot);a.contact=true
   if(fromPlayer){
-   // A shot is fresher news than where they last saw you: any building search is dropped.
+   // A shot or sound is fresher news than where they last saw you: any building search is dropped.
    a.lastSeen=null
    a.heardPlayer=time
-   // An unsilenced shot is heard across the city: everyone breaks off and runs.
-   if(r===Infinity)for(let m of a.members){
+   // Every zombie that hears player noise breaks off and runs at full speed straight to the heard spot.
+   for(let m of a.members){
     if(m.precinctHome&&!station)continue
-    // Run there and keep going until arrived; no turning back to patrol on the way.
-    m.alertRun=time+10;m.alertUntil=time+30+dist(m,spot)/45;m.mustReach=m.finalSpot=spot;m.wave=null
+    // Keep full sprint speed active until they reach the heard spot; clear wave/rally holds.
+    let runDur=25+dist(m,spot)/Math.max(40,(m.s||72)*mobility(m))
+    m.alertRun=m.alertUntil=Math.max(m.alertUntil||0,time+runDur)
+    m.mustReach=m.finalSpot=spot;m.wave=null;m.holdUntil=0;m.heardNow=time
     m.patrol=null;m.goal=null;m.rethink=0;m.bashing=null;m.breachPlan=null;alerted.push(m)
    }
   }
@@ -245,7 +247,7 @@ function reportNoise(q,r,exact=false){
  }
  }
  }
- if(alerted.length&&!exact)formWaves(alerted)
+ if(alerted.length&&!exact&&!fromPlayer)formWaves(alerted)
  scanAt=0
 }
 // Attack waves: alerted infected far from you gather by direction at a rally point
