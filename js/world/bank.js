@@ -256,15 +256,52 @@ function buildBank(){
 function buildBankBlock(){
  const asphalt=(x,y,w,h)=>{area(x,y,w,h,'#2b3136',48);let R=seeded(x+y);for(let k=0;k<w*h/900;k++)box(x+R()*w,y+R()*h,2+R()*6,1,R()<.5?'#1c2125aa':'#4a525855')}
  const walk=(x,y,w,h)=>area(x,y,w,h,'#4a5055',24)
- function fence(x,y,len,v,gaps=[]){
+ function fence(x,y,len,v,gaps=[],driveway=[]){
   let prev=0
+  const post=(px,py,hazard=false)=>{
+   box(px-4,py-3,10,10,'#04080c99')
+   box(px-4,py-4,8,8,'#0e141a');box(px-3,py-3,6,6,'#5c6970');box(px-2,py-2,4,4,hazard?'#d8ae3c':'#c8d4dc')
+  }
   for(let [a,b] of [...gaps,[len,len]]){
    if(a>prev){
     let u=v?x:x+prev,d=v?y+prev:y,L=a-prev
-    furnitureRect(v?u-3:u,v?d:d-3,v?6:L,v?L:6)
-    box(v?u-1:u,v?d:d-1,v?2:L,v?L:2,'#59656c')
-    for(let k=0;k<L;k+=5)v?box(u-3,d+k,6,1,'#8e9aa044'):box(u+k,d-3,1,6,'#8e9aa044')
-    for(let k=0;k<=L;k+=40){let px=v?u:u+Math.min(k,L),py=v?d+Math.min(k,L):d;box(px-3,py-3,6,6,'#1a1f23');box(px-2,py-2,4,4,'#7b868c')}
+    furnitureRect(v?u-4:u,v?d:d-4,v?8:L,v?L:8)
+    // High-contrast ground shadow + dark steel backing so chain-link fences pop against asphalt & concrete
+    if(v){
+     box(u-2,d+2,10,L,'#04080c88')
+     box(u-4,d,8,L,'#0e141a');box(u-3,d,6,L,'#48545c');box(u-1,d,2,L,'#aab8c0')
+     for(let k=3;k<L-2;k+=7){
+      box(u-3,d+k,6,2,'#141c22');box(u-3,d+k+2,3,2,'#8da0aa');box(u,d+k+4,3,2,'#cbd8de')
+      if(k%21===3){box(u+3,d+k,3,1,'#d4dee2');box(u-5,d+k+3,2,1,'#96a6b0')}
+     }
+    }else{
+     box(u+2,d-2,L,10,'#04080c88')
+     box(u,d-4,L,8,'#0e141a');box(u,d-3,L,6,'#48545c');box(u,d-1,L,2,'#aab8c0')
+     for(let k=3;k<L-2;k+=7){
+      box(u+k,d-3,2,6,'#141c22');box(u+k+2,d-3,2,3,'#8da0aa');box(u+k+4,d,2,3,'#cbd8de')
+      if(k%21===3){box(u+k,d-5,1,2,'#d4dee2');box(u+k+3,d+3,1,2,'#96a6b0')}
+     }
+    }
+    for(let k=0;k<=L-18;k+=44){
+     let px=v?u:u+k,py=v?d+k:d
+     post(px,py,false)
+    }
+    post(v?u:u+L,v?d+L:d,false)
+   }
+   if(a<len&&!driveway.some(([da,db])=>a>=da&&b<=db)){
+    // Walk-through breach hole: torn folded wire flaps & knocked-down warning posts so gaps are obvious
+    let hx=v?x:x+a,hy=v?y+a:y,ex=v?x:x+b,ey=v?y+b:y
+    for(let [px,py,dir] of [[hx,hy,-1],[ex,ey,1]]){
+     post(px,py,true)
+     rot(px,py,dir*(v?0.45:-0.45),()=>{
+      if(v)for(let j=0;j<10;j+=3){box(-4,dir*j,8,1,'#7d8d96');box(-2,dir*j+1,4,1,'#c6d2d8')}
+      else for(let j=0;j<10;j+=3){box(dir*j,-4,1,8,'#7d8d96');box(dir*j+1,-2,1,4,'#c6d2d8')}
+     })
+    }
+    for(let s=14;s<b-a-10;s+=16){
+     let tx=v?x+(s%32?-6:4):x+a+s,ty=v?y+a+s:y+(s%32?-6:4)
+     box(tx,ty,4,2,'#343e46');box(tx+1,ty,2,1,'#8f9da6')
+    }
    }
    prev=b
   }
@@ -314,7 +351,7 @@ function buildBankBlock(){
  }
  for(let k=0;k<3;k++)box(10780+k*120,-1700,1,60,'#111')
  label('DANGER  HIGH VOLTAGE',10935,-1650,11,'#e3b23c','center')
- fence(10740,-1870,390,false);fence(10740,-1870,240,true);fence(11130,-1870,240,true);fence(10740,-1630,390,false,[[170,230]])
+ fence(10740,-1870,390,false);fence(10740,-1870,240,true,[[90,155]]);fence(11130,-1870,240,true,[[85,150]]);fence(10740,-1630,390,false,[[165,235]],[[165,235]])
  // Loading dock behind the vault wing: parked armoured van and lootable dock bins.
  area(10560,-1474,260,34,'#545a5e',12);for(let k=0;k<260;k+=26)box(10560+k,-1474,13,4,'#c8a23a88')
  car(10680,-1525,false,'#55605a')
@@ -330,10 +367,10 @@ function buildBankBlock(){
  }
  for(let y of [-1420,-1080,-740])for(let x of [11065,11385]){box(x-30,y,60,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
  for(let [x,y] of [[11065,-1300],[11065,-900],[11065,-560],[11385,-1200],[11385,-760],[10900,-1520],[10100,-1520],[9700,-1520]]){dot(x,y,6,'#1a1f23');post(x,y,y<-1500?pi/2:0)}
- // Fences: around the car park and along the east edge.
- fence(10868,-1470,1000,true,[[430,520],[900,960]])
+ // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & evac approach.
+ fence(10868,-1470,1000,true,[[160,230],[430,520],[720,790],[900,970]],[[430,520],[900,970]])
  fence(11592,-1470,1090,true)
- fence(10868,-470,127,false);fence(11197,-470,403,false)
+ fence(10868,-470,127,false,[[40,105]]);fence(11197,-470,403,false,[[110,185],[295,365]])
  // Security booth and barrier arm at the driveway.
  rect(11205,-460,46,42);box(11200,-462,56,50,'#05090d88');box(11205,-460,46,42,'#2b3236');box(11208,-457,40,36,'#7c8a92');box(11210,-455,36,14,'#2b4f5e');box(11208,-424,40,3,'#c8a23a')
  box(11030,-430,170,5,'#d9d4c4');for(let k=0;k<170;k+=20)box(11030+k,-430,10,5,'#b52b25');dot(11200,-428,6,'#1a1f23')
