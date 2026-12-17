@@ -185,6 +185,16 @@ function thumbArt(q){rot(q.x,q.y,q.angle,()=>{oval(1,2,10,6,'#05080e88');oval(0,
 // status lights, and red emergency lighting in the vault wing when the mains are off.
 function bankDraw(t){
  const B=bank
+ if(B.fountain&&dist(B.fountain,p)<420){
+  let {x:fx,y:fy}=B.fountain
+  c.save()
+  for(let r of [0,1,2]){
+   let age=((t*.5+r*.33)%1),rad=14+age*38
+   c.globalAlpha=(1-age)*.24
+   c.beginPath();c.ellipse(fx,fy,rad*1.35,rad*.72,0,0,pi*2);c.strokeStyle='#9fd4df';c.lineWidth=1.1;c.stroke()
+  }
+  c.restore()
+ }
  if(Math.abs(B.x+B.w/2-p.x)>B.w/2+1000||Math.abs(B.y+B.h/2-p.y)>B.h/2+600)return
  let g=B.gen
  if(g)faded(g,seenAlpha(g,24),()=>rot(g.x,g.y,0,()=>{

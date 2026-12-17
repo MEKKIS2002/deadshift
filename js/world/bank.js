@@ -109,8 +109,12 @@ function buildBank(){
  function pillar(x,y){let [u,v]=at(x,y);rect(u-15,v-15,30,30);pixPanel(u-15,v-15,30,30,'#42474d',{shadow:true,mat:'stone',seed:u+v})}
  function genPad(x,y){
   let [u,v]=at(x,y)
-  drawGeneratorProp(u,v,54,40)
-  furnitureRect(u,v,54,40);searchable(u,v,54,40,'Generator','#6b7a3a')
+  // Paint only the concrete mounting pad statically; stockBank picks the 1 active generator drawn live by bankDraw.
+  pixPanel(u-4,v-4,62,48,'#2b3238',{shadow:false,mat:'stone',seed:x+y})
+  box(u,v,54,40,'#22282d')
+  for(let [cx,cy] of [[u-1,v-1],[u+49,v-1],[u-1,v+35],[u+49,v+35]])box(cx,cy,6,6,'#b3923e66')
+  box(u+20,v+14,14,12,'#171c20')
+  searchable(u,v,54,40,'Generator','#6b7a3a')
   let f=furnitureLoot.at(-1);f.gen=true;B.gens.push(f)
  }
  // ---- Walls, room by room, following the plan ----
@@ -419,13 +423,105 @@ function buildBankBlock(){
   roof(pts)
   let cx=pts.reduce((a,b)=>a+b[0],0)/pts.length,cy=pts.reduce((a,b)=>a+b[1],0)/pts.length
   for(let k=0;k<2;k++){box(cx-60+k*80,cy-40,38,30,'#0e1822');box(cx-58+k*80,cy-38,34,26,'#525d66');dot(cx-41+k*80,cy-25,9,'#192532')}
-  if(name){box(cx-name.length*4-8,cy+12,name.length*8+16,20,'#0c131b');label(name,cx,cy+27,12,col,'center')}
  }
- // Ground: aligned bank main entrance plaza (sidewalks share the city's unified -OX/-OY 28px grid).
- worldWalk(10187,-440,202,272,'#4b535b',28)
- paintCurbStrip(10185,-440,5,274,false)
- paintCurbStrip(10386,-440,5,274,false)
- for(let s of [-1,1]){dot(10288+s*98,-414,7,'#101820');dot(10288+s*98,-415,5,'#9aa0a0')}
+ // City Bank south forecourt: upper granite portico terrace (y=-440..-308), ornamental fountain & flagpole courts,
+ // drive-through drop-off carriageway (y=-302..-112) with 4 customer parking spaces, and tree-lined boulevard apron.
+ worldWalk(9428,-440,1418,132,'#4b535d',28)
+ worldWalk(10186,-440,202,132,'#636a71',28)
+ // Limestone portico carpet runner & inlaid brass floor trim leading up to main doors (x=10241..10335, y=-440)
+ box(10240,-440,96,132,'#545b63')
+ for(let bx of [10240,10333])box(bx,-440,3,132,'#9c8450')
+ for(let [lx,ly,lr,lw] of [[10288,-372,18,2.5],[10288,-372,11,1.2]]){
+  ctx.beginPath();ctx.arc(lx,ly,lr,0,pi*2);ctx.lineWidth=lw;ctx.strokeStyle='#b49a5d77';ctx.stroke()
+ }
+ // Four classical fluted limestone entrance columns flanking main doors + warm portico sconces
+ for(let cx of [10202,10226,10350,10374]){
+  dot(cx+2,-419,11,'#04080c88');dot(cx,-421,10,'#262b30');dot(cx,-421,8,'#9d998d');dot(cx,-421,5,'#c7c3b5')
+  furnitureRect(cx-8,-429,16,16)
+ }
+ // Facade limestone pilasters & architectural uplights along bank south wall
+ for(let px=9470;px<=10790;px+=80){
+  if(px>10175&&px<10400)continue
+  box(px-6,-433,12,8,'#20252b');box(px-4,-432,8,6,'#9b968a')
+  lights.push({x:px,y:-423,col:'#f2d49a',radius:74})
+ }
+ // Exterior walk-up ATM & armored night-depository alcove just west of main doors
+ pixPanel(10104,-432,38,14,'#2d353d',{shadow:true,mat:'metal',seed:10104});furnitureRect(10104,-432,38,14)
+ box(10108,-429,16,7,'#111c24');box(10110,-428,12,5,'#5ec4b8');box(10128,-429,10,7,'#7d868c');box(10130,-427,6,2,'#181c20')
+ lights.push({x:10118,y:-420,col:'#8be8dc',radius:54})
+ // Left Courtyard: Carved limestone reflection fountain (centered x=9825, y=-368) with trees, planters & benches
+ {
+  let fx=9825,fy=-368,fw=132,fh=66,x0=fx-fw/2,y0=fy-fh/2
+  box(x0-3,y0-2,fw+7,fh+6,'#04080d88')
+  pixPanel(x0,y0,fw,fh,'#878379',{shadow:false,mat:'stone',seed:fx+fy})
+  let wg=ctx.createRadialGradient(fx,fy,4,fx,fy,fw*.54)
+  wg.addColorStop(0,'#2e6a7a');wg.addColorStop(.7,'#194454');wg.addColorStop(1,'#0d2632')
+  box(x0+7,y0+7,fw-14,fh-14,wg)
+  box(x0+7,y0+7,fw-14,2,'#07141c88');box(x0+7,y0+7,2,fh-14,'#07141c88')
+  dot(fx+1,fy+2,13,'#08141c99');dot(fx,fy,12,'#969288');dot(fx,fy,8,'#b5b0a5');dot(fx,fy,3.5,'#c7a658')
+  furnitureRect(x0,y0,fw,fh)
+  bank.fountain={x:fx,y:fy}
+  lights.push({x:fx,y:fy,col:'#82c6d4',radius:96})
+ }
+ // Formal hedges, benches & shade trees symmetrically framing Left Fountain Court & Right Flagpole Terrace
+ for(let [px,py,pw,ph] of [[9500,-406,74,24],[9500,-340,74,24],[10002,-406,74,24],[10002,-340,74,24],[10424,-406,74,24],[10424,-340,74,24],[10726,-406,74,24],[10726,-340,74,24]]){
+  planter(px,py,pw,ph)
+ }
+ for(let [tx,ty] of [[9655,-368],[9945,-368],[10516,-368],[10700,-368],[9515,-190],[9665,-190],[9830,-190],[10755,-200]])planeTree(tx,ty)
+ for(let [bx,by,bv] of [[9716,-391,true],[9918,-391,true],[9802,-420,false],[10588,-336,false]])bench(bx,by,bv)
+ placeTrashBin(9690,-318,-pi/2);placeTrashBin(9958,-318,-pi/2);placeTrashBin(10530,-318,-pi/2)
+ // Right Flagpole Memorial Apron (10555..10665, y=-414..-346)
+ area(10555,-414,110,68,'#5b6269',18);box(10555,-414,110,2,'#9c9689');box(10555,-348,110,2,'#9c9689')
+ for(let fx of [10574,10646]){
+  box(fx-7,-390,14,14,'#22282e');box(fx-5,-388,10,10,'#9d998d')
+  box(fx,-384,36,4,'#04080c44')
+  dot(fx,-383,4,'#1a1f23');dot(fx,-383,2.6,'#d8b86a')
+  lights.push({x:fx,y:-383,col:'#ffe4a8',radius:64})
+ }
+ // Upper terrace granite curb + portico crosswalk ramp cut + security bollards
+ paintCurbStrip(9428,-308,758,6,true);paintCurbStrip(10388,-308,458,6,true)
+ paintCurbStrip(10184,-440,5,134,false);paintCurbStrip(10386,-440,5,134,false)
+ for(let bx of [10196,10220,10356,10380])bollard(bx,-308)
+ // Drive-through Forecourt & 4 Dedicated Bank Parking Spaces (y=-302..-112, joined directly to route(56) at [10340,-100])
+ asphalt(9940,-302,750,192)
+ asphalt(10284,-120,112,42)
+ paintCurbStrip(9934,-304,6,196,false);paintCurbStrip(10690,-304,6,196,false)
+ paintCurbStrip(9940,-112,344,6,true);paintCurbStrip(10396,-112,294,6,true)
+ paintCurbStrip(10278,-112,6,34,false);paintCurbStrip(10396,-112,6,34,false)
+ // 4 Perpendicular Customer Parking Stalls (x=9954..10210, 4x64px bays, y=-298..-192)
+ for(let s=0;s<=4;s++){
+  let sx=9954+s*64
+  box(sx,-298,2,104,'#e3decb99')
+ }
+ for(let s=0;s<4;s++){
+  let cx=9986+s*64
+  box(cx-19,-290,38,6,'#14191e');box(cx-18,-291,36,5,'#8e918a')
+  if(s===3){
+   box(cx-12,-242,24,24,'#2d5b8688');box(cx-10,-240,20,20,'#e2e6dc99')
+   box(cx-6,-236,12,12,'#2d5b8688')
+  }
+ }
+ // Two parked customer cars cleanly centered in stalls #1 and #3 (leaving #2 and #4 open so all 4 bays read clearly)
+ car(9986,-234,true,'#4b5f70')
+ car(10114,-234,true,'#85433b');cars.at(-1).turn0=pi
+ // Armored pickup / Express Drop-Off curb lane along East bay (10410..10670, y=-298..-268)
+ box(10414,-298,250,24,'#18202866')
+ for(let k=10420;k<10655;k+=16)poly([[k,-296],[k+8,-296],[k+2,-276],[k-6,-276]],'#c9a23848')
+ box(10414,-274,250,2,'#c9a23888')
+ // Prominent granite/white Zebra Crosswalk joining the South Avenue throat directly to Bank Portico stairs
+ for(let cx=10248;cx<=10328;cx+=14){box(cx,-294,8,86,'#dedbd0aa');box(cx+1,-294,6,86,'#ffffff30')}
+ box(10244,-192,90,3,'#e2ded088')
+ for(let y=-174;y<-106;y+=32)box(10339,y,2,16,'#d8b45a88')
+ // Landscaped greenbelt lawns + perimeter sidewalks bridging East/West of the driveway down to residential blocks (y=-302..-102)
+ worldWalk(9428,-302,506,202,'#464e56',28)
+ worldWalk(10696,-302,150,202,'#464e56',28)
+ worldWalk(9934,-106,344,16,'#464e56',28);worldWalk(10402,-106,294,16,'#464e56',28)
+ for(let [lx,ly,lw,lh] of [[9454,-282,456,162],[10714,-282,112,162]]){
+  box(lx-2,ly-2,lw+4,lh+4,'#7a7e7b');area(lx,ly,lw,lh,'#263428',16)
+  let R=seeded(lx+ly)
+  for(let k=0;k<lw*lh/110;k++)box(lx+4+R()*(lw-8),ly+4+R()*(lh-8),2+R()*3,2,R()<.5?'#344a3566':'#18241b66')
+ }
+ paintCurbStrip(9428,-104,506,5,true);paintCurbStrip(10696,-104,150,5,true)
  // Bank parking lot: connects north into the city service road (x=11340..11430) and south straight onto the East avenue (x=11300).
  // Leaves x=11468..11615 clear on the east edge for stepped border buildings & alleyways.
  asphalt(10868,-1470,732,1095)
@@ -481,7 +577,7 @@ area(10740,-1870,380,240,'#3a3f42',20)
   box(cx-52,-500,104,2,'#cfcab599')
  }
  for(let y of [-1420,-1080,-740])for(let x of [11040,11310]){box(x-28,y,56,3,'#e9e4d1aa');poly([[x,y-12],[x+10,y-4],[x-10,y-4]],'#e9e4d1aa')}
- for(let [x,y,a] of [[10878,-1350,0],[10878,-1060,0],[10878,-640,0],[11458,-1200,pi],[11458,-840,pi],[9770,-1589,pi/2],[10150,-1589,pi/2],[10845,-1589,pi/2],[11215,-1589,pi/2]]){dot(x,y,6,'#1a1f23');post(x,y,a)}
+ for(let [x,y,a] of [[10878,-1350,0],[10878,-1060,0],[10878,-640,0],[11458,-1200,pi],[11458,-840,pi],[9770,-1589,pi/2],[10150,-1589,pi/2],[10845,-1589,pi/2],[11215,-1589,pi/2],[9585,-304,-pi/2],[9825,-304,-pi/2],[10180,-304,-pi/2],[10396,-304,-pi/2],[10625,-304,-pi/2],[10800,-304,-pi/2],[10275,-120,0],[10405,-120,pi]]){dot(x,y,6,'#1a1f23');post(x,y,a)}
  // Fences: high-visibility perimeter fencing with walk-through breach holes around parking & East border alley.
  fence(10868,-1470,1000,true,[[160,230],[430,520],[720,790],[900,970]],[[430,520],[900,970]])
  fence(11468,-1470,1000,true,[[180,260],[540,620],[860,940]])
@@ -489,12 +585,6 @@ area(10740,-1870,380,240,'#3a3f42',20)
  // Security booth and barrier arm at the x=11300 driveway gate.
  rect(11362,-460,46,42);box(11357,-462,56,50,'#05090d88');box(11362,-460,46,42,'#2b3236');box(11365,-457,40,36,'#7c8a92');box(11367,-455,36,14,'#2b4f5e');box(11365,-424,40,3,'#c8a23a')
  box(11254,-430,104,5,'#d9d4c4');for(let k=0;k<104;k+=16)box(11254+k,-430,8,5,'#b52b25');dot(11358,-428,6,'#1a1f23')
- // Bank forecourt: planters, benches, trash bins, bollards and two flagpoles.
- for(let x of [9480,9800,10500,10760])planter(x,-352,80,30)
- bench(9620,-346);bench(10600,-346)
- placeTrashBin(9686,-340,-pi/2)
- for(let x=10140;x<=10440;x+=30)if(x<10190||x>10390)bollard(x,-385)
- for(let x of [10200,10380]){dot(x,-410,5,'#1a1f23');dot(x,-410,3,'#c9cbc0')}
  // West alley between Tailor/Linden Flats & Blackwater Savings: flush world-grid sidewalk, central drain & facade pilasters.
  box(9392,-1410,4,1020,'#17202a')
  for(let y=-1340;y<-440;y+=160){
@@ -525,7 +615,6 @@ function flatRoof(x0,y0,x1,y1,tone,name,seed){
   else if(pick<.7&&w>90){for(let j=0;j<4;j++){box(u+j*16,v,13,22,'#0e1822');box(u+j*16+2,v+2,9,18,'#2f4a5a');box(u+j*16+2,v+2,9,3,'#6d93a3')}}
   else{dot(u+16,v+16,17,'#05090d88');dot(u+14,v+14,16,'#3a3530');dot(u+14,v+14,12,'#57504a');dot(u+14,v+14,3,'#26221e')}
  }
- if(name){let wd=name.length*7+14;box(x0+w/2-wd/2,y1-26,wd,17,'#0c131b');label(name,x0+w/2,y1-13,11,'#c9b98a77','center')}
 }
 function shapedRoof(pts,tone,name,seed){
  roof(pts)
@@ -547,7 +636,6 @@ function shapedRoof(pts,tone,name,seed){
   box(rx-20,ry-36,40,30,'#05090d99');box(rx-18,ry-34,36,26,'#525d66');dot(rx,ry-21,9,'#192532')
   for(let j=0;j<4;j++)box(rx-14,ry-31+j*6,4,2,'#7b868c')
  }
- if(name){let wd=name.length*7+14;box(rx-wd/2,ry+2,wd,17,'#0c131b');label(name,rx,ry+15,11,'#c9b98a88','center')}
 }
 function buildNorthEast(){
  const asphalt=(x,y,w,h)=>paintCityAsphalt(x,y,w,h,x*7+y)
