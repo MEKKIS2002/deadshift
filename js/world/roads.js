@@ -30,7 +30,8 @@ function roof(pts){
  }})}
 }
 function row(x,y,w,h){
- let cut=24+Math.floor(rnd(33));let gap=Math.floor(rnd(24));x+=gap;w-=gap
+ let gap=Math.min(Math.floor(rnd(24)),Math.max(0,Math.floor((w-48)*.35)));x+=gap;w-=gap
+ let cut=Math.min(24+Math.floor(rnd(33)),Math.floor(Math.min(w,h)*.34))
  if(rnd(1)<.5)roof([[x,y],[x+w-cut,y],[x+w,y+cut],[x+w,y+h],[x+cut,y+h],[x,y+h-cut]])
  else roof([[x,y],[x+w,y],[x+w,y+h-cut],[x+w-cut,y+h-cut],[x+w-cut,y+h],[x,y+h]])
 }
