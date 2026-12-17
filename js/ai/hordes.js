@@ -296,8 +296,23 @@ function waveTickAI(){
 }
 function gunReport(quiet=false){
  p.peace=0
- precinctNoise(quiet?.015:.07)
- reportNoise(p,quiet?165:Infinity)
+ let radius=Infinity,noise=.07
+ if(quiet){
+  let dt=Math.max(0,time-(p.quietAt??time))
+  p.quietAt=time
+  let prev=Math.max(0,(p.quietHeat||0)-dt*2.2),heat=p.quietHeat=prev+1
+  if(heat>=4.5){
+   // Spamming silenced shots rapidly lets heat & bark carry to nearby infected.
+   let excess=clamp((heat-4.5)/3.5,0,1)
+   radius=460+Math.round(excess*300)
+   noise=.035+.025*excess
+   if(prev<4.5&&time>(p.quietWarn??-9)+4){p.quietWarn=time;say('Suppressed fire too rapid · nearby infected alerted')}
+  }else{
+   radius=165;noise=.015
+  }
+ }
+ precinctNoise(noise)
+ reportNoise(p,radius)
 }
 function splitSearch(a){
  a.bearing??=rnd(2*pi);if(a.lead.group||a.members.length<2)return
