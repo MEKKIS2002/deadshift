@@ -62,6 +62,16 @@ function cokeArt(q){
  })
 }
 function precinctDraw(t){
+ if(park.fountain&&dist(park.fountain,p)<360){
+  let {x:fx,y:fy}=park.fountain
+  c.save()
+  for(let r of [0,1,2,3]){
+   let age=((t*.55+r*.25)%1),rad=26+age*52
+   c.globalAlpha=(1-age)*.24
+   c.beginPath();c.arc(fx,fy,rad,0,pi*2);c.strokeStyle='#8bb5a6';c.lineWidth=1.1;c.stroke()
+  }
+  c.restore()
+ }
  const P=precinct
  if(Math.abs(P.x+P.w/2-p.x)>P.w/2+1000||Math.abs(P.y+P.h/2-p.y)>P.h/2+600)return
  for(let g of P.gens){

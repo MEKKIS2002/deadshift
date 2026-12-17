@@ -259,6 +259,176 @@ function parkBush(x,y,r=15,variant=0){
  ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
  ctx.imageSmoothingEnabled=sm
 }
+function parkFern(x,y,r=11,variant=0){
+ let w=r*2+8,h=r*2+8
+ let pal=[FOL_PALS.oak,FOL_PALS.moss,FOL_PALS.box][variant%3]
+ let spr=propSprite('parkfern|'+r+'|'+(variant%5),w,h,(S,sw,sh)=>{
+  let R=seeded(variant*241+r*13),cx=sw/2,cy=sh/2,fronds=7+(variant%3)
+  let clusters=[]
+  for(let f=0;f<fronds;f++){
+   let a=f*(pi*2/fronds)+(R()-.5)*.28,distF=r*(.44+R()*.14)
+   clusters.push({x:cx+Math.cos(a)*distF,y:cy+Math.sin(a)*distF,rx:r*.46,ry:r*.36,tier:.5+R()*.4,phase:a,lobes:5,spike:.52})
+  }
+  clusters.push({x:cx,y:cy,rx:r*.34,ry:r*.34,tier:1.2,phase:R()*pi,lobes:5})
+  renderFoliage(S,clusters,pal,R,{sprigs:8})
+ },false)
+ let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+ ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
+ ctx.imageSmoothingEnabled=sm
+}
+function parkFlowers(x,y,variant=0){
+ let w=24,h=24,spr=propSprite('parkflw|'+(variant%6),w,h,(S,sw,sh)=>{
+  let R=seeded(variant*313+7),cx=sw/2,cy=sh/2
+  let pal=variant%2?FOL_PALS.moss:FOL_PALS.oak
+  let clusters=[
+   {x:cx-2,y:cy+1,rx:6,ry:5,tier:.7,phase:R()*pi,lobes:5},
+   {x:cx+3,y:cy-1,rx:5.5,ry:4.5,tier:.9,phase:R()*pi,lobes:4},
+   {x:cx,y:cy-2,rx:5,ry:5,tier:1.15,phase:R()*pi,lobes:5}
+  ]
+  renderFoliage(S,clusters,pal,R,{sprigs:6})
+  let blooms=[['#b3a054','#ebd688'],['#9b8db8','#d7cef0'],['#a85258','#df8a8d'],['#b8b9a2','#ececdb']][variant%4]
+  for(let k=0;k<7;k++){
+   let a=R()*pi*2,d=1.5+R()*6.5,fx=Math.round(cx+Math.cos(a)*d),fy=Math.round(cy+Math.sin(a)*d)
+   if(S.get(fx,fy)){S.set(fx,fy,blooms[0]);if(fx+1<sw)S.set(fx+1,fy,blooms[1]);if(fy+1<sh&&R()<.5)S.set(fx,fy+1,blooms[1])}
+  }
+ },false)
+ let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+ ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
+ ctx.imageSmoothingEnabled=sm
+}
+function parkRock(x,y,r=11,variant=0){
+ let w=r*2+6,h=r*2+6,spr=propSprite('parkrock|'+r+'|'+(variant%4),w,h,(S,sw,sh)=>{
+  let R=seeded(variant*197+r*11),cx=sw/2,cy=sh/2
+  let rows=[]
+  for(let j=-r;j<=r;j++){
+   let t=j/r,hw=Math.round(r*Math.sqrt(Math.max(0,1-t*t))*(.88+.14*Math.sin(j*.7+variant)))
+   if(hw>=1)rows.push([Math.round(cy+j),Math.round(cx-hw),Math.round(cx+hw)])
+  }
+  S.part(rows,'#585c58',{light:.28,dark:-.38,line:-.76})
+  for(let k=0;k<Math.round(r*1.8);k++){
+   let px=Math.round(cx+(R()-.5)*r*1.3),py=Math.round(cy+(R()-.5)*r*1.3)
+   if(S.get(px,py))S.set(px,py,px+py<cx+cy?'#7b7f76':'#353937')
+  }
+  // Creeping moss cap on shaded side
+  for(let k=0;k<8;k++){
+   let mx=Math.round(cx-2+R()*r*.8),my=Math.round(cy-r*.55+R()*r*.6)
+   if(S.get(mx,my)){S.set(mx,my,'#2a4227');if(S.get(mx+1,my))S.set(mx+1,my,'#3d5a34')}
+  }
+ },true)
+ let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+ ctx.drawImage(spr,Math.round(x-spr.width/2),Math.round(y-spr.height/2))
+ ctx.imageSmoothingEnabled=sm
+}
+function parkBenchSprite(variant=0){
+ // Local axes: +x along path tangent, +y pointing FORWARD toward the path, -y = rear backrest!
+ return propSprite('parkbench|'+(variant%3),64,28,(S,W,H)=>{
+  let tone=['#735238','#654b38','#7a5b40'][variant%3]
+  let dk=shadeHex(tone,-.42),hi=shadeHex(tone,.26),ink='#18120e'
+  // Subtle flagstone paver pad underneath the bench feet
+  S.box(2,2,60,24,'#474b47',0,{light:.14,dark:-.22,line:-.58})
+  for(let x=14;x<56;x+=14)S.rect(x,3,1,22,'#222824')
+  // Heavy rear cast-iron spine & scrolled leg supports
+  for(let lx of [8,31,52]){S.box(lx,4,4,19,'#23292e',0,{light:.22,dark:-.34,line:-.78})}
+  // Backrest planks at top edge (-y, facing away from path)
+  S.box(4,4,56,6,dk,0,{light:.18,dark:-.38,line:-.82})
+  S.rect(5,5,54,2,tone);S.rect(5,5,54,1,hi)
+  // Three contoured forward-facing seat slats (+y toward path)
+  for(let [sy,cCol] of [[11,tone],[15,shadeHex(tone,.06)],[19,shadeHex(tone,-.08)]]){
+   S.box(4,sy,56,4,cCol,0,{light:.24,dark:-.34,line:-.8})
+   S.rect(5,sy+1,54,1,hi)
+  }
+  // Wood plank joint wear & brass rivets
+  for(let rx of [9,32,53])for(let ry of [6,12,16,20])S.set(rx,ry,'#b6ad8e')
+  // Ornate cast-iron side armrests framing the front seat
+  for(let ax of [3,56]){
+   S.box(ax,7,5,16,'#283036',0,{light:.28,dark:-.36,line:-.85})
+   S.rect(ax+1,8,3,13,'#48525a');S.rect(ax+1,20,3,2,'#7c868e')
+  }
+ },true)
+}
+function parkLampSprite(){
+ return propSprite('parklamp',22,22,(S,W,H)=>{
+  // Stone mounting collar & octagonal cast-iron Victorian pedestal
+  S.box(4,4,14,14,'#474d4c',1,{light:.22,dark:-.3,line:-.76})
+  S.box(6,6,10,10,'#21282e',1,{light:.24,dark:-.36,line:-.85})
+  // Fluted iron cap & warm hexagonal glass lantern dome
+  S.box(7,7,8,8,'#3a434a',0,{light:.3,dark:-.32,line:-.8})
+  S.rect(8,8,6,6,'#d49b46');S.rect(9,9,4,4,'#ffe7a8');S.set(10,10,'#fff9df')
+  // Dark iron finial spire point in center
+  S.rect(10,7,2,2,'#171d22');S.rect(7,10,2,2,'#171d22');S.rect(13,10,2,2,'#171d22');S.rect(10,13,2,2,'#171d22')
+ },true)
+}
+function parkFountainSprite(){
+ let S=pixSheet(212,212),cx=106,cy=106,R=seeded(6143)
+ const put=(x,y,col)=>{if(x>=0&&x<212&&y>=0&&y<212)S.set(Math.round(x),Math.round(y),col)}
+ // Radial pass filling circular rings cleanly with stone joints, moss & depth shading
+ for(let y=0;y<212;y++)for(let x=0;x<212;x++){
+  let dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)+pi
+  if(r>102)continue
+  let sun=(-dx*.7-dy*.7)/Math.max(1,r)
+  let grit=((x*89^y*173)&7)/7-.5
+  // Soft drop shadow edge at bottom-right perimeter
+  if(r>98){if(dx+dy>8)put(x,y,'#090e12aa');continue}
+  // Outer carved stone coping wall (r = 84..98)
+  if(r>=84){
+   let edge=r>96.6||r<85.2
+   let seg=Math.floor(ang/(pi/12)),inSeg=(ang%(pi/12))/(pi/12)
+   if(edge){put(x,y,'#161b1d');continue}
+   if(inSeg<.055||inSeg>.945){put(x,y,'#212725');continue}
+   let mid=(r>89&&r<93)?1:(r<=89?-.4:.5)
+   let v=sun*.22+mid*.18+grit*.14+(seg%3===0?-.06:.04)
+   let mossy=(seg*7+3)%11===0&&r<91
+   if(mossy&&R()<.65)put(x,y,v>0?'#3c5234':'#283a24')
+   else put(x,y,v>.28?'#8f9184':v>.08?'#71736a':v>-.12?'#5b5e58':'#424643')
+   continue
+  }
+  // Inner submerged wet rim shadow & pool floor (r = 44..84)
+  if(r>=44){
+   if(r>81.5){put(x,y,dx+dy<0?'#15211e':'#2f3c37');continue}
+   let tileRing=Math.floor((r-44)/10),tileAng=Math.floor(ang/(pi/(6+tileRing*2)))
+   let seam=((r-44)%10<1.1)||((ang%(pi/(6+tileRing*2)))<.045)
+   let depth=clamp((r-44)/38,0,1)
+   let scum=Math.sin(dx*.18+dy*.11)+Math.cos(dy*.21-dx*.14)>1.05
+   if(seam)put(x,y,'#111c19')
+   else if(scum)put(x,y,grit>0?'#2e4633':'#223628')
+   else put(x,y,depth>.72?'#1b2e29':depth>.35?'#1f3630':'#244038')
+   continue
+  }
+  // Middle fluted stone overflow bowl (r = 25..44)
+  if(r>=25){
+   if(r>42.5||r<26.2){put(x,y,'#14191b');continue}
+   if(r>=37){
+    let flute=Math.sin(ang*16)
+    let v=sun*.24+flute*.16+grit*.1
+    put(x,y,v>.24?'#8b8d80':v>.04?'#6a6d65':v>-.14?'#525651':'#3a3e3c')
+   }else{
+    put(x,y,grit>.15?'#2c4a42':'#213832')
+   }
+   continue
+  }
+  // Central octagonal limestone pedestal & oxidized bronze spout finial (r = 0..25)
+  if(r>=11){
+   if(r>23.5){put(x,y,'#13181a');continue}
+   let oct=Math.cos((ang%(pi/4))-pi/8)
+   let spout=Math.abs(Math.sin(ang*4))<.14&&r>14&&r<23
+   if(spout){put(x,y,r>20?'#658b7c':'#37544c');continue}
+   let v=sun*.28+(r/24)*.12+oct*.1+grit*.1
+   put(x,y,v>.26?'#8d8f83':v>.06?'#6b6e65':'#4b4e49')
+   continue
+  }
+  // Top bronze urn finial (r < 11)
+  if(r>9.6){put(x,y,'#121718');continue}
+  let v=sun*.35+(1-r/10)*.25+grit*.08
+  put(x,y,r<3.5?'#99b3a3':v>.25?'#648477':v>0?'#425e55':'#283d37')
+ }
+ // Floating autumn/oak leaves & tiny dark blood smudge on NW stone coping
+ for(let k=0;k<18;k++){
+  let a=R()*pi*2,d=49+R()*30,lx=Math.round(cx+Math.cos(a)*d),ly=Math.round(cy+Math.sin(a)*d)
+  put(lx,ly,k%3?'#6e5028':'#455c30');put(lx+1,ly,'#352616')
+ }
+ for(let k=0;k<9;k++){let a=2.1+k*.08,d=88+R()*6;put(cx+Math.cos(a)*d,cy+Math.sin(a)*d,k%2?'#4a1414':'#2f0b0b')}
+ return S.canvas(false,0)
+}
 
 citySteps.push(()=>{
 for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8156,274],[8156,423],[8156,597],[8498,2131],[8524,2242],[8442,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6952,1740],[6954,1940],[9335,1975],[10252,1215]])planeTree(x,y)
@@ -651,85 +821,374 @@ citySteps.push(()=>buildPrecinct())
 
 function memorialPark(){
  let {x,y,w,h}=park
- area(x-24,y-24,w+48,h+48,'#535a5c',24)
- box(x,y,w,h,'#273f37')
- for(let i=0;i<13500;i++){
- let u=x+rnd(w),v=y+rnd(h)
- box(u,v,2+rnd(8),1+rnd(4),i%4?'#8e93432e':'#09182e6a')
+ const R=seeded(55301920)
+ const cx=x+900,cy=y+660
+ park.fountain={x:cx,y:cy}
+
+ // 1. Continuous street-to-park perimeter sidewalk apron extending cleanly to all 4 road curbs
+ // Curbs around park: W x=5462, E x=7475, N y=-1961, S y=-527
+ const px0=5462,py0=-1961,pw=7475-5462,ph=-527-(-1961)
+ area(px0,py0,pw,ph,'#4e5458',24)
+ // Weathered concrete slabs, subtle aggregate flecks, joints & moss crevices along outer walk
+ for(let i=0;i<2600;i++){
+  let sx=px0+R()*pw,sy=py0+R()*ph
+  if(sx>x&&sx<x+w&&sy>y&&sy<y+h)continue
+  box(sx,sy,1+R()*4,1+R()*2,i%3?'#1b212644':'#9096942a')
  }
- const paths=park.paths=[
- [[0,590],[400,590],[900,660],[1320,456],[1610,440],[1880,280]],
- [[1000,1310],[1050,1090],[900,660],[700,330],[720,0]],
- [[0,1050],[376,952],[900,660],[1430,926],[1880,1070]],
- [[230,0],[400,590],[376,952],[240,1310]],
- [[1320,0],[1320,456],[1430,926],[1560,1310]],
- [[376,952],[668,1130],[1050,1090],[1430,926]],
- [[400,590],[700,330],[1040,252],[1320,456]]]
- ctx.save();ctx.lineJoin=ctx.lineCap='round'
- for(let [width,color] of [[84,'#152823'],[77,'#757461'],[70,'#554f44'],[64,'#655e50']]){
+ // Dressed granite park border curbing framing the lawn (broken cleanly at entrance aprons later)
+ box(x-7,y-7,w+14,h+14,'#222926')
+ box(x-5,y-5,w+10,h+10,'#636863')
+ box(x-2,y-2,w+4,h+4,'#383e3a')
+
+ // 2. Lush mottled botanical lawn ground inside park borders
+ box(x,y,w,h,'#20362c')
+ for(let i=0;i<1600;i++){
+  let lx=x+R()*w,ly=y+R()*h,lw=18+R()*42,lh=12+R()*32
+  oval(lx,ly,lw,lh,['#192b2226','#29433528','#314d3622','#1d2f2428'][i%4],R()*pi,ctx)
+ }
+ // Grass blade tufts, wild clover specks & damp soil pockets
+ for(let i=0;i<14500;i++){
+  let u=x+R()*(w-3),v=y+R()*(h-3),k=i%7
+  if(k<3)box(u,v,1,2+Math.floor(R()*2),'#35533a5c')
+  else if(k<5)box(u,v,2+R()*4,1+R()*2,'#13221a6e')
+  else if(k===5)box(u,v,2,2,'#5e693938')
+  else box(u,v,1,1,'#96a38232')
+ }
+
+ // 3. Smooth Catmull-Rom curved path network aligning cleanly with every crosswalk
+ const rawPaths=[
+  [[0,591],[175,588],[410,595],[655,650],[900,660],[1145,555],[1335,456],[1605,420],[1750,345],[1880,280]],
+  [[720,0],[715,165],[705,345],[810,515],[900,660],[985,895],[1035,1095],[1010,1210],[1000,1310]],
+  [[0,1050],[175,1018],[380,935],[640,775],[900,660],[1190,790],[1425,926],[1655,1025],[1880,1070]],
+  [[230,0],[285,225],[395,440],[410,595],[385,790],[370,940],[295,1140],[228,1310]],
+  [[1320,0],[1325,220],[1335,456],[1395,710],[1425,926],[1495,1125],[1560,1310]],
+  [[370,940],[530,1075],[740,1140],[1035,1095],[1255,1030],[1425,926]],
+  [[410,595],[545,420],[705,345],[920,255],[1145,285],[1335,456]]
+ ]
+ function sampleSpline(pts,segs=9){
+  let out=[]
+  for(let i=0;i<pts.length-1;i++){
+   let p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)]
+   for(let s=0;s<(i===pts.length-2?segs+1:segs);s++){
+    let t=s/segs,t2=t*t,t3=t2*t
+    let ux=.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3)
+    let vy=.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)
+    out.push([Math.round(ux*10)/10,Math.round(vy*10)/10])
+   }
+  }
+  return out
+ }
+ const paths=park.paths=rawPaths.map(rp=>sampleSpline(rp,9))
+ function distToPaths(u,v,skipPath=null){
+  let best=Infinity
+  for(let path of paths){
+   if(path===skipPath)continue
+   for(let j=1;j<path.length;j++){
+    let [a,b]=path[j-1],[c,d]=path[j],dx=c-a,dy=d-b,l2=dx*dx+dy*dy||1
+    let s=clamp(((u-a)*dx+(v-b)*dy)/l2,0,1)
+    let dd=Math.hypot(u-a-dx*s,v-b-dy*s)
+    if(dd<best)best=dd
+   }
+  }
+  return best
+ }
+ // Collect path intersections (nodes shared by multiple paths) so edging curbs fade cleanly across junctions
+ const nodesKey=new Map()
+ for(let rp of rawPaths)for(let [pu,pv] of rp){
+  if(Math.hypot(pu-900,pv-660)<20)continue
+  let k=Math.round(pu/8)+','+Math.round(pv/8)
+  nodesKey.set(k,(nodesKey.get(k)||0)+1)
+ }
+ const junctions=[]
+ for(let rp of rawPaths)for(let [pu,pv] of rp){
+  if((nodesKey.get(Math.round(pu/8)+','+Math.round(pv/8))||0)>1)junctions.push([pu,pv])
+ }
+
+ // 4. Gradual flared stone-and-gravel aprons connecting every park entrance naturally to the perimeter sidewalk
+ const entrances=[]
  for(let path of paths){
- ctx.beginPath();for(let [u,v] of path)ctx.lineTo(x+u,y+v)
- ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
+  for(let [pt,nxt] of [[path[0],path[1]],[path.at(-1),path.at(-2)]]){
+   let [eu,ev]=pt
+   if(eu<=1||eu>=w-1||ev<=1||ev>=h-1){
+    let dx=nxt[0]-eu,dy=nxt[1]-ev,dl=Math.hypot(dx,dy)||1
+    // Snap outward normal cleanly to cardinal sidewalk axis
+    let nx=eu<=1?1:eu>=w-1?-1:0,ny=ev<=1?1:ev>=h-1?-1:0
+    if(!nx&&!ny){nx=dx/dl;ny=dy/dl}
+    entrances.push({u:eu,v:ev,dx:nx,dy:ny})
+   }
+  }
  }
+ for(let e of entrances){
+  let ex=x+e.u,ey=y+e.v,ang=Math.atan2(e.dy,e.dx)
+  let outExt=(e.dx&&e.u<=1)?56:(e.dx&&e.u>=w-1)?52:(e.dy&&e.v<=1)?34:68
+  rot(ex,ey,ang,()=>{
+   // Sidewalk concrete slab continuity + beveled flare from sidewalk (outExt..0) into park gravel (0..108)
+   box(-outExt,-46,outExt+4,92,'#4e5458')
+   for(let gy=-42;gy<=24;gy+=22)box(-outExt,gy,outExt+2,1,'#242a2e55')
+   // Flared granite apron polygon tapering organically from ±48 at sidewalk mouth to ±29 inside park
+   let flare=[],inner=[]
+   for(let s=-16;s<=108;s+=8){
+    let t=clamp(s/108,0,1),half=47-(47-29)*(.5-.5*Math.cos(pi*t))
+    flare.push([s,-half])
+    inner.push([s,-Math.max(22,half-5)])
+   }
+   for(let s=108;s>=-16;s-=8){
+    let t=clamp(s/108,0,1),half=47-(47-29)*(.5-.5*Math.cos(pi*t))
+    flare.push([s,half])
+    inner.push([s,Math.max(22,half-5)])
+   }
+   poly(flare,'#474b49','#1c2220',2)
+   poly(inner,'#5b5c55')
+   // Graded cobblestone-to-gravel transition courses fading naturally into the footpath
+   for(let s=-12;s<=96;s+=8){
+    let t=clamp((s+12)/108,0,1),half=41-(41-25)*t
+    for(let ry=-half+2;ry<=half-6;ry+=7){
+     if(R()<t*.78)continue
+     let col=['#62655d','#545852','#6b6c63','#494d48'][Math.floor(R()*4)]
+     box(s+((ry>>3)%2)*2,ry,6,5,col);box(s+((ry>>3)%2)*2,ry,6,1,'#7d7f7455')
+    }
+   }
+   // Flanking granite entrance cheek curbs & low stone bollard lanterns neatly off the walkway
+   for(let side of [-1,1]){
+    box(-8,side*49-4,24,8,'#262c29');box(-7,side*49-3,22,6,'#676b64')
+    let bx=-4,by=side*52
+    dot(bx+1,by+2,7,'#070b1077');dot(bx,by,6,'#23292d');dot(bx,by,4.5,'#646862');dot(bx,by,2.5,'#d9ad5b')
+   }
+  })
+  // Warm subtle entrance lantern positioned cleanly on the north/west or pair center cheek
+  lamp(ex+e.dx*(-4)-e.dy*52,ey+e.dy*(-4)+e.dx*52,'#ffcb7a',86)
+ }
+
+ // 5. Natural pixel-art winding park gravel & stone-edged footpaths (clipped neatly inside park)
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+ ctx.lineJoin=ctx.lineCap='round'
+ // Outer damp earth/mulch blend verge + layered gravel beds + soft worn centerline
+ for(let [width,color] of [[68,'#1a261d'],[58,'#4f4b40'],[48,'#5d5649'],[32,'#6b6354']]){
+  for(let path of paths){
+   ctx.beginPath();for(let [u,v] of path)ctx.lineTo(x+u,y+v)
+   ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
+  }
+ }
+ // Re-stamp inner stone entrance gravel transition near borders so gravel merges seamlessly into stone aprons
+ for(let e of entrances){
+  rot(x+e.u,y+e.v,Math.atan2(e.dy,e.dx),()=>{
+   for(let s=28;s<=106;s+=4){
+    let fade=1-clamp((s-28)/78,0,1)
+    for(let k=0;k<8;k++){
+     let ry=(R()-.5)*46
+     if(R()<fade)box(s,ry,3+R()*3,2+R()*2,k%2?'#5b5c5599':'#6b695e88')
+    }
+   }
+  })
+ }
+ // Textured pebble grit, sunken flagstones, creeping moss & laid border curbstones along curves
+ const curbAvoid=(pu,pv)=>Math.hypot(pu-900,pv-660)<196||junctions.some(([ju,jv])=>Math.hypot(pu-ju,pv-jv)<46)||pu<16||pu>w-16||pv<16||pv>h-16
+ for(let path of paths){
+  let carry=0
+  for(let j=1;j<path.length;j++){
+   let [a,b]=path[j-1],[u,v]=path[j],segLen=Math.hypot(u-a,v-b)
+   if(segLen<.5)continue
+   let tx=(u-a)/segLen,ty=(v-b)/segLen,ang=Math.atan2(ty,tx)
+   rot(x+a,y+b,ang,()=>{
+    for(let k=0;k<segLen;k+=6){
+     // Natural gravel grit & subtle foot-tread wear
+     for(let g=0;g<4;g++){
+      let ry=(R()-.5)*46
+      box(k+R()*4,ry,1+R()*3,1+R()*2,g%2?'#7d756442':'#3a352c4a')
+     }
+     if(R()<.14)box(k,-10+R()*20,4+R()*3,3+R()*2,'#756e5f55')
+    }
+   })
+   // Laid granite border curbstones + mossy verge tufts along left & right edges
+   let step=10
+   for(let d=carry;d<segLen;d+=step){
+    let su=a+tx*d,sv=b+ty*d
+    if(curbAvoid(su,sv))continue
+    for(let side of [-1,1]){
+     let cu=su-ty*side*29.5,cv=sv+tx*side*29.5
+     if(distToPaths(cu,cv,path)<30)continue
+     rot(x+cu,y+cv,ang+(R()-.5)*.18,()=>{
+      box(-4,-2,8,5,'#19211d')
+      box(-3.5,-1.5,7,4,['#595e58','#64675e','#4d524d','#6c6d63'][Math.floor(R()*4)])
+      box(-3.5,-1.5,7,1,'#7e827755')
+      if(R()<.34)box(-2,side*2.2,4,2,'#2c4128aa')
+     })
+    }
+   }
+   carry=(carry+Math.ceil((segLen-carry)/step)*step)-segLen
+  }
  }
  ctx.restore()
- for(let path of paths)for(let j=1;j<path.length;j++){
- let [a,b]=path[j-1],[u,v]=path[j]
- rot(x+a,y+b,Math.atan2(v-b,u-a),()=>{
- for(let k=0;k<Math.hypot(v-b,u-a);k+=10){
- box(k,rnd(60)-30,4,2,'#ddd4a533')
- box(k,-31,1,62,'#12191e15')
+
+ // 6. Reworked Central Flagstone Promenade (r=194) & Tiered Carved Stone Fountain
+ // Cut radial stone slabs with concentric mortar courses, perimeter curb & moss accents
+ oval(cx,cy,196,196,'#18211d',0,ctx)
+ oval(cx,cy,191,191,'#4d524e',0,ctx)
+ for(let ring=4;ring>=0;ring--){
+  let rOut=102+ring*18,segs=16+ring*6
+  for(let s=0;s<segs;s++){
+   let a0=s*(pi*2/segs),a1=(s+1)*(pi*2/segs),am=(a0+a1)/2
+   let stoneCol=['#575c57','#62655d','#4e534f','#696b62'][(s+ring*3)%4]
+   ctx.beginPath();ctx.arc(cx,cy,rOut-.6,a0+.012,a1-.012);ctx.arc(cx,cy,Math.max(88,rOut-17.2),a1-.012,a0+.012,true);ctx.closePath()
+   ctx.fillStyle=stoneCol;ctx.fill()
+   ctx.strokeStyle='#1d2420';ctx.lineWidth=1.2;ctx.stroke()
+   if((s*5+ring)%7===0)dot(cx+Math.cos(am)*(rOut-8),cy+Math.sin(am)*(rOut-8),2+R()*2,'#2d422988')
+  }
  }
- })
+ // Raised stone plaza rim broken cleanly at incoming path mouths
+ for(let s=0;s<48;s++){
+  let a=(s+.5)*(pi*2/48),ru=900+Math.cos(a)*191,rv=660+Math.sin(a)*191
+  if(distToPaths(ru,rv)<28)continue
+  rot(x+ru,y+rv,a+pi/2,()=>{box(-11,-4,22,8,'#1b211f');box(-10,-3,20,6,'#6a6d65');box(-10,-3,20,1.5,'#8d8f84')})
  }
- // A dry stone fountain surrounded by a circular promenade.
- let cx=x+900,cy=y+660
- for(let [r,col] of [[178,'#6c675a'],[171,'#45453f'],[103,'#111619'],[98,'#66685f'],[89,'#383d3c'],[81,'#1a221d'],[43,'#2f3a35'],[39,'#151c19'],[23,'#6f7068'],[16,'#363b3a']])dot(cx,cy,r,col)
- // Stagnant water: scum, floating rubbish and old blood in the basin.
- for(let j=0;j<26;j++){let a=j*2.39,r=46+(j*17)%32;dot(cx+Math.cos(a)*r,cy+Math.sin(a)*r,2+j%4,j%5?'#2a3a2466':'#3d1414aa')}
- for(let j=0;j<5;j++){let a=j*1.3+.4;rot(cx+Math.cos(a)*62,cy+Math.sin(a)*62,a,()=>{box(-4,-2,8,4,'#6a6152');box(-4,-2,8,1,'#8a816e')})}
- for(let j=0;j<32;j++){
- let a=j*pi/16;rot(cx,cy,a,()=>{box(82,0,16,2,'#15212c');box(50+rnd(20),0,6,1,'#7d8a7a40')})
+ // Stamp pixel-art tiered stone fountain centered on plaza
+ let fSpr=parkFountainSprite(),smF=ctx.imageSmoothingEnabled
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(fSpr,Math.round(cx-fSpr.width/2),Math.round(cy-fSpr.height/2))
+ ctx.imageSmoothingEnabled=smF
+ for(let j=-90;j<90;j+=10){let a=Math.sqrt(95**2-(Math.abs(j)+1)**2);furnitureRect(cx-a,cy+j,2*a,10)}
+ lamp(cx,cy,'#6e8c7a',104)
+
+ // 7. Forward-Facing, Path-Aligned Park Benches (4 plaza benches + 8 pathside benches)
+ const benches=[]
+ function placeBench(bu,bv,ang,variant=0){
+  let bx=x+bu,by=y+bv
+  let spr=parkBenchSprite(variant),sm=ctx.imageSmoothingEnabled
+  ctx.imageSmoothingEnabled=false
+  rot(bx,by,ang,()=>ctx.drawImage(spr,Math.round(-spr.width/2),Math.round(-spr.height/2)))
+  ctx.imageSmoothingEnabled=sm
+  // Oriented collision strip along rotated bench footprint
+  let cAng=Math.cos(ang),sAng=Math.sin(ang)
+  for(let k of [-19,-7,7,19])furnitureRect(bx+cAng*k-9,by+sAng*k-9,18,18)
+  benches.push({u:bu,v:bv,ang})
  }
- for(let j=-90;j<90;j+=10){let a=Math.sqrt(96**2-(Math.abs(j)+1)**2);furnitureRect(cx-a,cy+j,2*a,10)}
- for(let [i,j] of [[270,515],[805,860],[1426,364],[1150,1165],[533,390],[1560,873],[750,1038],[675,635]]){
- let u=x+i,v=y+j
- furnitureRect(u-39,v-11,78,22)
- box(u-38,v-9,81,25,'#05091172')
- for(let k=-10;k<=10;k+=5){pixPanel(u-40,v+k,80,4,k===-10?'#4b3b2f':'#7d583c',{shadow:false,mat:'wood',seed:u+k})}
- for(let k of [-33,29]){pixPanel(u+k,v-12,5,25,'#2a3238',{shadow:false,mat:'metal'})}
- if(i===270||i===1426)placeTrashBin(u+(i<900?-58:58),v,i<900?pi/2:-pi/2)
+ // 4 radial promenade benches facing directly inward toward the central fountain
+ for(let [idx,a] of [pi/4,3*pi/4,5*pi/4,7*pi/4].entries()){
+  let bu=900+Math.cos(a)*152,bv=660+Math.sin(a)*152
+  if(distToPaths(bu,bv)>22)placeBench(bu,bv,a+pi/2,idx)
  }
- placeTrashBin(cx-195,cy-35,pi/2)
- for(let [i,j] of [[315,308],[555,794],[1110,560],[1340,1035],[1630,527],[110,990]]){
- dot(x+i,y+j,10,'#172129');dot(x+i,y+j,5,'#edc894');lamp(x+i,y+j,'#ffc074',125)
+ // Pathside benches tucked along clean mid-path stretches, rotated along path tangent facing forward ONTO the path
+ const pathBenchSpecs=[
+  [0,.22,1],[0,.78,-1],[1,.23,-1],[1,.77,1],[2,.24,1],[2,.78,-1],[5,.48,1],[6,.52,-1]
+ ]
+ for(let [bi,[piIdx,frac,side]] of pathBenchSpecs.entries()){
+  let path=paths[piIdx],idx=clamp(Math.floor(frac*(path.length-1)),2,path.length-3)
+  let [u0,v0]=path[idx-1],[u1,v1]=path[idx+1],tx=u1-u0,ty=v1-v0,tl=Math.hypot(tx,ty)||1
+  tx/=tl;ty/=tl
+  let nx=-ty*side,ny=tx*side // outward normal away from path
+  let bu=path[idx][0]+nx*45,bv=path[idx][1]+ny*45
+  if(bu<60||bu>w-60||bv<60||bv>h-60||Math.hypot(bu-900,bv-660)<235)continue
+  if(distToPaths(bu,bv,path)<48)continue
+  if(junctions.some(([ju,jv])=>Math.hypot(bu-ju,bv-jv)<75))continue
+  if(benches.some(q=>Math.hypot(q.u-bu,q.v-bv)<85))continue
+  // Forward facing (-nx, -ny toward path): +y local axis aligns with (-nx, -ny) => ang = atan2(-ny, -nx) - pi/2
+  let ang=Math.atan2(-ny,-nx)-pi/2
+  placeBench(bu,bv,ang,bi+1)
+  if(bi===0||bi===5)placeTrashBin(x+bu+tx*39,y+bv+ty*39,ang)
  }
- lamp(cx,cy,'#7d8f6e',96)
+ placeTrashBin(cx-182,cy-42,pi/2)
+
+ // 8. Side-Mounted Pixel-Art Cast-Iron Park Lampposts (strictly off paths & intersections)
+ const lamps=[]
+ function placeParkLamp(lu,lv){
+  let lx=Math.round(x+lu),ly=Math.round(y+lv)
+  let spr=parkLampSprite(),sm=ctx.imageSmoothingEnabled
+  ctx.imageSmoothingEnabled=false
+  ctx.drawImage(spr,lx-Math.floor(spr.width/2),ly-Math.floor(spr.height/2))
+  ctx.imageSmoothingEnabled=sm
+  furnitureRect(lx-5,ly-5,10,10)
+  lamp(lx,ly,'#ffbf70',128)
+  lamps.push([lu,lv])
+ }
+ // 4 fountain plaza corner lamps cleanly outside path openings
+ for(let a of [pi/4-.35,3*pi/4+.35,5*pi/4-.35,7*pi/4+.35]){
+  let lu=900+Math.cos(a)*176,lv=660+Math.sin(a)*176
+  if(distToPaths(lu,lv)>=46&&benches.every(q=>Math.hypot(q.u-lu,q.v-lv)>=44))placeParkLamp(lu,lv)
+ }
+ // Path-verge lamps marching smoothly along outer path margins (offset 43px from path center)
+ for(let [piIdx,path] of paths.entries()){
+  let acc=0,nextAt=145,stepL=0
+  for(let j=1;j<path.length;j++){
+   let [a,b]=path[j-1],[u,v]=path[j],seg=Math.hypot(u-a,v-b)
+   if(seg<.5)continue
+   let tx=(u-a)/seg,ty=(v-b)/seg
+   while(acc+seg>=nextAt){
+    let t=(nextAt-acc)/seg,pu=a+tx*t*seg,pv=b+ty*t*seg
+    for(let side of [((stepL+piIdx)%2?1:-1),-(((stepL+piIdx)%2?1:-1))]){
+     let lu=pu-ty*side*43,lv=pv+tx*side*43
+     if(lu<28||lu>w-28||lv<28||lv>h-28||Math.hypot(lu-900,lv-660)<222)continue
+     if(distToPaths(lu,lv,path)<52)continue
+     if(junctions.some(([ju,jv])=>Math.hypot(lu-ju,lv-jv)<68))continue
+     if(benches.some(q=>Math.hypot(q.u-lu,q.v-lv)<52))continue
+     if(lamps.some(([al,bl])=>Math.hypot(al-lu,bl-lv)<145))continue
+     placeParkLamp(lu,lv);break
+    }
+    stepL++;nextAt+=220
+   }
+   acc+=seg
+  }
+ }
+
+ // 9. Lush Layered Vegetation: plaza flowerbeds, path-edge shrubs/ferns, boulders & woodland groves
+ const flora=[]
+ const clearFlora=(fu,fv,minPath=44,minTree=24)=>{
+  if(fu<22||fu>w-22||fv<22||fv>h-22||Math.hypot(fu-900,fv-660)<198)return false
+  if(distToPaths(fu,fv)<minPath)return false
+  if(benches.some(q=>Math.hypot(q.u-fu,q.v-fv)<40))return false
+  if(lamps.some(([lu,lv])=>Math.hypot(lu-fu,lv-fv)<26))return false
+  if(walls.some(q=>x+fu>q.x-22&&x+fu<q.x+q.w+22&&y+fv>q.y-22&&y+fv<q.y+q.h+22))return false
+  return flora.every(([au,av])=>Math.hypot(au-fu,av-fv)>=minTree)
+ }
+ // Ornamental border shrubs, ferns & flowerbeds tucked outside plaza perimeter between openings
+ for(let s=0;s<36;s++){
+  let a=s*(pi*2/36)+.08,fu=900+Math.cos(a)*206,fv=660+Math.sin(a)*206
+  if(!clearFlora(fu,fv,42,20))continue
+  flora.push([fu,fv])
+  if(s%3===0)parkFlowers(x+fu,y+fv,s)
+  else if(s%3===1)parkBush(x+fu,y+fv,11+Math.floor(R()*4),s)
+  else parkFern(x+fu,y+fv,10,s)
+ }
+ // Curated path-side planting pockets along bends & straights outside gravel borders
+ for(let [piIdx,path] of paths.entries()){
+  for(let j=3;j<path.length-3;j+=5){
+   let [u0,v0]=path[j-1],[u1,v1]=path[j+1],tx=u1-u0,ty=v1-v0,tl=Math.hypot(tx,ty)||1
+   tx/=tl;ty/=tl
+   let side=((j+piIdx)%2)?1:-1,distOff=46+R()*14
+   let fu=path[j][0]-ty*side*distOff,fv=path[j][1]+tx*side*distOff
+   if(!clearFlora(fu,fv,42,20))continue
+   flora.push([fu,fv])
+   let pick=R()
+   if(pick<.42)parkBush(x+fu,y+fv,10+Math.floor(R()*5),j+piIdx)
+   else if(pick<.74)parkFern(x+fu,y+fv,9+Math.floor(R()*4),j+piIdx)
+   else parkFlowers(x+fu,y+fv,j+piIdx)
+  }
+ }
+ // Dense varied woodland canopy groves (paths remain cleanly walkable beneath branches)
  let trees=[]
- for(let i=0;i<450&&trees.length<70;i++){
- let u=45+rnd(w-90),v=45+rnd(h-90)
- if(Math.hypot(u-900,v-660)<228||trees.some(([a,b])=>Math.hypot(u-a,v-b)<106))continue
- if(paths.some(path=>path.slice(1).some(([c,d],j)=>{
- let [a,b]=path[j],s=clamp(((u-a)*(c-a)+(v-b)*(d-b))/((c-a)**2+(d-b)**2),0,1)
- return Math.hypot(u-a-(c-a)*s,v-b-(d-b)*s)<98
- })))continue
- if(walls.some(q=>x+u>q.x-55&&x+u<q.x+q.w+55&&y+v>q.y-55&&y+v<q.y+q.h+55))continue
- trees.push([u,v])
- let tx=Math.round(x+u),ty=Math.round(y+v)
- planeTree(tx,ty,true)
+ for(let i=0;i<720&&trees.length<115;i++){
+  let u=42+R()*(w-84),v=42+R()*(h-84)
+  if(Math.hypot(u-900,v-660)<230||trees.some(([a,b])=>Math.hypot(u-a,v-b)<82))continue
+  if(distToPaths(u,v)<70)continue
+  if(benches.some(q=>Math.hypot(q.u-u,q.v-v)<54))continue
+  if(lamps.some(([lu,lv])=>Math.hypot(lu-u,lv-v)<44))continue
+  if(walls.some(q=>x+u>q.x-50&&x+u<q.x+q.w+50&&y+v>q.y-50&&y+v<q.y+q.h+50))continue
+  trees.push([u,v])
+  planeTree(Math.round(x+u),Math.round(y+v),true)
  }
- // Organic park shrubs, brambles & low undergrowth tucked around lawn clearings
- let bushes=[]
- for(let i=0;i<180&&bushes.length<55;i++){
-  let u=28+rnd(w-56),v=28+rnd(h-56)
-  if(Math.hypot(u-900,v-660)<205||trees.some(([a,b])=>Math.hypot(u-a,v-b)<42)||bushes.some(([a,b])=>Math.hypot(u-a,v-b)<24))continue
-  if(paths.some(path=>path.slice(1).some(([c,d],j)=>{
-  let [a,b]=path[j],s=clamp(((u-a)*(c-a)+(v-b)*(d-b))/((c-a)**2+(d-b)**2),0,1)
-  return Math.hypot(u-a-(c-a)*s,v-b-(d-b)*s)<56
-  })))continue
-  if(walls.some(q=>x+u>q.x-28&&x+u<q.x+q.w+28&&y+v>q.y-28&&y+v<q.y+q.h+28))continue
-  bushes.push([u,v])
-  parkBush(x+u,y+v,9+Math.floor(rnd(7)),i)
+ // Undergrowth shrubs, ferns, wildflowers & mossy boulders across lawn groves
+ for(let i=0;i<520&&flora.length<165;i++){
+  let u=26+R()*(w-52),v=26+R()*(h-52)
+  if(!clearFlora(u,v,45,22))continue
+  if(trees.some(([a,b])=>Math.hypot(u-a,v-b)<30))continue
+  flora.push([u,v])
+  let roll=R()
+  if(roll<.48)parkBush(x+u,y+v,9+Math.floor(R()*7),i)
+  else if(roll<.72)parkFern(x+u,y+v,8+Math.floor(R()*5),i)
+  else if(roll<.92)parkFlowers(x+u,y+v,i)
+  else{
+   let rr=8+Math.floor(R()*5)
+   parkRock(x+u,y+v,rr,i);furnitureRect(x+u-rr+2,y+v-rr+2,(rr-2)*2,(rr-2)*2)
+  }
  }
 }
 citySteps.push(()=>{
@@ -840,16 +1299,7 @@ function northBlocks(){
  store(5810,-2408,266,240,'Bike Repair','#8ea9bd',3)
  // Cars park against curbs, rather than in front of the pedestrian crossings.
  for(let [i,[x,y,v]] of [[2880,-487,0],[3622,-418,0],[4910,-485,0],[6128,-486,0],[6878,-419,0],[7348,-488,0],[2653,-1041,1],[5369,-1640,1],[7582,-880,1],[7517,-1478,1],[3085,-2070,0],[5724,-1998,0],[7178,-2071,0],[8735,-1111,0],[1355,-1409,0],[1540,-490,0],[8640,-425,0]].entries())car(x,y,v,['#824738','#997543','#546576','#384b4e','#a39d89'][i%5])
- // Brick plazas and public seating at the park entrances.
- for(let [x,y] of [[5758,-692],[6530,-685],[7090,-680],[5462,-1329],[7480,-852],[6252,-1959]]){
- let vertical=x<5500||x>7400
- area(x-(vertical?18:80),y-(vertical?67:29),vertical?36:160,vertical?134:58,'#635858',12)
- for(let s of [-1,1]){
- let u=x+(vertical?0:65*s),v=y+(vertical?54*s:0)
- dot(u,v,6,'#101923');dot(u,v-1,4,'#939589');dot(u,v-2,2,'#e8c879')
- }
- }
- for(let [x,y] of [[2890,-68],[3748,-139],[4605,-284],[5267,-175],[6020,-110],[6976,-268],[7287,-130],[1390,-650],[1850,-843],[9120,-297],[8118,-893],[8541,-561],[5516,-863],[7385,-712],[2830,-688],[4890,-674]])planeTree(x,y)
+ for(let [x,y] of [[2890,-68],[3748,-139],[4605,-284],[5267,-175],[6020,-110],[6976,-268],[7287,-130],[1390,-650],[1850,-843],[9120,-297],[8118,-893],[8541,-561],[5496,-1090],[7442,-690],[2830,-688],[4890,-674]])planeTree(x,y)
 }
 citySteps.push(()=>{
 northBlocks()
