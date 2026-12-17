@@ -29,17 +29,18 @@ function inSight(q){
  return lit(edge)&&clearSight(edge)
  }
  if(q.type!=='wall')return lit(q)&&clearSight(q)
- let d=Math.hypot(dx,dy)||1
- for(let j=0;j<Math.min(38,d);j+=2){
- let a={x:q.x-dx*j/d,y:q.y-dy*j/d}
- if(!blocked(a.x,a.y,0))return lit(a)&&clearSight(a)
+ if(q.house&&inside(p.x,p.y)!==q.house)return false
+ let fx=q.face==='E'?1:q.face==='W'?-1:0,fy=q.face==='S'?1:q.face==='N'?-1:0
+ if(fx||fy){
+  let front={x:q.x+fx*((q.w||46)/2+4),y:q.y+fy*((q.h||20)/2+4)}
+  return lit(front)&&clearSight(front)
  }
- return d<32&&lit(q)
+ return lit(q)&&clearSight(q)
 }
 function aimDistance(q){
  let t=q.type==='search'&&q.target.w?q.target:q
  let gate=q.span||q.wood!=null,machine=machineLocations[q.type]
- let w=gate?(q.v?8:q.span||48):machine?24:q.type==='crate'?25:q.type==='ammo'?21:q.type==='wall'?32:q.type==='dropped'?22:(t.w||20)/2,h=gate?(q.v?q.span||48:8):machine?35:q.type==='wall'?14:(t.h||20)/2
+ let w=gate?(q.v?8:q.span||48):machine?24:q.type==='crate'?25:q.type==='ammo'?21:q.type==='wall'?(q.w||46)/2:q.type==='dropped'?22:(t.w||20)/2,h=gate?(q.v?q.span||48:8):machine?35:q.type==='wall'?(q.h||20)/2:(t.h||20)/2
  let {x:ax,y:ay}=aimWorld()
  return Math.hypot(Math.max(0,Math.abs(ax-t.x)-w),Math.max(0,Math.abs(ay-t.y)-h))
 }
@@ -63,7 +64,7 @@ function lootEdges(){
  for(let t of caches)if(!t.fall)edge(t,42,25)
  for(let t of stations)if(!t.used){
  if(t.type==='crate')edge(t,50,28)
- else if(t.type==='wall')edge({x:t.x,y:t.y-20},44,30)
+ else if(t.type==='wall'){if(!t.house||inside(p.x,p.y)===t.house)edge(t,t.w||46,t.h||20)}
  else edge(t,48,68)
  }
  for(let t of floorGuns)edge(t,t.type==="treasure"?16:46,22,t.angle)

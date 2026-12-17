@@ -17,6 +17,7 @@ function buildHomes(){
  }
  if(!blocks.at(-1).housePart||blocks.at(-1).name!==lot[4])throw Error('Invalid plan at '+lot[4])
  }
+ collectHouseCaseSpots()
 }
 
 const homeLots=[

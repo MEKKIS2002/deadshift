@@ -1,11 +1,23 @@
-function wallPrice(i){let t=rarities.indexOf(rarity(i));return Math.round(([1200,1900,3000][t]+guns[i][1]*.5)/50)*50}
+function wallPrice(i){let t=rarities.indexOf(rarity(i));return Math.round(.6*([1200,1900,3000][t]+guns[i][1]*.5)/25)*25}
 function stockWalls(){
  for(let q of wallStations){let k=stations.indexOf(q);if(k>=0)stations.splice(k,1)}
- let spots=[...wallStations].sort(()=>rnd(1)-.5).slice(0,8)
- for(let q of spots){
+ for(let k=walls.length-1;k>=0;k--)if(walls[k].wallCase)walls.splice(k,1)
+ wallStations.length=0
+ let houses=blocks.filter(b=>b.housePart&&b.caseSpots?.length).sort(()=>rnd(1)-.5)
+ let spots=[]
+ for(let b of houses){
+  let valid=b.caseSpots.filter(s=>!walls.some(r=>s.x-s.w/2<r.x+r.w&&s.x+s.w/2>r.x&&s.y-s.h/2<r.y+r.h&&s.y+s.h/2>r.y))
+  if(valid.length)spots.push(valid[Math.floor(rnd(valid.length))])
+  if(spots.length>=8)break
+ }
+ for(let s of spots){
   let roll=rnd(1),tier=roll<.55?0:roll<.87?1:2,pool=rarities[tier].ids
-  q.i=pool[Math.floor(rnd(pool.length))];q.price=wallPrice(q.i);q.used=false
-  stations.push(q)
+  let i=pool[Math.floor(rnd(pool.length))]
+  if(typeof gunCaseSprite==='function')gunCaseSprite(i)
+  let q={...s,type:'wall',i,price:wallPrice(i),used:false}
+  stations.push(q);wallStations.push(q)
+  furnitureRect(q.x-q.w/2,q.y-q.h/2,q.w,q.h)
+  walls.at(-1).wallCase=q
  }
 }
 citySteps.push(()=>{for(let [x,y] of [[330,235],[988,170],[1440,664],[2450,322],[3056,510],[155,794],[1160,856],[1900,828],[2440,1030],[3030,828],[120,1370],[1292,1500],[1838,1660],[2490,1374],[3080,1470],[166,2150],[840,2302],[1520,2120],[2140,2310],[2650,2140]])loot.push({x,y})})

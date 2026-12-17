@@ -1,6 +1,8 @@
+let wallOfferStation=null
 function take(i,cost,material='cash',rolled=false){
  if(p[material]<cost||p[slotOf(i)]===i||material==='scrap')return
  if(rolled&&rarities.indexOf(rarity(i))>=2)p.dry=0
+ if(!rolled&&wallOfferStation){wallOfferStation.used=true;wallOfferStation=null}
  p[material]-=cost
  leaveWeapon(slotOf(i))
  installWeapon(i,cap(i),packs[i]);play();say(guns[i][0]+' equipped')

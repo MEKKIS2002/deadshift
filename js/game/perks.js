@@ -86,6 +86,5 @@ for(let [type,arr] of Object.entries({
  crate:Array.from({length:6},(_,i)=>[920+1840*i,900,i]),
  wall:wallOffers
 }))for(let [x,y,i] of arr)stations.push({x,y,type,i})
-// Weapon cabinets: only eight of the wall spots are stocked each run, never above rare,
-// and they are priced well above the crate.
-const wallStations=stations.filter(q=>q.type==='wall')
+// Weapon cabinets: eight stocked indoor house weapon cases are placed by stockWalls() each raid.
+const wallStations=[]

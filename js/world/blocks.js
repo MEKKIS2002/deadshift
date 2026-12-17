@@ -1114,7 +1114,37 @@ function onPlan(b,x,y){
  }
  return inRoom
 }
-const wallOffers=[[364,960,2],[1954,624,7],[2634,1565,9],[3650,612,8],[4510,1606,5],[905,-132,13],[5326,170,16],[7000,468,5],[8913,1260,1],[10980,856,9],[5900,2275,15]]
+const wallOffers=[]
+function collectHouseCaseSpots(){
+ for(let b of blocks){
+  if(!b.housePart)continue
+  b.caseSpots=[]
+  let bWalls=walls.filter(r=>!r.low&&r.x>=b.x-10&&r.x+r.w<=b.x+b.w+10&&r.y>=b.y-10&&r.y+r.h<=b.y+b.h+10)
+  for(let r of bWalls){
+   let hz=r.w>=r.h,len=hz?r.w:r.h
+   if(len<56)continue
+   let sides=hz?[['S',r.y+r.h+11],['N',r.y-11]]:[['E',r.x+r.w+11],['W',r.x-11]]
+   for(let [face,pos] of sides){
+    let step=40
+    for(let off=28;off<=len-28;off+=step){
+     let cx=hz?r.x+off:pos,cy=hz?pos:r.y+off
+     let cw=hz?46:20,ch=hz?20:46
+     if(!onPlan(b,cx,cy))continue
+     if(b.zones?.some(z=>z.kind==='bath'&&cx>=z.x&&cx<=z.x+z.w&&cy>=z.y&&cy<=z.y+z.h))continue
+     let l=cx-cw/2,t=cy-ch/2
+     if(walls.some(q=>q!==r&&l-1<q.x+q.w&&l+cw+1>q.x&&t-1<q.y+q.h&&t+ch+1>q.y))continue
+     if(walls.some(q=>l<q.x+q.w&&l+cw>q.x&&t<q.y+q.h&&t+ch>q.y))continue
+     if(doors.some(g=>Math.abs(g.x-cx)<cw/2+(g.v?36:46)&&Math.abs(g.y-cy)<ch/2+(g.v?46:36)))continue
+     let fx=face==='E'?1:face==='W'?-1:0,fy=face==='S'?1:face==='N'?-1:0
+     let frontX=cx+fx*(cw/2+18),frontY=cy+fy*(ch/2+18)
+     if(!onPlan(b,frontX,frontY)||walls.some(q=>frontX-10<q.x+q.w&&frontX+10>q.x&&frontY-10<q.y+q.h&&frontY+10>q.y))continue
+     if(b.caseSpots.some(s=>Math.hypot(s.x-cx,s.y-cy)<60))continue
+     b.caseSpots.push({x:Math.round(cx),y:Math.round(cy),w:cw,h:ch,face,house:b})
+    }
+   }
+  }
+ }
+}
 const previousPlans=new Map()
 function usablePlan(b,rects,openings){
  let {x,y,w,h}=b

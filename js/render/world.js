@@ -13,34 +13,63 @@ function world(t){
  box(-7+Math.floor((Math.sin(t*2+q.i)+1)*6),2,5,2,'#cffffa')
  glow(0,0,32,q.col+(tick%4?'4f':'25'))
  })
- if(mode!=='home'){c.save();clipView();drawBodies();drawBloodySteps();c.restore();debris()}drawStreetSets(t);openedFurniture();traffic(t);busGlass();cover()
+ if(mode!=='home'){c.save();clipView();drawBodies();drawBloodySteps();c.restore();debris()}drawStreetSets(t);openedFurniture();drawWallCases();traffic(t);busGlass();cover()
  bankDraw(t);precinctDraw(t);drawExtraction(t)
- for(let q of stations)if(q.type!=='crate'&&mode!=='home'&&dist(p,q)<610*view()&&!q.used)faded(q,seenAlpha(q,20),()=>rot(q.x,q.y,0,()=>{
+ for(let q of stations)if(q.type!=='crate'&&q.type!=='wall'&&mode!=='home'&&dist(p,q)<610*view()&&!q.used)faded(q,seenAlpha(q,20),()=>rot(q.x,q.y,0,()=>{
  let type=q.type||'loot',[title,col,sym]=info[type]
- 
- if(type==='wall'){
- // A small steel gun locker standing with its back to the wall (the wall is always
- // above the spot). Only a rarity stripe, the lock light and a price tag show.
- col=rarity(q.i).color
- box(-19,-34,42,28,'#05090d88');box(-20,-35,40,26,'#14191c');box(-19,-34,38,24,'#4a545b');box(-19,-34,38,3,'#6d7980')
- box(-1,-31,2,20,'#20272c');for(let k=0;k<4;k++){box(-15,-29+k*3,10,1,'#262d32');box(5,-29+k*3,10,1,'#262d32')}
- box(-19,-13,38,3,'#2c3338');box(-17,-12,34,2,col)
- box(2,-22,4,5,'#1a1f23');dot(4,-20,1.1,'#ff4a3a')
- box(-10,-9,20,5,'#d6d0b6');box(-10,-9,20,1,col)
- title=guns[q.i][0]+' · $ '+q.price
- }else{
-
-
-
-
-
  if(type==='bench')workTable();else vending(q,t);return
-
- }
-
  }))
  for(let g of doors)if(dist(p,g)<600*view())faded(g,mode==='home'?1:fadeSeen(g,doorSeen(g)),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
  if(mode!=='home'){c.save();clipView();drawWallBlood();c.restore()}
+}
+// Propped open tactical weapon case leaning against an interior house wall.
+// Drawn under roofs (before cover) inside clipView so it matches all other room furniture visibility.
+function drawWallCases(){
+ if(mode==='home')return
+ let here=inside(p.x,p.y)
+ if(!here)return
+ c.save();clipView()
+ for(let q of wallStations){
+  if(q.house!==here||dist(p,q)>600*view())continue
+  let a=q.used?(seenWide(q,14)?1:0):seenAlpha(q,14)
+  if(a<=0)continue
+  let col=rarity(q.i).color,L=Math.max(q.w||46,q.h||20),D=Math.min(q.w||46,q.h||20)
+  let ang=q.face==='S'?0:q.face==='N'?pi:q.face==='W'?pi/2:-pi/2
+  faded(q,a,()=>rot(q.x,q.y,ang,()=>{
+   c.translate(-L/2,-D/2)
+   // Cast drop shadow & propped polymer lid leaning against back wall
+   box(2,3,L,D,'#04080e88')
+   box(0,0,L,8,'#12161a');box(1,1,L-2,6,'#313b35');box(1,1,L-2,1,'#5e6e62')
+   for(let rx=6;rx<L-6;rx+=8)box(rx,2,2,3,'#1f2622')
+   box(2,5,L-4,2,'#161b20')
+   for(let hx of [8,L-11]){box(hx,5,3,3,'#13171b');box(hx+1,6,1,1,'#8f9ba3')}
+   // Open base tray + carved tactical pluck foam interior
+   box(0,6,L,D-6,'#111519');box(1,7,L-2,D-8,'#293138');box(2,7,L-4,1,'#4c5862')
+   box(3,8,L-6,D-11,'#0d1116');box(4,9,L-8,D-13,'#171d24')
+   for(let fx=6;fx<L-7;fx+=5)box(fx,9,1,D-13,'#11151b')
+   if(!q.used){
+    // Redesigned crisp pixel-art weapon resting inside the carved case foam
+    let spr=gunCaseSprite(q.i)
+    if(spr){
+     let sc=Math.min((L-12)/spr.width,(D-11)/spr.height)
+     let dw=Math.round(spr.width*sc),dh=Math.round(spr.height*sc)
+     let sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
+     c.drawImage(spr,Math.round((L-dw)/2),Math.round(8+(D-10-dh)/2),dw,dh)
+     c.imageSmoothingEnabled=sm
+    }else{
+     let len=gunLength(q.i);c.save();c.translate(L/2-(len-14)*.42,8+(D-10)/2);c.scale(.86,.86);heldGunArt(q.i,len,gunTrim(q.i));c.restore()
+    }
+    // Rarity stripe & armed clasp lock LED on front rim
+    box(L/2-11,D-3,22,3,'#12161a');box(L/2-10,D-2,20,2,col)
+    box(L-8,D-4,3,2,'#14181e');dot(L-6.5,D-3,.9,col)
+   }else{
+    // Empty weapon cradle outline after purchase
+    box(9,11,L-18,D-16,'#10141a')
+   }
+   for(let lx of [9,L-13]){box(lx,D-3,4,3,'#12161a');box(lx+1,D-2,2,2,'#7b848c')}
+  }))
+ }
+ c.restore()
 }
 // Bodies, limbs and footprints are composited before the case layer.
 // Each crate keeps its timber, bracing and wear pattern when opened.
