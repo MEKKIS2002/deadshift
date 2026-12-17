@@ -624,6 +624,7 @@ function buildPrecinct(){
  // Lootable trash bins by precinct front entrance and courtyard corners.
  placeTrashBin(X+795,Y+1295,0);placeTrashBin(X+1685,Y+1295,0);placeTrashBin(X-28,Y+520,pi/2);placeTrashBin(X+w+28,Y+520,-pi/2)
  for(let x of [1136,1344]){box(X+x-44,Y+1272,88,23,'#111e36');label('POLICE',X+x,Y+1290,18,'#d1e7f3','center','Impact')}
+ collectBuildingCaseSpots(precinct,[[0,0,305,225],[1285,595,280,260],[700,300,200,200]])
 }
 citySteps.push(()=>buildPrecinct())
 

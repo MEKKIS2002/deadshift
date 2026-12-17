@@ -248,6 +248,7 @@ function buildBank(){
  B.dark=[[9,9,305,285],[326,9,135,125],[326,146,135,148],[9,306,478,35],[473,9,388,338],[9,353,185,181],[9,546,185,208],[206,353,161,241],[379,353,108,241],[206,606,135,108],[353,606,134,108],[9,766,198,225],[219,726,268,265],[499,353,522,468],[499,833,188,158],[699,821,322,170],[873,9,294,732],[1179,206,212,535],[1179,9,212,185],[1021,600,6,147]]
   // Each dark room reaches 6 px into the walls around it so no lit seam shows between rooms.
   .map(([x,y,ww,hh])=>({x:X+x-6,y:Y+y-6,w:ww+12,h:hh+12,bankRoom:true}))
+ collectBuildingCaseSpots(B,[[1215,742,190,260],[0,535,205,230],[0,765,130,235],[360,460,160,300]])
 }
 // The bank block: a service lane and loading dock behind the bank, a strip of buildings
 // on the north side, a fenced transformer yard, and customer parking on the east side
