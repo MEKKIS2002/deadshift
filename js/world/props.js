@@ -401,23 +401,67 @@ function drawSafeProp(x,y,w,h){
 function medCross(x,y,s,col){
  box(x-s,y-s*.32,2*s,s*.64,col);box(x-s*.32,y-s,s*.64,s*2,col)
 }
-function products(x,y,w,h,kind){
- let colors=[['#b84842','#d8b55c','#4d7a4a','#c97e38'],['#c2c4b4','#488296','#8c6e4e','#a84a42'],['#c98c44','#759096','#d8be7c','#8f4440'],['#62853c','#a34a46','#cc8838','#aeae58'],['#408276','#8096bf','#a6584d','#c79446']][kind%5]
- let R=seeded(x*17+y*31+kind*9)
- pixPanel(x,y,w,h,'#4d5259',{shadow:true,mat:'metal',seed:x+y})
- for(let j=3;j<h-6;j+=10){
-  box(x+2,y+j,w-4,8,'#162026')
-  for(let k=3;k<w-5;k+=6){
-   if(R()<.12)continue
-   let col=colors[Math.floor(R()*4)],hi=shadeHex(col,.32),dk=shadeHex(col,-.38)
-   if(kind===3){
-    box(x+k,y+j+1,5,5,dk);box(x+k+1,y+j+1,3,4,col);box(x+k+1,y+j+2,2,1,hi)
-   }else{
-    box(x+k,y+j,5,7,dk);box(x+k,y+j,4,6,col);box(x+k+1,y+j+1,2,2,hi);box(x+k,y+j+5,4,1,shadeHex(col,-.25))
+function marketShelfSprite(w,h,kind,seed=0){
+ return furnSprite('mshelf|'+w+'|'+h+'|'+kind+'|'+seed,w,h,S=>{
+  let cols=[
+   ['#9e4238','#c9a24b','#486e46','#b56b34'],
+   ['#b8b5a2','#44788c','#856444','#9c453e'],
+   ['#3e7a64','#4a6c94','#9e5c3e','#bd9642'],
+   ['#a63e38','#cc822e','#567d38','#a8a448'],
+   ['#8c6642','#46756b','#6d7da6','#b58842']
+  ][kind%5]
+  let R=seeded(kind*193+seed*37+w*11+h)
+  // Heavy steel gondola frame + endcap bumper trim
+  S.box(0,0,w,h,'#4a525a',1,{light:.24,dark:-.34,line:-.8})
+  let capCol=kind===3?'#3b6142':'#8f4332'
+  S.box(2,1,w-4,3,capCol,0,{light:.2,dark:-.3,line:-.72})
+  S.box(2,h-4,w-4,3,capCol,0,{light:.2,dark:-.3,line:-.72})
+  // Central vertical spine dividing west-facing & east-facing aisle bays
+  let mid=Math.floor(w/2)-1
+  S.rect(mid,4,2,h-8,'#1b2128');S.rect(mid,4,1,h-8,'#6a747d')
+  // Left & Right aisle bay recesses (4 shelves high)
+  for(let sideX of [2,mid+2]){
+   let bw=sideX<mid?mid-2:w-2-sideX
+   S.rect(sideX,4,bw,h-8,'#14191f')
+   for(let sy=4;sy<h-6;sy+=11){
+    S.rect(sideX,sy,bw,10,'#182028')
+    if(kind===3){
+     // Slatted wooden produce crates filled with 2-3px crisp pixel fruit & greens
+     S.box(sideX+1,sy+1,bw-2,8,'#5c432c',0,{light:.18,dark:-.32,line:-.72})
+     for(let py=sy+2;py<sy+8;py+=3)for(let px=sideX+2;px<sideX+bw-3;px+=3){
+      if(R()<.15)continue
+      let fc=cols[Math.floor(R()*4)]
+      S.rect(px,py,2,2,fc);S.set(px,py,shadeHex(fc,.36));S.set(px+1,py+1,shadeHex(fc,-.34))
+     }
+    }else if(kind===0||kind===2){
+     // Canned tins (0) & glass bottles (2) with silver/capped highlights
+     for(let px=sideX+1;px<sideX+bw-3;px+=4){
+      if(R()<.14)continue
+      let cc=cols[Math.floor(R()*4)],tall=kind===2?8:7
+      S.box(px,sy+1,3,tall,cc,0,{light:.24,dark:-.32,line:-.72})
+      S.set(px+1,sy+2,kind===2?'#e2ecf0':'#cfd6d8')
+     }
+    }else{
+     // Packaged boxes, cereal cartons & foil bags
+     for(let px=sideX+1;px<sideX+bw-3;px+=5){
+      if(R()<.14)continue
+      let pw=px+5<=sideX+bw-1?4:3,cc=cols[Math.floor(R()*4)]
+      S.box(px,sy+1,pw,8,cc,0,{light:.26,dark:-.32,line:-.74})
+      S.rect(px+1,sy+3,Math.max(1,pw-2),2,shadeHex(cc,.36))
+     }
+    }
+    // Shelf divider rail + subtle yellow price tag tick on aisle edge
+    S.rect(sideX,sy+10,bw,1,'#7d858c')
+    let tagX=sideX<mid?sideX:sideX+bw-3
+    S.rect(tagX,sy+10,3,1,'#e2c46d')
    }
   }
-  box(x+2,y+j+8,w-4,1,'#a8a496');box(x+w-9,y+j+8,4,2,'#e5c878')
- }
+ },true)
+}
+function products(x,y,w,h,kind){
+ let sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false
+ ctx.drawImage(marketShelfSprite(w,h,kind,(x*7+y*13)&7),Math.round(x),Math.round(y))
+ ctx.imageSmoothingEnabled=sm
 }
 // Every exterior edge is shared by the roof, lighting mask, walls and doorways.
 // Edge numbers refer to the point at the start of each edge, in plan coordinates.
@@ -509,13 +553,6 @@ function cityDetail(b){
  for(let i of [85,201]){box(i,135,2,85,'#6286c844');box(i+3,144,1,68,'#f0459b66')}
  locker(65,248,3,'#573957')
  }else if(name==='Market'){
- for(let i=0;i<5;i++){
- let u=171+i*76
- for(let v of [66,174])for(let j=0;j<4;j++)for(let s of [-1,1]){
- let a=u+s*8
- dot(a,v+j*11+3,4,['#ab5444','#8eaa65','#c8984a','#885535','#ae9c72'][i]);dot(a-1,v+j*11+1,1,'#f6d997')
- }
- }
  for(let v of [94,166])for(let i=0;i<3;i++){box(530+10*i,v,8,2,'#d6ac69')}
  locker(510,14,4,'#65877f')
  }else if(name==='Night diner'){

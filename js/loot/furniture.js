@@ -79,6 +79,37 @@ function openWasher(q,t,L,D,ink){
   c.imageSmoothingEnabled=sm
  })
 }
+// Ransacked/looted open shelf rack (emptied bays, central spine & 1-2 knocked-aside goods).
+function openShelf(q,t,w,h,tone,ink,hi,lo){
+ let a=Math.floor(w/2),b=Math.floor(h/2),R=seeded(Math.round(q.x)*13+Math.round(q.y)*7)
+ c.save();c.globalAlpha*=clamp(t*1.6,0,1)
+ openPanel(-a,-b,w,h,shadeHex(tone,-.22),ink,hi,lo)
+ if(q.name==='Shelf'&&h>w){
+  let mid=0
+  box(mid,-b+4,2,h-8,'#1b2128');box(mid,-b+4,1,h-8,'#5b646d')
+  for(let sideX of [-a+2,mid+2]){
+   let bw=sideX<0?mid-(-a+2):a-2-sideX
+   box(sideX,-b+4,bw,h-8,'#14191f')
+   for(let sy=-b+4;sy<b-6;sy+=11){
+    box(sideX,sy+10,bw,1,'#565e64')
+    if(R()<.45){
+     let px=sideX+1+Math.floor(R()*Math.max(1,bw-5))
+     box(px,sy+3,4,4,'#12161b');box(px+1,sy+4,2,2,R()<.5?'#8f4c3c':'#788276')
+    }
+   }
+  }
+ }else{
+  box(-a+3,-b+3,w-6,h-6,'#13181a')
+  let div=w>=h?Math.max(12,Math.floor(w/4)):Math.max(12,Math.floor(h/4))
+  if(w>=h)for(let x=-a+div;x<a-4;x+=div)box(x,-b+3,1,h-6,'#2a3236')
+  else for(let y=-b+div;y<b-4;y+=div)box(-a+3,y,w-6,1,'#2a3236')
+  for(let k=0;k<3;k++){
+   let rx=-a+5+Math.floor(R()*Math.max(1,w-14)),ry=-b+5+Math.floor(R()*Math.max(1,h-12))
+   box(rx,ry,4,3,'#1a2024');box(rx+1,ry+1,2,1,'#7d8a8e')
+  }
+ }
+ c.restore()
+}
 // Draw a hinged cabinet door connected to corner (hx, hy), swinging outward by angle ang.
 function swingDoor(hx,hy,ang,w,thick,tone,ink,hi,lo,style){
  rot(hx,hy,ang,()=>{
@@ -230,6 +261,11 @@ function openedFurniture(){
    rot(q.x,q.y,!laundromat&&q.w<q.h?pi/2:0,()=>openWasher(q,t,laundromat?q.w:Math.max(q.w,q.h),laundromat?q.h:Math.min(q.w,q.h),'#0e1319'))
    continue
   }
+  if(['Shelf','Archive shelf','Equipment shelf'].includes(q.name)){
+   let raw=q.tone||'#5a5f55'
+   rot(q.x,q.y,0,()=>openShelf(q,t,q.w,q.h,raw,shadeHex(raw,-.74),shadeHex(raw,.26),shadeHex(raw,-.32)))
+   continue
+  }
   let side=q.side%2!==0,w=side?q.h:q.w,h=side?q.w:q.h
   rot(q.x,q.y,q.side*pi/2,()=>{
    let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#7a6b58','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
@@ -237,7 +273,8 @@ function openedFurniture(){
    if(q.name==='Box'||q.name==='Parcel')return openChest(t,w,h,tone,ink,hi,lo)
    if(q.name==='Vase')return openVase(t,w,raw)
    if(q.name==='Generator')return openGenerator(t,w,h,tone,ink,hi,lo)
-   if(['Shelf','Archive shelf','Equipment shelf','Cooler','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
+   if(['Shelf','Archive shelf','Equipment shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)
+   if(['Cooler','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
    openDrawer(q,t,w,h,tone,ink,hi,lo)
   })
  }

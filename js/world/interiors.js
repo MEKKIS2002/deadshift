@@ -69,7 +69,6 @@ function interior(b){
  for(let j of [0,1]){
  let v=j?168:61
  solid(u-15,v,30,52);searchable(x+u-15,y+v,30,52,'Shelf');products(u-15,v,30,52,(i+j)%5)
- box(u-1,v+2,2,48,'#191e26');box(u-12,v+49,24,4,'#b95236')
  }
  label('0'+(i+1),u,130,11,'#ede4ba','center')
  }
@@ -92,7 +91,8 @@ function interior(b){
  box(518,v+16,22,20,'#171d22');for(let j=0;j<5;j++)box(519,v+18+j*4,20,2,'#2c353a')
  register(529,v+10)
  }
- for(let i=0;i<13;i++)dot(297+rnd(37),130+rnd(23),2+rnd(1),i%2?'#8c4931':'#b29447')
+ // Pixel spilled produce & overturned tins in center cross-aisle
+ for(let i=0;i<10;i++){let sx=Math.round(296+rnd(38)),sy=Math.round(130+rnd(22));box(sx-1,sy-1,4,4,'#14181d');box(sx,sy,2,2,i%2?'#9e4238':'#b58c38')}
  for(let u of [179,325,477])light(u,39,'#d5f5df',141)
  light(548,114,'#ffbc70',112)
  }else if(name==='Night diner'){
