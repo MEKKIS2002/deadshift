@@ -458,7 +458,7 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  }
  let pending=[]
  function prop(...args){pending.push(args)}
- function drawProp(kind,u,v,a,d,variant=0){
+ function drawProp(kind,u,v,a,d,variant=0,face=null){
  if(kind!=='rug'&&doors.some(g=>g.span&&Math.abs(g.x-X(u+a/2))<a*sx/2+(g.v?54:32)&&Math.abs(g.y-Y(v+d/2))<d*sy/2+(g.v?32:54)))return
  let x0=Math.min(X(u),X(u+a)),y0=Y(v),l=Math.abs(X(u+a)-X(u)),m=Y(v+d)-y0
  if(kind!=='rug'&&kind!=='porch'){
@@ -476,12 +476,28 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  if(!placed)return
  furnitureRect(x0,y0,l,m);walls.at(-1).prop=kind
  let houseWood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style]
- const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box',washer:'Washer'}[kind]
- if(container)searchable(x0,y0,l,m,container,kind==='counter'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
+ const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box',washer:'Washer',island:'Kitchen island',halltable:'Console drawers',sidetable:'Nightstand'}[kind]
+ if(container)searchable(x0,y0,l,m,container,kind==='counter'||kind==='island'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
  }
- 
-rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
- let L=Math.max(l,m),D=Math.min(l,m)
+ let ang=l<m?pi/2:0,L=Math.max(l,m),D=Math.min(l,m)
+ const southFront=['sofa','armchair','tv','desk','wardrobe','drawer','bookcase','fireplace','piano','halltable','sidetable','island']
+ const touch=(rx,ry,rw,rh)=>walls.some(r=>!r.low&&rx<r.x+r.w&&rx+rw>r.x&&ry<r.y+r.h&&ry+rh>r.y)
+ if(southFront.includes(kind)){
+  if(!face){
+   if(l>=m){let tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6);face=tS&&!tN?'N':'S'}
+   else{let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4);face=tE&&!tW?'W':'E'}
+  }
+  if(face==='N'||face==='S'){L=l;D=m;ang=face==='S'?0:pi}
+  else{L=m;D=l;ang=face==='W'?pi/2:-pi/2}
+ }else if(kind==='bed'){
+  if(!face){
+   if(l>=m){let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4);face=tE&&!tW?'W':'E'}
+   else{let tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6);face=tS&&!tN?'N':'S'}
+  }
+  if(face==='E'||face==='W'){L=l;D=m;ang=face==='E'?0:pi}
+  else{L=m;D=l;ang=face==='S'?pi/2:-pi/2}
+ }
+rot(x0+l/2,y0+m/2,ang,()=>{
  ctx.translate(-L/2,-D/2)
  if(kind==='rug'){
  let rv=wallHash(x0+1,y0),rc=variant?fabric:['#5a3033','#66563e','#5e363c','#41454f','#603f31'][style]
@@ -652,6 +668,66 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  for(let k=0;k<3;k++)rot(L-16+k*2,9+k*2,k*.35-.35,()=>{box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c')})
  dot(L-7,D-7,3,'#181c20');dot(L-7,D-7,2.2,'#d4ccb8');dot(L-7,D-7,1.2,'#452c1e')
  if(hv>.85)box(L-20,D-6,9,2,'#5a0f10a0')
+ }else if(kind==='armchair'){
+  let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
+  let armCol=shadeHex(col,-.15),backCol=shadeHex(col,-.09)
+  pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
+  pixPanel(2,1,L-4,7,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+4})
+  pixPanel(0,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+5})
+  pixPanel(L-6,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+6})
+  pixPanel(6,8,L-12,D-9,col,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+7})
+  if(hv>.45)rot(L/2,12,.22,()=>{pixPanel(-5,-4,10,8,hv<.72?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*5})})
+ }else if(kind==='fireplace'){
+  // Stone/brick chimney breast + wooden mantel ledge + glowing or cold ash firebox
+  pixPanel(0,0,L,D,'#56514d',{shadow:true,mat:'stone',seed:x0+y0})
+  pixPanel(2,2,L-4,7,wood,{shadow:false,mat:'wood',seed:x0+7})
+  box(6,D-11,L-12,11,'#141213');box(8,D-9,L-16,8,'#211d1d')
+  for(let k=0;k<3;k++)box(12+k*Math.floor((L-28)/3),D-7,9,3,'#38261a')
+  if(hv>.35){
+   for(let k=0;k<4;k++){box(14+k*Math.floor((L-32)/4),D-6,4,2,'#c8461c');box(15+k*Math.floor((L-32)/4),D-6,2,1,'#ffa63b')}
+   box(8,D-2,L-16,2,'#d9622844')
+  }else{box(12,D-5,L-24,3,'#4a4c4e88')}
+  box(Math.floor(L/2)-4,3,8,4,'#221a16');box(Math.floor(L/2)-2,4,4,2,'#c7a65c')
+  for(let cx of [6,L-8]){dot(cx,5,2.2,'#b8984c');dot(cx,5,1,'#e6d288')}
+ }else if(kind==='piano'){
+  let mah='#42281e'
+  pixPanel(0,0,L,D-10,mah,{shadow:true,mat:'wood',light:.26,dark:-.34,line:-.78,seed:x0+y0})
+  box(3,2,L-6,1,shadeHex(mah,.34))
+  box(Math.floor(L/2)-10,3,20,6,'#1f140f');box(Math.floor(L/2)-8,4,7,5,'#dfd8c2');box(Math.floor(L/2)+1,4,7,5,'#dfd8c2')
+  for(let j=5;j<=7;j++){box(Math.floor(L/2)-7,j,5,1,'#6d6658');box(Math.floor(L/2)+2,j,5,1,'#6d6658')}
+  box(5,D-15,L-10,6,'#18110e');box(6,D-14,L-12,4,'#ebe4cf')
+  for(let kx=8;kx<L-8;kx+=4)if(kx%16!==12)box(kx,D-14,2,2,'#191716')
+  pixPanel(Math.floor(L*.24),D-8,Math.floor(L*.52),8,'#2c1b14',{shadow:true,cut:1,mat:'fabric',seed:x0+19})
+ }else if(kind==='pool'){
+  let felt=hv<.62?'#1f543b':'#5e232a'
+  pixPanel(0,0,L,D,'#4a281d',{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+  pixPanel(5,5,L-10,D-10,felt,{shadow:false,mat:'fabric',light:.18,dark:-.3,line:-.7,seed:x0+1})
+  for(let px of [5,Math.floor(L/2),L-6])for(let py of [5,D-6]){dot(px,py,3.3,'#8a6d36');dot(px,py,2.3,'#0b0e12')}
+  let rx=Math.round(L*.72),ry=Math.round(D/2),bCols=['#e2b93c','#2e5c9e','#b8362e','#6a3b7a','#cf6e26','#2c6b42','#1a1d20']
+  for(let col=0;col<4;col++)for(let row=0;row<=col;row++){
+   dot(rx+col*3.2,ry+(row-col/2)*3.2,1.6,bCols[(col+row)%bCols.length])
+  }
+  dot(Math.round(L*.25),ry,1.8,'#f2efe4')
+  stroke(12,6,L-14,D-9,1.8,'#bfa06a');stroke(L-20,D-11,L-14,D-9,2,'#5e3422');box(11,5,2,2,'#56a8d6')
+ }else if(kind==='island'){
+  for(let sx of [Math.floor(L*.28),Math.floor(L*.72)])stampProp(chairSprite(woodHi,'stool'),sx,D-6,0)
+  pixPanel(0,0,L,D-9,hv<.5?'#85847c':'#6e5038',{shadow:true,cut:1,mat:hv<.5?'stone':'wood',seed:x0+y0})
+  pixPanel(6,3,18,D-15,'#9e7a52',{shadow:false,mat:'wood',seed:x0+2})
+  box(10,6,8,2,'#d4dce0');dot(Math.floor(L*.56),Math.floor((D-9)/2),4.5,'#262b30');dot(Math.floor(L*.56),Math.floor((D-9)/2),3,'#5c3c2a')
+  dot(L-12,Math.floor((D-9)/2),3.5,'#cfc8b4');dot(L-12,Math.floor((D-9)/2),2,'#829658')
+ }else if(kind==='sidetable'){
+  pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+  if(hv<.65){
+   dot(L/2,Math.floor(D/2)-1,6.5,'#1e1915');dot(L/2,Math.floor(D/2)-1,5.5,'#dfd2ad');dot(L/2,Math.floor(D/2)-1,2,'#f6e59c')
+  }else{
+   box(4,4,8,6,'#54405c');box(5,5,6,4,'#d9ceb0')
+   dot(L-6,D-7,3,'#1a1e22');dot(L-6,D-7,2,'#d4ccb8')
+  }
+ }else if(kind==='halltable'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  pixPanel(3,2,L-6,D-5,woodHi,{shadow:false,mat:'wood',light:.2,dark:-.22,line:-.5,seed:x0+11})
+  box(6,4,11,D-9,'#26211e');box(8,5,7,D-11,'#c7a45e')
+  dot(L-10,Math.floor(D/2),4,'#181512');dot(L-10,Math.floor(D/2),3,'#4a6b48')
  }else{
  // Kitchen counter / sink / stove
  pixPanel(0,0,L,D,hv<.5?'#85847c':'#747068',{shadow:true,mat:'stone',seed:x0+y0})
@@ -740,8 +816,14 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  let [l,t]=pt(i,j),[r,b]=pt(i+a,j+d)
  return [Math.min(l,r),Math.min(t,b),Math.abs(r-l),Math.abs(t-b)]
  }
+ function worldFace(f){
+  if(!f)return null
+  if(reverse){if(f==='N')f='S';else if(f==='S')f='N'}
+  if(rotate)f={N:'W',W:'N',S:'E',E:'S'}[f]
+  return f
+ }
  function surface(i,j,a,d,material){floor(...bounds(i,j,a,d),material)}
- function item(kind,i,j,a,d){prop(kind,...bounds(Math.round(i),Math.round(j),a,d),pick([0,1]))}
+ function item(kind,i,j,a,d,face=null){prop(kind,...bounds(Math.round(i),Math.round(j),a,d),pick([0,1]),worldFace(face))}
  function partitionRoom(i,j,u,v,door){
  let a=pt(i,j),d=pt(u,v),gap=door==null?null:pt(i===u?i:door,i===u?door:j)
  segment(...a,...d,gap&&gap[a[0]===d[0]?1:0])
@@ -762,11 +844,11 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  if(kind==='bath'){
  let back=side==='bottom'?j+13:j+d-52
  item('rug',i+19,j+d*.5-12,Math.min(55,a-35),24)
- if(d>171)item('drawer',i+13,j+Math.round(d*.47),29,32)
+ if(d>171)item('drawer',i+13,j+Math.round(d*.47),29,32,'E')
  item('shower',i+13,back,39,39)
  item('toilet',i+a-46,back+4,30,22)
- if(side==='bottom')item('sink',i+13,j+56,31,21)
- else item('sink',i+13,j+14,37,23)
+ if(side==='bottom')item('sink',i+13,j+56,31,21,'E')
+ else item('sink',i+13,j+14,37,23,'E')
  return
  }
  let left=pick([true,false]),atTop=side==='bottom'||(side!=='top'&&Math.random()<.5)
@@ -775,20 +857,24 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  let bedW=Math.min(between(61,88),a-(side==='bottom'?48:71)),bedH=Math.min(between(72,98),d-(side==='bottom'?71:48))
  let bx=left?i+14:i+a-bedW-14,by=atTop?j+14:j+d-bedH-14
  if(kind==='study'){
- item('desk',bx,by,bedW,31)
- item('sofa',i+16,j+d-46,Math.min(a-40,89),28)
+ item('desk',bx,atTop?j+14:j+d-45,bedW,31,atTop?'S':'N')
+ item('sofa',i+16,atTop?j+d-44:j+16,Math.min(a-40,89),28,atTop?'N':'S')
+ if(a>150&&d>150)item('rug',i+20,j+Math.round(d*.38),Math.min(82,a-48),Math.min(62,d-86))
+ if(a>185&&d>160)item('armchair',left?i+a-46:i+16,j+Math.round(d*.42),28,28,left?'W':'E')
  }else{
  item('rug',Math.max(i+10,bx-15),Math.max(j+10,by-15),Math.min(a-22,bedW+26),Math.min(d-22,bedH+26))
- item('bed',bx,by,bedW,bedH)
- if(a>bedW+69)item('drawer',left?bx+bedW+5:bx-34,atTop?by:by+bedH-28,29,26)
+ let bedFace=bedH>bedW?(atTop?'S':'N'):(left?'E':'W')
+ item('bed',bx,by,bedW,bedH,bedFace)
+ if(a>bedW+69)item('drawer',left?bx+bedW+5:bx-34,atTop?by:by+bedH-28,29,26,atTop?'S':'N')
+ if(a>bedW+95)item('sidetable',left?bx+bedW+7:bx-28,atTop?by+bedH-22:by,20,20,atTop?'N':'S')
  }
- if(side==='bottom'||side==='top')item('wardrobe',left?i+a-38:i+14,atTop?j+15:j+d-82,23,67)
- else item('wardrobe',i+(left?14:a-84),atTop?j+d-37:j+13,70,23)
+ if(side==='bottom'||side==='top')item('wardrobe',left?i+a-38:i+14,atTop?j+15:j+d-82,23,67,left?'W':'E')
+ else item('wardrobe',i+(left?14:a-84),atTop?j+d-37:j+13,70,23,atTop?'N':'S')
  if(a>165&&d>142){
- item('desk',left?i+a-91:i+16,atTop?j+d-44:j+14,75,29)
+ item('desk',left?i+a-91:i+16,atTop?j+d-44:j+14,75,29,atTop?'N':'S')
  item('plant',left?i+a-39:i+15,atTop?j+d-75:j+51,21,21)
  }
- if(a>196&&d>147)item('bookcase',left?i+15:i+a-101,atTop?j+d-32:j+13,86,18)
+ if(a>196&&d>147)item('bookcase',left?i+15:i+a-101,atTop?j+d-32:j+13,86,18,atTop?'N':'S')
  if(Math.random()<.6)dark(l,t,r,s)
  else illuminate(i+a*.54,j+d*.51)
  }
@@ -797,16 +883,44 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  let u=kitchenLeft?i+14:i+a-14-kitchenWidth
  let v=j+d-41
  surface(kitchenLeft?i:i+a-kitchenWidth-24,v-48,kitchenWidth+24,89,'kitchen')
- item('counter',u,v,kitchenWidth,27)
- item('counter',kitchenLeft?u:u+kitchenWidth-27,v-48,27,48)
+ item('counter',u,v,kitchenWidth,27,'N')
+ item('counter',kitchenLeft?u:u+kitchenWidth-27,v-48,27,48,kitchenLeft?'E':'W')
  let tx=kitchenLeft?u+53:u+5,ty=v-69
  item('table',tx,ty,Math.min(70,kitchenWidth-58),55)
  let lx=kitchenLeft?i+a-122:i+14
  item('rug',lx,v-70,108,88)
- item('sofa',lx+4,v-6,98,31)
+ // Sofa at south wall faces NORTH toward coffee table & TV
+ item('sofa',lx+4,v-6,98,31,'N')
  if(d>205)item('coffee',lx+27,v-51,48,24)
- if(d>238)item('tv',lx+17,v-97,70,16)
+ if(d>238)item('tv',lx+17,v-97,70,16,'S')
  item('plant',lx+(kitchenLeft?86:2),v-45,17,17)
+ // Enrich wider living/dining common areas so big houses don't leave huge barren floors
+ if(a>=380){
+  let ax=kitchenLeft?lx-34:lx+110
+  item('armchair',ax,v-46,28,28,kitchenLeft?'E':'W')
+  if(a>=450)item('sidetable',lx+(kitchenLeft?104:-22),v-2,20,20,'N')
+  // Kitchen-side dining set or island tucked outside doorway lane
+  let dx=kitchenLeft?u+kitchenWidth+26:u-114
+  if(d>195&&Math.abs(dx+40-porchX)>75){
+   item('rug',dx-8,v-76,96,74)
+   item('table',dx,v-66,80,54)
+  }else if(a>=520){
+   item('island',kitchenLeft?u+kitchenWidth+22:u-90,v-28,64,28,'N')
+  }
+ }
+ if(a>=540){
+  // Wide mansion lounge centerpiece: parlor piano / pool / fireplace / bookcase
+  let mx=kitchenLeft?lx-132:lx+134
+  let clearRow=d>228?j+112:j+18
+  if(a>=680&&d>=200&&Math.abs(mx+42-porchX)>78){
+   item('rug',mx-10,clearRow+8,104,68)
+   item('pool',mx,clearRow+16,84,46)
+  }
+  let px=kitchenLeft?i+14:i+a-76
+  item('piano',px,clearRow+4,62,28,'S')
+  item('bookcase',kitchenLeft?i+a-20:i+12,clearRow+8,18,74,kitchenLeft?'W':'E')
+  if(d>200)item('fireplace',lx+22,v-96,58,20,'S')
+ }
  illuminate(i+a*.5,j+d*.42)
  }
  if(layout===3){
@@ -823,6 +937,11 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  }
  west=depth+Math.round(hall/2)
  item('rug',32,depth+17,L-64,hall-34)
+ if(L>560){
+  item('halltable',18,depth+hall-26,48,18,'N')
+  item('plant',Math.round(L*.22),depth+12,18,18)
+  if(L>680)item('bookcase',L-82,depth+hall-26,64,18,'N')
+ }
  partitionRoom(0,frontLine,office,frontLine,office-51)
  partitionRoom(office,frontLine,office,D)
  room('study',0,frontLine,office,D-frontLine,'top')
@@ -836,15 +955,20 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  }
  let lounge=foyer-office
  item('rug',office+13,frontLine+14,lounge-26,D-frontLine-28)
- item('sofa',office+14,D-72,Math.min(118,lounge-27),32)
- item('tv',office+16,frontLine+13,Math.min(93,lounge-32),19)
+ item('sofa',office+14,D-72,Math.min(118,lounge-27),32,'N')
+ item('tv',office+16,frontLine+13,Math.min(93,lounge-32),19,'S')
  if(D-frontLine>180)item('coffee',office+23,D-121,Math.min(64,lounge-39),31)
+ if(lounge>=185){
+  item('armchair',office+lounge-42,D-118,28,28,'W')
+  item('sidetable',office+lounge-36,D-68,20,20,'N')
+ }
  item('plant',office+14,D-37,22,22)
  surface(L-93,frontLine+6,93,D-frontLine-6,'kitchen')
- item('counter',L-42,frontLine+74,28,D-frontLine-88)
+ item('counter',L-42,frontLine+74,28,D-frontLine-88,'W')
  item('pantry',L-90,D-44,42,30)
  item('table',start+18,D-89,Math.min(102,L-start-118),64)
- if(L-start>230)item('drawer',start+14,frontLine+14,74,26)
+ if(L-start>230)item('drawer',start+14,frontLine+14,74,26,'S')
+ if(L-start>245&&D-frontLine>185)item('island',start+20,frontLine+54,60,28,'S')
  illuminate(office+lounge/2,D-79);illuminate(L-103,D-99)
  }else if(layout===4){
  // Split family wing, two service rooms and a kitchen overlooking a central lounge.
@@ -862,19 +986,29 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  partitionRoom(r,top,L,top,r+60)
  room('bath',r-bath,0,bath,top,'bottom')
  surface(r,0,L-r,top,'stone')
- item('washer',r+15,15,42,40);item('wardrobe',r+60,14,L-r-74,29)
- item('drawer',L-39,53,24,top-69)
+ item('washer',r+15,15,42,40);item('wardrobe',r+60,14,L-r-74,29,'S')
+ item('drawer',L-39,53,24,top-69,'W')
  partitionRoom(r,top+82,r,D-95)
  surface(r+5,top+91,L-r-5,D-top-91,'kitchen')
- item('counter',L-44,top+106,29,D-top-121)
+ item('counter',L-44,top+106,29,D-top-121,'W')
  item('pantry',L-93,D-46,45,32)
  item('table',r+14,top+104,57,78)
  item('rug',a+77,top+80,r-a-94,D-top-162)
- item('sofa',r-50,top+94,33,Math.min(124,D-top-184))
- item('tv',a+13,split+113,20,74)
+ item('sofa',r-50,top+94,33,Math.min(124,D-top-184),'W')
+ item('tv',a+13,split+113,20,74,'E')
  if(r-a>243)item('coffee',r-118,top+124,40,65)
+ if(r-a>205&&D-top>220){
+  item('armchair',r-112,top+88,28,28,'S')
+  item('sidetable',r-42,top+224,20,20,'W')
+  item('piano',a+108,top+16,62,28,'S')
+  item('fireplace',a+Math.round((r-a)*.35),D-34,58,20,'N')
+ }
  item('plant',r-42,D-61,23,23)
- item('desk',a+20,top-53,76,30)
+ // Upper sitting foyer above lounge: desk, rug, armchair & bookcase
+ item('rug',a+18,16,Math.max(70,r-bath-a-34),Math.max(54,top-68))
+ item('desk',a+20,top-53,76,30,'N')
+ if(r-bath-a>145)item('armchair',r-bath-46,18,28,28,'W')
+ if(r-bath-a>185)item('bookcase',a+104,top-38,68,18,'N')
  illuminate(r-102,top+107);illuminate(L-77,D-80)
  }else if(layout===0||layout===2){
 
@@ -902,7 +1036,12 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  partitionRoom(0,hall,entry-60,hall)
  partitionRoom(entry+60,hall,L,hall)
  item('rug',28,depth+30,L-56,43)
- item('bookcase',entry+72,hall+11,Math.min(105,L-entry-95),19)
+ item('bookcase',entry+72,hall+11,Math.min(105,L-entry-95),19,'S')
+ if(L>520){
+  item('halltable',44,hall-26,48,18,'N')
+  item('plant',entry-96,hall-26,18,18)
+  if(L>680)item('vase',L-42,depth+24,18,18)
+ }
  }
  if(Math.random()<.5)west=mid
  else east=mid
@@ -923,15 +1062,26 @@ rot(x0+l/2,y0+m/2,l<m?pi/2:0,()=>{
  room(upperBath?'bed':'bath',0,a,left,D-a,'right')
  room('bed',right,0,L-right,d,'left')
  surface(right,d,L-right,D-d,'kitchen')
- item('counter',L-43,d+16,28,Math.min(112,D-d-31))
- item('counter',right+10,d+15,L-right-53,27)
+ item('counter',L-43,d+16,28,Math.min(112,D-d-31),'W')
+ item('counter',right+10,d+15,L-right-53,27,'S')
  item('table',right+6,D-79,Math.min(79,L-right-58),52)
  if(D-d>194)item('pantry',L-53,D-56,38,37)
- item('bookcase',left+16,31,22,Math.min(85,a-64))
+ item('bookcase',left+16,31,22,Math.min(85,a-64),'E')
  item('rug',left+15,Math.round(D*.38),right-left-30,108)
- item('sofa',left+14,Math.round(D*.46),31,Math.min(92,Math.floor(D*.28)))
+ item('sofa',left+14,Math.round(D*.46),31,Math.min(92,Math.floor(D*.28)),'E')
  if(right-left>192)item('coffee',left+62,Math.round(D*.51),36,54)
- if(right-left>240)item('tv',right-39,Math.round(D*.42),21,78)
+ if(right-left>240)item('tv',right-39,Math.round(D*.42),21,78,'W')
+ // Upper and lower parlors in tall through-halls (e.g. The Mews, East Hostel)
+ if(D>=440&&right-left>=170){
+  let upW=right-left
+  item('rug',left+24,38,upW-48,Math.max(66,Math.round(D*.24)))
+  if(upW>=195&&D>=490)item('pool',left+Math.round((upW-84)/2),Math.round(D*.16),84,46)
+  else item('table',left+Math.round((upW-68)/2),Math.round(D*.14),68,50)
+  item('fireplace',right-36,Math.round(D*.16),20,56,'W')
+  item('armchair',left+54,Math.round(D*.38)+78,28,28,'N')
+  item('halltable',left+16,D-92,18,46,'E')
+  item('plant',right-38,D-72,20,20)
+ }
  illuminate(center,D*.56)
  }
  let porchHalf=Math.min(78,Math.floor(L*.15)),pts=[[0,0],[L,0],[L,D],[porchX+porchHalf,D],[porchX+porchHalf,D-porchDepth],[porchX-porchHalf,D-porchDepth],[porchX-porchHalf,D],[0,D]]
