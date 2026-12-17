@@ -857,11 +857,11 @@ function memorialPark(){
 
  // 3. Smooth Catmull-Rom curved path network aligning cleanly with every crosswalk
  const rawPaths=[
-  [[0,591],[175,588],[410,595],[655,650],[900,660],[1145,555],[1335,456],[1605,420],[1750,345],[1880,280]],
-  [[720,0],[715,165],[705,345],[810,515],[900,660],[985,895],[1035,1095],[1010,1210],[1000,1310]],
-  [[0,1050],[175,1018],[380,935],[640,775],[900,660],[1190,790],[1425,926],[1655,1025],[1880,1070]],
-  [[230,0],[285,225],[395,440],[410,595],[385,790],[370,940],[295,1140],[228,1310]],
-  [[1320,0],[1325,220],[1335,456],[1395,710],[1425,926],[1495,1125],[1560,1310]],
+  [[0,591],[145,590],[410,595],[655,650],[900,660],[1145,555],[1335,456],[1605,410],[1765,296],[1880,280]],
+  [[720,0],[716,135],[705,345],[810,515],[900,660],[985,895],[1035,1095],[1006,1205],[1000,1310]],
+  [[0,1050],[145,1038],[380,935],[640,775],[900,660],[1190,790],[1425,926],[1665,1036],[1880,1070]],
+  [[230,0],[245,140],[395,440],[410,595],[385,790],[370,940],[268,1165],[228,1310]],
+  [[1320,0],[1322,140],[1335,456],[1395,710],[1425,926],[1510,1150],[1560,1310]],
   [[370,940],[530,1075],[740,1140],[1035,1095],[1255,1030],[1425,926]],
   [[410,595],[545,420],[705,345],[920,255],[1145,285],[1335,456]]
  ]
@@ -903,86 +903,24 @@ function memorialPark(){
  for(let rp of rawPaths)for(let [pu,pv] of rp){
   if((nodesKey.get(Math.round(pu/8)+','+Math.round(pv/8))||0)>1)junctions.push([pu,pv])
  }
-
- // 4. Gradual flared stone-and-gravel aprons connecting every park entrance naturally to the perimeter sidewalk
  const entrances=[]
  for(let path of paths){
-  for(let [pt,nxt] of [[path[0],path[1]],[path.at(-1),path.at(-2)]]){
-   let [eu,ev]=pt
-   if(eu<=1||eu>=w-1||ev<=1||ev>=h-1){
-    let dx=nxt[0]-eu,dy=nxt[1]-ev,dl=Math.hypot(dx,dy)||1
-    // Snap outward normal cleanly to cardinal sidewalk axis
-    let nx=eu<=1?1:eu>=w-1?-1:0,ny=ev<=1?1:ev>=h-1?-1:0
-    if(!nx&&!ny){nx=dx/dl;ny=dy/dl}
-    entrances.push({u:eu,v:ev,dx:nx,dy:ny})
-   }
+  for(let [fromEnd,pt] of [[false,path[0]],[true,path.at(-1)]]){
+   if(pt[0]<=1||pt[0]>=w-1||pt[1]<=1||pt[1]>=h-1)entrances.push({path,fromEnd,u:pt[0],v:pt[1]})
   }
  }
- for(let e of entrances){
-  let ex=x+e.u,ey=y+e.v,ang=Math.atan2(e.dy,e.dx)
-  let outExt=(e.dx&&e.u<=1)?56:(e.dx&&e.u>=w-1)?52:(e.dy&&e.v<=1)?34:68
-  rot(ex,ey,ang,()=>{
-   // Sidewalk concrete slab continuity + beveled flare from sidewalk (outExt..0) into park gravel (0..108)
-   box(-outExt,-46,outExt+4,92,'#4e5458')
-   for(let gy=-42;gy<=24;gy+=22)box(-outExt,gy,outExt+2,1,'#242a2e55')
-   // Flared granite apron polygon tapering organically from ±48 at sidewalk mouth to ±29 inside park
-   let flare=[],inner=[]
-   for(let s=-16;s<=108;s+=8){
-    let t=clamp(s/108,0,1),half=47-(47-29)*(.5-.5*Math.cos(pi*t))
-    flare.push([s,-half])
-    inner.push([s,-Math.max(22,half-5)])
-   }
-   for(let s=108;s>=-16;s-=8){
-    let t=clamp(s/108,0,1),half=47-(47-29)*(.5-.5*Math.cos(pi*t))
-    flare.push([s,half])
-    inner.push([s,Math.max(22,half-5)])
-   }
-   poly(flare,'#474b49','#1c2220',2)
-   poly(inner,'#5b5c55')
-   // Graded cobblestone-to-gravel transition courses fading naturally into the footpath
-   for(let s=-12;s<=96;s+=8){
-    let t=clamp((s+12)/108,0,1),half=41-(41-25)*t
-    for(let ry=-half+2;ry<=half-6;ry+=7){
-     if(R()<t*.78)continue
-     let col=['#62655d','#545852','#6b6c63','#494d48'][Math.floor(R()*4)]
-     box(s+((ry>>3)%2)*2,ry,6,5,col);box(s+((ry>>3)%2)*2,ry,6,1,'#7d7f7455')
-    }
-   }
-   // Flanking granite entrance cheek curbs & low stone bollard lanterns neatly off the walkway
-   for(let side of [-1,1]){
-    box(-8,side*49-4,24,8,'#262c29');box(-7,side*49-3,22,6,'#676b64')
-    let bx=-4,by=side*52
-    dot(bx+1,by+2,7,'#070b1077');dot(bx,by,6,'#23292d');dot(bx,by,4.5,'#646862');dot(bx,by,2.5,'#d9ad5b')
-   }
-  })
-  // Warm subtle entrance lantern positioned cleanly on the north/west or pair center cheek
-  lamp(ex+e.dx*(-4)-e.dy*52,ey+e.dy*(-4)+e.dx*52,'#ffcb7a',86)
- }
 
- // 5. Natural pixel-art winding park gravel & stone-edged footpaths (clipped neatly inside park)
+ // 4. Natural pixel-art winding park gravel & stone-edged footpaths (clipped inside park first)
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
  ctx.lineJoin=ctx.lineCap='round'
- // Outer damp earth/mulch blend verge + layered gravel beds + soft worn centerline
  for(let [width,color] of [[68,'#1a261d'],[58,'#4f4b40'],[48,'#5d5649'],[32,'#6b6354']]){
   for(let path of paths){
    ctx.beginPath();for(let [u,v] of path)ctx.lineTo(x+u,y+v)
    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
   }
  }
- // Re-stamp inner stone entrance gravel transition near borders so gravel merges seamlessly into stone aprons
- for(let e of entrances){
-  rot(x+e.u,y+e.v,Math.atan2(e.dy,e.dx),()=>{
-   for(let s=28;s<=106;s+=4){
-    let fade=1-clamp((s-28)/78,0,1)
-    for(let k=0;k<8;k++){
-     let ry=(R()-.5)*46
-     if(R()<fade)box(s,ry,3+R()*3,2+R()*2,k%2?'#5b5c5599':'#6b695e88')
-    }
-   }
-  })
- }
  // Textured pebble grit, sunken flagstones, creeping moss & laid border curbstones along curves
- const curbAvoid=(pu,pv)=>Math.hypot(pu-900,pv-660)<196||junctions.some(([ju,jv])=>Math.hypot(pu-ju,pv-jv)<46)||pu<16||pu>w-16||pv<16||pv>h-16
+ const curbAvoid=(pu,pv)=>Math.hypot(pu-900,pv-660)<196||junctions.some(([ju,jv])=>Math.hypot(pu-ju,pv-jv)<46)||entrances.some(e=>Math.hypot(pu-e.u,pv-e.v)<102)||pu<16||pu>w-16||pv<16||pv>h-16
  for(let path of paths){
   let carry=0
   for(let j=1;j<path.length;j++){
@@ -991,7 +929,6 @@ function memorialPark(){
    let tx=(u-a)/segLen,ty=(v-b)/segLen,ang=Math.atan2(ty,tx)
    rot(x+a,y+b,ang,()=>{
     for(let k=0;k<segLen;k+=6){
-     // Natural gravel grit & subtle foot-tread wear
      for(let g=0;g<4;g++){
       let ry=(R()-.5)*46
       box(k+R()*4,ry,1+R()*3,1+R()*2,g%2?'#7d756442':'#3a352c4a')
@@ -999,7 +936,6 @@ function memorialPark(){
      if(R()<.14)box(k,-10+R()*20,4+R()*3,3+R()*2,'#756e5f55')
     }
    })
-   // Laid granite border curbstones + mossy verge tufts along left & right edges
    let step=10
    for(let d=carry;d<segLen;d+=step){
     let su=a+tx*d,sv=b+ty*d
@@ -1019,6 +955,85 @@ function memorialPark(){
   }
  }
  ctx.restore()
+
+ // 5. Curve-following gradual stone-and-gravel entrance aprons smoothly connecting sidewalk & park paths
+ function pathSampleAt(path,fromEnd,s){
+  let pts=fromEnd?[...path].reverse():path
+  let [u0,v0]=pts[0],[u1,v1]=pts[1],dx0=u1-u0,dy0=v1-v0,l0=Math.hypot(dx0,dy0)||1
+  dx0/=l0;dy0/=l0
+  if(s<=0)return {u:u0+dx0*s,v:v0+dy0*s,tx:dx0,ty:dy0}
+  let acc=0
+  for(let j=1;j<pts.length;j++){
+   let [a,b]=pts[j-1],[c,d]=pts[j],seg=Math.hypot(c-a,d-b)
+   if(acc+seg>=s){
+    let f=(s-acc)/Math.max(.01,seg)
+    return {u:a+(c-a)*f,v:b+(d-b)*f,tx:(c-a)/seg,ty:(d-b)/seg}
+   }
+   acc+=seg
+  }
+  let lst=pts.at(-1),prv=pts.at(-2),dl=Math.hypot(lst[0]-prv[0],lst[1]-prv[1])||1
+  return {u:lst[0],v:lst[1],tx:(lst[0]-prv[0])/dl,ty:(lst[1]-prv[1])/dl}
+ }
+ for(let e of entrances){
+  const flareHalf=s=>s<=0?44:44-(44-29.5)*(.5-.5*Math.cos(pi*clamp(s/108,0,1)))
+  let leftEdge=[],rightEdge=[]
+  for(let s=-22;s<=108;s+=6){
+   let pS=pathSampleAt(e.path,e.fromEnd,s),hw=flareHalf(s)
+   leftEdge.push([x+pS.u-pS.ty*hw,y+pS.v+pS.tx*hw])
+   rightEdge.push([x+pS.u+pS.ty*hw,y+pS.v-pS.tx*hw])
+  }
+  let apronPoly=[...leftEdge,...rightEdge.reverse()]
+  let p0=pathSampleAt(e.path,e.fromEnd,-16),p1=pathSampleAt(e.path,e.fromEnd,102)
+  let grad=ctx.createLinearGradient(x+p0.u,y+p0.v,x+p1.u,y+p1.v)
+  grad.addColorStop(0,'#4e5458')
+  grad.addColorStop(.26,'#575a56')
+  grad.addColorStop(.60,'#5d584d')
+  grad.addColorStop(1,'#5d5649')
+  poly(apronPoly,grad)
+  // Soft central foot-tread blend fading from stone apron into path center
+  ctx.save();poly(apronPoly);ctx.clip()
+  let treadGrad=ctx.createLinearGradient(x+p0.u,y+p0.v,x+p1.u,y+p1.v)
+  treadGrad.addColorStop(0,'#4e545800');treadGrad.addColorStop(.55,'#67605166');treadGrad.addColorStop(1,'#6b6354aa')
+  ctx.beginPath()
+  for(let s=-16;s<=108;s+=8){let ps=pathSampleAt(e.path,e.fromEnd,s);if(s===-16)ctx.moveTo(x+ps.u,y+ps.v);else ctx.lineTo(x+ps.u,y+ps.v)}
+  ctx.lineWidth=30;ctx.lineCap='round';ctx.strokeStyle=treadGrad;ctx.stroke()
+  // Graded weathered granite pavers & stone chips dissolving naturally into gravel
+  for(let s=-10;s<=84;s+=8){
+   let ps=pathSampleAt(e.path,e.fromEnd,s),fade=1-clamp((s+10)/94,0,1),hw=flareHalf(s)-5
+   let a=Math.atan2(ps.ty,ps.tx)
+   rot(x+ps.u,y+ps.v,a,()=>{
+    for(let ry=-hw;ry<=hw-5;ry+=7){
+     if(R()>fade*1.12)continue
+     let wStone=5+R()*2,hStone=4+R()*2
+     let col=['#5c615b','#525651','#66685f','#4a4e49'][Math.floor(R()*4)]
+     ctx.globalAlpha=clamp(fade*1.25,.25,.92)
+     box(-2,ry,wStone,hStone,col);box(-2,ry,wStone,1,'#7d817855')
+    }
+   })
+  }
+  ctx.globalAlpha=1
+  ctx.restore()
+  // Flared granite curb edging seamlessly continuing the park perimeter curb into the curved path curbstones!
+  for(let s=2;s<=102;s+=9){
+   let ps=pathSampleAt(e.path,e.fromEnd,s),hw=flareHalf(s),a=Math.atan2(ps.ty,ps.tx)
+   for(let side of [-1,1]){
+    let cu=x+ps.u-ps.ty*side*hw,cv=y+ps.v+ps.tx*side*hw
+    rot(cu,cv,a+(R()-.5)*.12,()=>{
+     box(-4,-2,8,5,'#19211d')
+     box(-3.5,-1.5,7,4,['#5b6059','#66685f','#50544e','#6c6d63'][Math.floor(R()*4)])
+     box(-3.5,-1.5,7,1,'#84877c55')
+     if(R()<.28)box(-2,side*2.2,4,2,'#2c4128aa')
+    })
+   }
+  }
+  // Symmetrical granite bollard lanterns sitting cleanly on both flared entrance corner cheeks (s = -2)
+  let pe0=pathSampleAt(e.path,e.fromEnd,-2),hw0=flareHalf(0)+5
+  for(let side of [-1,1]){
+   let bx=x+pe0.u-pe0.ty*side*hw0,by=y+pe0.v+pe0.tx*side*hw0
+   dot(bx+1,by+2,7,'#070b1077');dot(bx,by,6,'#23292d');dot(bx,by,4.5,'#646862');dot(bx,by,2.5,'#d9ad5b')
+  }
+  lamp(x+pe0.u-pe0.ty*hw0,y+pe0.v+pe0.tx*hw0,'#ffcb7a',86)
+ }
 
  // 6. Reworked Central Flagstone Promenade (r=194) & Tiered Carved Stone Fountain
  // Cut radial stone slabs with concentric mortar courses, perimeter curb & moss accents
