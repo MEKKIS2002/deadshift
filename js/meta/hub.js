@@ -123,35 +123,11 @@ function learnSkill(id){if(buySkill(id)){playFX('rack',.4,null,1.2);playFX('coin
 // ------------------------------------------------------------------ truck / map select
 let mapSel='city',mapThumb=null
 function cityThumb(){
+ if(!cityLoaded)return 'img/blackwater.png'
  if(mapThumb)return mapThumb
- // Before Blackwater is built, render a lightweight recon blueprint with shoreline, waterways and exits.
+ // Drawn at roughly one pixel per screen pixel of the game, then shown with hard pixel edges.
  let c0=maps.city||{OX:400,OY:2560,X:12000,Y:5820},w=640,h=Math.round(w*c0.Y/c0.X),k=document.createElement('canvas');k.width=w;k.height=h
- let g=k.getContext('2d'),sx=x=>(x+c0.OX)/c0.X*w,sy=y=>(y+c0.OY)/c0.Y*h
- if(cityLoaded){
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
- }else{
-  g.fillStyle='#101821';g.fillRect(0,0,w,h)
-  g.strokeStyle='#1b2936';g.lineWidth=1
-  for(let gx=0;gx<w;gx+=32){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,h);g.stroke()}
-  for(let gy=0;gy<h;gy+=32){g.beginPath();g.moveTo(0,gy);g.lineTo(w,gy);g.stroke()}
-  // Waterways: flooded river, east canal, storm channel and harbor sea.
-  g.fillStyle='#09141f'
-  g.fillRect(sx(2020),0,sx(2320)-sx(2020),sy(2050))
-  g.fillRect(sx(8200),0,sx(8408)-sx(8200),sy(2500))
-  g.fillRect(sx(0),sy(2020),sx(5200)-sx(0),sy(2400)-sy(2020))
-  g.beginPath();sea.forEach(([x,y],i)=>i?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y)));g.closePath();g.fill()
-  g.strokeStyle='#2d4558';g.lineWidth=1.5
-  g.beginPath();shore.forEach(([x,y],i)=>i?g.lineTo(sx(x),sy(y)):g.moveTo(sx(x),sy(y)));g.stroke()
-  // Key districts and major arteries.
-  g.strokeStyle='#394957';g.lineWidth=2
-  for(let y of [786,1770,-452]){g.beginPath();g.moveTo(sx(-100),sy(y));g.lineTo(sx(y<0?9100:11290),sy(y));g.stroke()}
-  for(let x of [1540,3302,5338,7000,10320]){g.beginPath();g.moveTo(sx(x),sy(-1800));g.lineTo(sx(x),sy(2460));g.stroke()}
-  for(let [bx,by,bw,bh,nm] of [[50,48,1900,1900,'OLD TOWN'],[3480,48,1600,1600,'HIGHGATE'],[6400,200,1600,1500,'PRECINCT'],[9428,-1440,1400,1000,'BANK'],[6400,2420,1600,500,'HARBOR']]){
-   g.fillStyle='#1c2a38';g.fillRect(sx(bx),sy(by),sx(bx+bw)-sx(bx),sy(by+bh)-sy(by))
-   g.strokeStyle='#2d3f4f';g.strokeRect(sx(bx),sy(by),sx(bx+bw)-sx(bx),sy(by+bh)-sy(by))
-   pixText(g,nm,Math.round(sx(bx+bw/2)),Math.round(sy(by+bh/2))+3,8,'#7c98ad88','center')
-  }
- }
+ let g=k.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
  for(let q of extractSites){let x=Math.round((q.x+c0.OX)/c0.X*w),y=Math.round((q.y+c0.OY)/c0.Y*h)
   g.fillStyle='#000';g.fillRect(x-5,y-5,10,10);g.fillStyle=q.risk;g.fillRect(x-4,y-4,8,8);g.fillStyle='#000';g.fillRect(x-1,y-1,2,2)
   let t=q.name.toUpperCase(),tw=textSprite(t,9,'#fff').w,tx=x+8+tw>w-4?x-10-tw:x+8,ty=y>h-70?y-14:y;g.fillStyle='#000c';g.fillRect(tx-2,ty-9,tw+5,13);pixText(g,t,tx,ty+2,9,'#fff')}
