@@ -41,7 +41,7 @@ function wavePace(m){
  if(m.k===1&&!m.heavy&&!m.stalker)return w<=20?1+.3*(w-1)/19:w<=50?1.3+.7*(w-20)/30:2
  return 1+.1*Math.min(1,(w-1)/19)
 }
-function mobility(m){return wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)}
+function mobility(m){return wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 let zGrid=new Map(),zGridAt=-1

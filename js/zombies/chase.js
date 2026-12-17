@@ -33,9 +33,10 @@ function charged(m,target,dt){
  m.charging=target
  if(m.lastTarget!==target)m.charge=0
  if(m.recovery>0)return false
- if(!m.charge)m.windup=.05+rnd(attackWindup-.05);m.charge=Math.min(m.windup,(m.charge||0)+dt)
+ let rate=m.huntBuff?1.45:1
+ if(!m.charge)m.windup=.05+rnd(attackWindup-.05);m.charge=Math.min(m.windup,(m.charge||0)+dt*rate)
  if(m.charge+1e-9<m.windup)return false
- m.charge=0;m.strike=time;m.recovery=target===p?.4:.35
+ m.charge=0;m.strike=time;m.recovery=(target===p?.4:.35)/rate
  return true
 }
 function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}damageFromZombie(m)}
@@ -84,7 +85,7 @@ function thrownTick(m,dt){
 function chase(m,dt){
  // Only consecutive ticks in range of the same target count toward the attack.
  m.lastTarget=m.charging;m.charging=null
- m.recovery=Math.max(0,(m.recovery||0)-dt)
+ m.recovery=Math.max(0,(m.recovery||0)-dt*(m.huntBuff?1.45:1))
  
  if(m.h<=0||m.shove>0||m.pushed>time)return
  if(m.rise>0){
@@ -106,6 +107,13 @@ function chase(m,dt){
  if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}
  if(m.official&&!m.tracking&&officialIdle(m,d,dt))return
  if(m.bankIdle&&!m.tracking&&bankIdleTick(m,d,dt))return
+ // Zombies looking for you >1 minute while >100 m (2300 px) away move and attack faster until closing within 100 m.
+ if(rest||m.tracking){m.huntTime=0;m.huntBuff=false}
+ else{
+  m.huntTime=(m.huntTime||0)+dt
+  if(d<=2300){if(m.huntBuff)m.huntTime=0;m.huntBuff=false}
+  else m.huntBuff=m.huntTime>=60
+ }
  let informed=m.party?.sighting||m.party?.contact||m.alertUntil>time||m.breachPlan||m.bashing
  m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
  m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
