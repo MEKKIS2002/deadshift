@@ -722,7 +722,7 @@ function westWings(x,y){
   box(670,657,10,33,d>0?'#258675':'#9f3b36')
  })
 }
-function westApron(){
+function westApron(occupied=true){
  const R=seeded(901)
  area(-683,0,1366,1400,'#1d2a35',96)
  for(let x of [0]){
@@ -747,7 +747,7 @@ function westApron(){
     for(let s of [-1,1])box(-79,s*27,158,3,'#dbab57')
    })
   }
-  westHullArt()
+  if(occupied)westHullArt()
  }
 }
 function westHullArt(){
@@ -901,91 +901,8 @@ function westPlane(x,y,military){
   box(u,v,2+R()*6,2,['#774638','#b8b7a6','#c69d55'][i%3])
  }
 }
-// The distant ramp moves at 96.5% of camera speed. Aircraft and window frames
-// Orthographic apron tiles. All vehicles use roof plans at the same scale.
-const westGround=[],westHull=document.createElement('canvas')
-function westRampTile(index){
- const raw=document.createElement('canvas'),tile=document.createElement('canvas')
- raw.width=tile.width=1952;raw.height=tile.height=1056
- const g=raw.getContext('2d'),R=seeded(177+index)
- function fill(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
- fill(0,0,1952,1056,'#171f29')
- for(let i=0;i<21;i++)for(let j=0;j<11;j++)
-  fill(i*96,j*96,94,94,['#29343d','#26313a','#253039','#29343b'][Math.floor(R()*4)])
- for(let y of [0,528]){
-  fill(0,y,1952,110,'#18232d')
-  for(const v of [3,104])fill(0,y+v,1952,3,'#626d73')
-  for(let x=0;x<1952;x+=61)fill(x,y+54,33,3,'#727b80')
- }
- for(let x=0;x<1952;x+=488)for(let y of [110,638]){
-  const gold='#857143'
-  fill(x+242,y,4,328,gold)
-  for(let k=0;k<3;k++)fill(x+209,y+290+k*19,70,4,gold)
-  for(let d of [-1,1]){
-   g.beginPath();g.moveTo(x+244,y+290);g.quadraticCurveTo(x+244,y+388,x+244+d*98,y+388)
-   g.strokeStyle=gold;g.lineWidth=4;g.stroke()
-   fill(x+(d<0?0:342),y+386,146,4,gold)
-  }
-  fill(x+13,y+18,146,108,'#19242c')
-  for(let k=0;k<9;k++){
-   g.beginPath();g.moveTo(x+14+k*12,y+121);g.lineTo(x+54+k*12,y+22);g.stroke()
-  }
-  for(let k=0;k<4;k++)fill(x+288+k*50,y+12,2,110,'#69737a')
-  for(let k=0;k<3;k++){
-   const u=x+301+k*50,v=y+21+Math.floor(R()*48)
-   if(R()<.25)continue
-   fill(u-3,v-3,32,53,'#0b131c');fill(u,v,26,47,k?'#576573':'#82633e')
-   for(let j=0;j<6;j++)fill(u+3,v+3+j*7,20,2,'#303f4a')
-   fill(u+11,v+47,4,14,'#65717a')
-  }
-  g.save();g.translate(x+80,y+80);g.rotate(Math.floor(R()*4)*pi/2)
-  for(const d of [-1,1])for(const v of [-31,18])fill(d*22-4,v,8,15,'#070e16')
-  fill(-22,-42,44,85,'#111c27');fill(-20,-40,40,81,'#63707a')
-  fill(-18,-32,36,14,'#122535');fill(-14,-30,26,4,'#416276')
-  fill(-16,-14,32,21,'#889096');fill(-15,10,30,27,'#37434a')
-  for(let j=0;j<4;j++)fill(-12,12+j*6,24,3,'#1e2831')
-  for(let u of [-17,10])fill(u,-41,7,3,'#f3ce83')
-  g.restore()
-  // A tanker seen from above, with two filler caps and safety rails.
-  if(R()<.65){
-   g.save();g.translate(x+356,y+212);g.rotate(R()<.5?pi/2:0)
-   fill(-31,-75,62,155,'#111a22')
-   fill(-29,-73,58,43,'#86929a');fill(-26,-65,52,14,'#1d3546')
-   fill(-22,-49,44,16,'#a5b1b7');fill(-18,-46,36,2,'#697a88')
-   for(let d of [-1,1]){
-    fill(d*24-4,-28,8,100,'#374751')
-    fill(d*24-3,-28,3,100,'#879ba9')
-    fill(d*22-4,-73,8,3,'#ffdb91')
-   }
-   for(const [r,col] of [[22,'#4d606d'],[18,'#738592'],[12,'#94a3ab']]){
-    g.beginPath();g.roundRect(-r,-28,r*2,102,r*.6);g.fillStyle=col;g.fill()
-   }
-   for(let j=0;j<3;j++)fill(-22,-10+j*32,44,5,'#43515e')
-   for(let k=0;k<2;k++){
-    g.beginPath();g.arc(0,8+k*32,9,0,2*pi);g.fillStyle='#485a62';g.fill()
-    fill(-5,6+k*32,10,3,'#98a6ac')
-   }
-   g.restore()
-  }
-  for(let k=0;k<9;k++){
-   const u=x+R()*480,v=y+R()*370
-   g.beginPath();g.ellipse(u,v,7+R()*46,3+R()*14,R()*3,0,2*pi)
-   g.fillStyle='#0d192645';g.fill()
-  }
-  for(let k=0;k<4;k++){
-   const u=x+30+k*116,v=y+406
-   const light=g.createRadialGradient(u,v,0,u,v,34)
-   light.addColorStop(0,'#679edb66');light.addColorStop(1,'#376da200')
-   fill(u-34,v-34,68,68,light);fill(u-2,v-2,5,5,'#98bfdb')
-  }
- }
- for(let k=0;k<24000;k++)fill(R()*1952,R()*1056,1+R()*5,1,k%2?'#060d1944':'#c0d0dc21')
- const out=tile.getContext('2d')
- out.filter='blur(1.45px)';out.drawImage(raw,-2,-2,1956,1060)
- return tile
-}
+const westHull=document.createElement('canvas')
 function westLoadRamp(){
- for(let i=0;i<3;i++)westGround.push(westRampTile(i))
  const previous=ctx
  westHull.width=1370;westHull.height=1750
  ctx=westHull.getContext('2d')
@@ -1009,10 +926,94 @@ function westLoadRamp(){
  }
  olive.fillStyle='#c8c9a5';olive.font='bold 28px monospace';olive.fillText('W-04',-34,80)
 }
+// World coordinates are shared by the facade art and sight apertures.
+const westGlazing=[
+ ['Arrivals',5560,812,5930,812],['Arrivals',6070,812,6930,812],['Arrivals',7070,812,7440,812],
+ ['ATC',9088,215,9088,285],['ATC',9088,415,9088,585],['ATC',9088,715,9088,785],
+ ['Rotunda',2638,4700,2638,4800]
+]
+function westFacade(){
+ for(const [,a,b,u,v] of westGlazing)rot(a,b,Math.atan2(v-b,u-a),()=>{
+  const len=Math.hypot(u-a,v-b),n=Math.ceil(len/45),step=len/n
+  box(0,-3,len,21,'#132633')
+  for(let j=0;j<n;j++){
+   const s=j*step
+   box(s+2,0,step-4,15,'#365b6f')
+   poly([[s+3,14],[s+16,0],[s+23,0],[s+10,14]],'#7da6ae')
+   box(s,-3,2,21,'#8599a3')
+  }
+  box(0,16,len,2,'#a8b9bd')
+ })
+}
+const westGlass=document.createElement('canvas')
+westGlass.width=1040;westGlass.height=620
+// Looking down toward the stands reveals the aircraft nose beyond the service
+// lane. The normal camera eases back as soon as the player leaves the glass.
+function westStandLook(){
+ const x=p.x-westX,y=p.y-westY
+ if(y<3330||y>=3500||x<3550||x>11600)return 0
+ const gate=westStands.find(u=>Math.abs(x-u)<580)
+ if(!gate||Math.abs(x-gate)<92||westPlanes.some(b=>b.x===gate&&Math.abs(x-gate-427)<78))return 0
+ return 119*clamp((y-3330)/115,0,1)
+}
+function westGlassScene(cx,cy,v,t){
+ // Centre the projection on the camera so equal world positions stay aligned
+ // across the airport. The ground moves 4% slower than the window frames.
+ const scale=.96/v,g=westGlass.getContext('2d'),old=ctx
+ g.save();ctx=g
+ try{
+  box(0,0,1040,620,'#101922')
+  g.translate(520,310);g.scale(scale,scale);g.translate(-cx,-cy)
+  const w=520/scale,h=310/scale
+  g.drawImage(floor,cx-w,cy-h,w*2,h*2,cx-w,cy-h,w*2,h*2)
+  // Cover cutaway interiors before filtering, including rooms across a gap.
+  for(const b of westRooms){
+   const x=b.x-westX,y=b.y-westY
+   if(b.outside||x>cx+w||y>cy+h||x+b.w<cx-w||y+b.h<cy-h)continue
+   if(b.name.startsWith('777'))continue
+   box(x-8,y-8,b.w+16,b.h+16,'#111b24')
+   if(/^(Dock|Bridge|Vacant) /.test(b.name)){
+    box(x,y,b.w,b.h,'#43525a')
+    for(let i=5;i<b.h;i+=15)box(x,y+i,b.w,2,'#273944')
+    for(const u of [x+5,x+b.w-9])box(u,y,4,b.h,'#818e93')
+   }
+  }
+  for(const {x,y,d} of westPlanes){
+   if(Math.abs(cx-x)>w+690||Math.abs(cy-y-750*d)>h+910)continue
+   rot(x,y-100*d,d<0?pi:0,()=>{
+    g.drawImage(x===westAirlift.x?westOlive:westHull,-685,0)
+    // Closed flight-deck glazing on the exterior roof, never the cabin contents.
+    for(const side of [-1,1])rot(0,0,0,()=>{
+     ctx.scale(side,1)
+     poly([[4,101],[66,111],[91,147],[4,133]],'#142432','#a2b0ab',3)
+     poly([[74,114],[114,137],[133,171],[98,151]],'#192e39','#a2b0ab',3)
+     poly([[9,106],[60,115],[67,125],[9,117]],'#456579')
+     box(140,207,4,54,'#192634')
+    })
+    for(const side of [-1,1])if(Math.sin(4*t+x)>.42)
+     glow(side*674,774,33,side>0?'#69ffaa64':'#ff4d3764')
+   })
+  }
+  for(const q of cars)if(Math.abs(q.x-westX-cx)<w+80&&Math.abs(q.y-westY-cy)<h+80)
+   rot(q.x-westX,q.y-westY,heading(q),()=>motorPaint(q))
+  for(const q of buses)if(Math.abs(q.x-westX-cx)<w+130&&Math.abs(q.y-westY-cy)<h+130)
+   rot(q.x-westX,q.y-westY,q.v?pi/2:0,()=>transitRoof(q.col))
+  box(cx-w,cy-h,2*w,2*h,'#03102461')
+  for(const l of lights){
+   const x=l.x-westX,y=l.y-westY
+   if(Math.abs(x-cx)>w+120||Math.abs(y-cy)>h+120||!current(l)||inside(l.x,l.y))continue
+   glow(x,y,l.radius,l.col+'42');glow(x,y,16,l.col+'99')
+  }
+ }finally{ctx=old;g.restore()}
+ c.save();c.filter='blur(1.1px)'
+ c.drawImage(westGlass,cx-520*v,cy-310*v,1040*v,620*v)
+ c.restore()
+}
 // Project only visible portions of the glass into the apron. Trace to the
 // inner face so the solid outer wall still stops bullets and navigation.
-function westWindowView(x,y,v){
+function westWindowView(x,y,v,skipEmpty=false){
  const home=inside(p.x,p.y),path=new Path2D()
+ let visibleGlass=false
  if(!home)return path
  const aim=aimAngle(),fx=Math.cos(aim),fy=Math.sin(aim)
  function pane(a,b,u,w){
@@ -1029,10 +1030,11 @@ function westWindowView(x,y,v){
    const visible=i<n&&dx*fx+dy*fy>0&&Math.abs(dx)<610*v&&Math.abs(dy)<370*v&&clearSight({x:westX+m,y:westY+h})
    if(visible&&start<0)start=i
    if(!visible&&start>=0){
-    path.moveTo(x,y);ray(start/n);ray(i/n);path.closePath();start=-1
+    visibleGlass=true;path.moveTo(x,y);ray(start/n);ray(i/n);path.closePath();start=-1
    }
   }
  }
+ for(const [name,...edge] of westGlazing)if(name===home.name)pane(...edge)
  const left=home.x-westX,top=home.y-westY
  if(home.name==='Departures')for(const gate of westStands){
   if(Math.abs(x-gate)>600+610*v)continue
@@ -1057,16 +1059,20 @@ function westWindowView(x,y,v){
    pane(u,b+d*(side>0?293:167),u,b+d*1004)
   }
  }
- return path
+ return visibleGlass||!skipEmpty?path:null
 }
 function westExterior(t){
  // Ground-level views are already part of the lit world, including the verge.
  if(!inside(p.x,p.y))return
  const x=p.x-westX,y=p.y-westY,v=view()
  const cx=x+lookX*v,cy=y+lookY*v,w=520*v,h=310*v
+ const windows=westWindowView(x,y,v,true)
+ if(!windows)return
+ const home=inside(p.x,p.y)
  c.save();c.translate(westX,westY)
  // Subtract rooms individually so shared wall margins never cancel out.
  for(const b of westRooms){
+  if(b.outside||b!==home&&/^(777|Bridge|Dock|Vacant) /.test(b.name))continue
   const u=b.x-westX,a=b.y-westY
   if(u>cx+w||a>cy+h||u+b.w<cx-w||a+b.h<cy-h)continue
   c.beginPath();c.rect(-5000,-5000,X+10000,Y+10000)
@@ -1081,27 +1087,10 @@ function westExterior(t){
  c.moveTo(2642,4190)
  for(const [u,a] of [[3558,3050],[3558,3390],[2642,4530]])c.lineTo(u,a)
  c.closePath();c.clip('evenodd')
- const windows=westWindowView(x,y,v)
- box(cx-w,cy-h,w*2,h*2,'#050b13')
+
  c.clip(windows)
  c.beginPath();c.moveTo(x,y);c.arc(x,y,1800*v,aimAngle()-1.18,aimAngle()+1.18);c.closePath();c.clip()
- const dx=Math.round(.035*cx),dy=Math.round(.035*cy)
- for(let i=Math.floor((cx-w-dx)/1952);i*1952+dx<cx+w;i++){
-  for(let j=Math.floor((cy-h-dy)/1056);j*1056+dy<cy+h;j++){
-   const tile=westGround[j===4||j===0?2:(i+j)&1]
-   if(tile)c.drawImage(tile,i*1952+dx,j*1056+dy)
-  }
- }
- for(const {x:u,y:a,d} of westPlanes){
-  if(Math.abs(cx-u)>w+685||Math.abs(cy-a-750*d)>h+900)continue
-  c.save();c.translate(u,a-100*d);c.scale(d,d)
-  c.drawImage(u===westAirlift.x?westOlive:westHull,-685,0)
-  for(let side of [-1,1]){
-   const col=side>0?'#69ffaa':'#ff4d37'
-   if(Math.sin(4*t+u)>.42)glow(side*674,774,33,col+'64')
-  }
-  c.restore()
- }
+ westGlassScene(cx,cy,v,t)
  // The city's rain is sight-clipped indoors. Continue it beyond the glass.
  if(inside(p.x,p.y)){
   const power=rainPower(t)
@@ -1219,6 +1208,34 @@ function westDecor(){
   if(gate==='A1')ctx.drawImage(westHull,-685,0)
   else westApron()
  },d)
+ // Empty stands share the same pavement, safety markings and service road.
+ for(const x of westStands)if(!westPlanes.some(b=>b.x===x))westPlace(x,3700,()=>westApron(false))
+ box(3550,3500,8050,200,'#25313a')
+ for(let x=3550;x<11600;x+=96){
+  box(x,3597,50,3,'#a5aeae')
+  for(const y of [3520,3676])box(x,y,96,3,'#92855c')
+ }
+ for(const [i,x] of westStands.entries()){
+  for(let u=x-545;u<x-278;u+=48){
+   cargoCrate(u,3620,41,38,'#726148')
+   box(u+18,3620,5,38,'#262923')
+  }
+  westPatrolTruck(x+208,3556,i%2?pi:0,false)
+  for(let k=0;k<4;k++)trafficCone(x-153+k*34,3655)
+ }
+ // Service equipment underneath the satellite connector.
+ area(2230,3030,1320,860,'#293641',96)
+ for(let u=2250;u<3550;u+=86){
+  box(u,3500,47,4,'#909891');box(u,3620,47,4,'#909891')
+  if(u%172===14)trafficCone(u,3654)
+ }
+ for(const u of [2510,2830,3330]){
+  westPatrolTruck(u,3560,pi,false)
+  for(let j=0;j<4;j++){
+   box(u+j*52,3710,3,140,'#93937a')
+   cargoCrate(u+6+j*52,3725,41,47,'#7e7156')
+  }
+ }
  for(const b of westRooms){
   const {x,y,w,h,outside}=b
   if(outside)continue
@@ -1437,7 +1454,7 @@ function buildWestbridge(){
  mapName='westbridge';OX=-westX;OY=-westY;X=11960;Y=5760
  floor.width=X;floor.height=Y;ctx=floor.getContext('2d')
  try{
-  westLoadRamp();westLandscape();westLayout();westDecor();westShell();westCustoms();westFreight();westTravelators(false);westSkin();westServiceArt()
+  westLoadRamp();westLandscape();westLayout();westDecor();westShell();westFacade();westCustoms();westFreight();westTravelators(false);westSkin();westServiceArt()
   for(const b of westRooms)if(!b.outside)decay(b)
   westLighting()
  }finally{ctx=c}
@@ -1478,7 +1495,7 @@ function buildWestbridge(){
  for(const q of roadGraph)q.links=roadGraph.filter(r=>r!==q&&dist(q,r)<195&&line(q,r))
  for(const q of stations)if(machineLocations[q.type])point(q.x,q.y+58)
  linkGraph()
- maps.westbridge={OX,OY,X,Y,solids,pads,drawExterior:westExterior,update:westUpdate}
+ maps.westbridge={OX,OY,X,Y,solids,pads,drawExterior:westExterior,lookDown:westStandLook,update:westUpdate}
 }
 function resetWestbridge(){
  Object.assign(p,{x:westX+6510,y:westY+2990})

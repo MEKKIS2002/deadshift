@@ -7,7 +7,10 @@ function tick(dt){
  let lx=0,ly=0
  if(!spectating()){
   let nx=(mouse.x-480)/480,ny=(mouse.y-270)/270,r=Math.hypot(nx,ny),edge=clamp((r-.48)/.52,0,1),s=edge*edge*(3-2*edge)
-  if(s>0&&r>0){lx=nx/r*20*s;ly=ny/r*13*s}
+  if(s>0&&r>0){
+   lx=nx/r*20*s;ly=ny/r*13*s
+   if(ny>0)ly+=(maps[mapName]?.lookDown?.()||0)*s*ny/r
+  }
  }
  let lrate=1-Math.exp(-dt*6.5)
  lookX+=(lx-lookX)*lrate;lookY+=(ly-lookY)*lrate

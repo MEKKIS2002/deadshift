@@ -43,6 +43,24 @@ async function test(){
    check(canSeeRamp(),'No view through departure windows')
    mouse.y=10
    check(!canSeeRamp(),'Apron visible behind the player')
+   // Look through arrivals glass at an actual curbside vehicle. Moving it
+   // must move the image, while facing back into the hall hides the apron.
+   Object.assign(p,{x:westX+5830,y:westY+845})
+   const car=cars.find(q=>q.ox===westX+5750)
+   check(car&&c.isPointInPath(westWindowView(5830,845,view()),5750,690),'Curbside window blocked')
+   const carPixels=()=>{
+    c.save()
+    westGlassScene(5830,845,1,time)
+    c.restore()
+    return westGlass.getContext('2d').getImageData(418,150,48,22).data
+   }
+   const parked=carPixels()
+   car.x+=165
+   const moved=carPixels()
+   car.x-=165
+   check(parked.some((n,i)=>n!==moved[i]),'Window ignored vehicle position')
+   mouse.y=520
+   check(!westWindowView(5830,845,view(),true),'Curbside visible facing away')
    Object.assign(p,{x:westX+9220,y:westY+1110})
    mouse.y=520
    check(!c.isPointInPath(westWindowView(9220,1110,view()),9220,1400),'Apron visible through staff walls')
