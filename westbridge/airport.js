@@ -47,26 +47,33 @@ const westPlanes=[
  ...westStands.map((x,i)=>({x,y:3800,d:1,offset:427,reach:300,gate:'A'+(i+1)})).filter(b=>!['A2','A5'].includes(b.gate)),
  {x:1630,y:3580,d:-1,offset:290,reach:310,gate:'B1'}
 ]
+const westEmptyStands=westStands.map((x,i)=>({x,y:3800,d:1,offset:427,reach:300,gate:'A'+(i+1)})).filter(b=>['A2','A5'].includes(b.gate))
 const westHall=[[2650,4200],[3550,3080],[3550,3380],[2650,4500]]
 function westMask(){
  box(-OX,-OY,X,Y,'#fff')
  // Non-playable terrain stops feet but transmits light, like the mesh itself.
  for(const b of westRooms)if(b.outside)box(b.x-1100,b.y-630,b.w+2200,b.h+1260,'#000')
- for(const b of westRooms)ctx.clearRect(b.x,b.y,b.w,b.h)
+ for(const b of westRooms){
+  if(b.shape){
+   ctx.save();ctx.globalCompositeOperation='destination-out'
+   poly(b.shape.map(([u,v])=>[b.x+u,b.y+v]),'#fff')
+   ctx.restore()
+  }else ctx.clearRect(b.x,b.y,b.w,b.h)
+ }
  ctx.clearRect(westX+7500,westY+398,220,246)
  ctx.save();ctx.globalCompositeOperation='destination-out'
  poly(westHall.map(([x,y])=>[x+westX,y+westY]),'#fff')
  ctx.restore()
 }
 function westLayout(){
- function room(name,x,y,w,h,tone='#44484a',outside=false){
-  const b={name,x,y,w,h,kind:2,tone,outside}
+ function room(name,x,y,w,h,tone='#44484a',outside=false,shape=null){
+  const b={name,x,y,w,h,kind:2,tone,outside,shape}
   westRooms.push(b)
   if(!outside)blocks.push(b)
  }
- // North arrivals hall, central processing area and south-facing A pier.
+ // North arrivals hall features protruding slanted glass vestibule & diagonal NE terminal wing.
  room('Curbside',5500,200,2000,600,'#252e37',true)
- room('Arrivals',4800,800,3300,820)
+ room('Arrivals',4800,700,3300,920,'#44484a',false,[[0,100],[1000,100],[1140,0],[2260,0],[2400,100],[2700,100],[3300,300],[3300,920],[0,920]])
  room('Baggage',4800,1620,2100,1100,'#383e40')
  room('Power',4300,2060,500,550,'#30393b')
  room('Customs',2950,1620,1850,440)
@@ -74,11 +81,13 @@ function westLayout(){
  // Right-side operational wing consists of tighter, claustrophobic Staff Corridors & rooms.
  room('Staff corridor',8100,1000,145,1720,'#344149')
  room('South staff corridor',8245,2570,1855,150,'#344149')
- room('Staff passage',8245,1000,1855,150,'#344149')
+ room('Staff passage',8245,1000,1855,150,'#344149',false,[[0,0],[1715,0],[1855,140],[1855,150],[0,150]])
  room('Staff access',9330,1150,140,1420,'#344149')
  room('Cargo',8245,1150,1085,1420,'#373d43')
- room('ATC',8100,100,1000,900,'#2f3c45')
- room('Runway 09R',9100,200,1050,600,'#222c34',true)
+ // Smaller freestanding octagon ATC Radar Tower in an outdoor tarmac apron reached via exterior stairs.
+ room('ATC Apron',8100,120,1000,880,'#222c34',true)
+ room('Runway 09R',9100,120,1000,880,'#222c34',true)
+ room('ATC',8365,315,430,430,'#2f3c45',false,[[126,0],[304,0],[430,126],[430,304],[304,430],[126,430],[0,304],[0,126]])
  room('Police',9470,1760,630,810,'#34434e')
  room('Armory',9470,1150,630,610,'#383d40')
  room('Sky lounge',3550,2260,760,460,'#473639')
@@ -88,8 +97,8 @@ function westLayout(){
  // Only B1 is occupied. The remaining gate bridges terminate at an empty stand.
  for(const [j,[x,y,w,h]] of [[300,4270,650,142],[420,4770,530,142],[1400,5290,142,394],[2000,5290,142,352],[2050,3490,142,400]].entries())
   room('Vacant B'+(j+2),x,y,w,h,'#30434f')
- for(const {x,y,d,gate,offset,reach} of westPlanes){
-  room('777 • '+gate,x-190,d>0?y:y-1100,380,1100,'#36434c')
+ for(const {x,y,d,gate,offset,reach} of [...westPlanes,...westEmptyStands]){
+  if(westPlanes.some(b=>b.gate===gate))room('777 • '+gate,x-190,d>0?y:y-1100,380,1100,'#36434c')
   room('Bridge '+gate,x+d*offset-70,d>0?y-reach:y-165,140,reach+165,'#364850')
   room('Dock '+gate,d>0?x+190:x-offset-70,d>0?y+165:y-305,offset-120,140,'#364850')
  }
@@ -162,6 +171,7 @@ function westShell(){
  const edges=new Map()
  const staffSet=new Set(['Baggage','ATC','Staff corridor','South staff corridor','Staff passage','Staff access','Cargo','Police','Power','Customs'])
  for(const b of westRooms)for(const v of [false,true]){
+  if(b.name==='ATC')continue
   const [a,d,n,m]=v?[b.x,b.y,b.w,b.h]:[b.y,b.x,b.h,b.w]
   for(const axis of [a,a+n]){
    const key=axis*2+Number(v)
@@ -177,6 +187,11 @@ function westShell(){
    const pair=list.filter(r=>r.start<=lo&&r.end>=hi)
    if(!pair.length)continue
    const x=v?axis:lo,y=v?lo:axis
+   if(!v&&axis===700)continue
+   if(!v&&axis===800&&pair.every(r=>r.b.name==='Curbside'))continue
+   if(v&&axis===8100&&lo<1000&&pair.some(r=>r.b.name==='Arrivals'))continue
+   if(!v&&axis===1000&&pair.some(r=>r.b.name==='Staff passage'))continue
+   if(v&&axis===10100&&lo<1140)continue
    if(pair.length===1&&pair[0].b.outside){
     if(pair[0].b.name==='Curbside'){
      if(!v){
@@ -190,7 +205,6 @@ function westShell(){
     continue
    }
    if(!v&&axis===800&&pair.some(r=>r.b.name==='Arrivals')&&pair.some(r=>r.b.name==='Curbside')){
-    westArrivalsCurtainWall()
     continue
    }
    if(!v&&axis===1620&&pair.some(r=>r.b.name==='Arrivals')&&pair.some(r=>r.b.name==='Baggage')){
@@ -201,7 +215,7 @@ function westShell(){
     westBaggageSecurityWall()
     continue
    }
-   if(pair.length===2&&pair.every(r=>/^(Dock|Bridge) /.test(r.b.name)))continue
+   if(pair.length===2&&(pair.every(r=>r.b.outside)||pair.every(r=>/^(Dock|Bridge) /.test(r.b.name))))continue
    const joins=(a,b)=>pair.some(r=>r.b.name===a)&&pair.some(r=>r.b.name===b)
    if(!v&&axis===1620&&joins('Arrivals','Screening')){
     for(const [a,b] of [[6900,7144],[7256,7809],[7921,8100]])wall(a,1611,b-a,18)
@@ -279,6 +293,8 @@ function westShell(){
   roofs.push(pts);poly(pts,'#121c24','#111922',18);poly(pts,null,'#63717a',5)
  }
  joinWalls()
+ westArrivalsNorthShell()
+ westATCShell()
 }
 function westDesk(x,y,title){
  counter(x,y,154,44,'#886749');furnitureRect(x,y,154,44)
@@ -1160,8 +1176,8 @@ function westTravelators(dynamic){
   })
  }
 }
-function westBridge(offset,reach){
- // Glazed telescoping tunnel, swivelling elbow and pleated cabin seal.
+function westBridge(offset,reach,empty=false){
+ // Glazed telescoping tunnel, swivelling elbow and pleated cabin seal (or dead-end parked buffer).
  const top=100-reach
  box(offset-61,top,122,402-top,'#334754')
  for(let v=top;v<267;v+=24)box(offset-42,v,84,2,'#1e303c')
@@ -1185,6 +1201,12 @@ function westBridge(offset,reach){
  }
  for(let v of [294,375])box(190,v,offset-190,2,'#daaf52')
  for(let j=-1;j<=1;j++)poly([[offset+j*16+4,326],[offset+j*16-4,335],[offset+j*16+4,344]],null,'#aae7df',3)
+ if(empty){
+  // Sealed parked jetbridge bumper & warning stencil at empty aircraft gate stand
+  box(190,275,18,120,'#172028');box(194,280,10,110,'#2c3842')
+  westStripe(192,284,14);westStripe(192,374,14)
+  box(214,314,48,42,'#19222a');label('NO ACFT',238,339,9,'#e8b85a','center')
+ }
 }
 function westGateSeats(x,y,n){
  const R=seeded(x+y),w=n*30
@@ -1475,10 +1497,10 @@ function westLoadRamp(){
  }
  olive.fillStyle='#c8c9a5';olive.font='bold 28px monospace';olive.fillText('W-04',-34,80)
 }
-const westArrivalsWins=[5624,5800,6168,6380,6620,6832,7200,7376]
+const westArrivalsWins=[[5624,800],[6180,700],[6380,700],[6620,700],[6820,700],[7376,800]]
 const westGlazing=[
- ...westArrivalsWins.map(wx=>['Arrivals',wx-48,800,wx+48,800]),
- ['ATC',9088,215,9088,285],['ATC',9088,415,9088,585],['ATC',9088,715,9088,785],
+ ...westArrivalsWins.map(([wx,wy])=>['Arrivals',wx-48,wy,wx+48,wy]),
+ ['ATC',8365,482,8365,578],['ATC',8532,315,8628,315],['ATC',8795,482,8795,578],
  ['Rotunda',2638,4700,2638,4800]
 ]
 function westWindowSlot(x,y,v,outer=true){
@@ -1489,13 +1511,54 @@ function westWindowSlot(x,y,v,outer=true){
   for(const j of [-49,45])box(j,-9,4,18,'#262e34')
  })
 }
-function westArrivalsCurtainWall(){
- const piers=[[5500,5576],[5672,5752],[5848,5952],[6048,6120],[6216,6332],[6428,6572],[6668,6784],[6880,6952],[7048,7152],[7248,7328],[7424,7500]]
- for(const [a,b] of piers)wall(a,791,b-a,18)
- for(const wx of westArrivalsWins)westWindowSlot(wx,800,false,true)
- for(const dx of [6000,7000]){
-  doors.push({x:dx,y:800,a:0,v:false,outer:true,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
-  westSteelJambs(dx,800,0)
+function westAngledWall(x1,y1,x2,y2,thick=18,glazed=false){
+ const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,nx=-uy*thick/2,ny=ux*thick/2
+ roofs.push([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]])
+ rot(x1,y1,Math.atan2(y2-y1,x2-x1),()=>{
+  box(0,-thick/2,len,thick,'#141c24')
+  box(0,-thick/2+2,len,thick-4,glazed?'#2e4656':'#37434d')
+  for(let u=8;u<len-18;u+=48){
+   if(glazed){
+    box(u,-thick/2+4,38,thick-8,'#4f8398');box(u+2,-thick/2+5,34,2,'#96c8d866')
+   }
+   box(u-2,-thick/2,4,thick,'#222c34')
+  }
+  box(0,-thick/2+1,len,1,'#7d8c96');box(0,thick/2-2,len,1,'#182028')
+ })
+}
+function westArrivalsNorthShell(){
+ // NW wing wall (5500..5800 at y=800) + protruding slated canopy bay (y=700, 5940..7060) + slanted NE terminal facade (7500,800)->(8100,1000).
+ for(const [a,b,y] of [[5500,5576,800],[5672,5800,800],[5940,5992,700],[6088,6132,700],[6228,6332,700],[6428,6572,700],[6668,6772,700],[6868,6912,700],[7008,7060,700],[7200,7328,800],[7424,7500,800]]){
+  wall(a,y-9,b-a,18)
+ }
+ for(const [wx,wy] of westArrivalsWins)westWindowSlot(wx,wy,false,true)
+ for(const dx of [6040,6960]){
+  doors.push({x:dx,y:700,a:0,v:false,outer:true,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+  westSteelJambs(dx,700,0)
+ }
+ westAngledWall(5800,800,5940,700,18,true)
+ westAngledWall(7060,700,7200,800,18,true)
+ westAngledWall(7500,800,8100,1000,18,true)
+}
+function westATCShell(){
+ // Staff Passage north wall with unlocked stairwell door at (8580,1000) & 45° NE terminal chamfer (9960,1000)->(10100,1140)
+ westPartition(8245,1000,1715,false,8580-8245,true)
+ const stepDoor=doors.at(-1)
+ Object.assign(stepDoor,{outer:true,metal:true,wood:true,leaf:gateMax(stepDoor),h:gateMax(stepDoor),cell:false,staffDoor:false})
+ westAngledWall(9960,1000,10100,1140,18,false)
+ // East fence down to (10100,1140) sealing the outdoor tarmac yard perimeter cleanly
+ westFence(10100,1000,140,true,{x:9100})
+ // Octagonal freestanding ATC Radar Tower (8365..8795, y = 315..745): South keycard door + 3 observation windows + 4 steel chamfer corners
+ westPartition(8491,745,178,false,89,true)
+ Object.assign(doors.at(-1),{cell:true,metal:true,code:'STAFF',staffDoor:true,wood:false,leaf:0,h:1})
+ for(const [x,y,v] of [[8365,530,true],[8580,315,false],[8795,530,true]]){
+  const a=v?y-89:x-89,b=v?y+89:x+89,c0=v?y:x
+  if(v){wall(x-9,a,18,c0-48-a);wall(x-9,c0+48,18,b-c0-48)}
+  else{wall(a,y-9,c0-48-a,18);wall(c0+48,y-9,b-c0-48,18)}
+  westWindowSlot(x,y,v,true)
+ }
+ for(const [x1,y1,x2,y2] of [[8365,441,8491,315],[8669,315,8795,441],[8795,619,8669,745],[8365,619,8491,745]]){
+  westAngledWall(x1,y1,x2,y2,18,false)
  }
 }
 function westBaggageSecurityWall(){
@@ -1659,9 +1722,10 @@ function westWindowView(x,y,v,skipEmpty=false){
  const left=home.x-westX,top=home.y-westY
  if(home.name==='Departures')for(const gate of westStands){
   if(Math.abs(x-gate)>600+610*v)continue
+  const occ=westPlanes.some(b=>b.gate===('A'+(westStands.indexOf(gate)+1)))||westEmptyStands.some(b=>b.x===gate)
   for(const d of [-1,1])for(let i=0;i<10;i++){
    const u=gate+d*(119+i*47)
-   if(Math.abs(u-gate-427)<89&&westPlanes.some(b=>b.x===gate))continue
+   if(occ&&d>0&&Math.abs(u-gate-427)<89)continue
    pane(u-24,3488,u+24,3488)
   }
  }
@@ -1700,6 +1764,9 @@ function westExterior(t){
   if(b.name.startsWith('777')){
    const flip=b.name.endsWith('B1')
    for(const [j,[m,n]] of westOutline.entries())c[j?'lineTo':'moveTo'](u+190+m,a+(flip?1100-n:n))
+   c.closePath()
+  }else if(b.shape){
+   for(const [j,[m,n]] of b.shape.entries())c[j?'lineTo':'moveTo'](u+m,a+n)
    c.closePath()
   }else c.rect(u-8,a-8,b.w+16,b.h+16)
   c.clip('evenodd')
@@ -2213,14 +2280,13 @@ function westATMBank(x,y){
 }
 function westOpenHalls(){
  for(const [i,x] of westStands.entries()){
-  const code='A'+(i+1),occupied=westPlanes.some(b=>b.gate===code)
+  const code='A'+(i+1),occupied=westPlanes.some(b=>b.gate===code),hasBridge=occupied||westEmptyStands.some(b=>b.gate===code)
   for(let d of [-1,1]){
    for(let j=0;j<10;j++){
     const u=x+d*(119+j*47)-22
-    if(occupied&&d>0&&Math.abs(u+22-427)<89)continue
+    if(hasBridge&&d>0&&Math.abs(u+22-427-x)<89)continue
     box(u,3470,46,20,'#111e27');box(u+3,3473,40,14,'#375869')
     poly([[u+3,3486],[u+17,3473],[u+29,3473],[u+14,3486]],'#6594a4')
-    if(occupied&&d>0&&Math.abs(u+22-427)<89)continue
     box(u,3470,46,3,'#78878c');westRivet(u+1,3474)
    }
    for(let row=0;row<3;row++){
@@ -2299,23 +2365,23 @@ function westOpenHalls(){
   westLamp(px0,py0,'#7ceeff',95,'ambient')
  }
  // 4. North Wall Water Fountains, Lootable Trash Bins, Entrance Floor Mats & Wet-Floor Cones
- for(const mx of [6000,7000]){
-  box(mx-46,812,92,38,'#1b2229');box(mx-42,815,84,32,'#27313b')
-  trafficCone(mx+54,845,true);trafficCone(mx-56,848,false)
+ for(const mx of [6040,6960]){
+  box(mx-46,712,92,38,'#1b2229');box(mx-42,715,84,32,'#27313b')
+  trafficCone(mx+54,745,true);trafficCone(mx-56,748,false)
  }
- for(const bx of [5525,6325,7200]){
-  pixPanel(bx,816,28,26,'#364d42',{mat:'metal',cut:3});box(bx+5,821,18,16,'#18221d')
-  furnitureRect(bx,816,28,26);searchable(bx,816,28,26,'Bin','#364d42')
+ for(const [bx,by] of [[5525,816],[6500,720],[7200,816]]){
+  pixPanel(bx,by,28,26,'#364d42',{mat:'metal',cut:3});box(bx+5,by+5,18,16,'#18221d')
+  furnitureRect(bx,by,28,26);searchable(bx,by,28,26,'Bin','#364d42')
  }
  // Architectural check-in troffer strips along walkways + wall sconces flush on north piers
  for(const lx of [5560,5860,6160,6460,6820,7160])westLamp(lx,1195,'#d4eef7',185,'troffer')
  for(const lx of [5560,6280,6740,7120])westLamp(lx,1565,'#d4eef7',175,'troffer')
- for(const wx of [5678,6222,6776,7305])westLamp(wx,809,'#cce9f5',160,'sconce')
+ for(const [wx,wy] of [[5678,809],[6222,709],[6776,709],[7305,809],[7780,912]])westLamp(wx,wy,'#cce9f5',160,'sconce')
 
  westCafeStand()
  westEastArrivalServices()
  westKioskBank(6055,1155,3)
- westATMBank(8045,980)
+ westATMBank(8045,1045)
  for(const [x,y] of [[7955,1275]]){
   drawLockerRow(x,y,4,28,34,'#5e706e');furnitureRect(x,y,112,34);searchable(x,y,112,34,'Locker','#5e706e')
  }
@@ -2378,20 +2444,38 @@ function westDecor(){
   }
  }
  for(const b of westRooms){
-  const {x,y,w,h,outside}=b
+  const {x,y,w,h,outside,shape}=b
   if(outside)continue
+  ctx.save()
+  if(shape){ctx.beginPath();poly(shape.map(([u,v])=>[x+u,y+v]),null);ctx.clip()}
   area(x,y,w,h,b.tone,32)
   for(let j=0;j<w*h/170;j++)box(x+Math.floor(R()*w),y+Math.floor(R()*h),1+Math.floor(R()*3),2,R()<.5?'#070d1455':'#dbe6cf27')
-  for(const d of [17,23]){
+  if(!shape)for(const d of [17,23]){
    ctx.strokeStyle=d===17?'#1019288a':'#c39e6159';ctx.lineWidth=2;ctx.strokeRect(x+d,y+d,w-2*d,h-2*d)
+  }else{
+   poly(shape.map(([u,v])=>[x+u,y+v]),null,'#1019288a',18)
+   poly(shape.map(([u,v])=>[x+u,y+v]),null,'#c39e6159',4)
   }
   if(b.name!=='Rotunda')westTilework(b)
+  ctx.restore()
  }
  westLink()
  for(const {x,y,d,offset,reach} of westPlanes)westPlace(x,y-100*d,()=>{
   if(x===westAirlift.x)ctx.drawImage(westOlive,-685,0)
   westPlane(0,100,x===westAirlift.x);westBridge(offset,reach)
  },d)
+ for(const {x,y,d,offset,reach} of westEmptyStands)westPlace(x,y-100*d,()=>westBridge(offset,reach,true),d)
+ // Exterior concrete & steel stairs descending from Staff Passage (8580,1000) to outdoor ATC Radar Tower apron
+ box(8526,918,108,82,'#19222a')
+ box(8534,922,92,76,'#26313a')
+ for(let step=0;step<7;step++){
+  const sy=992-step*10,shade=['#606c74','#56626a','#4d5860','#444f57','#3c464e','#353f46','#2e373e'][step]
+  box(8538,sy-9,84,9,shade);box(8538,sy-2,84,2,'#c99c44aa');box(8538,sy-9,84,1,'#8796a0')
+ }
+ for(const hx of [8528,8622]){
+  box(hx,920,10,78,'#151c22');box(hx+2,922,6,74,'#6d7d88');furnitureRect(hx,920,10,78)
+ }
+ westStripe(8536,910,88);trafficCone(8516,918);trafficCone(8642,918)
  westOpenHalls()
  westPlace(2650,260,westLounge)
  westPlace(-2450,1690,()=>{
@@ -2440,19 +2524,26 @@ function westDecor(){
     poly([[i,d*14],[i,d*28],[i+d*12,d*21]],staff?'#dea853':'#8cb9c9')
   })
  }
- for(const [x,y,t] of [[8730,1075,'STAFF   ·   ↑ ATC'],[9650,1075,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,146)
+ for(const [x,y,t] of [[8580,1075,'↑ ATC TOWER (OUTSIDE)'],[9650,1075,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,158)
+ // Compact octagonal ATC Radar Tower interior (center 8580,530) + outdoor apron props & Runway 09R markings
+ westSign(8580,415,'09R  ·  EVAC BEACON',152)
+ drawServerRack(8548,358,64,44);furnitureRect(8548,358,64,44)
+ searchable(8548,358,64,44,'ATC beacon','#435865');furnitureLoot.at(-1).kind='beacon'
+ for(const cx of [8475,8685])furnitureRect(cx-34,420-34,68,68) // compact radar scope pedestals
+ for(const [dx,lbl] of [[8395,'RADAR W'],[8649,'RADAR E']]){
+  counter(dx,520,116,38,'#526068');furnitureRect(dx,520,116,38)
+  stampProp(monitorSprite(true,true),dx+28,530);stampProp(keyboardSprite(),dx+28,546);register(dx+92,535)
+  searchable(dx,520,116,38,'Desk','#526068');westDrawers.push(furnitureLoot.at(-1))
+  rot(dx+56,568,0,()=>stampProp(chairSprite('#34404a','office'),-9,-9))
+ }
+ drawLockerRow(8452,632,2,28,30,'#4f6066');furnitureRect(8452,632,56,30);searchable(8452,632,56,30,'Lockers','#4f6066')
+ drawServerRack(8652,624,48,44);furnitureRect(8652,624,48,44)
+ // Outdoor tarmac apron details around the tower (keeping 360° walkway wide open)
+ for(const [cx,cy] of [[8210,235],[8210,835],[8945,235],[8945,835]]){
+  cargoCrate(cx,cy,44,38,'#6a5840');furnitureRect(cx,cy,44,38);searchable(cx,cy,44,38,'Box','#6a5840')
+  lamp(cx+60*(cx<8500?1:-1),cy+20,'#b8d8eb',185)
+ }
  westPlace(1900,-700,()=>{
-  for(let x of [6340,6800])for(let y of [1050,1440])westDesk(x,y,'RADAR  /  09R')
-  westSign(6700,1190,'09R   ·   EVAC BEACON',168)
-  drawServerRack(6668,1240,64,44);furnitureRect(6668,1240,64,44)
-  searchable(6668,1240,64,44,'ATC beacon','#435865')
-  furnitureLoot.at(-1).kind='beacon'
-  for(let d of [-1,1])furnitureRect(6700+d*190-61,1204,122,122)
-  for(let i=0;i<3;i++)for(let d of [-1,1]){
-   const x=6700+d*(306+i*62)-24,y=1255
-   drawServerRack(x,y,48,76);furnitureRect(x,y,48,76)
-   for(let k=0;k<6;k++)box(x+4+k*7,y+81,3,5,'#ca9139')
-  }
   drawPadH(7790,1200,152,'#a8aea8','#c7a45b',R)
   label('09R',7410,1230,94,'#c5caba80','center')
   for(let i=0;i<6;i++)box(7970+i*31,1010,16,245,'#afbbba77')
@@ -2499,9 +2590,23 @@ function westDecor(){
 }
 function westLighting(){
  for(const l of lights)l.bank=true
+ const inPoly=(px,py,b)=>{
+  if(!b.shape)return px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h
+  let ok=false,pts=b.shape,rx=px-b.x,ry=py-b.y
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+   const [xi,yi]=pts[i],[xj,yj]=pts[j]
+   if((yi>ry)!==(yj>ry)&&rx<(xj-xi)*(ry-yi)/(yj-yi)+xi)ok=!ok
+  }
+  return ok
+ }
  for(const b of blocks){
-  if(b.shape)continue
-  const {x,y,w,h}=b,n=Math.ceil(w/270),m=Math.ceil(h/260)
+  if(b.name==='Satellite link')continue
+  if(b.name==='ATC'){
+   for(const cx of [8505,8655]){lamp(cx,530,'#8ad8f0',145);const l=lights.at(-1);l.bank=true;l.kind='troffer'}
+   bank.dark.push(b);continue
+  }
+  const cargo=b.name==='Cargo'
+  const {x,y,w,h}=b,n=Math.ceil(w/(cargo?380:270)),m=Math.ceil(h/(cargo?380:260))
   if(b.name.startsWith('777')){
    for(let v=y+155;v<y+h;v+=172)for(let d of [-1,1]){
     const military=b.name==='777 • A4'
@@ -2512,14 +2617,14 @@ function westLighting(){
   const cold=/Bridge|777|Tower|ATC|Cargo|Engineering|Screening|Staff|Passport/.test(b.name)
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
    let u=Math.round(x+(i+.5)*w/n),v=Math.round(y+(j+.5)*h/m)
-   const hit=(a,d)=>westSigns.some(s=>Math.abs(a-s.x)<s.w/2+12&&Math.abs(d-s.y)<28)||walls.some(r=>a>=r.x-18&&a<=r.x+r.w+18&&d>=r.y-15&&d<=r.y+r.h+15)||westCatwalks.some(cw=>a>=cw.x-26&&a<=cw.x+cw.w+26&&d>=cw.y-16&&d<=cw.y+cw.h+16)
+   const hit=(a,d)=>!inPoly(a,d,b)||westSigns.some(s=>Math.abs(a-s.x)<s.w/2+12&&Math.abs(d-s.y)<28)||walls.some(r=>a>=r.x-18&&a<=r.x+r.w+18&&d>=r.y-15&&d<=r.y+r.h+15)||westCatwalks.some(cw=>a>=cw.x-26&&a<=cw.x+cw.w+26&&d>=cw.y-16&&d<=cw.y+cw.h+16)
    const offset=[[0,0],[0,-42],[0,42],[-48,0],[48,0]].find(([a,d])=>!hit(u+a,v+d))
    if(!offset)continue
    u+=offset[0];v+=offset[1]
    if(b.name==='Rotunda'&&Math.hypot(u-1800,v-4590)<170)continue
-   lamp(u,v,cold?'#9bd7ef':(i+j)%3?'#ffe0a1':'#bce3e8',182)
+   lamp(u,v,cargo?'#6fa4be':cold?'#9bd7ef':(i+j)%3?'#ffe0a1':'#bce3e8',cargo?132:182)
    const l=lights.at(-1);l.bank=b.name!=='Power';l.kind=/Arrivals|Skybrew Café|Bureaux Exchange|Travel Mart|Passport control|Screening/.test(b.name)?'ambient':'troffer'
-   if(b.name==='Cargo'&&wallHash(u,v)<.62)l.flicker=true
+   if(cargo&&wallHash(u,v)<.78)l.flicker=true
   }
   if(b.name!=='Power')bank.dark.push(b)
  }
@@ -2737,7 +2842,7 @@ function resetWestbridge(){
 }
 function westAtlas(s){
  for(const b of westRooms)if(b.outside)box(b.x*s,b.y*s,b.w*s,b.h*s,'#54616a')
- for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'EVIDENCE'],[8360,4000,'A4 MILITARY'],[8630,630,'ATC'],[6150,1220,'CHECK-IN']]){
+ for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'EVIDENCE'],[8360,4000,'A4 MILITARY'],[8580,530,'ATC'],[6150,1220,'CHECK-IN']]){
   label(t,(x+westX)*s,(y+westY)*s,12,'#e6e3cb','center')
  }
 }
@@ -2774,15 +2879,15 @@ function westLocked(q){
 }
 function westRadar(t){
  if(!bank.power)return
- for(const x of [westX+8410,westX+8790]){
-  const y=westY+565
+ for(const x of [westX+8475,westX+8685]){
+  const y=westY+420
   if(Math.hypot(x-p.x,y-p.y)>760)continue
   rot(x,y,0,()=>{
-   dot(0,0,76,'#141e27');dot(0,0,72,'#405962');dot(0,0,67,'#0a2324')
-   for(let i=1;i<=4;i++){c.beginPath();c.arc(0,0,16*i,0,pi*2);c.strokeStyle='#377568';c.lineWidth=1;c.stroke()}
-   box(-65,0,130,1,'#458377');box(0,-65,1,130,'#458377')
-   for(let i=0;i<18;i++)rot(0,0,t*.95-i*.025,()=>box(0,0,65,2,'rgba(82,232,170,'+(.7-i*.038)+')'))
-   for(const [u,v] of [[16,-33],[-21,11],[45,19]])box(u,v,3,3,'#b6ffaf')
+   dot(0,0,34,'#141e27');dot(0,0,31,'#405962');dot(0,0,28,'#0a2324')
+   for(let i=1;i<=3;i++){c.beginPath();c.arc(0,0,9*i,0,pi*2);c.strokeStyle='#377568';c.lineWidth=1;c.stroke()}
+   box(-27,0,54,1,'#458377');box(0,-27,1,54,'#458377')
+   for(let i=0;i<14;i++)rot(0,0,t*.95-i*.03,()=>box(0,0,27,1.5,'rgba(82,232,170,'+(.72-i*.048)+')'))
+   for(const [u,v] of [[8,-15],[-10,6],[19,9]])box(u,v,2.5,2.5,'#b6ffaf')
   })
  }
 }
@@ -2986,7 +3091,7 @@ function westServiceArt(){
   box(x+27,y+22,2,5,'#342d24')
   furnitureRect(x,y,40,36)
  }
- for(const x of [8660,9590,9970]){
+ for(const x of [8660,9590,9830]){
   drawLockerRow(x,1104,3,31,34,'#506670')
   furnitureRect(x,1104,93,34);searchable(x,1104,93,34,'Staff locker','#506670')
  }
@@ -3315,7 +3420,7 @@ function westCheckpoint(){
  for(const x of [5880,6180,6500,6820,7120])westLamp(x,256,'#f7d79f',195,'pole')
  for(const x of [5625,7375]){westLamp(x,438,'#c6deef',210,'pole');westLamp(x,645,'#f7cb89',175,'pole')}
  // Curbside overhang sconces along terminal facade piers
- for(const px of [5712,6274,6726,7288])westLamp(px,782,'#dceef5',170,'sconce')
+ for(const [px,py] of [[5712,782],[6274,684],[6726,684],[7288,782]])westLamp(px,py,'#dceef5',170,'sconce')
  westSign(6500,322,'MILITARY CHECKPOINT',222)
 }
 // The road continues past both checkpoints; rough grass and a service lane

@@ -271,10 +271,11 @@ function current(l){
  if(l.bank&&!bank.power)return 0
  if(l.precinctSide&&!precinct.power[l.precinctSide])return 0
  if(l.flicker){
-  let seed=l.x*.037+l.y*.051,cycle=(time*.65+seed)%5.5
-  if(cycle>3.9&&Math.sin(time*29+seed)+Math.sin(time*47+seed*2)>.1)return .08
-  if(Math.sin(time*1.9+seed)>.88&&Math.sin(time*41+seed)>.2)return .22
-  return .92+.08*Math.sin(time*13+seed)
+  let seed=l.x*.037+l.y*.051,cycle=(time*.55+seed)%6.4
+  if(cycle>3.4&&cycle<4.8)return Math.sin(time*31+seed)+Math.sin(time*49+seed*2)>.55?.18:0
+  if(cycle>=4.8&&Math.sin(time*23+seed)>.15)return .12
+  if(Math.sin(time*1.7+seed)>.84&&Math.sin(time*37+seed)>.1)return .15
+  return .86+.1*Math.sin(time*13+seed)
  }
  if((l.x===3441||l.x===1556||l.x===465)&&inDrain(l)&&Math.sin(time*2.41+l.x)>.31&&Math.sin(time*38+l.y)>.03)return .07
  if(brownout?.lamp!==l)return l.post&&Math.sin(l.x*3+l.y)>.72?.89+.08*Math.sin(time*5+l.x)+.03*Math.sin(time*31):1

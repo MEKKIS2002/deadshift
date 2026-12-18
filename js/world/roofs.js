@@ -127,11 +127,23 @@ function flatRoofArt(b,pts){
  }
  }else if(name==='Garage'||name==='Pier 9'||name==='Customs'){
  stencils(22,h-48,78,'#b99550')
+ }else if(name==='ATC'){
+ let cx=w*.5,cy=h*.5
+ poly(pts.map(([u,v])=>[cx+(u-cx)*.82,cy+(v-cy)*.82]),'#1b242c','#c69b42',2)
+ for(let k=0;k<8;k++){
+  let a=k*pi/4+pi/8
+  stroke(cx+Math.cos(a)*48,cy+Math.sin(a)*48,cx+Math.cos(a)*168,cy+Math.sin(a)*168,2,'#364652',ctx)
+  dot(cx+Math.cos(a)*182,cy+Math.sin(a)*182,4,'#4a1814')
+  dot(cx+Math.cos(a)*182,cy+Math.sin(a)*182,2,'#ff5342')
  }
- let titleColor=name==='Arcade'?'#ff80dc':name==='Market'?'#b9f1a9':name==='Clinic'||name==='St. Alder'?'#85dacf':'#edbe81'
- let a=w>400?94:65
- box(a-54,h-58,110,30,'#070e17');box(a-51,h-55,104,22,'#202633')
- box(a-51,h-55,104,2,titleColor);label(name.toUpperCase(),a,h-37,14,titleColor,'center','Impact')
+ dot(cx,cy,76,'#141d25');dot(cx,cy,70,'#394854');dot(cx,cy,56,'#212b34')
+ for(let r of [42,26]){ctx.beginPath();ctx.arc(cx,cy,r,0,pi*2);ctx.strokeStyle='#6d7e88';ctx.lineWidth=2;ctx.stroke()}
+ dot(cx,cy,18,'#4f5e68')
+ }
+ let titleColor=name==='Arcade'?'#ff80dc':name==='Market'?'#b9f1a9':name==='Clinic'||name==='St. Alder'?'#85dacf':name==='ATC'?'#82e8f5':'#edbe81'
+ let a=name==='ATC'?w*.5:w>400?94:65,ty=name==='ATC'?h-52:h-58
+ box(a-54,ty,110,30,'#070e17');box(a-51,ty+3,104,22,'#202633')
+ box(a-51,ty+3,104,2,titleColor);label(name.toUpperCase(),a,ty+21,14,titleColor,'center','Impact')
  ctx.restore()
  poly(pts,null,'#596775',3)
  ctx=old;return b.flatArt=art
@@ -161,6 +173,17 @@ function cover(){
  let pts=b.shape?b.shape:n?[[0,0],[w-n,0],[w-n,60],[w,60],[w,h],[0,h]]:[[0,0],[w,0],[w,h],[0,h]]
  if(b.residential){c.drawImage(pitchedRoof(b,pts),0,0);return}
  c.drawImage(flatRoofArt(b,pts),-4,-4)
+ if(name==='ATC'){
+ let rx=w*.5,ry=h*.5
+ dot(rx,ry,16,'#111920');dot(rx,ry,12,'#5d6d78')
+ rot(rx,ry,time*1.15,()=>{
+  box(-76,-8,152,16,'#091118');box(-74,-6,148,12,'#6e7e88');box(-72,-3,144,4,'#b6c6ce')
+  for(let u=-64;u<=64;u+=16)box(u,-6,3,12,'#27323b')
+  box(-10,-12,20,24,'#3c4a54');dot(0,0,5,'#d4a246')
+  for(let d of [-1,1])dot(d*72,0,3,Math.sin(time*8)>0?'#ff4a38':'#8a241c')
+ })
+ return
+ }
  // the one rooftop fan that turns is drawn live over the baked roof
  let fa=80,fd=39
  box(fa-19,fd-17,43,42,'#0e1822');box(fa-18,fd-18,36,36,'#525d66');box(fa-16,fd-16,32,2,'#859197');dot(fa,fd,13,'#192532')
