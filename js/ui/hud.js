@@ -82,6 +82,10 @@ function hud(){
  let i=p.gun,q=interactable(),find=interactable(true),tone=p.h>p.max*.3?'#eceee6':'#ff735c'
  if(p.hit>.25)box(0,0,960,540,'#ff291520')
  c.save();c.shadowColor='#03070b';c.shadowBlur=0;c.shadowOffsetX=1;c.shadowOffsetY=1
+ if(mapName==='westbridge'&&westFuse>0){
+  box(349,49,262,33,'#170c0af2');box(349,80,262*westFuse/5,3,'#ff633c')
+  label('C4   /   '+Math.ceil(westFuse)+' s    MOVE AWAY',480,72,20,'#ff9a65','center')
+ }
  if(mapName==='westbridge'&&p.westC4)label('C4   /   GATE A4',21,(lab.used?47:29)+(p.cellKeys.size?17:0),14,'#ffbd52')
  if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].join('  '),21,lab.used?47:29,12,'#ebc770')
  label(rest?'NEXT IN '+Math.ceil(rest):'WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center','Impact')

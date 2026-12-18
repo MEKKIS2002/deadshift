@@ -25,6 +25,16 @@ async function test(){
    check(doors.every(g=>!blocked(g.x,g.y,10)),'Blocked door')
    check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
    check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
+   const oldVault=p.vault,loc={x:p.x,y:p.y}
+   p.vault=2
+   for(const {x,y,len,vertical,side} of westFences){
+    const a=westX+x+(vertical?0:len/2),b=westY+y+(vertical?len/2:0)
+    const dx=vertical?side:0,dy=vertical?0:side
+    p.x=a-21*dx;p.y=b-21*dy
+    check(playerBlocked(a,b)&&!vaultSpot(Math.atan2(dy,dx)),'Fence traversal')
+    check(clearSight({x:a+42*dx,y:b+42*dy}),'Opaque fence')
+   }
+   Object.assign(p,loc);p.vault=oldVault
    const bag=westBags[0],origin={x:p.x,y:p.y}
    const cursor={x:mouse.x,y:mouse.y}
    Object.assign(p,{x:westX+5880,y:westY+3440})
@@ -109,11 +119,23 @@ async function test(){
    face(westHatch,44,0)
    const crowd=z.length
    interact()
-   check(!westHatch.h&&!playerBlocked(westHatch.x,westHatch.y)&&!p.westC4,'Breach failed')
+   check(westFuse===5&&westHatch.h&&!p.westC4,'C4 did not arm')
+   westBreach(westHatch)
+   westUpdate(4.9)
+   check(westHatch.h&&z.length===crowd&&westFuse>0,'Breach happened early')
+   p.x+=190
+   westUpdate(.1)
+   check(westFuse===0&&!westHatch.h&&!playerBlocked(westHatch.x,westHatch.y)&&!p.westC4,'Breach failed')
    check(z.length===crowd+60&&z.slice(crowd).some(m=>m.alertUntil>time),'Horde missing or unaware')
    westBreach(westHatch);check(z.length===crowd+60,'Duplicate horde')
    const cases=furnitureLoot.filter(q=>q.issue)
    check(cases.length===4,'Airlift cases missing')
+   // Walk the zigzag from the forward loading door to the last pair of cases.
+   const aisle=[[0,235],[0,282],[85,282],[85,444],[0,444],[0,577],[85,577],[85,740],[0,740],[0,810]]
+   for(let i=1;i<aisle.length;i++){
+    const at=([u,v])=>({x:westX+westAirlift.x+u,y:westY+westAirlift.y+v})
+    check(line(at(aisle[i-1]),at(aisle[i])),'Cargo pallet blocked the aisle')
+   }
    for(const q of cases){
     face(q,q.x>westX+8360?-65:65,0)
     const start=floorGuns.length
@@ -141,7 +163,7 @@ async function test(){
    p.x=q.x;p.y=q.y;extractTick(q.time)
    check(mode==='results'&&!profile.activeRun&&profile.history[0].site===q.name,'Results missing')
    enterBase();deploy('westbridge')
-   check(!p.westC4&&westHatch.h&&!westCharge.looted&&cases.every(q=>!q.looted),'Military raid did not reset')
+   check(!westFuse&&!p.westC4&&westHatch.h&&!westCharge.looted&&cases.every(q=>!q.looted),'Military raid did not reset')
    check(!p.beacon&&wave===1&&bank.power&&!bank.vaultOpen,'Stale raid state')
    end();enterBase();deploy('city')
   })
