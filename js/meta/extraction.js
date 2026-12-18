@@ -50,7 +50,7 @@ function extractTick(dt){
   say(q.name.toUpperCase()+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
  }
  e.t+=dt
- let k=Math.min(1,e.t/q.time),boat=q.id==='boat'||q.id==='shuttle'
+ let k=Math.min(1,e.t/q.time),boat=q.id==='boat'||q.id==='shuttle'||q.id==='truck'
  heliLevel(boat?.05+.25*k:.08+.62*k,boat)
  if(q.loud>0&&!lab.f5){
   if(time>=e.call){e.call=time+3.5;reportNoise(p,Infinity,true)}
@@ -197,6 +197,48 @@ function drawExtraction(t){
    })
    c.save();c.globalCompositeOperation='lighter';glow(bx,by-38,52,open?'#ffb04a44':'#ffb04a16');c.restore()
    dot(bx,by-38,2.2,open?'#ffe8b0':'#6a5a40')
+  }
+  if(q.id==='truck'){
+   // Idling 6x6 Evacuation Truck angled across the east checkpoint road (running engine, headlights, exhaust & hazards).
+   let tx=q.tx??(q.x+105),ty=q.ty??q.y,rumble=Math.sin(t*44)*.38,rumbleY=Math.cos(t*37)*.28
+   let ang=-pi/2+.16,haz=((t*2.4)%1)<.45
+   rot(tx+rumble,ty+rumbleY,ang,()=>{
+    // Road shadow + 6 knobby cargo tires
+    box(-74,-31,150,64,'#070d1499')
+    for(let d of [-1,1])for(let u of [-52,-20,44]){
+     box(u-12,d*28-5,24,10,'#090f13')
+     for(let i=-10;i<11;i+=4)box(u+i,d*28-4,2,8,'#212925')
+    }
+    // Olive military chassis, front cab + open canvas troop carrier rear facing player
+    box(-72,-26,144,52,'#36402a');box(-71,-25,142,2,'#5f6b4a');box(-71,23,142,2,'#1b2217')
+    // Cargo bed with pulled-back canvas flap & interior benches/crates
+    box(-68,-22,90,44,'#5d6547');box(-66,-19,86,38,'#252c1f')
+    for(let bx of [-60,-42,-24])box(bx,-16,12,32,'#464f38')
+    box(-68,-21,54,42,'#6a7353');box(-68,-12,54,2,'#464f36');box(-68,10,54,2,'#464f36')
+    box(-18,-21,4,42,'#828a66')
+    // Open dropped tailgate + red reflector strip + amber loading beacon
+    box(-76,-19,8,38,'#424c34');box(-76,-18,2,36,'#8d9470')
+    for(let ry of [-16,12])box(-75,ry,3,5,open?'#ff5e3a':'#8e291d')
+    // Armored front cab hood, brush guard, louvres & split windshield
+    box(26,-23,40,46,'#3d482f');box(64,-25,10,50,'#1c2419')
+    for(let i=0;i<6;i++)box(38,-14+5*i,22,2,'#161e16')
+    for(const d of [-1,1]){
+     box(28,d*11-8,10,16,'#11212a');box(30,d*11-7,3,12,'#527382')
+     box(68,d*17-4,5,8,'#ffeaab')
+     if(haz){box(-70,d*22-3,4,5,'#ffae3c');box(22,d*22-2,4,4,'#ffae3c')}
+    }
+    // Warm glowing headlight cones + emergency strobe glow + live running diesel exhaust
+    c.save();c.globalCompositeOperation='lighter'
+    for(const d of [-1,1]){
+     glow(76,d*17,open?68:44,'#ffd8903a');glow(74,d*17,16,'#fff5ce99')
+     if(haz)glow(-70,d*22,22,'#ff9c2848')
+    }
+    glow(-78,0,open?52:24,open?'#ffc86438':'#ff943818')
+    c.restore()
+   })
+   // Live curling diesel exhaust smoke from left exhaust stack behind cab
+   let ex=tx+Math.cos(ang)*16-Math.sin(ang)*-27,ey=ty+Math.sin(ang)*16+Math.cos(ang)*-27
+   smoke(ex,ey,t,['#667078','#4e5860'])
   }
   // Extraction zone ring and hold progress arc.
   c.save();c.lineWidth=1.5;c.strokeStyle=open?q.col+(held?'dd':'77'):'#9aa4aa44';c.setLineDash(open?[3,7]:[2,10]);c.lineDashOffset=-t*12

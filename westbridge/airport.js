@@ -3,7 +3,7 @@
 const westX=12000,westY=-3600
 const cityExits=extractSites.slice()
 const westExits=[
- {...cityExits[0],id:'shuttle',name:'Curbside Shuttle',x:westX+6500,y:westY+510},
+ {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7635,ty:westY+520,r:120,note:'Quiet evac truck on east road · −50% XP and coins'},
  {...cityExits[1],name:'Private Jet',x:westX+3090,y:westY+4870},
  {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,x:westX+9690,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
 ]
@@ -53,6 +53,7 @@ function westMask(){
  // Non-playable terrain stops feet but transmits light, like the mesh itself.
  for(const b of westRooms)if(b.outside)box(b.x-1100,b.y-630,b.w+2200,b.h+1260,'#000')
  for(const b of westRooms)ctx.clearRect(b.x,b.y,b.w,b.h)
+ ctx.clearRect(westX+7500,westY+398,220,246)
  ctx.save();ctx.globalCompositeOperation='destination-out'
  poly(westHall.map(([x,y])=>[x+westX,y+westY]),'#fff')
  ctx.restore()
@@ -410,12 +411,13 @@ function westResetBags(){
 }
 const westChuteBags=[]
 function westBeltArt(){
- const beltStep=18,beltSpeed=46
+ const beltStep=18,arrowStep=54,beltSpeed=46
  for(const ch of westChutes){
   if(Math.abs(p.x-westX-ch.x-ch.w/2)>680*view()+ch.w||Math.abs(p.y-westY-ch.y-ch.h/2)>360*view()+ch.h)continue
   const x=ch.x+westX,y=ch.y+westY,horiz=ch.dir==='W'||ch.dir==='E'
   const sign=(ch.dir==='S'||ch.dir==='E')?1:-1
   const shift=((westMotor*beltSpeed*sign)%beltStep+beltStep)%beltStep
+  const arrowShift=((westMotor*beltSpeed*sign)%arrowStep+arrowStep)%arrowStep
   c.save();c.beginPath();c.rect(x+4,y+4,ch.w-8,ch.h-8);c.clip()
   c.fillStyle='#7f92994f'
   if(horiz){
@@ -429,17 +431,17 @@ function westBeltArt(){
   }else{
    for(let v=y-beltStep+shift;v<y+ch.h+beltStep;v+=beltStep)c.fillRect(x+4,v+1.6,ch.w-8,1.4)
   }
-  // Batched golden chevrons (1 stroke path per chute, zero lag)
+  // Batched golden chevrons gliding smoothly across exact 54px pitch (zero snapping)
   c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
   c.beginPath()
   if(horiz){
    const cy=y+ch.h/2
-   for(let u=x-beltStep*2+shift;u<x+ch.w+beltStep*2;u+=beltStep*3){
+   for(let u=x-arrowStep+arrowShift;u<x+ch.w+arrowStep;u+=arrowStep){
     c.moveTo(u-3*sign,cy-6);c.lineTo(u+3*sign,cy);c.lineTo(u-3*sign,cy+6)
    }
   }else{
    const cx=x+ch.w/2
-   for(let v=y-beltStep*2+shift;v<y+ch.h+beltStep*2;v+=beltStep*3){
+   for(let v=y-arrowStep+arrowShift;v<y+ch.h+arrowStep;v+=arrowStep){
     c.moveTo(cx-6,v-3*sign);c.lineTo(cx,v+3*sign);c.lineTo(cx+6,v-3*sign)
    }
   }
@@ -1336,14 +1338,15 @@ function westCheckInBay(x,y,num){
  westSign(x+84,y-22,'CHECK-IN   '+num,142)
 }
 function westQueueMaze(x,y,w,h){
- // Retractable burgundy & chrome airport stanchion belts (low cover maze lanes).
- const posts=[[x-w/2,y-h/2],[x+w/2,y-h/2],[x-w/2,y],[x+w/2-55,y],[x-w/2+55,y+h/2],[x+w/2,y+h/2]]
+ // Retractable burgundy & chrome airport stanchion belts with spacious walkable corridors (>30px clear of padding).
+ const gap=76
+ const posts=[[x-w/2,y-h/2],[x+w/2,y-h/2],[x-w/2,y],[x+w/2-gap,y],[x-w/2+gap,y+h/2],[x+w/2,y+h/2]]
  box(x-w/2-8,y-h/2-6,w+16,h+12,'#262e3628')
  const segs=[[posts[0],posts[1]],[posts[2],posts[3]],[posts[4],posts[5]]]
  for(const [a,b] of segs){
   const u=Math.min(a[0],b[0]),v=Math.min(a[1],b[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1])
   box(u,v-3,len,6,'#0b111688');box(u,v-2,len,4,'#8d322c');box(u,v-1,len,1,'#c66858')
-  furnitureRect(u,v-4,len,8)
+  furnitureRect(u,v-3,len,6)
  }
  for(const [px,py] of [...posts,[x-w/2,y+h/2],[x+w/2,y]]){
   dot(px,py+2,6,'#090f1588');dot(px,py,5,'#232d35');dot(px,py,3,'#b6c2c8')
@@ -1410,59 +1413,73 @@ function westCafeStand(){
  for(let v=809;v<1344;v+=12)box(4809,v,150,1,'#24191388')
  box(4956,880,4,465,'#a38352')
 
- // Commercial drinks Fridge, Coffee Prep, Double Sink & Trash Bin
- pixPanel(4816,840,46,84,'#8b979c',{mat:'metal',cut:3})
- box(4822,848,32,68,'#1c303a');box(4826,852,24,60,'#396976')
- for(let dy=858;dy<908;dy+=12)box(4828,dy,20,6,dy%24?'#7bc4c8':'#b85b4c')
- box(4858,864,3,34,'#cad4da');furnitureRect(4816,840,46,84);searchable(4816,840,46,84,'Fridge','#9aa4a4')
+ // Commercial stainless glass-door Beverage Fridge (animated hinged door in furniture.js)
+ pixPanel(4816,840,46,84,'#828e94',{mat:'metal',cut:3})
+ box(4822,848,32,68,'#13222b');box(4826,852,24,60,'#274b59')
+ for(let dy=857;dy<908;dy+=12){box(4826,dy+8,24,1,'#6d9ca8');for(let bx=4828;bx<4848;bx+=6)box(bx,dy+2,4,6,(bx+dy)%12?'#66b89e':'#c25648')}
+ box(4858,864,3,34,'#ced8de');furnitureRect(4816,840,46,84);searchable(4816,840,46,84,'Cafe fridge','#828e94');furnitureLoot.at(-1).side=3
 
- pixPanel(4816,942,46,162,'#5e422e',{mat:'wood',cut:2})
- pixPanel(4823,954,30,30,'#2a3238',{mat:'metal',cut:2,shadow:false});dot(4838,969,7,'#8fa0aa')
- for(let cy=1000;cy<1052;cy+=16)for(let cx=4824;cx<4854;cx+=14){dot(cx+4,cy,4.5,'#1e1916');dot(cx+4,cy,3.5,'#ddd6c6')}
- for(let sy=1064;sy<1096;sy+=10)box(4824,sy,10,7,sy%20?'#8c4a32':'#548c6e')
- furnitureRect(4816,942,46,162);searchable(4816,942,46,162,'Pantry cupboard','#7a6b58')
+ // Barista Espresso Bar Counter: Italian 2-group espresso machine, burr grinder, cup warmers & syrups
+ pixPanel(4816,942,46,162,'#5d422f',{mat:'wood',cut:2});box(4856,944,4,158,'#422d1f')
+ pixPanel(4822,950,32,48,'#6a747c',{mat:'metal',cut:2,shadow:false});box(4826,955,24,14,'#222a30');box(4828,957,20,10,'#98643a')
+ for(const cy of [975,987]){dot(4834,cy,3.5,'#c6cfd4');box(4837,cy-1,11,2,'#191f24');box(4846,cy-1.5,5,3,'#2a1c14')}
+ pixPanel(4823,1008,30,30,'#242c33',{mat:'metal',cut:2,shadow:false});dot(4838,1023,6,'#523828');dot(4838,1023,3,'#8e9ca4')
+ for(let sy=1046;sy<1096;sy+=14)for(let sx=4824;sx<4852;sx+=13){box(sx+1,sy+1,8,8,'#0f121566');box(sx,sy,7,7,(sx+sy)%26?'#df7d4e':'#dcd4c2')}
+ furnitureRect(4816,942,46,162);searchable(4816,942,46,162,'Espresso bar','#5d422f');furnitureLoot.at(-1).side=3
 
- pixPanel(4816,1122,46,88,'#76828a',{mat:'metal',cut:2})
- box(4822,1130,32,32,'#243038');box(4822,1170,32,32,'#243038');box(4846,1162,12,5,'#b8c4cc')
- furnitureRect(4816,1122,46,88);searchable(4816,1122,46,88,'Sink counter','#76828a')
+ // Commercial Stainless Twin-Basin Wash Sink & Swinging Café Waste Bin
+ pixPanel(4816,1122,46,72,'#76828a',{mat:'metal',cut:2})
+ box(4822,1129,32,26,'#1f2c34');box(4822,1161,32,26,'#1f2c34');dot(4838,1142,2,'#0d1418');dot(4838,1174,2,'#0d1418')
+ box(4846,1155,12,5,'#c2ced6');furnitureRect(4816,1122,46,72);searchable(4816,1122,46,72,'Sink counter','#76828a');furnitureLoot.at(-1).side=3
 
- pixPanel(4818,1232,38,38,'#374c42',{mat:'metal',cut:4});box(4826,1242,22,18,'#161f1b')
- furnitureRect(4818,1232,38,38);searchable(4818,1232,38,38,'Bin','#364d42')
+ pixPanel(4818,1212,38,38,'#3a4d44',{mat:'metal',cut:4});box(4825,1220,24,22,'#17201c');box(4828,1223,18,4,'#7c8a84')
+ furnitureRect(4818,1212,38,38);searchable(4818,1212,38,38,'Bin','#3a4d44');furnitureLoot.at(-1).side=3
 
- // Wall menu board + L-shaped espresso counter
+ // Wall chalk menu board + L-shaped oak espresso counter & Bakery Glass Pastry Display
  pixPanel(4886,812,164,22,'#2a1e16',{mat:'wood',cut:1,shadow:false});box(4891,815,154,16,'#1f2c26')
  box(4898,819,44,3,'#eedba8');box(4952,819,54,3,'#9ee2c8');box(4898,825,74,2,'#c8bca4')
 
  pixPanel(4864,880,118,38,'#6a4932',{mat:'wood',cut:3});furnitureRect(4864,880,118,38)
- pixPanel(4930,918,52,292,'#6a4932',{mat:'wood',cut:3})
- pixPanel(4934,926,44,86,'#1c323e',{mat:'metal',cut:2,shadow:false});box(4938,930,36,78,'#396f7d')
- for(let py=936;py<1002;py+=15)for(let px0=4942;px0<4968;px0+=12)box(px0,py,8,7,px0%24?'#dba854':'#94563a')
- pixPanel(4938,1030,36,54,'#444e56',{mat:'metal',cut:2})
- dot(4950,1046,5,'#b8c4cc');dot(4962,1046,5,'#b8c4cc');box(4942,1068,28,5,'#8f9ca4');dot(4944,1076,2,'#5ae2b8')
- dot(4960,1118,7,'#382112aa');box(4942,1142,24,18,'#cfc7b4')
- furnitureRect(4930,918,52,292);searchable(4930,918,52,292,'Serving counter','#714b32')
+ // Bakery Glass Pastry Display (4930..4982, 918..1016) -> dedicated sliding glass rear doors!
+ pixPanel(4930,918,52,98,'#6a4932',{mat:'wood',cut:3})
+ pixPanel(4934,923,44,88,'#1c303a',{mat:'metal',cut:2,shadow:false});box(4938,927,36,80,'#396f7d')
+ for(let py=933;py<1002;py+=15)for(let px0=4942;px0<4968;px0+=12)box(px0,py,8,7,px0%24?'#dba854':'#94563a')
+ box(4936,927,38,2,'#b8eaf8aa');furnitureRect(4930,918,52,98);searchable(4930,918,52,98,'Pastry case','#6a4932');furnitureLoot.at(-1).side=1
+
+ // Service & Pick-up Counter (batch brewer, pitcher rinser, sugar caddy, napkins)
+ pixPanel(4930,1018,52,192,'#6d4c35',{mat:'wood',cut:3})
+ pixPanel(4938,1028,36,54,'#444e56',{mat:'metal',cut:2})
+ dot(4950,1044,5,'#b8c4cc');dot(4962,1044,5,'#b8c4cc');box(4942,1066,28,5,'#8f9ca4');dot(4944,1074,2,'#5ae2b8')
+ pixPanel(4940,1096,32,26,'#525d66',{mat:'metal',cut:2,shadow:false});dot(4956,1109,5,'#8c9aa4')
+ box(4942,1140,26,20,'#cfc7b4');box(4945,1144,8,8,'#8e5938');box(4956,1146,8,10,'#dcd8cc')
+ furnitureRect(4930,1018,52,192);searchable(4930,1018,52,192,'Serving counter','#6d4c35');furnitureLoot.at(-1).side=1
  furnitureLoot.at(-1).onSearch=westLootAction('Serving counter',(q)=>{spill(q,'hp',16+Math.floor(rnd(8)));spill(q,'cash',4+Math.floor(rnd(6)))})
 
  pixPanel(4930,1212,52,66,'#5a3e2b',{mat:'wood',cut:3});box(4932,1212,48,2,'#b89448')
  register(4956,1244);box(4938,1258,18,12,'#cfc8b4')
- furnitureRect(4930,1212,52,66);searchable(4930,1212,52,66,'Cash register','#454f56')
+ furnitureRect(4930,1212,52,66);searchable(4930,1212,52,66,'Cash register','#454f56');furnitureLoot.at(-1).side=1
  furnitureLoot.at(-1).onSearch=westLootAction('Cash register',(q)=>{spill(q,'cash',8+Math.floor(rnd(9)));if(rnd(1)<.35)spill(q,'scrap',1)})
- box(4888,1040,26,95,'#191d22');pixPanel(4892,1184,20,20,'#5d4332',{mat:'fabric',cut:6})
+ box(4886,1026,28,118,'#181c21');box(4888,1028,24,114,'#252a30');pixPanel(4892,1182,20,20,'#5d4332',{mat:'fabric',cut:6})
 
- // North leather booth + beveled octagonal bistro tables with coffee & plates
+ // North tufted booth + realistic walnut bistro dining tables with saucers, mugs & croissants
  pixPanel(5040,820,175,26,'#6b3135',{mat:'fabric',cut:3});furnitureRect(5040,820,175,26)
  for(let bx=5065;bx<5200;bx+=36)box(bx,823,2,20,'#3b181b')
  pixPanel(5060,858,135,34,'#735036',{mat:'wood',cut:2});furnitureRect(5060,858,135,34)
  box(5092,866,14,10,'#d8d2be');dot(5142,876,3.5,'#3a2315')
- for(const [tx,ty] of [[5080,992],[5105,1128],[5032,1282]]){
+ for(const [tx,ty] of [[5085,994],[5108,1132],[5038,1284]]){
   box(tx-18,ty-15,38,34,'#060b1077');pixPanel(tx-18,ty-17,36,34,'#745238',{mat:'wood',cut:7})
-  box(tx-8,ty-7,8,7,'#d8d2be');box(tx-6,ty-5,4,3,'#c88e46');dot(tx+6,ty+4,3,'#e2ddd0');dot(tx+6,ty+4,1.6,'#3a2315')
-  for(const d of [-1,1]){pixPanel(tx+d*22-7,ty-8,14,16,'#3a5264',{mat:'fabric',cut:3})}
+  box(tx-16,ty-2,32,1,'#4c332244');box(tx-16,ty+6,32,1,'#4c332244')
+  box(tx-9,ty-9,10,9,'#d8d2be');box(tx-6,ty-7,5,4,'#c99044')
+  dot(tx+7,ty+4,3.5,'#e2ddd0');dot(tx+7,ty+4,1.8,'#3a2315');box(tx+8,ty-8,6,4,'#c44d3c')
+  for(const d of [-1,1]){
+   pixPanel(tx+d*22-7,ty-8,14,16,'#3a5264',{mat:'fabric',cut:3})
+   box(tx+d*25-1,ty-6,2,12,'#263846')
+  }
   furnitureRect(tx-28,ty-18,56,36)
  }
  // Condiment & newspaper nook
- pixPanel(4828,1315,54,48,'#5d432f',{mat:'wood',cut:2});box(4834,1322,18,14,'#d8d2be');box(4858,1324,14,22,'#34424c')
- furnitureRect(4828,1315,54,48)
+ pixPanel(4828,1300,54,50,'#5d432f',{mat:'wood',cut:2});box(4834,1307,18,14,'#d8d2be');box(4858,1309,14,22,'#34424c')
+ furnitureRect(4828,1300,54,50)
  plant(4836,1382,false);plant(5218,842,true)
  for(const py of [960,1125,1280])westLamp(4948,py,'#ffcf88',165,'pendant')
  for(const sy of [965,1265])westLamp(4820,sy,'#ffcf88',155,'sconce')
@@ -1591,7 +1608,7 @@ function westOpenHalls(){
   westCheckInBay(cx,1405,1+j)
   westConveyorRun(cx+148,1449,34,62,'S')
  }
- westQueueMaze(5745,1295,480,58)
+ westQueueMaze(5710,1278,440,112)
  westPlanterBench(5745,1065,290)
  westLuggageTrolley(5510,1110,1,true)
  westLuggageTrolley(5935,1085,2,false)
@@ -1611,7 +1628,7 @@ function westOpenHalls(){
   westCheckInBay(cx,1375,4+j)
   westConveyorRun(cx+148,1419,34,48,'S')
  }
- westQueueMaze(6740,1268,465,54)
+ westQueueMaze(6750,1248,440,112)
  westPlanterBench(7345,1055,260)
  westLuggageTrolley(6510,1085,3,true)
  westConveyorRun(6582,1467,456,28,'W')
@@ -2006,7 +2023,7 @@ function buildWestbridge(){
  maps.westbridge={OX,OY,X,Y,solids,pads,drawExterior:westExterior,lookDown:westStandLook,update:westUpdate}
 }
 function resetWestbridge(){
- Object.assign(p,{x:westX+6510,y:westY+2990})
+ Object.assign(p,{x:westX+6500,y:westY+465})
  unlit.length=0
  changeSets();resetSupply();resetRooms()
  p.westC4=false;westFuse=0
@@ -2280,7 +2297,7 @@ function westServiceArt(){
   furnitureRect(x,1165,93,38);searchable(x,1165,93,38,'Staff locker','#506670')
  }
  for(const [x,y,t,w] of [
-  [5460,895,'↑ SHUTTLE    /    BAGGAGE ↓',225],[6280,1030,'← CHECK-IN    /    BUREAUX →',242],
+  [5460,895,'↑ EVAC TRUCK   /   BAGGAGE ↓',225],[6280,1030,'← CHECK-IN    /    BUREAUX →',242],
   [7800,1500,'EAST CONCOURSE →',202],[8225,1110,'STAFF ONLY →',182],[8990,1100,'← ATC    /    CARGO ↓',208],
   [9365,2335,'↓ GATES    /    POLICE →',190],[9740,2390,'↑ EVIDENCE',162],[9690,2110,'↑ SEIZED ITEMS',176],
   [9760,2510,'↑ POLICE   /   EVIDENCE',230],[9100,2650,'← A4    /    EVIDENCE →',225],
@@ -2485,7 +2502,7 @@ function westTarmac(b,R){
   // Sparse abandoned civilian vehicles further outside the roadblocks (no APC spam).
   westCivilianCar(4860,468,.12,'#505a66')
   westCivilianCar(5180,582,pi-.08,'#8f7438')
-  westCivilianCar(7860,470,pi+.1,'#584c4a')
+  westCivilianCar(7980,470,pi+.1,'#584c4a')
   westCivilianCar(8140,578,-.14,'#4d5a60')
   for(let u=x+30;u<x+w;u+=215){
    if((u>b.x-90&&u<b.x+b.w+90)||u>7980)continue
@@ -2560,16 +2577,17 @@ function westCheckpoint(){
  sandbags(5526,626,24,146,4)
  westConcertinaWire(5510,598,110,true)
 
- // Right roadblock border (x ≈ 7500): HESCOs, sandbags, Jersey barriers & 6x6 Military Cargo Truck.
+ // Right checkpoint shoulder & open east approach road leading to the running Checkpoint Extraction Truck at (7635, 520).
  for(let k=0;k<4;k++)placeHesco(7480,214+k*34,k+1)
  sandbags(7452,220,24,158,5)
  westConcertinaWire(7506,220,155,true)
- westConcreteBarrier(7402,374,94,true)
- westMilitaryVehicle(7448,504,pi-.28,'truck',true)
- sandbags(7382,468,26,102,6);sandbags(7382,566,76,26,7)
- for(let k=0;k<4;k++)placeHesco(7478,618+k*34,k)
- sandbags(7450,626,24,146,8)
- westConcertinaWire(7486,598,110,true)
+ westConcreteBarrier(7370,382,94,false)
+ // Solid collision footprint blocking the eastern road under the animated 6x6 extraction truck at (7635, 520)
+ furnitureRect(7603,412,64,216)
+ for(let k=0;k<4;k++)placeHesco(7478,642+k*34,k)
+ sandbags(7450,646,24,126,8)
+ westConcertinaWire(7506,650,110,true)
+ trafficCone(7508,424);trafficCone(7508,616)
 
  // Fortified North checkpoint gatehouse (x = 6080..6920) flanked by wing fences.
  westConcreteBarrier(6084,205,112,false);westConcreteBarrier(6804,205,112,false)

@@ -291,11 +291,6 @@ function decay(b){
   g.addColorStop(0,R()<.5?'rgba(20,14,10,.34)':'rgba(10,16,14,.3)');g.addColorStop(1,'rgba(0,0,0,0)')
   ctx.fillStyle=g;ctx.fillRect(u-r,v-r,2*r,2*r)
  }
- for(let i=0;i<w*h/26000;i++){
-  let u=x+R()*w,v=y+R()*h,r=30+R()*40
-  ctx.strokeStyle='rgba(30,26,20,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(u,v,r,0,pi*2);ctx.stroke()
-  ctx.strokeStyle='rgba(20,16,12,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(u+3,v+2,r*.75,0,pi*2);ctx.stroke()
- }
  for(let i=0;i<w*h/16000;i++){
   let u=x+R()*w,v=y+R()*h,a=R()*pi*2
   for(let k=0;k<12;k++){box(u,v,1,1,'#0b0d0fc0');u+=Math.cos(a)*3;v+=Math.sin(a)*3;a+=(R()-.5)*.9}

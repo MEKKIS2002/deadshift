@@ -133,27 +133,55 @@ function swingDoor(hx,hy,ang,w,thick,tone,ink,hi,lo,style){
   box(-2,-2,4,4,ink);box(-1,-1,2,2,'#cfd6d2')
  })
 }
+function openBin(q,t,w,h,tone,ink,hi,lo){
+ let a=Math.floor(w/2),b=Math.floor(h/2),iw=Math.max(10,w-8),ih=Math.max(10,h-8)
+ openPanel(-a,-b,w,h,tone,ink,hi,lo)
+ box(-Math.floor(iw/2),-Math.floor(ih/2),iw,ih,'#0e1316')
+ box(-Math.floor(iw/2)+1,-Math.floor(ih/2)+1,iw-2,ih-2,'#192024')
+ box(-Math.floor(iw/2)+3,-Math.floor(ih/2)+3,4,4,'#d2c6a8');box(1,-Math.floor(ih/2)+5,4,3,'#9e734c')
+ let flapH=Math.max(3,Math.round(ih*(1-t*.68)))
+ openPanel(-Math.floor(iw/2),-Math.floor(ih/2),iw,flapH,shadeHex(tone,.12),ink,hi,lo)
+ box(-Math.floor(iw/2)+3,-Math.floor(ih/2)+flapH-2,iw-6,1,'#c6d0d4')
+}
+// Sloped baker's glass pastry display with sliding rear glass doors & golden croissants/muffins.
+function openPastryCase(q,t,w,h,tone,ink,hi,lo){
+ let b=Math.floor(h/2),frontY=b-3,depth=Math.min(18,Math.max(12,Math.round(h*.38))),iy=frontY-depth,iw=Math.min(w-8,68),ix=-Math.floor(iw/2)
+ openPanel(ix,iy,iw,depth,'#1b2328',ink,'#6c8692',ink)
+ for(let sy=iy+4;sy<frontY-3;sy+=5){
+  box(ix+2,sy,iw-4,1,'#7d9aa6')
+  for(let px=ix+4;px<ix+iw-6;px+=8)box(px,sy-3,5,3,(px+sy)%16?'#dba34d':'#945638')
+ }
+ box(ix,frontY-3,iw,3,'#27323a');box(ix+1,frontY-2,iw-2,1,'#8da3b0')
+ let pw=Math.floor(iw/2),slide=Math.round(t*(pw-3))
+ for(const [gx,col] of [[ix+slide,'#4d8e9f88'],[ix+iw-pw-slide,'#66abc088']]){
+  box(gx,frontY-4,pw,4,'#202a32');box(gx+1,frontY-3,pw-2,2,col);box(gx+2,frontY-3,3,1,'#dff6ffaa')
+ }
+}
 // Recessed interior + hinged single/double doors for all cabinets, lockers, safes, fridges & coolers.
 function openCabinet(q,t,w,h,tone,ink,hi,lo){
  let a=Math.floor(w/2),b=Math.floor(h/2),name=q.name
- if(name==='Bin'){
-  openChest(t,w,h,tone,ink,hi,lo)
-  return
- }
- let frontY=b-2,depth=Math.min(h-4,Math.max(10,Math.round(h*.56))),iy=frontY-depth
+ if(name==='Bin')return openBin(q,t,w,h,tone,ink,hi,lo)
+ if(name==='Pastry case')return openPastryCase(q,t,w,h,tone,ink,hi,lo)
+ let isFridge=name==='Fridge'||name==='Cafe fridge',isMed=name==='Medicine cabinet',isSafe=name==='Office safe',isGun=name==='Gun locker'
+ let isVend=name==='Vending machine',isGlass=name==='Cooler'||name==='Prize case',isDep=name==='Deposit boxes',isCafe=name==='Espresso bar'||name==='Serving counter'||name==='Pantry cupboard'||name==='Sink counter'
+ let frontY=b-2,depth=Math.min(isCafe?18:h-4,Math.max(10,Math.round(h*(isCafe?.42:.56)))),iy=frontY-depth
  let isLocker=name==='Lockers'||name==='Gun locker'
  let bayN=isLocker?Math.max(1,Math.round(w/(w%22===0?22:17))):1
- let iw=isLocker?Math.min(w-4,Math.round(w/bayN)):Math.max(8,w-4)
+ let iw=isLocker?Math.min(w-4,Math.round(w/bayN)):isCafe?Math.min(w-8,46):isFridge?Math.min(w-8,38):Math.max(8,w-4)
  let ix=isLocker&&bayN%2===0?0:-Math.floor(iw/2)
- let isFridge=name==='Fridge',isMed=name==='Medicine cabinet',isSafe=name==='Office safe',isGun=name==='Gun locker'
- let isVend=name==='Vending machine',isGlass=name==='Cooler'||name==='Prize case',isDep=name==='Deposit boxes'
- let cavCol=isFridge?'#152832':isMed?'#17292b':isGun?'#141b14':isSafe?'#11151a':'#11151b'
+ let cavCol=isFridge?'#152832':isMed?'#17292b':isGun?'#141b14':isSafe?'#11151a':name==='Sink counter'?'#161e24':isCafe?'#241913':'#11151b'
  openPanel(ix,iy,iw,depth,cavCol,ink,lo,ink)
  // Type-specific interior shelves, dividers & leftover details
  if(isFridge){
   box(ix+2,iy+2,iw-4,depth-4,'#1e3642')
   for(let sy=iy+5;sy<frontY-2;sy+=5)box(ix+2,sy,iw-4,1,'#88b5bf66')
-  box(ix+4,iy+3,3,4,'#d9c89a')
+  for(let bx=ix+4;bx<ix+iw-6;bx+=6)box(bx,iy+3,3,4,bx%12?'#76c4a8':'#c85c48')
+ }else if(name==='Sink counter'){
+  box(ix+Math.floor(iw*.3),iy+3,Math.floor(iw*.4),3,'#5c6c74');box(ix+Math.floor(iw/2)-2,iy+4,4,depth-6,'#7a8488')
+  box(ix+4,iy+4,4,depth-6,'#528aa0');box(ix+iw-9,iy+4,4,depth-6,'#c48844')
+ }else if(isCafe){
+  for(let sy=iy+4;sy<frontY-2;sy+=6)box(ix+2,sy,iw-4,1,'#543c2b')
+  box(ix+4,iy+3,5,4,'#d9cfb8');box(ix+11,iy+3,5,4,'#5a8262');box(ix+iw-9,iy+3,5,4,'#8f5438')
  }else if(isMed){
   for(let sx=ix+8;sx<ix+iw-4;sx+=8)box(sx,iy+2,1,depth-4,'#385454')
   box(ix+4,iy+4,3,3,'#9fd4d0');box(ix+10,iy+4,3,3,'#c96b59')
@@ -176,17 +204,17 @@ function openCabinet(q,t,w,h,tone,ink,hi,lo){
   if(name==='Wardrobe'){box(ix+2,iy+Math.floor(depth/2),iw-4,2,'#889096');for(let hx=ix+5;hx<ix+iw-5;hx+=7)box(hx,iy+Math.floor(depth/2)-1,3,4,'#7a5c3c')}
   if(name==='Sink counter'){box(ix+Math.floor(iw*.3),iy+3,Math.floor(iw*.4),3,'#5c6c74');box(ix+Math.floor(iw/2)-2,iy+4,4,depth-6,'#7a8488')}
  }
- // Swinging connected door(s) anchored on front frame corners
- let doubleDoor=w>=34&&!isLocker&&!isSafe&&!isVend&&!isFridge&&!isMed
- let doorThick=isSafe?6:isFridge?5:4
- let doorStyle=isSafe?'safe':isFridge?'fridge':isGlass?'glass':'solid'
+ // Compact realistic hinged door(s) anchored inside bay corners
+ let doubleDoor=iw>=32&&!isLocker&&!isSafe&&!isVend&&!isFridge&&!isMed
+ let doorThick=isSafe?6:isFridge?4:4
+ let doorStyle=isSafe?'safe':isGlass||name==='Cafe fridge'?'glass':isFridge?'fridge':'solid'
  if(doubleDoor){
   let lw=Math.floor((iw-1)/2)
-  swingDoor(ix,frontY,t*1.85,lw,doorThick,tone,ink,hi,lo,doorStyle)
-  swingDoor(ix+iw,frontY,-t*1.85,-lw,doorThick,tone,ink,hi,lo,doorStyle)
+  swingDoor(ix,frontY,t*1.75,lw,doorThick,tone,ink,hi,lo,doorStyle)
+  swingDoor(ix+iw,frontY,-t*1.75,-lw,doorThick,tone,ink,hi,lo,doorStyle)
  }else{
   let maxW=Math.min(iw,isSafe?w-6:30)
-  swingDoor(ix,frontY,t*1.92,maxW,doorThick,tone,ink,hi,lo,doorStyle)
+  swingDoor(ix,frontY,t*1.85,maxW,doorThick,tone,ink,hi,lo,doorStyle)
  }
 }
 // Open diesel/gas generator side inspection bay with copper coils & engine block.
@@ -201,7 +229,7 @@ function openGenerator(t,w,h,tone,ink,hi,lo){
 }
 // Pull-out drawer units with type-accurate tracks and contents (desks, files, tools, server, ATM).
 function openDrawer(q,t,w,h,tone,ink,hi,lo){
- let name=q.name,a=name==='Filing cabinet'&&w>=50?20:Math.min(32,w-6),l=-Math.floor(a/2),y=Math.floor(h/2)-4
+ let name=q.name,a=name==='Filing cabinet'&&w>=50?20:name==='Cash register'?Math.min(24,w-8):Math.min(32,w-6),l=-Math.floor(a/2),y=Math.floor(h/2)-4
  if(q.travel==null){
   let dx=-Math.round(Math.sin(q.side*pi/2)),dy=Math.round(Math.cos(q.side*pi/2))
   q.travel=0
@@ -235,8 +263,12 @@ function openDrawer(q,t,w,h,tone,ink,hi,lo){
    for(let sx of [l+4,l+Math.floor(a/2)+1])box(sx,y+1,Math.floor((a-10)/2),depth-3,'#26343c')
    box(l+5,y+2,5,Math.max(2,depth-5),'#568568')
   }else if(name==='Teller drawer'||name==='Cash register'){
-   for(let cx=l+3;cx<l+a-5;cx+=6)box(cx,y+1,5,depth-3,'#1b1714')
-   box(l+4,y+2,4,Math.max(2,depth-5),'#cfc8b0')
+   for(let cx=l+3;cx<l+a-5;cx+=6){
+    box(cx,y+1,5,depth-3,'#1a1714')
+    box(cx+1,y+2,3,Math.max(2,depth-5),cx%12?'#67996e':'#cfc7ae')
+    box(cx+1,y+2,3,1,'#cfb464')
+   }
+   dot(l+a-5,y+Math.floor(depth/2),1.4,'#aeb8be')
   }else{
    box(l+4,y+2,Math.round(a*.36),depth-4,'#cfc3a6');box(l+5,y+3,Math.round(a*.24),1,'#665d4f')
    box(l+4,y+1,5,1,'#cf9c4a')
@@ -268,13 +300,13 @@ function openedFurniture(){
   }
   let side=q.side%2!==0,w=side?q.h:q.w,h=side?q.w:q.h
   rot(q.x,q.y,q.side*pi/2,()=>{
-   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#7a6b58','Cash register':'#454f56','Teller drawer':'#58636b','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
+   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Espresso bar':'#5e422e','Pastry case':'#6a4932','Cafe fridge':'#8b979c','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#714b32','Cash register':'#454f56','Teller drawer':'#58636b','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
    let tone=raw,ink=shadeHex(tone,-.74),hi=shadeHex(tone,.26),lo=shadeHex(tone,-.32)
    if(['Box','Parcel','Ammo crate','Field trauma kit','Military footlocker','Lost luggage','Luggage cart'].includes(q.name))return openChest(t,w,h,tone,ink,hi,lo)
    if(q.name==='Vase')return openVase(t,w,raw)
    if(q.name==='Generator')return openGenerator(t,w,h,tone,ink,hi,lo)
    if(['Shelf','Archive shelf','Equipment shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)
-   if(['Cooler','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter','Ticket kiosk'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
+   if(['Cooler','Cafe fridge','Pastry case','Espresso bar','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter','Ticket kiosk'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
    openDrawer(q,t,w,h,tone,ink,hi,lo)
   })
  }

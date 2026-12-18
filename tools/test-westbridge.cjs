@@ -189,7 +189,7 @@ async function test(){
   assert.equal(await page.evaluate(()=>extractSites[0].name),'Fishing Boat')
   await page.evaluate(()=>{end();enterBase();deploy('westbridge')})
   await waitRaid('westbridge')
-  assert.equal(await page.evaluate(()=>extractSites[0].name),'Curbside Shuttle')
+  assert.equal(await page.evaluate(()=>extractSites[0].name),'Checkpoint Truck')
   assert.deepEqual(errors,[])
   console.log('Westbridge raid and round-trip deployment passed')
  }finally{await browser.close()}

@@ -35,6 +35,31 @@ function fitWindows(b,start,limit=5){
 // on some panes old handprints. Broken panes keep jagged teeth in the frame.
 function sashArt(g){
  let h=Math.abs(Math.sin(g.x*7.13+g.y*3.31)*4375.85)%1
+ let modern=g.modern||mapName==='westbridge'
+ if(modern){
+  // Modern brushed-anodized aluminum architectural curtain-wall window (no wooden frame).
+  box(-49,-8,98,16,'#090e13')
+  box(-48,-7,96,14,'#2c3842');box(-48,-7,96,1.5,'#647886');box(-48,5.5,96,1.5,'#141c22')
+  for(let i of [-48,44])box(i,-8,4,16,'#3f4f5c')
+  if(g.glass){
+   box(-44,-4,88,8,'#152a34')
+   box(-44,-4,88,1,'#497c91');box(-44,3,88,1,'#09141a')
+   poly([[-35,4],[-24,-4],[-16,-4],[-27,4]],'#9ee0f230');poly([[12,4],[22,-4],[27,-4],[17,4]],'#9ee0f224')
+   box(-42,-1,84,1,'#7bbad02a')
+   for(let j=0;j<(120-g.paneHP)/15;j++){
+    let x=(j*23)%76-38
+    stroke(x,-4,x+6,0,.9,'#b0d6e0',c);stroke(x+6,0,x+2,4,.8,'#071016',c);stroke(x+6,0,x+11,2,.7,'#8cb9c7',c)
+   }
+   for(let mx of [-17,15]){box(mx,-7,3,14,'#2d3b46');box(mx,-7,1,14,'#697e8c')}
+  }else{
+   box(-44,-4,88,8,'#05090d')
+   for(let [x,w,t] of [[-44,6,-1],[-36,4,1],[-28,5,-1],[17,6,1],[26,5,-1],[36,7,1]])
+    poly([[x,t*4],[x+w*.45,0],[x+w,t*4]],'#7ab0c0')
+   poly([[-44,-4],[-32,-4],[-41,1]],'#5e8999');poly([[44,4],[34,4],[41,-1]],'#4a707e')
+   for(let mx of [-17,15]){box(mx,-7,3,2,'#2d3b46');box(mx,5,3,2,'#2d3b46')}
+  }
+  return
+ }
  box(-49,-8,98,16,'#050709')
  box(-48,-7,96,14,'#2a2724');box(-48,-7,96,1,'#4f4943');box(-48,6,96,1,'#141210')
  for(let i of [-48,45])box(i,-9,4,18,'#1b1917')
