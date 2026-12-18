@@ -165,14 +165,14 @@ function nightStreets(t){
  if(n)dc.fillRect(b.x+b.w-n,b.y+60,n,b.h-60)
  }
  for(let b of buses)dc.fillRect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
- for(let l of lights)if((l.post||l.y>2000||l.y< -400)&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
+ for(let l of lights)if((l.post||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
  dc.save();if(l.post)dc.clip(lightShape(l,l.radius*1.25));light(l.x,l.y,l.radius*1.25,current(l));dc.restore()
  }
  for(let f of movers)if(f.on&&dist(f,p)<800){
  dc.save();dc.clip(lightShape(f,165));light(f.x,f.y,165,.95);dc.restore()
  }
  for(let q of extractSites)if(siteOpen(q)&&Math.abs(q.x-p.x)<1100&&Math.abs(q.y-p.y)<800)light(q.id==='boat'?q.bx:q.x,q.id==='boat'?q.by:q.y,q.id==='boat'?110:190,q.id==='west'?.62+.12*Math.sin(t*23+Math.sin(t*7)):.5)
- for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&inSight(q))light(q.x,q.y-16,48,.93)
+ for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y-16,48,.93)
  for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000)light(car.x,car.y,133,.88)
  for(let car of cars)if((car.on||car.timer>0&&Math.sin(t*14)>0)&&dist(car,p)<1020){
  dc.save();dc.clip(lightShape(car,210,nose(car,53).x,nose(car,53).y));dc.translate(car.x,car.y);dc.rotate(heading(car))

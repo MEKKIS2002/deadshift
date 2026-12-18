@@ -546,14 +546,16 @@ function westBeltArt(){
   const dir=b.direction||1
   const bShift=((westMotor*b.speed*dir)%beltStep+beltStep)%beltStep
   const aShift=((westMotor*b.speed*dir)%arrowStep+arrowStep)%arrowStep
-  // Moving rubber belt cleats sampled along true centerline + curved 90-degree corners
+  // Batched moving rubber belt cleats & chevrons (1 draw call each instead of 400+)
+  c.strokeStyle='#7f929944';c.lineWidth=1.5
+  c.beginPath()
   for(let s=bShift;s<b.curveLoop;s+=beltStep){
    const pt=westCurveAt(b,s)
    if(Math.abs(pt.x-p.x)>700*view()||Math.abs(pt.y-p.y)>420*view())continue
    const nx=-pt.uy,ny=pt.ux
-   c.strokeStyle='#7f929944';c.lineWidth=1.5
-   c.beginPath();c.moveTo(pt.x-nx*9.5,pt.y-ny*9.5);c.lineTo(pt.x+nx*9.5,pt.y+ny*9.5);c.stroke()
+   c.moveTo(pt.x-nx*9.5,pt.y-ny*9.5);c.lineTo(pt.x+nx*9.5,pt.y+ny*9.5)
   }
+  c.stroke()
   c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
   c.beginPath()
   for(let s=aShift;s<b.curveLoop;s+=arrowStep){
@@ -1434,15 +1436,13 @@ function westGlassScene(cx,cy,v,t){
   for(const q of buses)if(Math.abs(q.x-westX-cx)<w+130&&Math.abs(q.y-westY-cy)<h+130)
    rot(q.x-westX,q.y-westY,q.v?pi/2:0,()=>transitRoof(q.col))
   box(cx-w,cy-h,2*w,2*h,'#03102461')
-  for(const l of lights){
+  for(const l of westExtLights){
    const x=l.x-westX,y=l.y-westY
-   if(Math.abs(x-cx)>w+120||Math.abs(y-cy)>h+120||!current(l)||inside(l.x,l.y))continue
+   if(Math.abs(x-cx)>w+120||Math.abs(y-cy)>h+120||!current(l))continue
    glow(x,y,l.radius,l.col+'42');glow(x,y,16,l.col+'99')
   }
  }finally{ctx=old;g.restore()}
- c.save();c.filter='blur(1.1px)'
  c.drawImage(westGlass,cx-520*v,cy-310*v,1040*v,620*v)
- c.restore()
 }
 // Project only visible portions of the glass into the apron. Trace to the
 // inner face so the solid outer wall still stops bullets and navigation.
@@ -2181,7 +2181,7 @@ function westLighting(){
  for(const l of lights)l.bank=true
  for(const b of blocks){
   if(b.shape)continue
-  const {x,y,w,h}=b,n=Math.ceil(w/204),m=Math.ceil(h/194)
+  const {x,y,w,h}=b,n=Math.ceil(w/270),m=Math.ceil(h/260)
   if(b.name.startsWith('777')){
    for(let v=y+155;v<y+h;v+=172)for(let d of [-1,1]){
     const military=b.name==='777 • A4'
@@ -2197,7 +2197,7 @@ function westLighting(){
    if(!offset)continue
    u+=offset[0];v+=offset[1]
    if(b.name==='Rotunda'&&Math.hypot(u-1800,v-4590)<170)continue
-   lamp(u,v,cold?'#9bd7ef':(i+j)%3?'#ffe0a1':'#bce3e8',158)
+   lamp(u,v,cold?'#9bd7ef':(i+j)%3?'#ffe0a1':'#bce3e8',182)
    const l=lights.at(-1);l.bank=b.name!=='Power';l.kind=/Arrivals|Skybrew Café|Bureaux Exchange|Travel Mart|Passport control|Screening/.test(b.name)?'ambient':'troffer'
   }
   if(b.name!=='Power')bank.dark.push(b)
@@ -2259,8 +2259,9 @@ function westDetails(t){
   const col=p.westC4?'#aaff95':'#ff7955'
   for(const d of [-1,1])glow(westHatch.x+14,westHatch.y+39*d,26,col+'90')
  }
+ const _lv=view(),_lx=540*_lv,_ly=320*_lv
  for(const l of lights){
-  if(l.kind==='ambient'||Math.abs(l.x-p.x)>720||Math.abs(l.y-p.y)>430||!clearSight(l))continue
+  if(l.kind==='ambient'||Math.abs(l.x-p.x)>_lx||Math.abs(l.y-p.y)>_ly||!clearSight(l))continue
   const {x,y,col,kind}=l,on=current(l)>.1
   if(kind==='flare'||col==='#fd6447'){
    if(on){box(x-4,y-3,8,6,col);glow(x,y,24,col+'85')}
@@ -2268,23 +2269,23 @@ function westDetails(t){
   }
   if(kind==='pendant'){
    dot(x,y,7,'#151c22');dot(x,y,5,'#6b5336')
-   if(on){dot(x,y,2.4,'#fff4d8');glow(x,y,24,col+'36')}
+   if(on)dot(x,y,2.4,'#fff4d8')
    continue
   }
   if(kind==='sconce'){
    box(x-9,y-3,18,6,'#172028');box(x-7,y-2,14,4,'#384854')
-   if(on){box(x-5,y-1,10,2,col);glow(x,y,20,col+'30')}
+   if(on)box(x-5,y-1,10,2,col)
    continue
   }
   if(kind==='pole'){
    box(x-4,y-4,9,9,'#0f151b');box(x-2,y-2,5,5,'#64737c')
    box(x-13,y-10,26,6,'#18222a')
-   if(on){box(x-11,y-9,9,4,col);box(x+2,y-9,9,4,col);glow(x,y-4,36,col+'44')}
+   if(on){box(x-11,y-9,9,4,col);box(x+2,y-9,9,4,col)}
    continue
   }
   // Clean recessed architectural ceiling troffer fixture
   box(x-22,y-5,44,10,'#172129');box(x-20,y-4,40,8,'#374752')
-  if(on){box(x-18,y-2.5,36,2,col);box(x-18,y+0.5,36,2,col);glow(x,y,28,col+'26')}
+  if(on){box(x-18,y-2.5,36,2,col);box(x-18,y+0.5,36,2,col)}
  }
  for(const {x,y} of westScreens)if(dist({x,y},p)<710&&bank.power){
   label('WBI   /   DEPARTURES',x-144,y-33,16,'#ffcd74')
@@ -2334,7 +2335,8 @@ function westInitCatwalks(){
   {x:6238,y:2435,w:84,h:56,v:false},{x:6410,y:2583,w:56,h:84,v:true}
  )
 }
-function buildWestbridge(){
+ let westExtLights=[]
+ function buildWestbridge(){
  mapName='westbridge';OX=-westX;OY=-westY;X=11960;Y=5760
  floor.width=X;floor.height=Y;ctx=floor.getContext('2d')
  try{
@@ -2351,6 +2353,7 @@ function buildWestbridge(){
  extractSites.splice(0,extractSites.length,...westExits)
  solids=collision(0);pads=collision(10);mask.width=1;westFenceMasks()
  westStations()
+ westExtLights=lights.filter(l=>!inside(l.x,l.y))
  baseGraph()
  for(const g of doors)if(!g.window)point(g.x,g.y)
  // Waypoints for the sharp turn between narrow aisles and the cockpit door.

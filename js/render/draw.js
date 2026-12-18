@@ -1,3 +1,8 @@
+let _vignette=null
+function drawVignette(){
+ if(!_vignette){_vignette=c.createRadialGradient(480,270,186,480,270,538);_vignette.addColorStop(0,'transparent');_vignette.addColorStop(1,'#030912c9')}
+ box(0,0,960,540,_vignette)
+}
 let canisterTile=null
 function drawCanister(b){
  if(!canisterTile){
@@ -89,7 +94,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   c.globalCompositeOperation='screen';c.globalAlpha=.14;box(p.x-w/2,p.y-h/2,w,h,'#288042')
   c.restore()
  }
- c.restore();c.save();let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912c9');box(0,0,960,540,v)
+ c.restore();c.save();drawVignette()
  rain(t)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}

@@ -13,7 +13,11 @@ function world(t){
    }
   }
  }
- c.drawImage(floor,-OX,-OY);if(mapName==='westbridge')westDetails(t)
+ const _v=view(),_hw=540*_v+Math.abs(lookX)+40,_hh=320*_v+Math.abs(lookY)+40
+ const _sx=Math.max(0,Math.floor(p.x-_hw+OX)),_sy=Math.max(0,Math.floor(p.y-_hh+OY))
+ const _sw=Math.min(X-_sx,Math.ceil(_hw*2)),_sh=Math.min(Y-_sy,Math.ceil(_hh*2))
+ if(_sw>0&&_sh>0)c.drawImage(floor,_sx,_sy,_sw,_sh,_sx-OX,_sy-OY,_sw,_sh)
+ if(mapName==='westbridge')westDetails(t)
  else{tide(t);wetStreet(t);drainMotion(t)}
  manholes()
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
@@ -23,7 +27,7 @@ function world(t){
    else rot(q.x,q.y,q.ang,()=>{box(0,-4,18,6,'#f7bd7c');glow(8,0,38,'#f7b16d42')})
   }
  }
- for(let l of lights)if(dist(l,p)<630*view()){
+ for(let l of lights)if(Math.abs(l.x-p.x)<560*_v&&Math.abs(l.y-p.y)<360*_v){
  let lv=current(l)
  if(mode!=='home'&&(inside(l.x,l.y)||inside(p.x,p.y))&&!clearSight(l))continue
  if(l.post)streetFixture(l)

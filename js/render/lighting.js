@@ -67,26 +67,29 @@ function atmosphere(t,title){
  }
  box(p.x-lhw,p.y-lhh,lhw*2,lhh*2,tint)
  c.globalCompositeOperation='lighter'
- for(let l of lights)if(dist(l,p)<680*view()){
- let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)
- if(lv<=0)continue
- if(!title&&(inside(x,y)||inside(p.x,p.y))&&!clearSight(l))continue
- c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
- if(l.post){
- c.save();c.clip(lightShape(l,radius*1.25))
- glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
- continue
- }
- if(l.kind==='ambient'){
- glow(x,y,radius*1.35,col+'24');glow(x,y,radius*.65,col+'16')
- continue
- }
- if(l.kind){
- glow(x,y,radius*1.4,col+'2c');glow(x,y,radius*.68,col+'1e')
- continue
- }
- glow(x,y,radius*1.52,col+'37');glow(x,y,58,col+'50');glow(x,y,13,col+'9a')
- rot(x,y,0,()=>{c.scale(1,3.9);glow(0,13,25,col+'23')})
+ let _v=view(),_lx=500*_v,_ly=285*_v
+ for(let l of lights){
+  let r=(l.radius||95)*(l.kind?1.35:1.52)
+  if(Math.abs(l.x-p.x)>_lx+r||Math.abs(l.y-p.y)>_ly+r)continue
+  let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)
+  if(lv<=0)continue
+  if(!title&&(inside(x,y)||inside(p.x,p.y))&&!clearSight(l))continue
+  c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
+  if(l.post){
+   c.save();c.clip(lightShape(l,radius*1.25))
+   glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
+   continue
+  }
+  if(l.kind==='ambient'){
+   glow(x,y,radius*1.28,col+'32')
+   continue
+  }
+  if(l.kind){
+   glow(x,y,radius*1.32,col+'3c')
+   continue
+  }
+  glow(x,y,radius*1.52,col+'37');glow(x,y,58,col+'50');glow(x,y,13,col+'9a')
+  rot(x,y,0,()=>{c.scale(1,3.9);glow(0,13,25,col+'23')})
  }
  c.globalAlpha=1
  for(let q of movers)if(q.on&&dist(q,p)<750&&clearSight(q)){
@@ -181,10 +184,11 @@ function roomOcclusion(){
  // Seen slices are joined across short gaps and grown a little at the ends, so a wall
  // reads as one continuous run; each slice fades in and out instead of popping.
  let now=performance.now(),fdt=Math.min(.1,(now-(roomOcclusion.t??now))/1000);roomOcclusion.t=now
+ let _vw=560*view()+90,_vh=330*view()+90
  for(let r of walls){
- if(r.low||Math.abs(r.x+r.w/2-p.x)>r.w/2+915||Math.abs(r.y+r.h/2-p.y)>r.h/2+525)continue
+ if(r.low||Math.abs(r.x+r.w/2-p.x)>r.w/2+_vw||Math.abs(r.y+r.h/2-p.y)>r.h/2+_vh)continue
  if(r.w>18&&r.h>18)continue
- let hz=r.w>=r.h,len=hz?r.w:r.h,step=14,n=Math.ceil(len/step)
+ let hz=r.w>=r.h,len=hz?r.w:r.h,step=22,n=Math.ceil(len/step)
  if(!r.seen||r.seen.length!==n)r.seen=new Float32Array(n)
  let vis=new Uint8Array(n),first=-1,last=-1
  for(let k=0;k<n;k++){
@@ -284,10 +288,14 @@ function screenPatch(w,h,scale=1,pad=0){
  let x1=Math.min(w*scale,Math.ceil(w*scale/2+hx)),y1=Math.min(h*scale,Math.ceil(h*scale/2+hy))
  return {x:x0,y:y0,w:Math.max(0,x1-x0),h:Math.max(0,y1-y0)}
 }
+let _softShadowKey=''
 function shadows(){
- let r=screenPatch(1800,1044,.5,8)
- ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(1.5px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
  let q=screenPatch(1800,1044,.5,1)
+ if(_softShadowKey!==lastShadow){
+  _softShadowKey=lastShadow
+  let r=screenPatch(1800,1044,.5,8)
+  ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(1.5px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
+ }
  c.save();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 
