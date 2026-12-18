@@ -241,7 +241,10 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  let m={x:q.x,y:q.y,h:[52,19,39,63][k],k,s:speedFor(k),flash:0,slow:0}
  q.open=time;q.hold=0;m.rise=q.street?0:1;m.source=q;m.a=Math.atan2(p.y-q.y,p.x-q.x);m.infoAt=time+10;m.stray=rnd(1)<.03
  m.flank=!pack&&rnd(1)<.15;design(m);z.push(m);if(rare)makeStalker(m);if(heavy)makeWrecker(m);if(wail)makeScreamer(m)
- if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
+ if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){
+  if(kind!==11&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
+  else if((kind===11||(rnd(1)<.085&&z.filter(n=>n.bomber&&n.h>0).length<Math.min(3,1+Math.floor(wave/6))))&&typeof makeAirportBomber==='function')makeAirportBomber(m)
+ }
  assignWindowRole(m)
  if(!q.street&&dist(p,q)<540)playFX('iron',.42,q,.66)
  return m

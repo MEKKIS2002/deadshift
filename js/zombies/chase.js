@@ -104,6 +104,7 @@ function chase(m,dt){
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
  if(m.screamer&&screamerTick(m,d,dt))return
+ if(m.bomber&&typeof westBomberTick==='function'&&westBomberTick(m,d,dt))return
  if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}
  if(m.official&&!m.tracking&&officialIdle(m,d,dt))return
  if(m.bankIdle&&!m.tracking&&bankIdleTick(m,d,dt))return
@@ -182,7 +183,7 @@ for(let g of doors)if(!g.auto&&!g.cell&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<(g.
  if(g.thud<=0&&dist(g,p)<490){g.thud=.36+rnd(.18);playFX('wood'+Math.floor(rnd(3)),.8,g);if(g.reinforced)playFX('iron',.65,g,1,.02)}
  if(!g.h){m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
  return}}
- if(m.tracking&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
+ if(!m.bomber&&m.tracking&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
  if(follower&&target!==p&&Math.hypot(dx,dy)<.05){m.follow=null;return}
  steer(m,target,dt,d)
 }

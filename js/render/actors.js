@@ -84,6 +84,27 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.bankGuard){box(-8,-7,12,14,'#1c2028');box(-2,3,3,3,'#d9b44a')}
 if(m.officer){box(-12,-10,15,20,'#0b1521');box(-11,-8,12,16,'#354454');for(let i=-7;i<8;i+=5){box(-10,i,5,4,'#101e29');box(-10,i,5,1,'#667783')}box(-4,-8,3,16,'#151e29');box(-4,4,3,3,'#f6cc65')}
 if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let i of [-7,-1,5])box(-10,i,10,2,'#eef6a4');box(-3,-8,3,16,'#152536');box(-3,4,3,3,'#b6c8d6')}
+ if(m.bomber){
+  // Tactical suicide-vest harness with C4 pack & strapped dynamite bundles front & back + blinking red LEDs
+  box(-11,-9,16,18,'#2c3328');box(-7,-9,3,18,'#13171d');box(1,-9,2,18,'#13171d')
+  for(let s of [-1,1])box(-11,s*6-1,16,2,'#15191f')
+  // Front chest C4 brick (left) + 3 bundled crimson dynamite sticks (right)
+  box(2,-7,5,6,'#5b6642');box(3,-6,3,1,'#181c14');box(3,-3,3,1,'#181c14')
+  for(let dy of [1,3,5]){box(2,dy,5,1.6,'#b32e26');box(6,dy,1.5,1.6,'#d8ab4c')}
+  box(3,1,1.5,6,'#161a1e')
+  // Back spine C4 pack + 3 strapped red dynamite sticks
+  box(-12,-6,4,6,'#4d5739');box(-11,-5,2,4,'#181c14')
+  for(let dy of [0,2.5,5]){box(-12,dy,4.5,1.6,'#a32820');box(-8.5,dy,1.3,1.6,'#d8ab4c')}
+  box(-10,0,1.4,6.6,'#161a1e')
+  // Blinking red LED detonators (slow beacon pulse normally, frantic rapid strobe when priming)
+  let blink=Math.sin(t*(m.priming>0?34:8)+r.phase)>0
+  dot(4.5,-.5,1.6,blink?'#ff261e':'#420d0c')
+  dot(-9.5,-.5,1.6,blink?'#ff261e':'#420d0c')
+  if(blink){
+   dot(4.5,-.5,.9,'#ffd4ce');dot(-9.5,-.5,.9,'#ffd4ce')
+   glow(0,0,m.priming>0?44:24,m.priming>0?'#ff241872':'#ff241838')
+  }
+ }
  for(let s of [-1,1]){
  if(m.lost&(s<0?1:2)){oval(0,s*9,3.5,3,'#681622');continue}
  let g=gaits[r.gait],drag=s===r.lead?g[3]:0,swat=clamp(1-(dist(p,m)-22)/28,0,1)

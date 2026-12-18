@@ -126,7 +126,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
   m.shove=m.heavy?.05*s:.1+.32*s;m.px=ux;m.py=uy
  }
  }
- if(!lab.f0&&vehicle&&d<radius&&visible(p)){p.h=Math.max(0,p.h-absorbHit(Math.ceil(42*(1-d/radius))));p.hit=.66;if(!p.h&&worldRunning())end()}
+ if(!lab.f0&&vehicle&&d<radius&&visible(p)){p.h=Math.max(0,p.h-absorbHit(Math.ceil((q.playerDmg??42)*(1-d/radius))));p.hit=.66;if(!p.h&&worldRunning())end()}
  let f=clamp(1-d/740,0,1)
  if(f){shake=Math.max(shake,10*f);impulse(Math.atan2(q.y-p.y,q.x-p.x),9*f);vibration(.88*f,220)}
  blasts.push({...a,age:0,radius,seed:rnd(7)})

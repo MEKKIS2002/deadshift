@@ -1275,6 +1275,39 @@ function makeAirportSecurity(m){
  Object.assign(design(m),{shirt:'#1b2c40',pants:'#121c28',hat:8})
  return m
 }
+function makeAirportBomber(m){
+ // Westbridge-exclusive running Bomber Zombie: normal zombie health (52), runner gait/speed, C4/dynamite blinking suicide vest.
+ m.bomber=true
+ m.k=1
+ m.s=speedFor(1)
+ m.h=m.hMax=52
+ m.damage=0
+ m.priming=0
+ Object.assign(design(m),{shirt:'#2c322b',pants:'#1d2328',hat:0,art:null})
+ return m
+}
+function westDetonateBomber(m){
+ if(m.exploded)return
+ m.exploded=true
+ m.h=0;kills++
+ burst(m.x,m.y,'#8c1424',18)
+ stain(m.x,m.y,0,18,12,true)
+ for(let k=0;k<7;k++)piece(m.x,m.y,rnd(2*pi),85+rnd(145),k%2?'gib':'blood','#780f1c',2.4,m.look)
+ explode({x:m.x,y:m.y,owner:m,playerDmg:40,blastBudget:{remaining:6}},120,85,true,true)
+}
+function westBomberTick(m,d,dt){
+ if(m.exploded||m.rise>0||m.hidden)return false
+ if(!m.priming&&d<66&&line(m,p,0)){
+  m.priming=.28;m.nextBeep=0
+  if(d<460)playFX('snap',.42,m,1.85)
+ }
+ if(m.priming>0){
+  m.priming-=dt
+  if((m.nextBeep-=dt)<=0){m.nextBeep=.08;if(d<460)playFX('snap',.32,m,2.05)}
+  if(d<=40||m.priming<=0){westDetonateBomber(m);return true}
+ }
+ return false
+}
 function westSecurityDrop(m){
  if(!m.security||rnd(1)>=.10)return
  floorGuns.push({type:'key',code:'STAFF',uses:1,x:m.x,y:m.y,angle:rnd(pi)})
