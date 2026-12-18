@@ -313,6 +313,7 @@ function westShell(){
  shop(4980,1640,440,240,'LOST PROPERTY')
  westCafeWalls()
  westEastArrivalShopWalls()
+ westDeparturesShopWalls()
 
  for(const {x,y,d} of westPlanes)westPartition(x-182,y+155*d,364,false,182)
  westAirframeWalls()
@@ -2765,9 +2766,41 @@ function westATMBank(x,y){
   box(x+7,ay+18,16,6,'#8d98a2');box(x+26,ay+5,4,14,'#222c34')
  }
 }
+function westDeparturesShopWalls(){
+ // Uniform glazed-front inline concourse retail shops (y = 2965..3135, 170px deep) between Gates A1-A5,
+ // built with solid structural piers, smashable see-through storefront glass windows & sliding glass doors.
+ const spanWall=(x0,y0,w,slots,isNorth)=>{
+  // Place solid wall segments around 96px slots (glass window or automatic sliding glass door) along horizontal wall y0.
+  let cur=0
+  for(const [relX,isDoor] of slots.sort((a,b)=>a[0]-b[0])){
+   const a=relX-48,b=relX+48
+   if(a>cur)wall(x0+cur,y0-7,a-cur,14)
+   if(isDoor){
+    doors.push({x:x0+relX,y:y0,a:0,v:false,outer:false,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+    westSteelJambs(x0+relX,y0,0)
+   }else{
+    westWindowSlot(x0+relX,y0,false,false)
+   }
+   cur=b
+  }
+  if(cur<w)wall(x0+cur,y0-7,w-cur,14)
+ }
+ const shopBay=(x,y,w,h,northWins,southSlots,skipLeft=false)=>{
+  if(!skipLeft)wall(x-7,y-7,14,h+14)
+  wall(x+w-7,y-7,14,h+14)
+  spanWall(x,y,w,northWins.map(u=>[u,false]),true)
+  spanWall(x,y+h,w,southSlots,false)
+ }
+ const Y0=2965,H=170
+ shopBay(3760,Y0,340,H,[95,245],[[102,false],[248,true]])              // 1. Airside Espresso
+ shopBay(4870,Y0,400,H,[100,300],[[74,false],[200,true],[326,false]])   // 2. Gateway Souvenirs
+ shopBay(6150,Y0,380,H,[95,285],[[72,false],[190,true],[308,false]])    // 3. Flight Press & Snacks
+ shopBay(7520,Y0,370,H,[95,275],[[105,false],[270,true]])               // 4. Roast & Croissant
+ shopBay(7890,Y0,320,H,[85,235],[[95,false],[230,true]],true)           // 5. SkyMed Pharmacy (shares x=7890 party wall)
+ shopBay(8940,Y0,400,H,[100,300],[[74,false],[200,true],[326,false]])   // 6. Duty Free & Books
+}
 function westDeparturesZones(){
- // Distinct flooring zones across Departures Gates A1-A5 (drawn inside Departures clip).
- // Helper for patterned plank / tile zones with warm brass transition trim.
+ // Uniform glazed shop floors (y=2965..3135) + dedicated spacious Gate Lounges (y=3165..3455) across A1-A5.
  const plank=(x,y,w,h,c1,c2,stepX=24,stepY=12,trim='#9b7a46')=>{
   box(x,y,w,h,c1)
   for(let u=x;u<x+w;u+=stepX)for(let v=y;v<y+h;v+=stepY)
@@ -2780,233 +2813,192 @@ function westDeparturesZones(){
   ctx.strokeStyle='#182028';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h)
   ctx.strokeStyle=trim;ctx.lineWidth=1.5;ctx.strokeRect(x+4,y+4,w-8,h-8)
  }
- // 1. Airside Espresso Bar (NW near Skyline Bistro / A1)
- plank(3790,2945,256,245,'#3d2a1f','#4a3427',22,11,'#b5904c')
- // 2. Gate A1 Flagship Departure Carpet (x=3920..4590, y=3085..3430)
- carpet(4055,3085,535,345,'#23303d','#3e546844','#9e824c')
- // 3. Gateway Souvenirs & Gifts Oak Parquet (x=4910..5260, y=3005..3255)
- plank(4910,3005,350,250,'#463327','#553e2f',20,10,'#c69e54')
- // 4. Flight Press & Snacks Mini-Mart + Gate A2 Closed Alcove Carpet
- plank(5440,2970,350,205,'#222a33','#2a343f',20,20,'#5d7080')
- carpet(5385,3195,525,235,'#222931','#38465433','#5e6872')
- // Spilled wet puddle inside closed A2 near maintenance bridge
- oval(5960,3365,36,24,'#12273699',.2,ctx);oval(5954,3361,16,10,'#5aa6c433',-.1,ctx)
- // 5. Duty Free Express Luxury Checkerboard Marble (x=6310..6730, y=3005..3365)
- plank(6310,3005,420,360,'#1e242c','#2d343e',28,28,'#c8a24e')
- ctx.strokeStyle='#c8a24e66';ctx.lineWidth=1.5;ctx.strokeRect(6322,3017,396,336)
- // 6. Gate A3 Warm Taupe Lounge Carpet + Circular Planter Plinth
- carpet(6820,3075,540,355,'#2e2a29','#544b4444','#a88a55')
- // 7. Roast & Croissant Bakery Cafe Espresso Wood + Barista Checkered Pad
- plank(7525,3010,330,320,'#422d22','#51382a',24,12,'#ba8c4e')
- plank(7540,3022,190,118,'#262b31','#353c44',16,16,'#8d6e42')
- // 8. SkyMed Pharmacy & Travel Essentials Clinical Vinyl
- plank(7880,3045,275,235,'#263638','#2f4345',22,22,'#5cc498')
- // 9. Gate A4 AMC Military Airlift Non-Slip Tactical Matting
- carpet(8210,3080,690,375,'#232922','#3f4a3c44','#887d44')
- westStripe(8210,3080,690);westStripe(8210,3446,690)
- label('AMC AIRLIFT  ·  GATE A4',8440,3132,12,'#a4a87844','center')
- // 10. Chapters & Maps Bookshop Mahogany Runner + Cork Floor
- plank(9045,3090,410,350,'#4a3225','#583c2d',20,10,'#a67c4c')
- carpet(9140,3150,230,220,'#4f272d','#8f555533','#b88e52')
- // 11. Gate A5 Quiet Executive Micro-Lounge
- carpet(9575,3105,705,360,'#242934','#454e6344','#8d7e58')
+ // Uniform Retail Concourse Spine (y=2965..3135)
+ plank(3764,2969,332,162,'#3d2a1f','#4a3427',22,11,'#a58448') // Airside Espresso
+ plank(4874,2969,392,162,'#463327','#553e2f',20,10,'#b5904c') // Gateway Souvenirs
+ plank(6154,2969,372,162,'#222a33','#2a343f',20,20,'#5d7080') // Flight Press & Snacks
+ plank(7524,2969,362,162,'#422d22','#51382a',24,12,'#a58448') // Roast & Croissant
+ plank(7894,2969,312,162,'#263638','#2f4345',22,22,'#53ad88') // SkyMed Pharmacy
+ plank(8944,2969,392,162,'#1e242c','#2d343e',26,26,'#b39048') // Duty Free & Books
+
+ // Dedicated Gate Waiting Lounge Zones in front of ALL 5 gates (y=3165..3455)
+ carpet(3950,3165,670,280,'#23303d','#3e546844','#8d7648') // A1 Flagship Carpet
+ carpet(5330,3165,640,280,'#222931','#38465433','#5e6872') // A2 Quiet Carpet
+ carpet(6685,3165,680,280,'#2e2a29','#544b4444','#947a4e') // A3 Botanical Lounge Carpet
+ carpet(8100,3165,630,290,'#232922','#3f4a3c44','#827844') // A4 Tactical Mat
+ westStripe(8100,3165,630);westStripe(8100,3446,630)
+ carpet(9440,3165,860,285,'#242934','#454e6344','#827454') // A5 Executive Lounge Carpet
 }
 function westSmallCafeKiosk(x,y,title,theme='espresso'){
- // Compact airport coffee & pastry kiosk with glowing glass vitrine, espresso bar & register.
- const wood=theme==='bakery'?'#6e4933':'#5b3f2f',trim=theme==='bakery'?'#d4a254':'#b88d48'
- counter(x,y,196,42,wood);furnitureRect(x,y,196,42)
- box(x+4,y+4,188,3,trim)
- // Dual-group stainless espresso machine + steam wands + cup warmer tray
- pixPanel(x+14,y+8,54,26,'#6f7b85',{mat:'metal',cut:2,shadow:false})
- box(x+18,y+11,22,12,'#19232c');box(x+20,y+13,6,3,'#52e0c4');box(x+30,y+13,6,3,'#ffa248')
- for(const dx of [48,58]){dot(x+dx,y+16,4,'#d8d4c8');dot(x+dx,y+16,2,'#4a2c1c')}
- // Lit curved pastry glass display (croissants, berry tarts, muffins)
- pixPanel(x+76,y+7,64,28,'#26343e',{mat:'metal',cut:2,shadow:false})
- box(x+79,y+10,58,22,'#5e869933');box(x+80,y+11,56,2,'#b8eaf866')
- for(let px=0;px<3;px++){
-  dot(x+89+px*18,y+17,4,'#cf913e');dot(x+89+px*18,y+26,4,px===1?'#a84248':'#c78846')
- }
- register(x+156,y+18)
- searchable(x,y,196,42,title,wood);westDrawers.push(furnitureLoot.at(-1))
+ // Compact glazed-shop coffee & pastry counter with dual-group espresso bar, lit glass vitrine & register.
+ const wood=theme==='bakery'?'#6e4933':'#5b3f2f',trim=theme==='bakery'?'#c4964c':'#a88244'
+ counter(x,y,188,38,wood);furnitureRect(x,y,188,38)
+ box(x+4,y+4,180,3,trim)
+ pixPanel(x+12,y+7,50,24,'#6b7781',{mat:'metal',cut:2,shadow:false})
+ box(x+16,y+10,20,10,'#19232c');box(x+18,y+12,5,3,'#52e0c4');box(x+27,y+12,5,3,'#e89444')
+ for(const dx of [44,54]){dot(x+dx,y+15,3.5,'#d8d4c8');dot(x+dx,y+15,1.8,'#4a2c1c')}
+ pixPanel(x+70,y+7,62,24,'#26343e',{mat:'metal',cut:2,shadow:false})
+ box(x+73,y+10,56,18,'#5e869933')
+ for(let px=0;px<3;px++){dot(x+83+px*17,y+15,3.5,'#c7883c');dot(x+83+px*17,y+23,3.5,px===1?'#9c4248':'#b87c42')}
+ register(x+148,y+17)
+ searchable(x,y,188,38,title,wood);westDrawers.push(furnitureLoot.at(-1))
  furnitureLoot.at(-1).onSearch=westLootAction(title,(q)=>{
   spill(q,'cash',4+Math.floor(rnd(6)));spill(q,'hp',8+Math.floor(rnd(8)))
  })
- westLamp(x+98,y+21,'#ffd48e',155,'pendant')
+ westLamp(x+94,y+19,'#ffd48e',150,'pendant')
 }
 function westDeparturesGates(){
- // --- GATEWAY A1: Airside Espresso + Active 777 Lounge ---
- westSmallCafeKiosk(3820,2970,'Coffee counter','espresso')
- // Back barista fridge & cup stack behind espresso bar
- pixPanel(3828,3038,94,30,'#4e5b65',{mat:'metal',cut:2});furnitureRect(3828,3038,94,30)
- drawVendingProp(3938,3038,44,30,'#466070');furnitureRect(3938,3038,44,30)
- searchable(3828,3038,94,30,'Cooler','#4e5b65')
- westCafeTable(3855,3135,0,true);westCafeTable(3965,3135,1,false)
- westSign(3918,2952,'AIRSIDE ESPRESSO',138)
+ // =========================================================================
+ // PART 1: UNIFORM GLAZED INLINE CONCOURSE SHOPS (y = 2965..3135)
+ // =========================================================================
+ // 1. Airside Espresso (3760..4100)
+ westSign(3930,2952,'AIRSIDE ESPRESSO',136)
+ westSmallCafeKiosk(3782,2984,'Coffee counter','espresso')
+ drawVendingProp(3986,2984,42,36,'#466070');furnitureRect(3986,2984,42,36);searchable(3986,2984,42,36,'Cooler','#466070')
+ pixPanel(4036,2984,42,36,'#4e5b65',{mat:'metal',cut:2});furnitureRect(4036,2984,42,36)
+ westCafeTable(3830,3082,0,true);westCafeTable(3922,3082,1,false)
 
- label('A1',4295,3155,46,'#c8d2cc4a','center')
- for(const v of [3130,3225,3320]){
-  westGateSeats(4100,v,5);westGateSeats(4360,v,5)
+ // 2. Gateway Souvenirs & Gifts (4870..5270)
+ westSign(5070,2952,'GATEWAY SOUVENIRS',158)
+ pixPanel(4890,2984,36,116,'#5d4736',{mat:'wood',cut:2});products(4893,2988,30,108,1)
+ furnitureRect(4890,2984,36,116);searchable(4890,2984,36,116,'Gift shelf','#5d4736')
+ pixPanel(4956,2986,120,42,'#33434e',{mat:'metal',cut:4});box(4962,2992,108,30,'#507e9438')
+ box(4972,3005,16,4,'#d8e2e8');box(4978,2999,4,16,'#9cb2bf');dot(5046,3007,6,'#9be2f5');dot(5046,3007,2.5,'#fff')
+ furnitureRect(4956,2986,120,42);searchable(4956,2986,120,42,'Display case','#466272')
+ pixPanel(5108,2986,30,30,'#626c75',{mat:'metal',cut:6});box(5114,2992,18,18,'#b85c48');furnitureRect(5108,2986,30,30)
+ counter(5144,3058,104,38,'#6e513b');furnitureRect(5144,3058,104,38);register(5216,3075)
+ searchable(5144,3058,104,38,'Cash register','#6e513b')
+ furnitureLoot.at(-1).onSearch=westLootAction('Cash register',(q)=>{
+  spill(q,'cash',5+Math.floor(rnd(7)));if(rnd(1)<.35)spill(q,'ammo',6+Math.floor(rnd(5)),0)
+ })
+ westLamp(5070,3050,'#ffdca2',160,'pendant')
+
+ // 3. Flight Press & Snacks (6150..6530)
+ westSign(6340,2952,'FLIGHT PRESS  ·  SNACKS',174)
+ for(let k=0;k<2;k++){
+  drawVendingProp(6170+k*46,2984,40,36,k?'#3b5c72':'#6c4640')
+  furnitureRect(6170+k*46,2984,40,36);searchable(6170+k*46,2984,40,36,'Cooler','#486776')
  }
- westBag(4268,3145,0);westLuggageTrolley(4065,3295,2,true)
- westDesk(4325,3395,'GATE A1')
- for(const [i,u] of [4495,4548].entries()){
-  counter(u,3395,36,48,'#87949b');furnitureRect(u,3395,36,48)
-  stampProp(monitorSprite(i===0),u+18,3408)
+ pixPanel(6392,2984,116,34,'#54483c',{mat:'wood',cut:2});products(6396,2988,108,26,4)
+ furnitureRect(6392,2984,116,34);searchable(6392,2984,116,34,'News shelf','#54483c')
+ counter(6174,3062,92,36,'#3e4a54');furnitureRect(6174,3062,92,36);register(6240,3078)
+ searchable(6174,3062,92,36,'Cash register','#3e4a54')
+ westKioskBank(6412,3060,2)
+ westLamp(6340,3050,'#cce6f2',155,'troffer')
+
+ // 4. Roast & Croissant Bakery Cafe (7520..7890)
+ westSign(7705,2952,'ROAST & CROISSANT',154)
+ westSmallCafeKiosk(7542,2984,'Roast & Croissant','bakery')
+ pixPanel(7748,2984,96,34,'#525f68',{mat:'metal',cut:2});products(7752,2988,88,26,2)
+ furnitureRect(7748,2984,96,34);searchable(7748,2984,96,34,'Bakery shelf','#525f68')
+ westCafeTable(7585,3082,2,false);westCafeTable(7685,3082,1,true)
+
+ // 5. SkyMed Pharmacy + (7890..8210, shares party wall at 7890)
+ westSign(8050,2952,'SKYMED PHARMACY  +',154)
+ pixPanel(7910,2984,34,116,'#39544f',{mat:'metal',cut:2});products(7913,2988,28,108,2)
+ furnitureRect(7910,2984,34,116);searchable(7910,2984,34,116,'Pharmacy shelf','#39544f')
+ furnitureLoot.at(-1).onSearch=westLootAction('Pharmacy shelf',(q)=>{
+  spill(q,'hp',14+Math.floor(rnd(10)));if(rnd(1)<.45)spill(q,'hp',8+Math.floor(rnd(6)))
+ })
+ pixPanel(7972,2984,110,34,'#3c5652',{mat:'metal',cut:2});products(7976,2988,102,26,0)
+ furnitureRect(7972,2984,110,34);searchable(7972,2984,110,34,'Med rack','#3c5652')
+ counter(7970,3062,102,36,'#425b58');furnitureRect(7970,3062,102,36);register(8045,3078)
+ box(7988,3072,16,16,'#d8ece4');box(7994,3074,4,12,'#2fa86b');box(7990,3078,12,4,'#2fa86b')
+ searchable(7970,3062,102,36,'Pharmacy counter','#425b58')
+ westLamp(8050,3050,'#c8f7df',155,'troffer')
+
+ // 6. Duty Free & Books Boutique (8940..9340)
+ westSign(9140,2952,'DUTY FREE  ·  BOOKS',162)
+ pixPanel(8960,2984,36,116,'#5c3e2c',{mat:'wood',cut:2});products(8963,2988,30,108,1)
+ furnitureRect(8960,2984,36,116);searchable(8960,2984,36,116,'Bookcase','#5c3e2c')
+ pixPanel(9026,2986,116,44,'#2b333d',{mat:'metal',cut:8});box(9034,2994,100,28,'#49607055')
+ for(let fx=9044;fx<9128;fx+=18){dot(fx,3004,3,'#e2c678');dot(fx,3014,3,'#c88296')}
+ furnitureRect(9026,2986,116,44);searchable(9026,2986,116,44,'Showcase','#3a4752')
+ pixPanel(9278,2984,38,116,'#4a3c32',{mat:'wood',cut:2});products(9281,2988,32,108,0)
+ furnitureRect(9278,2984,38,116);searchable(9278,2984,38,116,'Spirits shelf','#4a3c32')
+ counter(9174,3060,94,36,'#343d48');furnitureRect(9174,3060,94,36);register(9238,3076)
+ searchable(9174,3060,94,36,'Duty free register','#343d48')
+ westLamp(9140,3050,'#fff0ca',160,'pendant')
+
+ // =========================================================================
+ // PART 2: FULL, SPACIOUS GATE WAITING LOUNGES & SEATING (y = 3165..3480)
+ // =========================================================================
+ // --- GATE A1 (4250): Active Flagship 777 Lounge ---
+ label('A1',4295,3195,44,'#c8d2cc4a','center')
+ for(const v of [3188,3260,3332]){
+  westGateSeats(3980,v,5);westGateSeats(4360,v,5)
+ }
+ westBag(4225,3210,0);westLuggageTrolley(4170,3290,2,true)
+ westDesk(4280,3395,'GATE A1')
+ for(const [i,u] of [4465,4518].entries()){
+  counter(u,3395,36,48,'#87949b');furnitureRect(u,3395,36,48);stampProp(monitorSprite(i===0),u+18,3408)
  }
  for(let d of [-1,1])for(let j=0;j<4;j++){
   const u=4677+d*66,v=3285+j*48
   if(j<3)box(u-2,v,4,46,'#993c2d');dot(u,v,6,'#192537');dot(u,v,3.5,'#abb6b9')
  }
- westLamp(4280,3250,'#d4eef7',185,'troffer')
+ westLamp(4280,3265,'#d4eef7',185,'troffer')
 
- // --- PLAZA A1-A2: Gateway Souvenirs & Gifts Shop ---
- westSign(5085,2992,'GATEWAY SOUVENIRS  ·  GIFTS',214)
- // Apparel & luggage tag wall rack (west side of shop)
- pixPanel(4925,3028,36,144,'#5d4736',{mat:'wood',cut:2});products(4928,3032,30,136,1)
- furnitureRect(4925,3028,36,144);searchable(4925,3028,36,144,'Gift shelf','#5d4736')
- // Central Glass Vitrine with Die-Cast Airplane Models & Snow Globes
- pixPanel(5008,3044,126,46,'#33434e',{mat:'metal',cut:4});box(5014,3050,114,34,'#507e9438')
- box(5022,3065,18,4,'#d8e2e8');box(5029,3058,4,18,'#9cb2bf') // mini airliner model
- box(5060,3065,18,4,'#e0a848');box(5067,3058,4,18,'#c48636')
- dot(5102,3067,7,'#9be2f5');dot(5102,3067,3,'#ffffff') // snow globe
- furnitureRect(5008,3044,126,46);searchable(5008,3044,126,46,'Display case','#466272')
- // Gondola mug/keychain island + Postcard Spinner + Shop Checkout
- pixPanel(5072,3124,96,38,'#6a4f3b',{mat:'wood',cut:3});products(5076,3128,88,30,3)
- furnitureRect(5072,3124,96,38);searchable(5072,3124,96,38,'Souvenir rack','#6a4f3b')
- pixPanel(5196,3044,32,32,'#626c75',{mat:'metal',cut:6});box(5202,3050,20,20,'#c45f48')
- furnitureRect(5196,3044,32,32)
- counter(4950,3192,110,40,'#6e513b');furnitureRect(4950,3192,110,40)
- register(5025,3210);box(4962,3200,32,18,'#859ea8')
- searchable(4950,3192,110,40,'Cash register','#6e513b')
- furnitureLoot.at(-1).onSearch=westLootAction('Cash register',(q)=>{
-  spill(q,'cash',5+Math.floor(rnd(7)));if(rnd(1)<.35)spill(q,'ammo',6+Math.floor(rnd(5)),0)
- })
- westLamp(5085,3135,'#ffdca2',165,'pendant')
- westPlanterBench(5085,3355,210)
- pixPanel(5235,3338,28,28,'#364d42',{mat:'metal',cut:3});box(5240,3343,18,18,'#18221d')
- furnitureRect(5235,3338,28,28);searchable(5235,3338,28,28,'Bin','#364d42')
-
- // --- GATEWAY A2: Flight Press Mini-Mart & Closed Maintenance Gate ---
- westSign(5615,2958,'FLIGHT PRESS  ·  SNACKS',184)
- for(let k=0;k<2;k++){
-  drawVendingProp(5455+k*48,2980,42,38,k?'#3b5c72':'#7a4942')
-  furnitureRect(5455+k*48,2980,42,38);searchable(5455+k*48,2980,42,38,'Cooler','#486776')
+ // --- GATE A2 (5620): Quiet / Closed Maintenance Gate Lounge (with full seating + recharge pods) ---
+ label('A2',5620,3195,44,'#b9c7c144','center')
+ for(const v of [3188,3275]){
+  westGateSeats(5365,v,5);westGateSeats(5720,v,5)
  }
- pixPanel(5565,2980,104,36,'#54483c',{mat:'wood',cut:2});products(5569,2984,96,28,4)
- furnitureRect(5565,2980,104,36);searchable(5565,2980,104,36,'News shelf','#54483c')
- counter(5500,3095,96,38,'#3e4a54');furnitureRect(5500,3095,96,38);register(5570,3113)
- searchable(5500,3095,96,38,'Cash register','#3e4a54')
- westKioskBank(5655,3090,2)
- westLamp(5600,3065,'#cce6f2',160,'troffer')
-
- label('A2  CLOSED',5645,3265,24,'#c97b5466','center')
- // Acoustic Sleep & Charging Alcove Pods instead of normal seats
- for(const px0 of [5425,5565,5705]){
-  pixPanel(px0,3295,104,44,'#1c2630',{mat:'metal',cut:6});furnitureRect(px0,3295,104,44)
-  pixPanel(px0+8,3305,88,28,'#354d60',{mat:'fabric',cut:3,shadow:false})
-  box(px0+14,3299,76,3,'#4fe6ff66')
+ for(const px0 of [5365,5500]){
+  pixPanel(px0,3338,98,38,'#1c2630',{mat:'metal',cut:5});furnitureRect(px0,3338,98,38)
+  pixPanel(px0+6,3344,86,24,'#354d60',{mat:'fabric',cut:3,shadow:false});box(px0+12,3340,74,2,'#4fe6ff55')
  }
- westBag(5842,3275,3);westDesk(5460,3395,'A2 CLOSED')
- // Maintenance Janitor Trolley & Wet-Floor Cones blocking Vacant Bridge A2
- pixPanel(5930,3330,44,30,'#3d596b',{mat:'metal',cut:3});box(5936,3334,20,22,'#c4983c');furnitureRect(5930,3330,44,30)
+ westBag(5665,3215,3);westDesk(5665,3395,'A2 CLOSED')
+ pixPanel(5930,3330,44,30,'#3d596b',{mat:'metal',cut:3});box(5936,3334,20,22,'#a48842');furnitureRect(5930,3330,44,30)
  trafficCone(5995,3375);trafficCone(6047,3415);trafficCone(6095,3370,true)
- box(5982,3448,130,6,'#d8a438');for(let s=5982;s<6112;s+=18)box(s,3448,9,6,'#181e24')
+ box(5982,3448,130,6,'#c49638');for(let s=5982;s<6112;s+=18)box(s,3448,9,6,'#181e24')
 
- // --- PLAZA A2-A3: Duty Free Express Boutique ---
- westSign(6520,2992,'DUTY FREE EXPRESS',176)
- pixPanel(6328,3030,40,175,'#4a3c32',{mat:'wood',cut:2});products(6332,3034,32,167,0)
- furnitureRect(6328,3030,40,175);searchable(6328,3030,40,175,'Spirits shelf','#4a3c32')
- // Central Fragrance & Cosmetics Octagon/Rounded Island
- pixPanel(6460,3105,120,74,'#2b333d',{mat:'metal',cut:10});box(6468,3113,104,58,'#49607055')
- for(let fx=6478;fx<6568;fx+=18){dot(fx,3130,3.5,'#f4d482');dot(fx,3152,3.5,'#e08ea8')}
- furnitureRect(6460,3105,120,74);searchable(6460,3105,120,74,'Perfume island','#3a4752')
- // Luxury Watch & Sunglasses Vitrine (east side)
- pixPanel(6655,3040,42,155,'#2c353f',{mat:'metal',cut:3});box(6661,3046,30,143,'#5c8da433')
- for(let wy=3060;wy<3180;wy+=24){box(6668,wy,16,8,'#d4b464');box(6672,wy+2,8,4,'#182028')}
- furnitureRect(6655,3040,42,155);searchable(6655,3040,42,155,'Showcase','#3a4a56')
- counter(6430,3290,150,42,'#343d48');furnitureRect(6430,3290,150,42)
- register(6545,3308);box(6446,3300,34,18,'#cbb070')
- searchable(6430,3290,150,42,'Duty free register','#343d48')
- furnitureLoot.at(-1).onSearch=westLootAction('Duty free register',(q)=>{
-  spill(q,'cash',7+Math.floor(rnd(8)));if(rnd(1)<.3)spill(q,'scrap',2)
- })
- westLamp(6520,3145,'#fff0ca',175,'pendant')
-
- // --- GATEWAY A3: Botanical Rotunda Lounge + Roast & Croissant Bakery Cafe ---
- label('A3',6990,3128,46,'#c8d2cc4a','center')
- westPlanterBench(7115,3195,215)
- westGateSeats(6845,3135,5);westGateSeats(6845,3265,5)
- westBag(6875,3210,1);westBag(7045,3305,4);westLuggageTrolley(7255,3155,3,true)
- westDesk(7095,3395,'GATE A3')
+ // --- GATE A3 (6990): Botanical Hub + Heavy 777 Departure Lounge ---
+ label('A3',7015,3188,42,'#c8d2cc4a','center')
+ for(const v of [3188,3280]){
+  westGateSeats(6710,v,5);westGateSeats(7155,v,5)
+ }
+ westPlanterBench(7005,3240,175)
+ westBag(6885,3210,1);westLuggageTrolley(7225,3340,3,true)
+ westDesk(6995,3395,'GATE A3')
  for(let d of [-1,1])for(let j=0;j<4;j++){
   const u=7417+d*66,v=3285+j*48
   if(j<3)box(u-2,v,4,46,'#993c2d');dot(u,v,6,'#192537');dot(u,v,3.5,'#abb6b9')
  }
- westSmallCafeKiosk(7565,3030,'Roast & Croissant','bakery')
- westSign(7665,3008,'ROAST & CROISSANT  ·  CAFE',196)
- for(const [i,[tx,ty]] of [[7605,3175],[7715,3175],[7660,3270]].entries())westCafeTable(tx,ty,i+1,i%2===0)
- plant(7545,3285,true);plant(7820,3100,false)
+ westLamp(7015,3265,'#d4eef7',185,'troffer')
 
- // --- PLAZA A3-A4: SkyMed Pharmacy & Travel Essentials ---
- westSign(8018,3035,'SKYMED PHARMACY  +',166)
- pixPanel(7892,3068,36,120,'#39544f',{mat:'metal',cut:2});products(7895,3072,30,112,2)
- furnitureRect(7892,3068,36,120);searchable(7892,3068,36,120,'Pharmacy shelf','#39544f')
- furnitureLoot.at(-1).onSearch=westLootAction('Pharmacy shelf',(q)=>{
-  spill(q,'hp',14+Math.floor(rnd(10)));if(rnd(1)<.45)spill(q,'hp',8+Math.floor(rnd(6)))
- })
- pixPanel(8102,3068,36,120,'#3c5652',{mat:'metal',cut:2});products(8105,3072,30,112,0)
- furnitureRect(8102,3068,36,120);searchable(8102,3068,36,120,'Med rack','#3c5652')
- counter(7945,3210,126,38,'#425b58');furnitureRect(7945,3210,126,38);register(8035,3226)
- // Lit medical green cross sign on counter front
- box(7968,3221,16,16,'#d8ece4');box(7974,3223,4,12,'#2fa86b');box(7970,3227,12,4,'#2fa86b')
- searchable(7945,3210,126,38,'Pharmacy counter','#425b58')
- westLamp(8018,3145,'#c8f7df',160,'troffer')
-
- // --- GATEWAY A4: Military Airlift C-17 Charter Staging Gate ---
- for(const by of [3165,3265]){
-  // Olive steel crew waiting benches
-  pixPanel(8245,by,180,26,'#364234',{mat:'metal',cut:3});furnitureRect(8245,by,180,26)
-  for(let bx=8252;bx<8415;bx+=36)box(bx,by+4,30,18,'#475644')
+ // --- GATE A4 (8360): AMC Military Airlift Crew Gate (Full Crew Seating + Ordnance Crates) ---
+ label('AMC AIRLIFT  ·  GATE A4',8415,3192,13,'#a4a87844','center')
+ for(const by of [3210,3290]){
+  for(const bx0 of [8130,8425]){
+   pixPanel(bx0,by,176,26,'#364234',{mat:'metal',cut:3});furnitureRect(bx0,by,176,26)
+   for(let bx=bx0+7;bx<bx0+168;bx+=35)box(bx,by+4,29,18,'#475644')
+  }
  }
- westMilitaryLoot(8485,3155,'locker');westMilitaryLoot(8555,3155,'ammo');westMilitaryLoot(8485,3215,'med')
- for(const cx of [8465,8530,8595])cargoCrate(cx,3280,44,36,'#5c5438')
- // Tactical Dispatch Desk & Radio Table
- counter(8425,3395,160,42,'#444e3c');furnitureRect(8425,3395,160,42)
- stampProp(monitorSprite(true,true),8465,3412);box(8515,3404,46,24,'#242d22');box(8522,3409,12,6,'#6cf0a8')
- searchable(8425,3395,160,42,'Charter desk','#444e3c');westDrawers.push(furnitureLoot.at(-1))
+ westMilitaryLoot(8625,3195,'locker');westMilitaryLoot(8625,3240,'ammo');westMilitaryLoot(8625,3280,'med')
+ cargoCrate(8625,3330,44,36,'#5c5438')
+ counter(8360,3395,160,42,'#444e3c');furnitureRect(8360,3395,160,42)
+ stampProp(monitorSprite(true,true),8400,3412);box(8450,3404,46,24,'#242d22');box(8457,3409,12,6,'#6cf0a8')
+ searchable(8360,3395,160,42,'Charter desk','#444e3c');westDrawers.push(furnitureLoot.at(-1))
  for(let d of [-1,1])for(let j=0;j<4;j++){
   const u=8787+d*66,v=3285+j*48
-  if(j<3)box(u-2,v,4,46,'#c69340');dot(u,v,6,'#192537');dot(u,v,3.5,'#c69340')
+  if(j<3)box(u-2,v,4,46,'#b3863c');dot(u,v,6,'#192537');dot(u,v,3.5,'#b3863c')
  }
- westLamp(8520,3240,'#e8dab0',180,'troffer')
+ westLamp(8415,3265,'#e0d4ac',180,'troffer')
 
- // --- PLAZA A4-A5 & GATE A5: Chapters & Maps Bookshop + Quiet Micro-Lounge ---
- westSign(9250,3075,'CHAPTERS & MAPS  ·  BOOKS',192)
- for(const sx of [9065,9402]){
-  pixPanel(sx,3115,38,160,'#5c3e2c',{mat:'wood',cut:2});products(sx+3,3119,32,152,sx===9065?1:4)
-  furnitureRect(sx,3115,38,160);searchable(sx,3115,38,160,'Bookcase','#5c3e2c')
+ // --- GATE A5 (9730): Quiet East Lounge (Full Seating + Micro Work Booths) ---
+ label('A5',9730,3195,44,'#93aab844','center')
+ for(const v of [3188,3275]){
+  westGateSeats(9475,v,5);westGateSeats(9850,v,5)
  }
- // Warm wooden reading & map table with banker lamps
- pixPanel(9190,3185,120,44,'#6d4932',{mat:'wood',cut:4});furnitureRect(9190,3185,120,44)
- for(const bx of [9215,9275]){box(bx-8,3198,16,14,'#d9ceb4');dot(bx+12,3200,5,'#357e4f')}
- counter(9165,3365,130,38,'#63422e');furnitureRect(9165,3365,130,38);register(9262,3382)
- searchable(9165,3365,130,38,'Bookshop desk','#63422e')
- westLamp(9250,3210,'#ffd28c',160,'pendant')
-
- label('A5  VACANT',9910,3165,24,'#93aab855','center')
- // Curved quiet micro-lounge sofas + solo glass phone/charging booths
- for(const ly of [3210,3315]){
-  pixPanel(9625,ly,144,32,'#344252',{mat:'fabric',cut:4});furnitureRect(9625,ly,144,32)
-  for(let bx=9633;bx<9758;bx+=44)box(bx,ly+5,38,22,'#46586e')
+ westDesk(9740,3395,'A5 NO FLIGHT')
+ westLuggageTrolley(9995,3340,5,true)
+ for(const py of [3185,3275,3365]){
+  pixPanel(10275,py,46,62,'#25303b',{mat:'metal',cut:3});furnitureRect(10275,py,46,62)
+  box(10282,py+9,20,44,'#3a5266');box(10306,py+18,10,26,'#18222a')
  }
- box(9655,3264,84,30,'#4f3d2e');dot(9697,3279,5,'#d9ceb4') // low coffee table
- westDesk(9790,3395,'A5 NO FLIGHT')
- for(const py of [3150,3250,3350]){
-  pixPanel(10275,py,46,66,'#25303b',{mat:'metal',cut:3});furnitureRect(10275,py,46,66)
-  box(10282,py+10,20,46,'#3a5266');box(10306,py+20,10,26,'#18222a')
- }
- box(10092,3448,130,6,'#d8a438');for(let s=10092;s<10222;s+=18)box(s,3448,9,6,'#181e24')
- trafficCone(10157,3415);westLuggageTrolley(9995,3290,5,true)
+ box(10092,3448,130,6,'#c49638');for(let s=10092;s<10222;s+=18)box(s,3448,9,6,'#181e24')
+ trafficCone(10157,3415)
 }
 function westOpenHalls(){
  westDeparturesGates()
@@ -3608,7 +3600,7 @@ function westStations(){
  const locations={
   shop:[[1780,4050],[4580,2820],[7450,1120],[8850,2960],[10120,2820]],
   bench:[[2210,4110],[7070,940],[4410,2820],[6020,2960],[10020,2960]],
-  field:[[1250,4830],[7970,2910],[9520,3020]]
+  field:[[1250,4830],[7970,2835],[9520,3020]]
  }
  for(const [type,sites] of Object.entries(locations)){
   const units=stations.filter(q=>q.type===type)
