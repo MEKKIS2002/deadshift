@@ -10,7 +10,7 @@ function baseGraph(){
  carMask(q,true)
  for(let s of [-1,1])for(let t of [-1,1])point(q.x+s*(q.rx+16),q.y+t*(q.ry+16))
 }
-for(let b of walls)for(let x of [b.x-16,b.x+b.w+16])for(let y of [b.y-16,b.y+b.h+16])point(x,y)
+for(let b of walls)if(!b.shelfBox)for(let x of [b.x-16,b.x+b.w+16])for(let y of [b.y-16,b.y+b.h+16])point(x,y)
 for(let pts of roofs)if(!pts.outskirts)for(let [x,y] of pts)for(let j=0;j<8;j++){
  let cx=Math.cos(j*pi/4),sy=Math.sin(j*pi/4)
  if(!blocked(x+25*cx,y+25*sy,10))point(x+25*cx,y+25*sy)

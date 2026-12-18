@@ -16,8 +16,8 @@ function openChest(t,w,h,tone,ink,hi,lo){
  box(-a+pad,-b+pad,w-pad*2,h-pad*2,'#0c0e12')
  box(-a+pad+1,-b+pad+1,w-pad*2-2,h-pad*2-2,'#191b20')
  for(let i=-a+pad+4;i<a-pad-2;i+=6)box(i,-b+pad+1,1,h-pad*2-2,'#101216')
- // Lid remains bolted to back hinge edge (-b) as it folds backward
- let fold=Math.round((h-2)*t*.72),lh=Math.max(5,h-2-fold),ly=-b+1-Math.round(fold*.65)
+ // Lid remains bolted to back hinge edge (-b) as it folds backward neatly onto rear rim
+ let fold=Math.round((h-2)*t*.7),lh=Math.max(4,h-2-fold),ly=-b+1-Math.round(fold*.28)
  box(-a+1,ly+lh,w-2,2,'#05080d66')
  openPanel(-a+1,ly,w-2,lh,tone,ink,hi,lo)
  // Front clasp strap along opening edge & brass hinges anchored on the back wall
@@ -77,6 +77,107 @@ function openWasher(q,t,L,D,ink){
   c.imageSmoothingEnabled=false
   c.drawImage(spr,-1,-Math.floor(spr.height/2))
   c.imageSmoothingEnabled=sm
+ })
+}
+// Individual crate/box sitting inside a warehouse storage shelf, keeping its frame & hinged lid open in place.
+function drawOpenedShelfBox(b,t){
+ let v=!!b.v,w=v?b.h:b.w,h=v?b.w:b.h,a=Math.floor(w/2),hb=Math.floor(h/2)
+ let tone=b.tone||'#8a5e3b',ink=shadeHex(tone,-.74),hi=shadeHex(tone,.24),lo=shadeHex(tone,-.3)
+ let R=seeded((b.seed||17)+9)
+ rot(b.x+b.w/2,b.y+b.h/2,v?pi/2:0,()=>{
+  openPanel(-a,-hb,w,h,shadeHex(tone,-.26),ink,hi,lo)
+  box(-a+3,-hb+3,w-6,h-6,'#0c0f14')
+  box(-a+4,-hb+4,w-8,h-8,'#181b21')
+  for(let lx=-a+6;lx<a-6;lx+=7){
+   let c2=['#c9b98f','#566d5e','#8d523d','#6a7a88'][Math.floor(R()*4)]
+   box(lx,-hb+6,5,Math.min(7,h-12),c2)
+   box(lx+1,-hb+7,3,2,'#d9cfb5')
+  }
+  box(-a+5,hb-10,Math.max(4,w-14),4,'#9e8458')
+  // Twin hinged timber slats / short rear-hinged lid folding cleanly without poking into aisle gaps
+  let fold=Math.round((h-4)*t*.76),lh=Math.max(4,h-4-fold),ly=-hb+2-Math.round(fold*.16)
+  box(-a+1,ly+lh,w-2,2,'#05080d66')
+  openPanel(-a+1,ly,w-2,lh,tone,ink,hi,lo)
+  for(const sx of [-a+6,a-8])box(sx,ly,2,lh,'#2c333a')
+  box(-4,ly+lh-2,8,2,'#191612');box(-3,ly+lh-2,6,1,'#d4b472')
+ })
+}
+function openBoxRack(q,t){
+ if(!q.boxes)return
+ for(const b of q.boxes)drawOpenedShelfBox(b,t)
+}
+// Heavy aluminum-edged ATA flight case: keeps body, corners & stripe, opens hard lid smoothly from rear hinges.
+function openFlightCase(q,t){
+ let w=q.w,h=q.h,a=Math.floor(w/2),b=Math.floor(h/2),stripe=q.stripe||'#c97e2c'
+ rot(q.x,q.y,0,()=>{
+  openPanel(-a,-b,w,h,'#2a323a','#11161a','#55626d','#181e24')
+  box(-a+3,-b+3,w-6,h-6,'#111519')
+  box(-a+4,-b+4,w-8,h-8,'#1b2128')
+  for(let fx=-a+6;fx<a-7;fx+=9)box(fx,-b+6,6,h-12,'#262e36')
+  box(-a+7,-b+7,Math.min(14,w-16),Math.max(4,h-18),'#6c7b88');box(-a+9,-b+8,6,2,'#cfd8dc')
+  box(a-Math.min(16,w-12),b-Math.min(12,h-10),8,4,stripe)
+  let fold=Math.round((h-2)*t*.72),lh=Math.max(6,h-2-fold),ly=-b+1-Math.round(fold*.28)
+  box(-a+1,ly+lh,w-2,2,'#05080d66')
+  openPanel(-a+1,ly,w-2,lh,'#2a323a','#11161a','#55626d','#181e24')
+  if(w>=h)box(-a+3,ly+Math.floor(lh/2)-1,w-6,Math.min(4,Math.max(2,lh-2)),stripe)
+  else box(-2,ly+2,4,Math.max(2,lh-4),stripe)
+  for(const [cx,cy] of [[-a+1,-b+1],[a-5,-b+1],[-a+1,ly+lh-4],[a-5,ly+lh-4]]){
+   box(cx,cy,4,4,'#8f9ba4');box(cx+1,cy+1,2,2,'#343d44')
+  }
+  for(const lx of [Math.floor(-w*.18),Math.floor(w*.16)])box(lx-2,ly+lh-3,4,3,'#c8a44e')
+ })
+}
+// Pallet of 3 angled cardboard parcels: pallet & all 3 parcels stay intact while tape rips & flaps peel open.
+function openBoxTower(q,t){
+ let R0=seeded(q.rSeed||q.seed||13)
+ let a0=(R0()-.5)*.08,a1=(R0()-.5)*.22,a2=(R0()-.5)*.24,a3=(R0()-.5)*.28
+ let topX=q.x-q.w/2,topY=q.y-q.h/2
+ let flap=(pw,ph,tone)=>{
+  let hw=Math.floor(pw/2),hh=Math.floor(ph/2),ink=shadeHex(tone,-.74),hi=shadeHex(tone,.22),lo=shadeHex(tone,-.3)
+  openPanel(-hw,-hh,pw,ph,shadeHex(tone,-.24),ink,hi,lo)
+  box(-hw+2,-hh+2,pw-4,ph-4,'#141210');box(-hw+3,-hh+3,pw-6,ph-6,'#221d17')
+  box(-hw+4,-hh+4,Math.max(3,pw-10),3,'#cfc3a6')
+  let open=Math.max(2,Math.round(hh*(1-t*.75)))
+  openPanel(-hw+1,-hh-Math.round(t*3),pw-2,open,tone,ink,hi,lo)
+  openPanel(-hw+1,hh-open+Math.round(t*3),pw-2,open,tone,ink,hi,lo)
+  if(t<.8){c.save();c.globalAlpha=1-t;box(-hw+2,-1,pw-4,2,'#bfa472');c.restore()}
+ }
+ rot(topX+14,topY+14,a1,()=>flap(22,20,'#9e7a4e'))
+ rot(topX+37,topY+16,a2,()=>flap(20,18,'#88663f'))
+ rot(topX+25,topY+33,a3,()=>flap(26,16,'#aa8354'))
+}
+// Pallet of 3 snap-lid plastic storage totes: pallet & totes stay put while each lid flips back on its rear hinge.
+function openTotePallet(q,t){
+ let topX=q.x-q.w/2,topY=q.y-q.h/2
+ rot(0,0,0,()=>{}) // keep world transform
+ for(const [dx,dy,col] of [[3,3,'#325d82'],[25,3,'#465864'],[10,19,'#2e5476']]){
+  let tx=topX+dx,ty=topY+dy,tw=20,th=16,ink=shadeHex(col,-.74),hi=shadeHex(col,.26),lo=shadeHex(col,-.32)
+  openPanel(tx,ty,tw,th,shadeHex(col,-.28),ink,hi,lo)
+  box(tx+2,ty+2,tw-4,th-4,'#0d151c');box(tx+4,ty+4,5,6,'#b7c7d2');box(tx+11,ty+5,4,5,'#9e7442')
+  let fold=Math.round((th-2)*t*.72),lh=Math.max(4,th-2-fold),ly=ty+1-Math.round(fold*.28)
+  openPanel(tx+1,ly,tw-2,lh,col,ink,hi,lo)
+  box(tx+6,ly+lh-2,8,2,'#1a2630');box(tx+8,ly+lh-2,4,1,'#d4c262')
+ }
+}
+// Pallet of steel drums: drums remain in place while circular clamp lids pop open with oily sheen & prybar.
+function openDrumPallet(q,t){
+ let topX=q.x-q.w/2,topY=q.y-q.h/2,seed=q.seed||0
+ const cols=['#943a2e','#49623b','#345875','#b68c2e']
+ const offs=[[13,13],[36,13],[13,35],[36,35]]
+ offs.forEach(([dx,dy],i)=>{
+  if(seed%2&&i===1)return
+  let cx=topX+dx,cy=topY+dy,col=cols[(seed+i)%cols.length]
+  dot(cx,cy,7,'#11161b');dot(cx,cy,5.5,'#1e2329')
+  let swing=Math.round(t*7)
+  dot(cx-swing,cy-swing,5.5,shadeHex(col,-.2));dot(cx-swing,cy-swing,4,col)
+  dot(cx-swing-1,cy-swing-1,1.2,'#cfd6dc')
+ })
+}
+// Angled push-dolly: steel cart deck, handle & tire stay put while the strapped wooden crate on it hinges open.
+function openDollyCart(q,t){
+ rot(q.x,q.y,q.ang||0,()=>{
+  box(-15,-10,20,18,'#060b1066')
+  rot(-5,-1,0,()=>openChest(t,18,16,'#7a5436',shadeHex('#7a5436',-.74),shadeHex('#7a5436',.24),shadeHex('#7a5436',-.32)))
  })
 }
 // Ransacked/looted open shelf rack (emptied bays, central spine & 1-2 knocked-aside goods).
@@ -284,6 +385,12 @@ function openedFurniture(){
  for(let q of furnitureLoot){
   if(!q.looted||Math.abs(q.x-p.x)>990||Math.abs(q.y-p.y)>600)continue
   let t=openness(q)
+  if(q.boxes){rot(0,0,0,()=>openBoxRack(q,t));continue}
+  if(q.anim==='flightCase'){openFlightCase(q,t);continue}
+  if(q.anim==='boxTower'){openBoxTower(q,t);continue}
+  if(q.anim==='totePallet'){openTotePallet(q,t);continue}
+  if(q.anim==='drumPallet'){openDrumPallet(q,t);continue}
+  if(q.anim==='dollyCart'){openDollyCart(q,t);continue}
   if(q.name==='Cash pallet'||q.name==='Gold bars'||q.name==='Coin sacks'){
    rot(q.x,q.y,0,()=>openVaultStack(q,t,q.w,q.h,q.tone||'#594633','#1a1410','#785f46','#3a2c1e'))
    continue
@@ -300,9 +407,9 @@ function openedFurniture(){
   }
   let side=q.side%2!==0,w=side?q.h:q.w,h=side?q.w:q.h
   rot(q.x,q.y,q.side*pi/2,()=>{
-   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Espresso bar':'#5e422e','Pastry case':'#6a4932','Cafe fridge':'#8b979c','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#714b32','Cash register':'#454f56','Teller drawer':'#58636b','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
+   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55','Cargo crate':'#815633',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Espresso bar':'#5e422e','Pastry case':'#6a4932','Cafe fridge':'#8b979c','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#714b32','Cash register':'#454f56','Teller drawer':'#58636b','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
    let tone=raw,ink=shadeHex(tone,-.74),hi=shadeHex(tone,.26),lo=shadeHex(tone,-.32)
-   if(['Box','Parcel','Ammo crate','Field trauma kit','Military footlocker','Lost luggage','Luggage cart'].includes(q.name))return openChest(t,w,h,tone,ink,hi,lo)
+   if(['Box','Cargo crate','Parcel','Ammo crate','Field trauma kit','Military footlocker','Lost luggage','Luggage cart'].includes(q.name))return openChest(t,w,h,tone,ink,hi,lo)
    if(q.name==='Vase')return openVase(t,w,raw)
    if(q.name==='Generator')return openGenerator(t,w,h,tone,ink,hi,lo)
    if(['Shelf','Archive shelf','Equipment shelf','Freight shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)

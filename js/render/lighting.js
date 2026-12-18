@@ -187,6 +187,27 @@ function roomOcclusion(){
  let _vw=560*view()+90,_vh=330*view()+90
  for(let r of walls){
  if(r.low||Math.abs(r.x+r.w/2-p.x)>r.w/2+_vw||Math.abs(r.y+r.h/2-p.y)>r.h/2+_vh)continue
+ if(r.shelfBox){
+  let vis=0,faces=[]
+  if(p.x<r.x)faces.push([r.x-3,r.y,r.x-3,r.y+r.h])
+  if(p.x>r.x+r.w)faces.push([r.x+r.w+3,r.y,r.x+r.w+3,r.y+r.h])
+  if(p.y<r.y)faces.push([r.x,r.y-3,r.x+r.w,r.y-3])
+  if(p.y>r.y+r.h)faces.push([r.x,r.y+r.h+3,r.x+r.w,r.y+r.h+3])
+  for(const [x1,y1,x2,y2] of faces){
+   for(const f of [.15,.5,.85])if(clearSight({x:x1+(x2-x1)*f,y:y1+(y2-y1)*f})){vis=1;break}
+   if(vis)break
+  }
+  let s=r.seenBox??0
+  s+=(vis-s)*Math.min(1,fdt*(vis?11:2.8));r.seenBox=s<.01?0:s
+  if(s){
+   c.globalAlpha=s
+   if(r.shelfRef&&r.shelfRef.looted&&typeof drawOpenedShelfBox==='function')drawOpenedShelfBox(r,openness(r.shelfRef))
+   else c.drawImage(floor,r.x+OX,r.y+OY,r.w,r.h,r.x,r.y,r.w,r.h)
+   box(r.x,r.y,r.w,r.h,'#09132248')
+   c.globalAlpha=1
+  }
+  continue
+ }
  if(r.w>18&&r.h>18)continue
  let hz=r.w>=r.h,len=hz?r.w:r.h,step=22,n=Math.ceil(len/step)
  if(!r.seen||r.seen.length!==n)r.seen=new Float32Array(n)

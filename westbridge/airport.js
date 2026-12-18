@@ -671,6 +671,7 @@ function westFreight(){
   }
   for(const lx of [x+Math.floor(w*.32),x+Math.floor(w*.66)])box(lx-2,y+h-4,4,3,'#c8a44e')
   furnitureRect(x,y,w,h);searchable(x,y,w,h,lootName,'#38434e')
+  Object.assign(furnitureLoot.at(-1),{anim:'flightCase',stripe})
  }
  function boxTower(x,y,seed=0,loot=true){
   const R0=seeded(seed*97+x+y),w=52,h=46
@@ -688,7 +689,7 @@ function westFreight(){
    box(-13,-1,26,2,'#c8ad7a');box(-9,-6,7,3,'#dcd3be')
   })
   furnitureRect(x,y,w,h)
-  if(loot)searchable(x,y,w,h,'Parcel','#967448')
+  if(loot){searchable(x,y,w,h,'Parcel','#967448');Object.assign(furnitureLoot.at(-1),{anim:'boxTower',rSeed:seed*97+x+y})}
  }
  function drumPallet(x,y,seed=0,loot=false){
   pallet(x,y,50,48,0)
@@ -699,7 +700,7 @@ function westFreight(){
    stampProp(drumSprite(cols[(seed+i)%cols.length]),x+dx-11,y+dy-11)
   })
   furnitureRect(x,y,50,48)
-  if(loot)searchable(x,y,50,48,'Toolbox','#64543e')
+  if(loot){searchable(x,y,50,48,'Toolbox','#64543e');Object.assign(furnitureLoot.at(-1),{anim:'drumPallet',seed})}
  }
  function totePallet(x,y,loot=true){
   pallet(x,y,48,38,0)
@@ -708,7 +709,7 @@ function westFreight(){
    box(x+dx+2,y+dy+6,16,3,'#1a2630');box(x+dx+7,y+dy+7,6,1,'#d4c262')
   }
   furnitureRect(x,y,48,38)
-  if(loot)searchable(x,y,48,38,'Cooler','#3a5c76')
+  if(loot){searchable(x,y,48,38,'Cooler','#3a5c76');Object.assign(furnitureLoot.at(-1),{anim:'totePallet'})}
  }
  function forklift(x,y,ang=0){
   rot(x,y,ang,()=>{
@@ -744,6 +745,7 @@ function westFreight(){
    box(14,-11,3,20,'#9aa6ae');cargoCrate(-14,-9,18,16,'#7a5436');stampProp(tireSprite(),-2,-10)
   })
   furnitureRect(x-18,y-14,38,28);searchable(x-18,y-14,38,28,'Luggage cart','#5a6872')
+  Object.assign(furnitureLoot.at(-1),{anim:'dollyCart',ang})
  }
  function tireCluster(x,y){
   box(x,y,38,34,'#070c1260')
@@ -752,26 +754,40 @@ function westFreight(){
  }
 
  function largeRack(x,y,w,h,lootName=null){
-  // Tall heavy warehouse shelving packed with large timber shipping crates & straps (no solid light-blocking walls)
+  // Open-beam steel warehouse shelving: stacked crates block sight (!low), while 14px open steel-bar gaps allow peeking through.
   furnitureRect(x,y,w,h)
   const v=h>w,L=v?h:w,D=v?w:h
+  const gap=14,count=Math.max(2,Math.round((L-8+gap)/48)),baseW=Math.floor((L-8-gap*(count-1))/count),rem=(L-8)-gap*(count-1)-baseW*count
+  const rackBoxes=[]
   rot(x+(v?w:0),y,v?pi/2:0,()=>{
-   box(3,4,L,D,'#050a1088')
-   pixPanel(0,0,L,D,'#34424e',{mat:'metal',cut:2,shadow:false,seed:x+y})
-   box(2,2,L-4,D-4,'#182028')
-   for(let i=4;i<L-20;i+=42){
-    const bw=Math.min(38,L-i-4),bh=D-8
-    const tone=['#8a5e3b','#6d4e34','#4f5d44','#3e5060','#926c42'][Math.floor(wallHash(x+i,y+7)*5)]
-    pixPanel(i,4,bw,bh,tone,{mat:'wood',cut:2,shadow:false,seed:x*3+i})
-    box(i+3,7,bw-6,bh-6,'#1a140f33')
-    for(const sx of [i+6,i+bw-8])box(sx,4,2,bh,'#2c333a')
-    box(i+Math.floor(bw*.28),Math.floor(D*.34),Math.min(12,bw-10),6,'#d8ccb0')
-    box(i+Math.floor(bw*.28)+2,Math.floor(D*.34)+2,Math.min(8,bw-14),2,'#7c3a2b')
+   box(2,3,L,D,'#050a1055')
+   // Open steel perimeter rails + perforated cross-bars underneath gaps
+   for(const ry of [0,D-4]){box(0,ry,L,4,'#22303b');box(1,ry+1,L-2,2,ry?'#667b87':'#9e7338')}
+   for(const rx of [0,L-4]){box(rx,0,4,D,'#22303b');westRivet(rx+2,2);westRivet(rx+2,D-2)}
+   for(let gx=12;gx<L-6;gx+=16)box(gx,4,2,D-8,'#25323d66')
+   let cur=4
+   for(let k=0;k<count;k++){
+    const bw=baseW+(k<rem?1:0),bh=D-8
+    const pos=cur
+    cur+=bw+gap
+    if(k>0){box(pos-Math.floor(gap/2)-1,0,3,D,'#22303b');westRivet(pos-Math.floor(gap/2),2);westRivet(pos-Math.floor(gap/2),D-2)}
+    const tone=['#8a5e3b','#6d4e34','#4f5d44','#3e5060','#926c42'][Math.floor(wallHash(x+pos,y+7)*5)]
+    const seed=x*3+pos
+    pixPanel(pos,4,bw,bh,tone,{mat:'wood',cut:2,shadow:true,seed})
+    box(pos+3,7,bw-6,bh-6,'#1a140f33')
+    for(const sx of [pos+6,pos+bw-8])box(sx,4,2,bh,'#2c333a')
+    box(pos+Math.floor(bw*.28),Math.floor(D*.34),Math.min(12,bw-10),6,'#d8ccb0')
+    box(pos+Math.floor(bw*.28)+2,Math.floor(D*.34)+2,Math.min(8,bw-14),2,'#7c3a2b')
+    const rb={x:v?x+4:x+pos,y:v?y+pos:y+4,w:v?bh:bw,h:v?bw:bh,shelfBox:true,v,tone,seed,shelfRef:null}
+    walls.push(rb);rackBoxes.push(rb)
    }
-   for(const ry of [1,D-4])box(1,ry,L-2,3,'#9e7338')
-   for(let i=2;i<L-5;i+=52){box(i,0,4,D,'#22303b');westRivet(i+2,2);westRivet(i+2,D-3)}
   })
-  if(lootName)searchable(x,y,w,h,lootName,'#556470')
+  if(lootName){
+   searchable(x,y,w,h,lootName,'#556470')
+   const lootObj=furnitureLoot.at(-1)
+   lootObj.boxes=rackBoxes
+   for(const rb of rackBoxes)rb.shelfRef=lootObj
+  }
  }
 
  // Subtle dirty warehouse floor bay markings & aisle lanes inside Cargo (8245..9330, y = 1150..2570)
@@ -814,29 +830,29 @@ function westFreight(){
 
  // North Staging, NE Forklift Bay & Crate Pockets (y=1170..1460)
  tireCluster(8465,1250);cargoCrate(8465,1350,56,54,'#815633');furnitureRect(8465,1350,56,54);searchable(8465,1350,56,54,'Cargo crate','#815633')
- boxTower(8674,1170,11,true);flightCase(8680,1295,68,42,'#c97e2c','Toolbox')
+ boxTower(8660,1170,11,true);flightCase(8708,1295,54,42,'#c97e2c','Toolbox')
  forklift(8895,1255,.18)
  cylinderRack(9262,1175);totePallet(9245,1255,true);boxTower(9145,1210,19,true)
 
  // Mid-Maze Labyrinth & Dead-End Alcoves (staying clear of physics crate 8590,1800)
  boxTower(8326,1630,31,true);tireCluster(8330,1735)
  drumPallet(8264,1865,2,true);cargoCrate(8330,1860,54,48,'#7c5234');furnitureRect(8330,1860,54,48);searchable(8330,1860,54,48,'Box','#7c5234')
- flightCase(8596,1520,68,40,'#b8483c','Ammo crate');totePallet(8604,1615,true)
- rack(8450,1970,130,48,1);boxTower(8710,1980,47,true)
+ flightCase(8585,1505,52,38,'#b8483c','Ammo crate');totePallet(8626,1615,true)
+ largeRack(8450,1970,130,48,'Freight shelf');boxTower(8710,1980,47,true)
 
  // East High-Bay & Avionics Aisles (clear of E1 door 9330,1505)
- flightCase(9000,1665,72,42,'#d4a23a','Equipment shelf');drumPallet(9082,1765,3,true)
- boxTower(9000,1865,59,true);cargoCrate(9045,1975,62,56,'#4e5d45');furnitureRect(9045,1975,62,56);searchable(9045,1975,62,56,'Military footlocker','#4e5d45')
- rack(9262,1625,48,255,1);dollyCart(9272,1965,-.25)
+ flightCase(8980,1665,68,42,'#d4a23a','Equipment shelf');drumPallet(9102,1765,3,true)
+ boxTower(9030,1865,59,true);cargoCrate(9045,1975,62,56,'#4e5d45');furnitureRect(9045,1975,62,56);searchable(9045,1975,62,56,'Military footlocker','#4e5d45')
+ largeRack(9262,1625,48,255,'Freight shelf');dollyCart(9272,1965,-.25)
 
  // South-West Hazmat Vault & Pallet Maze (x=8262..8600, y=2170..2555)
- rack(8262,2175,48,205,1);drumPallet(8345,2175,4,true);drumPallet(8445,2175,5,false)
+ largeRack(8262,2175,48,205,'Freight shelf');drumPallet(8345,2175,4,true);drumPallet(8445,2175,5,false)
  cargoCrate(8535,2175,62,56,'#6c4b32');furnitureRect(8535,2175,62,56);searchable(8535,2175,62,56,'Cargo crate','#6c4b32')
  tireCluster(8265,2490);cylinderRack(8335,2510);flightCase(8425,2475,70,44,'#c97e2c','Cabinet');totePallet(8535,2445,true)
 
  // South-East Cold-Chain & Dispatch Pockets (clear of 8880,2300 crate & 9090,2390 case & E2 9330,2215)
- cargoCrate(8700,2225,56,54,'#7a5436');furnitureRect(8700,2225,56,54);searchable(8700,2225,56,54,'Box','#7a5436')
- flightCase(8700,2325,48,66,'#4d98b4','Cooler');boxTower(8770,2390,79,true)
+ cargoCrate(8680,2225,56,54,'#7a5436');furnitureRect(8680,2225,56,54);searchable(8680,2225,56,54,'Box','#7a5436')
+ flightCase(8680,2325,48,66,'#4d98b4','Cooler');boxTower(8770,2390,79,true)
  boxTower(9145,2170,83,true);cargoCrate(9210,2345,60,62,'#4e5d45');furnitureRect(9210,2345,60,62);searchable(9210,2345,60,62,'Military footlocker','#4e5d45')
  totePallet(9155,2480,true);boxTower(9235,2475,91,true)
  rack(9570,2200,158,55);rack(9870,2200,148,55)
@@ -1071,7 +1087,7 @@ function isWestStaffContainer(f){
  return westLocked(f)
 }
 function westStaffLoot(f){
- if(!f||!isWestStaffContainer(f)||rnd(1)>=.12)return
+ if(!f||!isWestStaffContainer(f)||rnd(1)>=.06)return
  const s=dropSpot()
  floorGuns.push({type:'key',code:'STAFF',uses:5,master:true,x:s.x,y:s.y,angle:rnd(pi)-.5})
 }
@@ -2798,6 +2814,12 @@ function westInitCatwalks(){
   let q={x:x+westX,y:y+westY,links:[],seen:-999}
   if(blocked(q.x,q.y,10)||doors.some(g=>dist(g,q)<48))continue
   point(q.x,q.y);roadGraph.push(q);if(!westLocked(q))entrySites.push(q)
+ }
+ // Dense aisle waypoints inside Cargo warehouse so zombies smoothly navigate narrow rack labyrinths and alcoves.
+ for(let x=8264;x<=9312;x+=44)for(let y=1168;y<=2552;y+=44){
+  let q={x:x+westX,y:y+westY,links:[],seen:-999}
+  if(blocked(q.x,q.y,10)||doors.some(g=>dist(g,q)<40))continue
+  point(q.x,q.y);roadGraph.push(q)
  }
  // Explicit stair-bridge & conveyor corner waypoints so zombies smoothly walk around belts & over every bridge.
  for(const cw of westCatwalks){

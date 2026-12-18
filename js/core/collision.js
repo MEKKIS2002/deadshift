@@ -150,7 +150,7 @@ function indexCover(){
  for(let s of [-15,15])candidates.push({x:x+tx*d-ty*s,y:y+ty*d+tx*s})
  }
  }
- for(let w of walls)if(!w.low){
+ for(let w of walls)if(!w.low&&!w.shelfBox){
  let {x,y}=w,u=x+w.w,v=y+w.h
  face(x,y,u,y);face(x,v,u,v);face(x,y,x,v);face(u,y,u,v)
  }
