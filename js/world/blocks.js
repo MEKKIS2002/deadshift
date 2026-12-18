@@ -502,6 +502,260 @@ for(let [bx,by] of [[11510,565],[11510,1475]]){furnitureRect(bx,by,24,20);cargoC
 for(let b of blocks)cityDetail(b)
 })
 
+// Shared residence furniture painter used by both Blackwater houses and Safehouse
+function paintResidenceProp(kind,x0,y0,l,m,style=0,fabric='#5e4442',variant=0,face=null){
+ let ang=l<m?pi/2:0,L=Math.max(l,m),D=Math.min(l,m)
+ const southFront=['sofa','armchair','tv','desk','wardrobe','drawer','bookcase','fireplace','piano','halltable','sidetable','island','counter','sink','washer','pantry','shower']
+ const touch=(rx,ry,rw,rh)=>walls.some(r=>!r.low&&rx<r.x+r.w&&rx+rw>r.x&&ry<r.y+r.h&&ry+rh>r.y)
+ if(southFront.includes(kind)){
+  if(!face){
+   if(l>=m){let tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6);face=tS&&!tN?'N':'S'}
+   else{let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4);face=tE&&!tW?'W':'E'}
+  }
+  if(face==='N'||face==='S'){L=l;D=m;ang=face==='S'?0:pi}
+  else{L=m;D=l;ang=face==='W'?pi/2:-pi/2}
+ }else if(kind==='bed'||kind==='toilet'){
+  if(!face){
+   let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4),tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6)
+   if(l>=m)face=kind==='toilet'&&(tN||tS)&&!tW&&!tE?(tS&&!tN?'N':'S'):(tE&&!tW?'W':'E')
+   else face=kind==='toilet'&&(tW||tE)&&!tN&&!tS?(tE&&!tW?'W':'E'):(tS&&!tN?'N':'S')
+  }
+  if(face==='E'||face==='W'){L=l;D=m;ang=face==='E'?0:pi}
+  else{L=m;D=l;ang=face==='S'?pi/2:-pi/2}
+ }
+ rot(x0+l/2,y0+m/2,ang,()=>{
+  ctx.translate(-L/2,-D/2)
+  if(kind==='rug'){
+  let rv=wallHash(x0+1,y0),rc=variant?fabric:['#5a3033','#66563e','#5e363c','#41454f','#603f31'][style]
+  let rInk=shadeHex(rc,-.68),rHi=shadeHex(rc,.24),rDk=shadeHex(rc,-.28)
+  for(let j=3;j<D-3;j+=4){box(-2,j,2,2,'#b8aa8a99');box(L,j,2,2,'#b8aa8a99')}
+  box(0,0,L,D,rInk);box(1,1,L-2,D-2,rDk);box(3,3,L-6,D-6,rc)
+  box(4,4,L-8,1,rHi+'66');box(4,D-5,L-8,1,rInk+'66')
+  if(rv<.34){
+   for(let j=6;j<L-6;j+=7)for(let i of [4,D-6])box(j,i,4,2,'#9c8362')
+   for(let j=12;j<L-10;j+=12)for(let i=11;i<D-10;i+=11)rot(j,i,.785,()=>box(-2,-2,4,4,'#d8c49428'))
+  }else if(rv<.67){
+   for(let j=5;j<D-5;j+=6)box(4,j,L-8,2,'#00000028')
+   box(4,4,L-8,1,'#b89c7255');box(4,D-5,L-8,1,'#b89c7255')
+  }else{
+   box(6,6,L-12,D-12,'#00000022');box(8,8,L-16,D-16,rHi+'22')
+   box(Math.floor(L/2)-8,Math.floor(D/2)-4,16,8,rHi+'2a')
+  }
+  if(rv>.75){oval(L*.4,D*.5,Math.min(14,L/5),Math.min(8,D/4),'#2a0a0a66',.3,ctx);oval(L*.48,D*.45,5,3,'#3a0c0c88',0,ctx)}
+  if(rv>.5&&rv<.6)for(let j=0;j<5;j++)box(L*.2+j*9,D*.3+(j%2)*6,6,3,'#00000033')
+  return
+  }
+  let hv=wallHash(x0,y0),wood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style],woodHi=['#8a6a52','#735a46','#97806a','#63503f','#7e6a58'][style]
+  if(kind==='coffee'){
+  pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+  pixPanel(3,3,L-6,D-6,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.24,line:-.55,seed:x0*3+y0})
+  if(hv<.34){for(let k=0;k<4;k++){dot(8+k*7,6+(k%2)*6,3,'#14181c');dot(8+k*7,6+(k%2)*6,2,k%2?'#365932':'#6a4422');box(7+k*7,5+(k%2)*6,1,1,'#b8d4a6')}}
+  else if(hv<.67)rot(15,D/2,.17,()=>{box(-7,-8,14,17,'#1d1714');box(-6,-7,12,15,'#c4b99f');box(-5,-6,9,6,'#5b4c52');box(-5,2,8,1,'#7a7264');box(-5,4,6,1,'#7a7264')})
+  else{dot(14,D/2,5.5,'#161a1e');dot(14,D/2,4.5,'#4b4b48');dot(14,D/2,3,'#1c1b1a');for(let k=0;k<4;k++)box(10+k*2,D/2-5+k,3,1,'#e2dac6')}
+  box(L-17,5,10,10,'#3b2b20');dot(L-12,10,4.5,'#181c20');dot(L-12,10,3.5,'#dad4c4');dot(L-12,10,2.2,'#452c22');box(L-9,9,2,2,'#dad4c4')
+  }else if(kind==='washer'){
+  pixPanel(0,0,L,D,'#a9b0ae',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
+  box(3,3,L-6,6,'#282e36');box(4,4,L-8,4,'#3e464f')
+  box(6,5,8,2,'#c8cec6');dot(L-12,6,2,'#aeb6bc');box(L-7,5,2,2,'#68e8a2')
+  let r=Math.min(13,Math.floor(Math.min(L,D)*.34))
+  dot(L/2,D*.58,r+1,'#181e24');dot(L/2,D*.58,r,'#c9ceca');dot(L/2,D*.58,r-2,'#192833');dot(L/2,D*.58,Math.max(3,r-4),'#3f5d70')
+  box(L/2-r*.45,D*.58-r*.45,Math.max(2,Math.floor(r*.35)),2,'#cceef8')
+  }else if(kind==='pantry'){
+  drawFridge(0,0,L,D,'#939d98')
+  }else if(kind==='bookcase'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  box(3,3,L-6,D-6,'#140f0c')
+  let R=seeded(x0*11+y0*7)
+  for(let i=4;i<L-6;i+=5){
+  if(hv<.4&&R()<.35)continue
+  let bc=['#2b444e','#7a4b3c','#8a836c','#3e3a4c','#544632','#6e3a3c'][Math.floor(R()*6)]
+  let bh=D-8-(R()<.3?2:0)
+  box(i,4+(D-8-bh),4,bh,shadeHex(bc,-.34));box(i,4+(D-8-bh),3,bh-1,bc)
+  box(i,4+(D-8-bh)+1,3,1,shadeHex(bc,.32));box(i,D-7,3,1,'#d4c298')
+  }
+  }else if(kind==='bed'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  pixPanel(5,2,L-7,D-4,hv<.22?'#8c836c':'#b3a992',{shadow:false,cut:1,mat:'fabric',seed:x0*5+y0})
+  box(1,0,5,D,shadeHex(wood,-.65));box(2,1,3,D-2,wood);box(2,1,1,D-2,woodHi)
+  for(let py of [0,D-4]){box(1,py,5,4,'#1a1410');box(2,py+1,3,2,woodHi)}
+  if(hv<.22){
+   for(let i=12;i<L-6;i+=10)for(let j=6;j<D-4;j+=9){box(i,j,2,2,'#5c5545');box(i,j,1,1,'#3a352a')}
+   oval(L*.55,D*.5,10,7,'#5a4a2a66',0,ctx);oval(L*.7,D*.35,6,4,'#4a1a1466',0,ctx)
+  }else{
+   for(let j=0;j<2;j++){
+    let py=4+j*Math.floor((D-6)/2),ph=Math.max(8,Math.floor((D-10)/2))
+    pixPanel(8,py,15,ph,'#c4bba6',{shadow:false,cut:1,mat:'fabric',light:.28,dark:-.28,line:-.65,seed:x0+j*13})
+    box(11,py+Math.floor(ph/2),9,1,'#7c756655')
+   }
+   let sheet=variant?'#536770':fabric,sHi=shadeHex(sheet,.24),sDk=shadeHex(sheet,-.34),sInk=shadeHex(sheet,-.72)
+   if(hv>.7){
+    poly([[26,2],[L-2,2],[L-2,D-2],[L*.62,D-2],[40,D*.55]],sheet,sInk,1)
+    for(let k=0;k<4;k++){box(44+k*9,D*.3+k*3,10,1,sDk);box(44+k*9,D*.3+k*3+1,10,1,sHi+'55')}
+   }else{
+    pixPanel(26,2,L-28,D-4,sheet,{shadow:false,cut:1,mat:'fabric',seed:x0*7+y0})
+    box(27,3,5,D-6,'#c8ba9c');box(27,3,1,D-6,'#e4d9be');box(32,3,1,D-6,sInk)
+    for(let i=38;i<L-5;i+=9){box(i,4,1,D-8,sDk+'88');box(i+1,4,1,D-8,sHi+'33')}
+   }
+   if(hv>.88){oval(L*.6,D*.45,11,8,'#5a0f10b0',.4,ctx);oval(L*.66,D*.6,5,3,'#4a0c0ca0',0,ctx)}
+  }
+  }else if(kind==='sofa'){
+  let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
+  let armCol=shadeHex(col,-.14),backCol=shadeHex(col,-.08)
+  pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
+  pixPanel(2,1,L-4,8,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+1})
+  pixPanel(0,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+2})
+  pixPanel(L-7,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+3})
+  let innerW=L-14,nC=Math.max(2,Math.round(innerW/22)),cw=Math.floor(innerW/nC)
+  for(let cIdx=0;cIdx<nC;cIdx++){
+   let cx=7+cIdx*cw,wC=cIdx===nC-1?L-7-cx:cw
+   if(hv>.82&&cIdx===1){box(cx+1,9,wC-2,D-11,'#10151a');box(cx+3,11,wC-6,D-15,'#22282d');continue}
+   pixPanel(cx,9,wC,D-10,col,{shadow:false,cut:1,mat:'fabric',seed:x0+cIdx*17})
+  }
+  if(hv>.6){let u=12+(hv*97)%Math.max(1,L-30);box(u,11,8,4,'#d8d0b6');box(u+2,12,3,2,'#f2ebd4');box(u+1,10,10,1,'#140f0e')}
+  rot(15,14,.28,()=>{pixPanel(-6,-5,12,11,hv<.5?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*9})})
+  }else if(kind==='table'){
+  let chair=0
+  for(let j=12;j<L-9;j+=24)for(let s of [0,D-12]){
+   if(hv>.55&&chair++===1){stampProp(chairSprite(woodHi,'wood'),j,s+(s?13:-3),.9);continue}
+   stampProp(chairSprite(woodHi,'wood'),j,s+6,s?0:pi)
+  }
+  pixPanel(1,8,L-2,D-16,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+  for(let j=14;j<L-6;j+=24)for(let s of [16,D-16]){
+   if(hv<.3&&(j+s)%3)continue
+   dot(j,s,5,'#1a1e22');dot(j,s,4.2,'#cfc8b4');dot(j,s,2.8,'#a39b88');box(j-2,s-2,2,1,'#f2eee0')
+   box(j+6,s-3,1,6,'#aeb6bc');if(hv>.8)dot(j+1,s,1.5,'#5a3a22')
+  }
+  dot(L/2,D/2,5,'#1c1816');dot(L/2,D/2,4,'#7a5c46');dot(L/2,D/2,2.4,'#cf9c4a');box(L/2-1,D/2-1,1,1,'#fff2c2')
+  }else if(kind==='plant'||kind==='vase'){
+  let u=L/2,v=D/2
+  if(kind==='plant')plant(u,v,hv<.45)
+  else{
+   dot(u+1,v+2,D*.46,'#05091170');dot(u,v,D*.45,'#1a1412');dot(u,v,D*.38,'#8c5842');dot(u,v,D*.28,'#c9aa84');dot(u,v,D*.16,'#3a2926')
+   box(u-2,v-3,2,2,'#f0ddc0')
+  }
+  }else if(kind==='box')cargoCrate(0,0,L,D)
+  else if(kind==='toilet'){stampProp(toiletSprite(),L/2,D/2)}
+  else if(kind==='shower'){
+  pixPanel(0,0,L,D,'#8fa0a4',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
+  pixPanel(4,4,L-8,D-8,'#566b75',{shadow:false,mat:'stone',light:-.14,dark:-.28,line:-.6,seed:x0*2+y0})
+  for(let i=10;i<L-6;i+=8)box(i,5,1,D-10,'#2e3c4466')
+  for(let j=10;j<D-6;j+=8)box(5,j,L-10,1,'#2e3c4466')
+  dot(L/2,D/2,3.5,'#1b252e');dot(L/2,D/2,2.4,'#96a4aa');box(L/2-1,D/2-1,2,2,'#263038')
+  box(6,2,L-12,2,'#222c32');box(6,2,L-12,1,'#dce8e6')
+  box(Math.floor(L/2)-4,4,8,3,'#9aa6ac');box(Math.floor(L/2)-2,5,4,1,'#eef6f4')
+  }else if(kind==='tv'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  pixPanel(2,2,L-4,D-5,hv<.5?'#363434':'#24282e',{shadow:false,cut:1,mat:'metal',seed:x0*3+y0})
+  box(5,4,L-10,Math.max(4,D-10),'#0c121b')
+  if(hv>.72){stroke(L*.3,4,L*.45,10,1,'#9fb0b8',ctx);stroke(L*.45,4,L*.38,10,1,'#9fb0b8',ctx);stroke(L*.6,4,L*.48,9,.8,'#7d8d94',ctx)}
+  else{box(6,5,L-12,1,'#536775');box(7,6,Math.floor(L*.35),1,'#90b0c244')}
+  dot(L-5,D-6,1.3,hv<.5?'#ef6146':'#3a2a28')
+  }else if(kind==='wardrobe'||kind==='drawer'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  for(let i=2,n=0;i<L-11;i+=18,n++){
+   let pw=Math.min(16,L-i-2)
+   if(hv<.35&&n===1){
+    box(i,2,pw,D-4,'#120d0a');box(i+2,D-7,pw-4,5,['#5a4f6a','#7a6a4a','#4a5a5a'][Math.floor(hv*9)%3])
+    box(i+3,D-6,pw-6,1,'#ffffff38');continue
+   }
+   pixPanel(i,2,pw,D-4,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.28,line:-.65,seed:x0+n*19})
+   box(i+Math.floor(pw/2)-3,D-6,6,2,'#1e1612');box(i+Math.floor(pw/2)-2,D-6,4,1,'#c7a86e')
+  }
+  }else if(kind==='desk'){
+  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+  box(4,3,Math.min(28,L-26),D-6,'#23292e')
+  if(hv<.5){
+   stampProp(monitorSprite(hv<.25,false),16,9)
+   if(D>=24)stampProp(keyboardSprite(16),17,D-7)
+  }else{
+   pixPanel(6,4,17,8,'#282e34',{shadow:false,mat:'metal'});box(8,5,13,5,'#264c56');box(9,6,8,1,'#84e6cf')
+   pixPanel(6,12,17,7,'#3a4046',{shadow:false,mat:'metal'});box(8,14,13,3,'#1e2328')
+  }
+  for(let k=0;k<3;k++)rot(L-16+k*2,9+k*2,k*.35-.35,()=>{box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c')})
+  dot(L-7,D-7,3,'#181c20');dot(L-7,D-7,2.2,'#d4ccb8');dot(L-7,D-7,1.2,'#452c1e')
+  if(hv>.85)box(L-20,D-6,9,2,'#5a0f10a0')
+  }else if(kind==='armchair'){
+   let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
+   let armCol=shadeHex(col,-.15),backCol=shadeHex(col,-.09)
+   pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
+   pixPanel(2,1,L-4,7,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+4})
+   pixPanel(0,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+5})
+   pixPanel(L-6,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+6})
+   pixPanel(6,8,L-12,D-9,col,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+7})
+   if(hv>.45)rot(L/2,12,.22,()=>{pixPanel(-5,-4,10,8,hv<.72?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*5})})
+  }else if(kind==='fireplace'){
+   pixPanel(0,0,L,D,'#56514d',{shadow:true,mat:'stone',seed:x0+y0})
+   pixPanel(2,2,L-4,7,wood,{shadow:false,mat:'wood',seed:x0+7})
+   box(6,D-11,L-12,11,'#141213');box(8,D-9,L-16,8,'#211d1d')
+   for(let k=0;k<3;k++)box(12+k*Math.floor((L-28)/3),D-7,9,3,'#38261a')
+   if(hv>.35){
+    for(let k=0;k<4;k++){box(14+k*Math.floor((L-32)/4),D-6,4,2,'#c8461c');box(15+k*Math.floor((L-32)/4),D-6,2,1,'#ffa63b')}
+    box(8,D-2,L-16,2,'#d9622844')
+   }else{box(12,D-5,L-24,3,'#4a4c4e88')}
+   box(Math.floor(L/2)-4,3,8,4,'#221a16');box(Math.floor(L/2)-2,4,4,2,'#c7a65c')
+   for(let cx of [6,L-8]){dot(cx,5,2.2,'#b8984c');dot(cx,5,1,'#e6d288')}
+  }else if(kind==='piano'){
+   let mah='#42281e'
+   pixPanel(0,0,L,D-10,mah,{shadow:true,mat:'wood',light:.26,dark:-.34,line:-.78,seed:x0+y0})
+   box(3,2,L-6,1,shadeHex(mah,.34))
+   box(Math.floor(L/2)-10,3,20,6,'#1f140f');box(Math.floor(L/2)-8,4,7,5,'#dfd8c2');box(Math.floor(L/2)+1,4,7,5,'#dfd8c2')
+   for(let j=5;j<=7;j++){box(Math.floor(L/2)-7,j,5,1,'#6d6658');box(Math.floor(L/2)+2,j,5,1,'#6d6658')}
+   box(5,D-15,L-10,6,'#18110e');box(6,D-14,L-12,4,'#ebe4cf')
+   for(let kx=8;kx<L-8;kx+=4)if(kx%16!==12)box(kx,D-14,2,2,'#191716')
+   pixPanel(Math.floor(L*.24),D-8,Math.floor(L*.52),8,'#2c1b14',{shadow:true,cut:1,mat:'fabric',seed:x0+19})
+  }else if(kind==='pool'){
+   let felt=hv<.62?'#1f543b':'#5e232a'
+   pixPanel(0,0,L,D,'#4a281d',{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+   pixPanel(5,5,L-10,D-10,felt,{shadow:false,mat:'fabric',light:.18,dark:-.3,line:-.7,seed:x0+1})
+   for(let px of [5,Math.floor(L/2),L-6])for(let py of [5,D-6]){dot(px,py,3.3,'#8a6d36');dot(px,py,2.3,'#0b0e12')}
+   let rx=Math.round(L*.72),ry=Math.round(D/2),bCols=['#e2b93c','#2e5c9e','#b8362e','#6a3b7a','#cf6e26','#2c6b42','#1a1d20']
+   for(let col=0;col<4;col++)for(let row=0;row<=col;row++){
+    dot(rx+col*3.2,ry+(row-col/2)*3.2,1.6,bCols[(col+row)%bCols.length])
+   }
+   dot(Math.round(L*.25),ry,1.8,'#f2efe4')
+   stroke(12,6,L-14,D-9,1.8,'#bfa06a',ctx);stroke(L-20,D-11,L-14,D-9,2,'#5e3422',ctx);box(11,5,2,2,'#56a8d6')
+  }else if(kind==='island'){
+   for(let sx of [Math.floor(L*.28),Math.floor(L*.72)])stampProp(chairSprite(woodHi,'stool'),sx,D-6,0)
+   pixPanel(0,0,L,D-9,hv<.5?'#85847c':'#6e5038',{shadow:true,cut:1,mat:hv<.5?'stone':'wood',seed:x0+y0})
+   pixPanel(6,3,18,D-15,'#9e7a52',{shadow:false,mat:'wood',seed:x0+2})
+   box(10,6,8,2,'#d4dce0');dot(Math.floor(L*.56),Math.floor((D-9)/2),4.5,'#262b30');dot(Math.floor(L*.56),Math.floor((D-9)/2),3,'#5c3c2a')
+   dot(L-12,Math.floor((D-9)/2),3.5,'#cfc8b4');dot(L-12,Math.floor((D-9)/2),2,'#829658')
+  }else if(kind==='sidetable'){
+   pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
+   if(hv<.65){
+    dot(L/2,Math.floor(D/2)-1,6.5,'#1e1915');dot(L/2,Math.floor(D/2)-1,5.5,'#dfd2ad');dot(L/2,Math.floor(D/2)-1,2,'#f6e59c')
+   }else{
+    box(4,4,8,6,'#54405c');box(5,5,6,4,'#d9ceb0')
+    dot(L-6,D-7,3,'#1a1e22');dot(L-6,D-7,2,'#d4ccb8')
+   }
+  }else if(kind==='halltable'){
+   pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
+   pixPanel(3,2,L-6,D-5,woodHi,{shadow:false,mat:'wood',light:.2,dark:-.22,line:-.5,seed:x0+11})
+   box(6,4,11,D-9,'#26211e');box(8,5,7,D-11,'#c7a45e')
+   dot(L-10,Math.floor(D/2),4,'#181512');dot(L-10,Math.floor(D/2),3,'#4a6b48')
+  }else{
+  pixPanel(0,0,L,D,hv<.5?'#85847c':'#747068',{shadow:true,mat:'stone',seed:x0+y0})
+  if(kind==='sink'||kind==='counter'&&L>60){
+   pixPanel(5,4,23,D-8,'#4e5d64',{shadow:false,mat:'metal',light:.26,dark:-.34,line:-.72})
+   box(7,6,19,D-12,hv<.4?'#54666b':'#667c85');dot(16,D/2,2,'#1e282e')
+   box(14,2,5,3,'#262e34');box(15,2,3,8,'#cfd8d6');box(15,2,1,8,'#ffffffaa')
+   if(hv<.4)for(let k=0;k<3;k++){dot(11+k*5,D/2,3.2,'#1e2428');dot(11+k*5,D/2,2.4,'#cfc8b4')}
+  }
+  if(kind==='counter'&&L>60&&hv>.8){box(34,5,10,2,'#d4dce0');box(32,5,3,2,'#2a1a12');oval(40,D-8,6,3,'#5a0f10a0',0,ctx)}
+  if(kind==='counter'&&L<=60){
+   pixPanel(5,5,L-10,D-10,'#a68358',{shadow:false,mat:'wood',seed:x0+L})
+   dot(L/2-1,D/2,5,'#5c723c');dot(L/2+4,D/2+2,3,'#9e4234');box(L/2-6,D/2-3,7,2,'#cbd2d6')
+  }
+  if(L>62){
+   pixPanel(L-30,3,26,D-6,'#262b30',{shadow:false,mat:'metal',seed:x0+99})
+   for(let i of [11,23])for(let s of [8,D-8]){
+    dot(L-i,s,4.5,'#111519');dot(L-i,s,3.2,'#4a4e54');dot(L-i,s,1.5,'#161a1e')
+    box(L-i-4,s,8,1,'#62686e');box(L-i,s-4,1,8,'#62686e')
+   }
+  }
+  }
+ })
+}
 function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  let firstWall=walls.length
  let W=w,H=h
@@ -565,281 +819,7 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box',washer:'Washer',island:'Kitchen island',halltable:'Console drawers',sidetable:'Nightstand'}[kind]
  if(container)searchable(x0,y0,l,m,container,kind==='counter'||kind==='island'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
  }
- let ang=l<m?pi/2:0,L=Math.max(l,m),D=Math.min(l,m)
- const southFront=['sofa','armchair','tv','desk','wardrobe','drawer','bookcase','fireplace','piano','halltable','sidetable','island','counter','sink','washer','pantry','shower']
- const touch=(rx,ry,rw,rh)=>walls.some(r=>!r.low&&rx<r.x+r.w&&rx+rw>r.x&&ry<r.y+r.h&&ry+rh>r.y)
- if(southFront.includes(kind)){
-  if(!face){
-   if(l>=m){let tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6);face=tS&&!tN?'N':'S'}
-   else{let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4);face=tE&&!tW?'W':'E'}
-  }
-  if(face==='N'||face==='S'){L=l;D=m;ang=face==='S'?0:pi}
-  else{L=m;D=l;ang=face==='W'?pi/2:-pi/2}
- }else if(kind==='bed'||kind==='toilet'){
-  if(!face){
-   let tW=touch(x0-6,y0+2,6,m-4),tE=touch(x0+l,y0+2,6,m-4),tN=touch(x0+2,y0-6,l-4,6),tS=touch(x0+2,y0+m,l-4,6)
-   if(l>=m)face=kind==='toilet'&&(tN||tS)&&!tW&&!tE?(tS&&!tN?'N':'S'):(tE&&!tW?'W':'E')
-   else face=kind==='toilet'&&(tW||tE)&&!tN&&!tS?(tE&&!tW?'W':'E'):(tS&&!tN?'N':'S')
-  }
-  if(face==='E'||face==='W'){L=l;D=m;ang=face==='E'?0:pi}
-  else{L=m;D=l;ang=face==='S'?pi/2:-pi/2}
- }
-rot(x0+l/2,y0+m/2,ang,()=>{
- ctx.translate(-L/2,-D/2)
- if(kind==='rug'){
- let rv=wallHash(x0+1,y0),rc=variant?fabric:['#5a3033','#66563e','#5e363c','#41454f','#603f31'][style]
- let rInk=shadeHex(rc,-.68),rHi=shadeHex(rc,.24),rDk=shadeHex(rc,-.28)
- // Stitched fringe tufts along left & right ends
- for(let j=3;j<D-3;j+=4){box(-2,j,2,2,'#b8aa8a99');box(L,j,2,2,'#b8aa8a99')}
- box(0,0,L,D,rInk);box(1,1,L-2,D-2,rDk);box(3,3,L-6,D-6,rc)
- box(4,4,L-8,1,rHi+'66');box(4,D-5,L-8,1,rInk+'66')
- if(rv<.34){
-  for(let j=6;j<L-6;j+=7)for(let i of [4,D-6])box(j,i,4,2,'#9c8362')
-  for(let j=12;j<L-10;j+=12)for(let i=11;i<D-10;i+=11)rot(j,i,.785,()=>box(-2,-2,4,4,'#d8c49428'))
- }else if(rv<.67){
-  for(let j=5;j<D-5;j+=6)box(4,j,L-8,2,'#00000028')
-  box(4,4,L-8,1,'#b89c7255');box(4,D-5,L-8,1,'#b89c7255')
- }else{
-  box(6,6,L-12,D-12,'#00000022');box(8,8,L-16,D-16,rHi+'22')
-  box(Math.floor(L/2)-8,Math.floor(D/2)-4,16,8,rHi+'2a')
- }
- if(rv>.75){oval(L*.4,D*.5,Math.min(14,L/5),Math.min(8,D/4),'#2a0a0a66',.3,ctx);oval(L*.48,D*.45,5,3,'#3a0c0c88',0,ctx)}
- if(rv>.5&&rv<.6)for(let j=0;j<5;j++)box(L*.2+j*9,D*.3+(j%2)*6,6,3,'#00000033')
- return
- }
- // Per-house wood tone and a per-piece state so no two homes look alike.
- let hv=wallHash(x0,y0),wood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style],woodHi=['#8a6a52','#735a46','#97806a','#63503f','#7e6a58'][style]
- if(kind==='coffee'){
- pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
- pixPanel(3,3,L-6,D-6,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.24,line:-.55,seed:x0*3+y0})
- if(hv<.34){for(let k=0;k<4;k++){dot(8+k*7,6+(k%2)*6,3,'#14181c');dot(8+k*7,6+(k%2)*6,2,k%2?'#365932':'#6a4422');box(7+k*7,5+(k%2)*6,1,1,'#b8d4a6')}}
- else if(hv<.67)rot(15,D/2,.17,()=>{box(-7,-8,14,17,'#1d1714');box(-6,-7,12,15,'#c4b99f');box(-5,-6,9,6,'#5b4c52');box(-5,2,8,1,'#7a7264');box(-5,4,6,1,'#7a7264')})
- else{dot(14,D/2,5.5,'#161a1e');dot(14,D/2,4.5,'#4b4b48');dot(14,D/2,3,'#1c1b1a');for(let k=0;k<4;k++)box(10+k*2,D/2-5+k,3,1,'#e2dac6')}
- // Coaster & ceramic coffee mug
- box(L-17,5,10,10,'#3b2b20');dot(L-12,10,4.5,'#181c20');dot(L-12,10,3.5,'#dad4c4');dot(L-12,10,2.2,'#452c22');box(L-9,9,2,2,'#dad4c4')
- }else if(kind==='washer'){
- pixPanel(0,0,L,D,'#a9b0ae',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
- // Control panel strip + dial + detergent drawer + status LEDs
- box(3,3,L-6,6,'#282e36');box(4,4,L-8,4,'#3e464f')
- box(6,5,8,2,'#c8cec6');dot(L-12,6,2,'#aeb6bc');box(L-7,5,2,2,'#68e8a2')
- // Circular chrome-beveled front/top glass drum
- let r=Math.min(13,Math.floor(Math.min(L,D)*.34))
- dot(L/2,D*.58,r+1,'#181e24');dot(L/2,D*.58,r,'#c9ceca');dot(L/2,D*.58,r-2,'#192833');dot(L/2,D*.58,Math.max(3,r-4),'#3f5d70')
- box(L/2-r*.45,D*.58-r*.45,Math.max(2,Math.floor(r*.35)),2,'#cceef8')
- }else if(kind==='pantry'){
- drawFridge(0,0,L,D,'#939d98')
- }else if(kind==='bookcase'){
- pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
- box(3,3,L-6,D-6,'#140f0c')
- let R=seeded(x0*11+y0*7)
- for(let i=4;i<L-6;i+=5){
- if(hv<.4&&R()<.35)continue
- let bc=['#2b444e','#7a4b3c','#8a836c','#3e3a4c','#544632','#6e3a3c'][Math.floor(R()*6)]
- let bh=D-8-(R()<.3?2:0)
- box(i,4+(D-8-bh),4,bh,shadeHex(bc,-.34));box(i,4+(D-8-bh),3,bh-1,bc)
- box(i,4+(D-8-bh)+1,3,1,shadeHex(bc,.32));box(i,D-7,3,1,'#d4c298')
- }
- }else if(kind==='bed'){
- // Framed wooden headboard with posts + beveled mattress + plush double pillows + quilted comforter
- pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
- pixPanel(5,2,L-7,D-4,hv<.22?'#8c836c':'#b3a992',{shadow:false,cut:1,mat:'fabric',seed:x0*5+y0})
- // Headboard posts on left edge
- box(1,0,5,D,shadeHex(wood,-.65));box(2,1,3,D-2,wood);box(2,1,1,D-2,woodHi)
- for(let py of [0,D-4]){box(1,py,5,4,'#1a1410');box(2,py+1,3,2,woodHi)}
- if(hv<.22){
-  // Stripped mattress: tufted buttons, old stains.
-  for(let i=12;i<L-6;i+=10)for(let j=6;j<D-4;j+=9){box(i,j,2,2,'#5c5545');box(i,j,1,1,'#3a352a')}
-  oval(L*.55,D*.5,10,7,'#5a4a2a66',0,ctx);oval(L*.7,D*.35,6,4,'#4a1a1466',0,ctx)
- }else{
-  // Two shaded plush pillows with crease highlights
-  for(let j=0;j<2;j++){
-   let py=4+j*Math.floor((D-6)/2),ph=Math.max(8,Math.floor((D-10)/2))
-   pixPanel(8,py,15,ph,'#c4bba6',{shadow:false,cut:1,mat:'fabric',light:.28,dark:-.28,line:-.65,seed:x0+j*13})
-   box(11,py+Math.floor(ph/2),9,1,'#7c756655')
-  }
-  let sheet=variant?'#536770':fabric,sHi=shadeHex(sheet,.24),sDk=shadeHex(sheet,-.34),sInk=shadeHex(sheet,-.72)
-  if(hv>.7){
-   poly([[26,2],[L-2,2],[L-2,D-2],[L*.62,D-2],[40,D*.55]],sheet,sInk,1)
-   for(let k=0;k<4;k++){box(44+k*9,D*.3+k*3,10,1,sDk);box(44+k*9,D*.3+k*3+1,10,1,sHi+'55')}
-  }else{
-   pixPanel(26,2,L-28,D-4,sheet,{shadow:false,cut:1,mat:'fabric',seed:x0*7+y0})
-   // Turned-down top sheet cuff
-   box(27,3,5,D-6,'#c8ba9c');box(27,3,1,D-6,'#e4d9be');box(32,3,1,D-6,sInk)
-   for(let i=38;i<L-5;i+=9){box(i,4,1,D-8,sDk+'88');box(i+1,4,1,D-8,sHi+'33')}
-  }
-  if(hv>.88){oval(L*.6,D*.45,11,8,'#5a0f10b0',.4,ctx);oval(L*.66,D*.6,5,3,'#4a0c0ca0',0,ctx)}
- }
- }else if(kind==='sofa'){
- let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
- let armCol=shadeHex(col,-.14),backCol=shadeHex(col,-.08)
- pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
- // Bolstered backrest along top edge & thick padded side armrests
- pixPanel(2,1,L-4,8,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+1})
- pixPanel(0,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+2})
- pixPanel(L-7,2,7,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+3})
- // Individual seat cushions with piping bevels
- let innerW=L-14,nC=Math.max(2,Math.round(innerW/22)),cw=Math.floor(innerW/nC)
- for(let cIdx=0;cIdx<nC;cIdx++){
-  let cx=7+cIdx*cw,wC=cIdx===nC-1?L-7-cx:cw
-  if(hv>.82&&cIdx===1){box(cx+1,9,wC-2,D-11,'#10151a');box(cx+3,11,wC-6,D-15,'#22282d');continue}
-  pixPanel(cx,9,wC,D-10,col,{shadow:false,cut:1,mat:'fabric',seed:x0+cIdx*17})
- }
- // Optional torn foam or angled throw pillow
- if(hv>.6){let u=12+(hv*97)%Math.max(1,L-30);box(u,11,8,4,'#d8d0b6');box(u+2,12,3,2,'#f2ebd4');box(u+1,10,10,1,'#140f0e')}
- rot(15,14,.28,()=>{pixPanel(-6,-5,12,11,hv<.5?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*9})})
- }else if(kind==='table'){
- let chair=0
- for(let j=12;j<L-9;j+=24)for(let s of [0,D-12]){
-  // Some chairs were knocked over in a hurry.
-  if(hv>.55&&chair++===1){stampProp(chairSprite(woodHi,'wood'),j,s+(s?13:-3),.9);continue}
-  stampProp(chairSprite(woodHi,'wood'),j,s+6,s?0:pi)
- }
- pixPanel(1,8,L-2,D-16,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
- // Ceramic dinner plates, cutlery glints & centerpiece
- for(let j=14;j<L-6;j+=24)for(let s of [16,D-16]){
-  if(hv<.3&&(j+s)%3)continue
-  dot(j,s,5,'#1a1e22');dot(j,s,4.2,'#cfc8b4');dot(j,s,2.8,'#a39b88');box(j-2,s-2,2,1,'#f2eee0')
-  box(j+6,s-3,1,6,'#aeb6bc');if(hv>.8)dot(j+1,s,1.5,'#5a3a22')
- }
- dot(L/2,D/2,5,'#1c1816');dot(L/2,D/2,4,'#7a5c46');dot(L/2,D/2,2.4,'#cf9c4a');box(L/2-1,D/2-1,1,1,'#fff2c2')
- }else if(kind==='plant'||kind==='vase'){
- let u=L/2,v=D/2
- if(kind==='plant')plant(u,v,hv<.45)
- else{
-  dot(u+1,v+2,D*.46,'#05091170');dot(u,v,D*.45,'#1a1412');dot(u,v,D*.38,'#8c5842');dot(u,v,D*.28,'#c9aa84');dot(u,v,D*.16,'#3a2926')
-  box(u-2,v-3,2,2,'#f0ddc0')
- }
- }else if(kind==='box')cargoCrate(0,0,L,D)
- else if(kind==='toilet'){stampProp(toiletSprite(),L/2,D/2)}
- else if(kind==='shower'){
- pixPanel(0,0,L,D,'#8fa0a4',{shadow:true,cut:1,mat:'enamel',seed:x0+y0})
- pixPanel(4,4,L-8,D-8,'#566b75',{shadow:false,mat:'stone',light:-.14,dark:-.28,line:-.6,seed:x0*2+y0})
- // Subtle tile grid inside shower pan
- for(let i=10;i<L-6;i+=8)box(i,5,1,D-10,'#2e3c4466')
- for(let j=10;j<D-6;j+=8)box(5,j,L-10,1,'#2e3c4466')
- // Brushed chrome floor drain & wall mixer/curtain bar
- dot(L/2,D/2,3.5,'#1b252e');dot(L/2,D/2,2.4,'#96a4aa');box(L/2-1,D/2-1,2,2,'#263038')
- box(6,2,L-12,2,'#222c32');box(6,2,L-12,1,'#dce8e6')
- box(Math.floor(L/2)-4,4,8,3,'#9aa6ac');box(Math.floor(L/2)-2,5,4,1,'#eef6f4')
- }else if(kind==='tv'){
- // Media console underneath + beveled flatscreen/CRT TV & standby LED
- pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
- pixPanel(2,2,L-4,D-5,hv<.5?'#363434':'#24282e',{shadow:false,cut:1,mat:'metal',seed:x0*3+y0})
- box(5,4,L-10,Math.max(4,D-10),'#0c121b')
- if(hv>.72){stroke(L*.3,4,L*.45,10,1,'#9fb0b8');stroke(L*.45,4,L*.38,10,1,'#9fb0b8');stroke(L*.6,4,L*.48,9,.8,'#7d8d94')}
- else{box(6,5,L-12,1,'#536775');box(7,6,Math.floor(L*.35),1,'#90b0c244')}
- dot(L-5,D-6,1.3,hv<.5?'#ef6146':'#3a2a28')
- }else if(kind==='wardrobe'||kind==='drawer'){
- pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
- for(let i=2,n=0;i<L-11;i+=18,n++){
-  let pw=Math.min(16,L-i-2)
-  if(hv<.35&&n===1){
-   box(i,2,pw,D-4,'#120d0a');box(i+2,D-7,pw-4,5,['#5a4f6a','#7a6a4a','#4a5a5a'][Math.floor(hv*9)%3])
-   box(i+3,D-6,pw-6,1,'#ffffff38');continue
-  }
-  pixPanel(i,2,pw,D-4,woodHi,{shadow:false,mat:'wood',light:.22,dark:-.28,line:-.65,seed:x0+n*19})
-  box(i+Math.floor(pw/2)-3,D-6,6,2,'#1e1612');box(i+Math.floor(pw/2)-2,D-6,4,1,'#c7a86e')
- }
- }else if(kind==='desk'){
- pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
- // Dark desk blotter mat
- box(4,3,Math.min(28,L-26),D-6,'#23292e')
- if(hv<.5){
-  stampProp(monitorSprite(hv<.25,false),16,9)
-  if(D>=24)stampProp(keyboardSprite(16),17,D-7)
- }else{
-  // Open laptop with glowing screen & keyboard deck
-  pixPanel(6,4,17,8,'#282e34',{shadow:false,mat:'metal'});box(8,5,13,5,'#264c56');box(9,6,8,1,'#84e6cf')
-  pixPanel(6,12,17,7,'#3a4046',{shadow:false,mat:'metal'});box(8,14,13,3,'#1e2328')
- }
- for(let k=0;k<3;k++)rot(L-16+k*2,9+k*2,k*.35-.35,()=>{box(-5,-6,10,12,'#1b1d20');box(-4,-5,8,10,'#c6bfa8');box(-3,-3,6,1,'#6b665c')})
- dot(L-7,D-7,3,'#181c20');dot(L-7,D-7,2.2,'#d4ccb8');dot(L-7,D-7,1.2,'#452c1e')
- if(hv>.85)box(L-20,D-6,9,2,'#5a0f10a0')
- }else if(kind==='armchair'){
-  let col=hv<.33?fabric:hv<.66?(variant?'#526658':'#5e5246'):'#4d362a'
-  let armCol=shadeHex(col,-.15),backCol=shadeHex(col,-.09)
-  pixPanel(0,0,L,D,col,{shadow:true,cut:1,mat:'fabric',seed:x0+y0})
-  pixPanel(2,1,L-4,7,backCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+4})
-  pixPanel(0,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+5})
-  pixPanel(L-6,2,6,D-3,armCol,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+6})
-  pixPanel(6,8,L-12,D-9,col,{shadow:false,cut:1,mat:'fabric',seed:x0+y0+7})
-  if(hv>.45)rot(L/2,12,.22,()=>{pixPanel(-5,-4,10,8,hv<.72?'#8f7758':'#683232',{shadow:false,cut:1,mat:'fabric',seed:x0*5})})
- }else if(kind==='fireplace'){
-  // Stone/brick chimney breast + wooden mantel ledge + glowing or cold ash firebox
-  pixPanel(0,0,L,D,'#56514d',{shadow:true,mat:'stone',seed:x0+y0})
-  pixPanel(2,2,L-4,7,wood,{shadow:false,mat:'wood',seed:x0+7})
-  box(6,D-11,L-12,11,'#141213');box(8,D-9,L-16,8,'#211d1d')
-  for(let k=0;k<3;k++)box(12+k*Math.floor((L-28)/3),D-7,9,3,'#38261a')
-  if(hv>.35){
-   for(let k=0;k<4;k++){box(14+k*Math.floor((L-32)/4),D-6,4,2,'#c8461c');box(15+k*Math.floor((L-32)/4),D-6,2,1,'#ffa63b')}
-   box(8,D-2,L-16,2,'#d9622844')
-  }else{box(12,D-5,L-24,3,'#4a4c4e88')}
-  box(Math.floor(L/2)-4,3,8,4,'#221a16');box(Math.floor(L/2)-2,4,4,2,'#c7a65c')
-  for(let cx of [6,L-8]){dot(cx,5,2.2,'#b8984c');dot(cx,5,1,'#e6d288')}
- }else if(kind==='piano'){
-  let mah='#42281e'
-  pixPanel(0,0,L,D-10,mah,{shadow:true,mat:'wood',light:.26,dark:-.34,line:-.78,seed:x0+y0})
-  box(3,2,L-6,1,shadeHex(mah,.34))
-  box(Math.floor(L/2)-10,3,20,6,'#1f140f');box(Math.floor(L/2)-8,4,7,5,'#dfd8c2');box(Math.floor(L/2)+1,4,7,5,'#dfd8c2')
-  for(let j=5;j<=7;j++){box(Math.floor(L/2)-7,j,5,1,'#6d6658');box(Math.floor(L/2)+2,j,5,1,'#6d6658')}
-  box(5,D-15,L-10,6,'#18110e');box(6,D-14,L-12,4,'#ebe4cf')
-  for(let kx=8;kx<L-8;kx+=4)if(kx%16!==12)box(kx,D-14,2,2,'#191716')
-  pixPanel(Math.floor(L*.24),D-8,Math.floor(L*.52),8,'#2c1b14',{shadow:true,cut:1,mat:'fabric',seed:x0+19})
- }else if(kind==='pool'){
-  let felt=hv<.62?'#1f543b':'#5e232a'
-  pixPanel(0,0,L,D,'#4a281d',{shadow:true,cut:1,mat:'wood',seed:x0+y0})
-  pixPanel(5,5,L-10,D-10,felt,{shadow:false,mat:'fabric',light:.18,dark:-.3,line:-.7,seed:x0+1})
-  for(let px of [5,Math.floor(L/2),L-6])for(let py of [5,D-6]){dot(px,py,3.3,'#8a6d36');dot(px,py,2.3,'#0b0e12')}
-  let rx=Math.round(L*.72),ry=Math.round(D/2),bCols=['#e2b93c','#2e5c9e','#b8362e','#6a3b7a','#cf6e26','#2c6b42','#1a1d20']
-  for(let col=0;col<4;col++)for(let row=0;row<=col;row++){
-   dot(rx+col*3.2,ry+(row-col/2)*3.2,1.6,bCols[(col+row)%bCols.length])
-  }
-  dot(Math.round(L*.25),ry,1.8,'#f2efe4')
-  stroke(12,6,L-14,D-9,1.8,'#bfa06a');stroke(L-20,D-11,L-14,D-9,2,'#5e3422');box(11,5,2,2,'#56a8d6')
- }else if(kind==='island'){
-  for(let sx of [Math.floor(L*.28),Math.floor(L*.72)])stampProp(chairSprite(woodHi,'stool'),sx,D-6,0)
-  pixPanel(0,0,L,D-9,hv<.5?'#85847c':'#6e5038',{shadow:true,cut:1,mat:hv<.5?'stone':'wood',seed:x0+y0})
-  pixPanel(6,3,18,D-15,'#9e7a52',{shadow:false,mat:'wood',seed:x0+2})
-  box(10,6,8,2,'#d4dce0');dot(Math.floor(L*.56),Math.floor((D-9)/2),4.5,'#262b30');dot(Math.floor(L*.56),Math.floor((D-9)/2),3,'#5c3c2a')
-  dot(L-12,Math.floor((D-9)/2),3.5,'#cfc8b4');dot(L-12,Math.floor((D-9)/2),2,'#829658')
- }else if(kind==='sidetable'){
-  pixPanel(0,0,L,D,wood,{shadow:true,cut:1,mat:'wood',seed:x0+y0})
-  if(hv<.65){
-   dot(L/2,Math.floor(D/2)-1,6.5,'#1e1915');dot(L/2,Math.floor(D/2)-1,5.5,'#dfd2ad');dot(L/2,Math.floor(D/2)-1,2,'#f6e59c')
-  }else{
-   box(4,4,8,6,'#54405c');box(5,5,6,4,'#d9ceb0')
-   dot(L-6,D-7,3,'#1a1e22');dot(L-6,D-7,2,'#d4ccb8')
-  }
- }else if(kind==='halltable'){
-  pixPanel(0,0,L,D,wood,{shadow:true,mat:'wood',seed:x0+y0})
-  pixPanel(3,2,L-6,D-5,woodHi,{shadow:false,mat:'wood',light:.2,dark:-.22,line:-.5,seed:x0+11})
-  box(6,4,11,D-9,'#26211e');box(8,5,7,D-11,'#c7a45e')
-  dot(L-10,Math.floor(D/2),4,'#181512');dot(L-10,Math.floor(D/2),3,'#4a6b48')
- }else{
- // Kitchen counter / sink / stove
- pixPanel(0,0,L,D,hv<.5?'#85847c':'#747068',{shadow:true,mat:'stone',seed:x0+y0})
- if(kind==='sink'||kind==='counter'&&L>60){
-  pixPanel(5,4,23,D-8,'#4e5d64',{shadow:false,mat:'metal',light:.26,dark:-.34,line:-.72})
-  box(7,6,19,D-12,hv<.4?'#54666b':'#667c85');dot(16,D/2,2,'#1e282e')
-  // Chrome gooseneck faucet + plates
-  box(14,2,5,3,'#262e34');box(15,2,3,8,'#cfd8d6');box(15,2,1,8,'#ffffffaa')
-  if(hv<.4)for(let k=0;k<3;k++){dot(11+k*5,D/2,3.2,'#1e2428');dot(11+k*5,D/2,2.4,'#cfc8b4')}
- }
- if(kind==='counter'&&L>60&&hv>.8){box(34,5,10,2,'#d4dce0');box(32,5,3,2,'#2a1a12');oval(40,D-8,6,3,'#5a0f10a0',0,ctx)}
- if(kind==='counter'&&L<=60){
-  pixPanel(5,5,L-10,D-10,'#a68358',{shadow:false,mat:'wood',seed:x0+L})
-  dot(L/2-1,D/2,5,'#5c723c');dot(L/2+4,D/2+2,3,'#9e4234');box(L/2-6,D/2-3,7,2,'#cbd2d6')
- }
- if(L>62){
-  // 4-burner stovetop with cast-iron grates
-  pixPanel(L-30,3,26,D-6,'#262b30',{shadow:false,mat:'metal',seed:x0+99})
-  for(let i of [11,23])for(let s of [8,D-8]){
-   dot(L-i,s,4.5,'#111519');dot(L-i,s,3.2,'#4a4e54');dot(L-i,s,1.5,'#161a1e')
-   box(L-i-4,s,8,1,'#62686e');box(L-i,s-4,1,8,'#62686e')
-  }
- }
- }
- })
+ paintResidenceProp(kind,x0,y0,l,m,style,fabric,variant,face)
  }
  function segment(u,v,endX,endY,door,outer=false){
  let vertical=u===endX,q=vertical?X(u):Y(v),at=vertical?Y:X

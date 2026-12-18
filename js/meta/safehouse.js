@@ -1,335 +1,409 @@
-// The safehouse: a barricaded freight storage warehouse converted into a livable refuge.
-// A separate map with its own collision raster. Local coordinates 0..SW × 0..SH
-// are placed at BX,BY in world space, far from every city object.
-const BX=50000,BY=50000,SW=1900,SH=1300
-const WH={x:250,y:220,w:1400,h:860} // warehouse outer walls
-let baseArt=null,baseSpots=[],walkers=[],dummyPops=[],basePrompt=null,baseNote=null
+// Safehouse hub: stepped brick-and-concrete compound with connected hallways,
+// garage bay with white cargo van, armory, living lounge, kitchen, WC, kennel,
+// indoor firing range, and boarded-up exterior windows with infected outside.
+const SW=1950,SH=1380,BX=50000,BY=50000
+const SH_OUTER=[[270,430],[660,430],[660,190],[1180,190],[1180,280],[1580,280],[1580,520],[1780,520],[1780,1030],[1320,1030],[1320,1050],[1020,1050],[1020,1090],[660,1090],[660,910],[270,910]]
+let walkers=[],baseArt,baseSpots=[],basePrompt=null,dummyPops=[]
 const baseRects=[]
 function bwall(x,y,w,h){baseRects.push({x,y,w,h})}
 function bfurn(x,y,w,h){baseRects.push({x,y,w,h,low:true})}
-;(function layout(){
- let {x,y,w,h}=WH,t=24
- bwall(x,y,w,t);bwall(x,y+h-t,w,t);bwall(x,y,t,h);bwall(x+w-t,y,t,h)
- // East wing partition with two openings, and the wall between kennel and range.
- bwall(1180,244,16,136);bwall(1180,460,16,300);bwall(1180,840,16,216)
- bwall(1196,552,430,16)
- // Large White Van: sculpted nose (x 294..394), main panel body (x 394..592); rear ramp (592..648) is walkable.
- bfurn(294,602,102,116);bfurn(394,594,198,132)
- // Storage house bays, pallet racks & workbench (west/north/south wings).
- bfurn(296,260,156,42);bfurn(530,264,70,56);bfurn(296,818,46,36);bfurn(490,992,94,46);bfurn(456,260,42,32)
- bfurn(296,380,44,132);bfurn(296,900,150,48)
- // Quartermaster cage and counter.
- bwall(700,244,8,186);bwall(1112,244,8,186);bfurn(708,428,404,22)
- // Livable quarters: map table, wood stove barrel, cots, armchair, side crate & makeshift kitchenette along east bulkhead.
- bfurn(740,640,140,78);bfurn(986,690,30,30);bfurn(686,826,92,32);bfurn(686,876,92,32)
- bfurn(684,744,44,42);bfurn(1132,520,44,180)
- // Training desk, generator, notice board side table.
- bfurn(860,966,130,48);bfurn(1092,950,70,62);bfurn(658,980,40,50)
- // Kennel: dog bed, drone dock, robot stand, tool chest.
- bfurn(1260,300,90,60);bfurn(1420,286,70,60);bfurn(1530,400,70,90);bfurn(1560,270,50,34)
- // Range: firing bench (two gaps), lane dividers, backstop.
- bfurn(1252,600,14,110);bfurn(1252,750,14,120);bfurn(1252,910,14,120)
- bfurn(1330,728,250,6);bfurn(1330,888,250,6);bfurn(1596,580,30,460)
-})()
+
+// Build collision rects matching walls, doors, van, range & room furnishings.
+function shBuildCollision(){
+ baseRects.length=0
+ // Exterior compound bounds & fence
+ bwall(0,0,SW,54);bwall(0,SH-54,SW,54);bwall(0,54,54,SH-108);bwall(SW-54,54,54,SH-108)
+ // Outer stepped shell walls (with door/shutter seals & boarded windows solid)
+ bwall(264,424,396,14) // Garage North wall (window at 450 boarded)
+ bwall(264,438,16,472) // Garage West bay + sealed roll-up shutter
+ bwall(264,904,396,14) // Garage South wall (window at 450 boarded)
+ bwall(654,184,14,246) // Armory West wall
+ bwall(654,184,532,14) // Armory + Radio North wall
+ bwall(1174,184,14,102) // Radio East step to Kennel
+ bwall(1174,274,412,14) // Kennel North wall
+ bwall(1574,274,14,252) // Kennel East wall
+ bwall(1574,514,212,14) // Range NE step wall
+ bwall(1774,514,14,522) // Firing Range East wall
+ bwall(1314,1024,472,14) // Range South wall
+ bwall(1314,1024,14,32) // Range/WC south step
+ bwall(1014,1044,312,14) // Kitchen/WC South wall
+ bwall(1014,1044,14,52) // Kitchen/Living south step
+ bwall(654,1084,372,14) // Living South wall (with sealed entry door)
+ bwall(654,904,14,192) // Living SW exterior wall
+ // Interior partitions with crisp doorways (span 34..42px)
+ // x=660 separating Garage from Armory (430..590), Hallway door (645), Living (700..910)
+ bwall(654,430,12,160);bwall(654,590,12,24);bwall(654,676,12,24);bwall(654,700,12,210)
+ // x=990 Armory / Comms & Vestibule (door at y=510)
+ bwall(984,190,12,290);bwall(984,540,12,50)
+ // y=420 Comms locked room (locked steel door at x=1085)
+ bwall(990,414,190,12)
+ // x=1180 NE Vestibule -> Kennel (door y=470), Hall -> Range Prep (door y=645), Prep N (520..590)
+ bwall(1174,280,12,160);bwall(1174,500,12,115);bwall(1174,675,12,25)
+ // y=520 Kennel / Range divider
+ bwall(1180,514,400,12)
+ // y=590 North Hallway wall (Armory door x=760, Vestibule arch x=1085)
+ bwall(660,584,68,12);bwall(792,584,250,12);bwall(1128,584,52,12)
+ // y=700 South Hallway wall (Living door x=760, Kitchen door x=1100)
+ bwall(660,694,68,12);bwall(792,694,276,12);bwall(1132,694,188,12)
+ // x=1020 Living / Kitchen (archway y=805)
+ bwall(1014,700,12,72);bwall(1014,838,12,252)
+ // y=905 Infirmary (locked door x=1098) & WC (door x=1248)
+ bwall(1020,899,160,12);bwall(1180,899,36,12);bwall(1280,899,40,12)
+ // x=1175 Infirmary / WC divider
+ bwall(1169,905,12,145)
+ // x=1320 Kitchen/WC / Firing Range solid barrier + Range Prep archway (y=615)
+ bwall(1314,520,12,56);bwall(1314,660,12,370)
+ // Firing Range safety wall & shooting stalls (x=1450)
+ bwall(1446,568,14,160);bwall(1446,784,14,200)
+ bwall(1720,565,30,435) // backstop sandbags
+ // Large White Van chassis in Garage (x=312..498, y=588..712 + open ramp space)
+ bfurn(314,598,176,72)
+ // Garage racks, workbenches & generator
+ bfurn(304,458,150,36);bfurn(304,846,130,36);bfurn(530,456,88,36);bfurn(520,830,80,52)
+ // Armory counter, lockers & gun benches
+ bfurn(715,244,230,28);bfurn(710,330,175,26);bfurn(680,210,32,90);bfurn(936,210,32,90)
+ // Living Lounge furniture (sofa, coffee table, ops desk, cot, fireplace, bookcase, TV)
+ bfurn(684,920,110,38);bfurn(705,868,66,30);bfurn(888,734,88,34);bfurn(686,982,92,42);bfurn(915,1030,68,26);bfurn(930,900,32,88)
+ // Kitchen appliances & dining table + WC fixtures
+ bfurn(1038,714,42,36);bfurn(1088,714,92,28);bfurn(1254,724,42,84);bfurn(1148,795,74,48)
+ bfurn(1260,922,42,42);bfurn(1264,1010,28,22);bfurn(1192,1008,42,24)
+ // Range prep locker & shooting bench + kennel beds
+ bfurn(1214,536,68,28);bfurn(1348,935,74,34);bfurn(1285,305,72,50);bfurn(1418,305,72,50);bfurn(1510,415,52,72)
+}
+shBuildCollision()
+
 function baseSpotList(){return [
- {x:618,y:660,r:64,label:'Deployment · board the van',use:()=>truckPage()},
- {x:910,y:488,r:70,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>quartermaster(0)},
- {x:925,y:935,r:60,label:'Skill tree · spend XP',use:()=>skillPage()},
- {x:1390,y:470,r:80,label:'Quartermaster · companions',use:()=>quartermaster(2)},
- {x:1222,y:640,r:56,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
- {x:720,y:1000,r:56,label:'Notice board · raid history',use:()=>noticeBoard()},
- {x:425,y:276,r:60,label:'Radio room · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
- {x:1075,y:1020,r:56,label:'Infirmary · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
- {x:1222,y:1010,r:56,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
-].map(s=>({...s,x:s.x+BX,y:s.y+BY}))}
+ {x:535,y:634,r:62,label:'Deployment · board the van',use:()=>truckPage()},
+ {x:796,y:374,r:56,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>shopPage()},
+ {x:932,y:788,r:52,label:'Skill tree · spend XP',use:()=>skillPage()},
+ {x:1355,y:430,r:58,label:'Quartermaster · companions',use:()=>crewPage()},
+ {x:1248,y:582,r:52,label:'Range locker · try any weapon and attachment',use:()=>lockerPage()},
+ {x:706,y:752,r:48,label:'Notice board · raid history',use:()=>boardPage()},
+ {x:1085,y:442,r:44,label:'Radio room · locked (coming soon)',use:()=>{ttl=2.2;notice='LOCKED · NEEDS CLEARANCE'}},
+ {x:1098,y:882,r:44,label:'Infirmary · locked (coming soon)',use:()=>{ttl=2.2;notice='LOCKED · NEEDS CLEARANCE'}},
+ {x:1386,y:915,r:48,label:'Reset targets',use:()=>{spawnDummies();ttl=1.8;notice='TARGETS RESET'}}
+]}
 
-// ------------------------------------------------------------------ art
+// Dedicated zombies visibly clawing and pounding right outside boarded windows + fence patrol
+const windowScratchers=[
+ {x:450,y:398,a:pi/2,k:0},
+ {x:450,y:942,a:-pi/2,k:1},
+ {x:626,y:310,a:0,k:0},
+ {x:835,y:156,a:pi/2,k:0},
+ {x:626,y:995,a:0,k:1},
+ {x:930,y:1122,a:-pi/2,k:0},
+ {x:1385,y:246,a:pi/2,k:0},
+ {x:1520,y:1064,a:-pi/2,k:1}
+]
+
+// ------------------------------------------------------------------ paint once
 function paintBase(){
- let k=document.createElement('canvas');k.width=SW;k.height=SH
- let g=k.getContext('2d'),old=ctx;ctx=g
- let R=seeded(4711),r=n=>R()*n
- let O=(x,y,w,h,col,a=0)=>oval(x,y,w,h,col,a,g)
- // Exterior: weathered Blackwater asphalt slabs, tar cracks, reflective puddles, curbs & sandbag corners.
- box(0,0,SW,SH,'#171e25')
- for(let u=0;u<SW;u+=64)for(let v=0;v<SH;v+=64){
-  box(u,v,63,63,wallHash(u,v)<.5?'#192129':'#151c23')
- }
- for(let i=0;i<9000;i++)box(r(SW),r(SH),1+r(2),1,R()<.5?'#222b3366':'#0c111688')
- for(let i=0;i<44;i++){let x=r(SW),y=r(SH);g.strokeStyle='#0a0f14aa';g.lineWidth=1;g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++)g.lineTo(x+=r(40)-20,y+=r(40)-20);g.stroke()}
- for(let [px,py,rx,ry,ang] of [[155,440,38,16,.2],[140,860,46,18,-.15],[460,1170,52,20,.1],[1120,1185,48,18,-.22],[1745,420,26,38,.35],[1760,920,30,44,-.2],[1240,120,56,22,.08],[580,125,44,18,-.25]]){
-  O(px,py,rx+4,ry+3,'#101d2877',ang,g);O(px,py,rx,ry,'#0a1723cc',ang,g)
-  O(px-rx*.12,py-ry*.1,rx*.7,ry*.68,'#1b354688',ang,g)
-  O(px-rx*.2,py-ry*.18,rx*.35,ry*.25,'#6da6c226',ang,g)
- }
- // Road markings & loading apron outside warehouse.
- for(let x=20;x<SW;x+=90)box(x,SH-70,44,5,'#8d805255')
- for(let x=330;x<1600;x+=110)box(x,60,4,110,'#91938833')
- // Chain-link fence with posts and razor wire coils.
- let fx0=60,fy0=40,fx1=SW-60,fy1=SH-40
- g.strokeStyle='#5c687066';g.lineWidth=1
- for(let x=fx0;x<fx1;x+=6){g.beginPath();g.moveTo(x,fy0);g.lineTo(x+6,fy0+6);g.stroke();g.beginPath();g.moveTo(x,fy1);g.lineTo(x+6,fy1-6);g.stroke()}
- for(let y=fy0;y<fy1;y+=6){g.beginPath();g.moveTo(fx0,y);g.lineTo(fx0+6,y+6);g.stroke();g.beginPath();g.moveTo(fx1,y);g.lineTo(fx1-6,y+6);g.stroke()}
- for(let x=fx0;x<=fx1;x+=120){box(x-3,fy0-3,6,9,'#2c3338');box(x-3,fy1-6,6,9,'#2c3338')}
- for(let y=fy0;y<=fy1;y+=120){box(fx0-3,y-3,9,6,'#2c3338');box(fx1-6,y-3,9,6,'#2c3338')}
- g.strokeStyle='#85919866';for(let x=fx0;x<fx1;x+=10){g.beginPath();g.arc(x,fy0-6,5,0,pi*2);g.stroke()}
- // Exterior abandoned wreck (Blackwater motorPaint wreck), dumpster, shopping cart, trash bags, sandbags & blood drag trail.
- rot(150,180,.35,()=>motorPaint({model:1,color:'#4c5258',wreck:true,hp:100,looted:false,ox:150,oy:180},true))
- pixPanel(1700,260,64,44,'#38463e',{mat:'metal',cut:3,shadow:true});box(1706,266,52,32,'#222c26')
- for(let sy of [90,1180])ctx.drawImage(sandbagSprite(86,20,3),85,sy)
- rot(1760,1150,-.4,()=>{box(-14,-10,28,20,'#5d6a70');for(let i=-12;i<14;i+=4)box(i,-10,1,20,'#2c3438');O(-16,8,3,3,'#111')})
- for(let [x,y] of [[200,1180],[226,1196],[1700,120],[1722,134],[1690,140]]){O(x,y,15,11,'#0c0f12');O(x-2,y-2,12,8,'#22282c');box(x-1,y-11,3,4,'#3a4246')}
- rot(1820,600,1.4,()=>{box(-80,-3,160,6,'#2b3237');box(70,-9,22,18,'#3b4348');box(74,-6,14,12,'#8ca098')})
- for(let i=0;i<30;i++)O(100+i*14+r(6),1220+Math.sin(i*.5)*8,4+r(5),2+r(3),'#4a0f0f'+(['aa','88','66'][i%3]),r(3))
+ let k=document.createElement('canvas');k.width=SW;k.height=SH;let g=k.getContext('2d')
+ let old=ctx;ctx=g
+ let R=seeded(94721),r=n=>R()*n
+ const w0=walls.length,f0=furnitureLoot.length,d0=doors.length,l0=lights.length,u0=unlit.length
+ const O=(x,y,w,h,col,a=0)=>oval(x,y,w,h,col,a,g)
+ const cleanKeep=()=>{walls.length=w0;furnitureLoot.length=f0;doors.length=d0;lights.length=l0;unlit.length=u0}
 
- // ---- Warehouse Concrete Shell: 96x96 weathered concrete slabs, steel I-beam columns & expansion joints
- let {x:wx,y:wy,w:ww,h:wh}=WH
- box(wx+6,wy+8,ww,wh,'#05080b')
- for(let u=wx;u<wx+ww;u+=96)for(let v=wy;v<wy+wh;v+=96){
-  const uw=Math.min(94,wx+ww-u),vh=Math.min(94,wy+wh-v),h0=wallHash(u,v)
-  box(u,v,uw,vh,['#343c41','#384046','#323a3f','#363e44'][Math.floor(h0*4)])
-  box(u,v+vh,uw+2,2,'#22292e');box(u+uw,v,2,vh+2,'#22292e')
-  dot(u+4,v+4,1,'#4d575e44')
-  if(h0<.16)stroke(u+12,v+18,u+44+h0*36,v+30+h0*45,1,'#1c222777',g)
+ // ---- 1. Exterior Yard: Blackwater Asphalt Avenue, Concrete Loading Apron, Puddles & Fence
+ area(0,0,SW,SH,'#1b232b',96)
+ // Concrete driveway outside Garage bay & West alley
+ area(0,415,270,515,'#2b343d',64)
+ area(0,1135,SW,245,'#191f26',64) // Blackwater asphalt street along south perimeter
+ box(0,1132,SW,5,'#575e64');box(0,1132,SW,2,'#7c848a') // Concrete road curb
+ for(let x=40;x<SW-60;x+=78)box(x,1255,40,4,'#c2ba9855') // Dashed center road line
+ // Multi-lobed reflective rainwater puddles outside
+ for(let [px,py,rx,ry,ang] of [[155,345,42,24,.3],[195,975,48,27,-.2],[560,1200,52,26,.1],[1190,1215,46,24,-.18],[1660,1170,40,22,.4],[1695,380,44,25,.25],[870,92,38,20,-.3]]){
+  O(px,py,rx+4,ry+3,'#101d2877',ang);O(px,py,rx,ry,'#0a1723cc',ang)
+  O(px-rx*.12,py-ry*.1,rx*.7,ry*.68,'#1b354688',ang);O(px-rx*.2,py-ry*.18,rx*.35,ry*.25,'#6da6c226',ang)
  }
- for(let i=0;i<14000;i++)box(wx+r(ww),wy+r(wh),1+r(2),1,R()<.5?'#49525722':'#1e252a33')
- for(let i=0;i<26;i++){let x=wx+40+r(ww-80),y=wy+40+r(wh-80);O(x,y,8+r(24),5+r(14),'#181c1f44',r(3))}
- // Loading bay floor markings & wet tire tracks from the white van
- for(let s of [-1,1])for(let x=wx+30;x<640;x+=8)box(x,660+s*46+Math.sin(x*.05)*2,5,8,'#252a2e88')
- g.strokeStyle='#9b844499';g.lineWidth=3;g.strokeRect(290,574,335,172)
- for(let y=258;y<1050;y+=28)poly([[636,y],[648,y],[648,y+14],[636,y+14]],'#a88d4877'),poly([[636,y+14],[648,y+14],[648,y+28],[636,y+28]],'#171b1e88')
- // Structural steel I-beam columns & overhead roof beam shadows
- for(const cy of [390,910])for(const cx of [642,1176]){
-  box(cx-8,cy-8,16,16,'#222a30');box(cx-5,cy-5,10,10,'#3b4750');box(cx-2,cy-7,4,14,'#182026')
- }
+ // Wrecked burned-out Blackwater car, industrial bins, concrete barriers & sandbags outside
+ rot(174,175,.38,()=>motorPaint({model:1,color:'#4c5258',wreck:true,hp:100,looted:false,ox:174,oy:175},true))
+ rot(1685,180,-.42,()=>motorPaint({model:2,color:'#5e4742',wreck:true,hp:100,looted:false,ox:1685,oy:180},true))
+ pixPanel(1700,1095,52,28,'#364a41',{shadow:true,mat:'metal',seed:1700})
+ box(1704,1098,21,20,'#253833');box(1727,1098,21,20,'#253833')
+ for(let [sx,sy,sw,sh] of [[210,396,60,22],[210,910,60,22],[184,500,24,78],[184,740,24,78]])g.drawImage(sandbagSprite(sw,sh,sx),sx,sy)
+ // Chain-link perimeter fence + razor posts
+ for(let x=52;x<SW-52;x+=12){box(x,52,12,5,'#4c565e');box(x,SH-57,12,5,'#4c565e');if(x%48===4){box(x,49,6,10,'#222a30');box(x,SH-60,6,10,'#222a30')}}
+ for(let y=52;y<SH-52;y+=12){box(52,y,5,12,'#4c565e');box(SW-57,y,5,12,'#4c565e');if(y%48===4){box(49,y,10,6,'#222a30');box(SW-60,y,10,6,'#222a30')}}
+ // Manhole covers & muddy footsteps along outside boarded windows
+ for(let [mx,my] of [[205,1210],[1080,1205],[1620,1210]]){O(mx,my,14,14,'#0d1216');O(mx,my,11,11,'#293036');for(let k=-6;k<=6;k+=4)box(mx+k,my-6,2,12,'#14191e')}
 
- // ---- Corrugated Steel Walls & Welded Security Plates
- function steel(x,y,w,h){
-  box(x,y,w,h,'#39454d');let v=h>w
-  for(let k=0;k<(v?h:w);k+=6)box(v?x:x+k,v?y+k:y,v?w:3,v?3:h,'#475660')
-  for(let j=0;j<(v?h:w)/40;j++)O(v?x+w/2:x+r(w),v?y+r(h):y+h/2,3+r(7),2+r(4),'#6e3a1f55',r(3))
-  box(x,y,w,2,'#6b7d88');box(x,y+h-2,w,2,'#1e272c')
- }
- steel(wx,wy,ww,24);steel(wx,wy+wh-24,ww,24);steel(wx,wy,24,wh);steel(wx+ww-24,wy,24,wh)
- function plate(x,y,w,h,txt){
-  box(x-2,y-2,w+4,h+4,'#1a1f22');box(x,y,w,h,'#566066');box(x+2,y+2,w-4,h-4,'#687278')
-  for(let k=0;k<5;k++)O(x+r(w),y+r(h),2+r(5),2+r(3),'#7d442299',r(3))
-  for(let [u,v] of [[4,4],[w-4,4],[4,h-4],[w-4,h-4],[w/2,4],[w/2,h-4]])dot(x+u,y+v,1.6,'#2a2f32'),dot(x+u-.5,y+v-.5,.8,'#a6b0b4')
-  g.strokeStyle='#9e5a2b88';g.lineWidth=1.5;g.strokeRect(x-1,y-1,w+2,h+2)
-  for(let k=0;k<3;k++)box(x+r(w),y+h,1,4+r(10),'#6e381c77')
-  if(txt)label(txt,x+w/2,y+h/2+4,9,'#e8dcc0aa','center')
- }
- for(let x=330;x<1600;x+=150){plate(x,wy-6,78,34);plate(x,wy+wh-28,78,34)}
- for(let y=300;y<1040;y+=170)plate(wx+ww-28,y,34,70)
- // Reinforced West Roller Shutter with crossbeam & sandbag buttresses
- plate(wx-6,560,34,200);for(let y=566;y<756;y+=20)box(wx-4,y,30,8,'#a88a3c88');box(wx-10,650,44,12,'#2a3236');box(wx-10,652,44,3,'#73828a')
- ctx.drawImage(sandbagSprite(22,74,31),274,515);ctx.drawImage(sandbagSprite(22,74,32),274,734)
+ // ---- 2. Distinct Room Floorings Using Deadshift Native Floor Renderers
+ // 2a. Garage & Van Bay (grime-stained poured concrete slabs + yellow hazard apron)
+ area(270,430,390,480,'#2d353c',64)
+ for(let i=0;i<20;i++)O(295+r(340),455+r(430),6+r(18),4+r(10),'#161a1d44',r(3))
+ box(276,558,284,148,'#262d34');g.strokeStyle='#b4933488';g.lineWidth=2;g.strokeRect(278,560,280,144)
+ for(let s of [-1,1])for(let x=284;x<560;x+=12)box(x,634+s*22,7,5,'#15191c55') // damp tire tracks behind van
 
- // ---- LARGE WHITE VAN (Sprinter/Box Utility Van backed to loading bay, facing west, doors swung open)
- {
-  const vx=448,vy=660
-  rot(vx,vy,pi,()=>{ // Facing west (-X) so front nose points toward roller shutter, open rear doors point east (+X)!
-   oval(0,6,158,68,'#04080e9e',0,g)
-   // Heavy rubber tires in arches (4 corners + rear duals)
-   for(const d of [-1,1])for(const u of [-104,78]){
-    box(u-17,d*56-7,34,14,'#0a0e12');box(u-14,d*56-5,28,10,'#1e242a')
-    for(let t=-11;t<12;t+=5)box(u+t,d*56-5,2,10,'#0b1014')
+ // 2b. North-West Armory & Radio Wing (Industrial stone slab tile)
+ area(660,190,330,400,'#3f4448',24)
+ area(990,190,190,230,'#353d42',20) // Comms room dark technical floor
+ // NE Hall Vestibule (weathered dark slate/walnut)
+ const woodFloor=(fx,fy,fw,fh,base='#6c523b',hi='#ffe7a70d')=>{
+  box(fx,fy,fw,fh,base)
+  for(let j=0;j<fh;j+=8){
+   box(fx,fy+j,fw,1,'#201b2270')
+   for(let k=(j*5)%69;k<fw;k+=69){
+    let l=Math.min(67,fw-k)
+    box(fx+k,fy+j,1,7,'#20182091');box(fx+k+1,fy+j+1,l,6,j%3?hi:'#14171917')
+    if(l>9)box(fx+k+3,fy+j+3,r(l-4),1,'#d7baa11c')
    }
-   // Main long pearl-white cargo van shell (tail x=-144 to cab nose x=+154, half-width 58)
-   poly([[-144,-54],[66,-54],[82,-51],[136,-44],[152,-33],[154,0],[152,33],[136,44],[82,51],[66,54],[-144,54]],'#cfd4d8','#0e141a',2.2)
-   // Sculpted hood crease, roof bevels, subtle rust/dirt speckles & panel seams
-   poly([[-140,-48],[62,-48],[62,48],[-140,48]],'#dce0e3')
-   for(let x=-126;x<56;x+=28){box(x,-47,2,94,'#b4bac0');box(x+2,-47,1,94,'#eef2f455')}
-   for(let j=0;j<42;j++)box((j*47)%240-136,(j*19)%88-44,2+j%3,1,j%4?'#1a202638':'#7e4a2b44')
-   // Contoured wraparound cab windshield with diagonal specular sky glint + wipers + side mirrors
-   poly([[74,-43],[98,-46],[122,-36],[122,36],[98,46],[74,43]],'#12202b','#0b1116',1.5)
-   poly([[84,-38],[97,-42],[117,-32],[117,32],[97,42],[84,38]],'#274052')
-   poly([[88,-35],[95,-39],[114,22],[114,32],[106,32]],'#8db6c74a')
-   for(const s of [-1,1]){
-    box(92,s*57-4,11,9,'#262c32');box(94,s*57-3,5,6,'#526470') // wing mirrors
-    box(144,s*36-6,6,12,'#eee3b0');box(-145,s*38-6,4,12,'#9c3830') // headlights & taillights
-    box(148,s*12-4,4,8,'#1b2128') // grille slats
-   }
-   box(146,-20,6,40,'#1c2228')
-   // Aluminum expedition roof rack loaded with strapped spare tire, jerrycans & olive duffel roll (rear half only so cab roof stencil stays clear)
-   g.strokeStyle='#343c44';g.lineWidth=3;g.strokeRect(-124,-36,96,72)
-   for(let rx=-112;rx<=-34;rx+=26)box(rx,-36,2,72,'#465058')
-   O(-102,0,17,17,'#181d22',0,g);O(-102,0,8,8,'#3a4248',0,g) // roof spare wheel
-   pixPanel(-78,-28,20,16,'#7c2d25',{mat:'metal',cut:2,shadow:false});pixPanel(-78,12,20,16,'#434f36',{mat:'metal',cut:2,shadow:false})
-   pixPanel(-52,-20,20,40,'#535e46',{mat:'fabric',cut:3,shadow:false})
-   box(-112,-32,80,2,'#9c7a38aa');box(-112,30,80,2,'#9c7a38aa')
-  })
-  // Van flank stenciling & hand-painted warning facing viewer (unrotated upright legibility on clean roof panel)
-  label('NORTHLINE',424,648,13,'#2b4866bb','center');label('LOGISTICS · 04',424,661,8,'#3a526699','center')
-  g.save();g.translate(424,704);g.rotate(-.04);pixText(g,'KEEP OUT',-28,0,11,'#b6372acc');g.restore()
-  // Open rear van doors swung wide east (x=592) + diamond-plate cargo threshold & ramp + loaded gear crates
-  box(588,608,8,104,'#9aa2a8')
-  rot(594,610,-1.18,()=>box(0,-4,56,8,'#cfd4d8'));rot(594,710,1.18,()=>box(0,-4,56,8,'#cfd4d8'))
-  box(592,626,54,68,'#3b4248');for(let x=596;x<644;x+=6)box(x,628,2,64,'#606a72')
-  // Cargo peek inside rear doors: wooden pallet, med crate, strapped rifle case
-  box(560,612,30,96,'#5b442d');cargoCrate(564,620,22,26,'#4d5c3c');cargoCrate(564,672,22,26,'#765c3e')
- }
-
- // ---- STORAGE HOUSE RACKS, WORKSHOP & INDUSTRIAL CLUTTER
- // High-bay steel storage racks along NW wall, West bay & SW corner (pallets, totes, boxes, tires, jerrycans, pallet jack)
- const storageRack=(rx,ry,rw,rh,horiz=true)=>{
-  pixPanel(rx,ry,rw,rh,'#2a323a',{mat:'metal',cut:2,shadow:true})
-  g.strokeStyle='#a0602e';g.lineWidth=2;g.strokeRect(rx+2,ry+2,rw-4,rh-4)
-  if(horiz)for(let u=rx+6;u<rx+rw-24;u+=28){
-   cargoCrate(u,ry+5,24,rh-10,['#6d563c','#3d4f5c','#4a573d','#7a6a4e'][(u>>4)%4])
-  }else for(let v=ry+6;v<ry+rh-24;v+=28){
-   cargoCrate(rx+5,v,rw-10,24,['#6d563c','#3d4f5c','#4a573d','#7a6a4e'][(v>>4)%4])
   }
  }
- storageRack(296,380,44,132,false);storageRack(296,900,150,48,true)
- pixPanel(296,260,156,42,'#5d4632',{shadow:true,mat:'wood',seed:296262})
- for(let j=0;j<7;j++)pixPanel(305+j*20,268,13,7,['#7e868b','#9c4030','#62696e'][j%3],{shadow:false,mat:'metal'})
- pixPanel(306,282,32,12,'#262e34',{shadow:false,mat:'metal'});pixPanel(350,280,22,14,'#b0a476',{shadow:false,mat:'stone'})
- for(let j=0;j<5;j++)stampProp(tireSprite(),566,294-j*3)
- for(let j=0;j<3;j++){pixPanel(298+j*12,820,11,28,'#8c3026',{shadow:true,mat:'metal',seed:298+j});box(300+j*12,818,6,3,'#262b30')}
- for(let [x,y,col] of [[505,1005,'#315268'],[536,1012,'#6e3434'],[558,1022,'#565834']])stampProp(drumSprite(col),x,y)
- pixPanel(456,260,42,32,'#b89532',{shadow:true,mat:'metal',seed:452262});label('!',477,282,14,'#1a1a1a','center')
- for(let j=0;j<4;j++)rot(296+j*9,1012,.08,()=>{box(0,-34,7,68,'#565e62');box(1,-32,5,64,'#697278')})
- // Yellow hydraulic pallet jack parked cleanly by the storage rack
- pixPanel(462,912,48,16,'#b38328',{mat:'metal',cut:2,shadow:true});box(462,918,32,4,'#1a2024');box(506,908,8,24,'#22282d')
- O(298,554,20,9,'#4a0f0f88',.4);for(let j=0;j<9;j++)O(282+j*5,518+j*9,5,3,'#4a0f0faa',1)
+ woodFloor(990,420,190,170,'#4b3d35')
 
- // ---- QUARTERMASTER CAGE
- g.strokeStyle='#8a969c88';g.lineWidth=1
- for(let x=700;x<1120;x+=8){g.beginPath();g.moveTo(x,244);g.lineTo(x+8,252);g.stroke()}
- for(let y=244;y<430;y+=8){g.beginPath();g.moveTo(700,y);g.lineTo(708,y+8);g.stroke();g.beginPath();g.moveTo(1112,y);g.lineTo(1120,y+8);g.stroke()}
- box(700,244,8,186,'#3a464d');box(1112,244,8,186,'#3a464d')
- for(let s=0;s<3;s++){let y=258+s*52;pixPanel(716,y,384,30,'#4e3c29',{shadow:true,mat:'wood',seed:716+s})
-  for(let j=0;j<22;j++){let sc=['#4f5d3a','#913b2c','#b8a06e','#385463','#cfc9b8'][(j*7+s*3)%5];pixPanel(722+j*17,y+5,13,19,sc,{shadow:false,mat:'metal',light:.24,dark:-.3,line:-.72})}}
- pixPanel(708,428,404,22,'#6b5136',{shadow:true,mat:'wood',seed:708428})
- box(860,432,60,14,'#1e2528');box(862,433,56,12,'#84a870');label('$',890,444,10,'#12230f','center')
- box(760,396,150,28,'#101414');box(762,398,146,24,'#1d2a25');label('QUARTERMASTER',835,416,12,'#dff0c0','center')
- box(1040,406,30,22,'#efe7d2');O(1050,416,4,4,'#d23a2a');box(1058,412,2,10,'#3b6bb2');box(1046,424,20,2,'#3b9b4b')
+ // 2c. Central Spine Hallway (Walnut timber flooring)
+ woodFloor(660,590,520,110,'#4e3e34')
 
- // ---- LIVABLE LIVING NOOK: Worn Wool Area Rug, Duckboard Sleeping Corner, Armchair & Galley Kitchenette!
- // Central patterned Persian/wool rug over concrete slabs (warm livable island)
- box(696,608,354,202,'#26171a');box(702,614,342,190,'#4b272c');box(708,620,330,178,'#5b3036')
- for(let i=720;i<1024;i+=18)for(let j=632;j<786;j+=18)box(i,j,3,3,'#9e7d5255')
- // Timber duckboard flooring underneath the sleeping cots (x=668..792, y=806..930)
- box(668,806,124,124,'#38281d')
- for(let y=810;y<926;y+=10)box(670,y,120,8,'#473324')
- // Two camp cots + folded wool blankets + reading boots
- for(let y of [826,876]){
-  pixPanel(686,y,92,32,'#384135',{shadow:true,mat:'metal',seed:690+y})
-  pixPanel(689,y+3,86,26,'#526247',{shadow:false,cut:1,mat:'fabric',seed:y})
-  pixPanel(691,y+5,18,22,'#c0b89a',{shadow:false,cut:1,mat:'fabric',light:.26,dark:-.26,line:-.65})
-  box(744,y+4,26,24,'#6d3834') // folded flannel blanket
+ // 2d. South-West Living Lounge (Warm Oak Floorboards + grime corners + large rug)
+ woodFloor(660,700,360,390,'#6e543d')
+ let lg=g.createRadialGradient(660,700,4,660,700,110);lg.addColorStop(0,'#140d1088');lg.addColorStop(1,'#140d1000');box(660,700,110,110,lg)
+ // Front Stoop porch outside Living South entry
+ area(790,1084,104,48,'#56534d',16);box(790,1128,104,4,'#181c20')
+
+ // 2e. Kitchen / Mess Hall + Locked Infirmary + Bathroom/WC (distinct tiles)
+ area(1020,700,300,205,'#555c58',18) // Kitchen linoleum tile
+ for(let tx=1020;tx<1320;tx+=36)for(let ty=700;ty<905;ty+=36)box(tx,ty,18,18,'#434946')
+ area(1020,905,155,145,'#5e6765',20) // Locked Infirmary floor
+ area(1175,905,145,145,'#516063',11) // Bath micro-tile
+
+ // 2f. Kennel Bay & Firing Range
+ area(1180,280,400,240,'#373f45',32) // Kennel concrete
+ for(let i=0;i<3;i++){box(1290+i*90,420,18,10,'#181e22');box(1292+i*90,422,14,6,'#2b343a')} // drains
+ area(1180,520,140,180,'#333a40',24) // Range Prep vestibule
+ area(1320,520,460,510,'#272d32',48) // Firing Range concrete
+ for(let x=1470;x<1725;x+=60){box(x,536,2,478,'#494f5255');label(Math.round((x-1410)/22)+'M',x+4,548,8,'#c9c0a088')}
+ box(1450,550,8,450,'#766042');box(1505,728,200,5,'#c9a23f');box(1505,848,200,5,'#c9a23f') // shooting lanes
+
+ // ---- 3. Stepped Brick & Concrete Outer Walls, Interior Walls & Boarded-Up Windows
+ const dw=(x,y,w,h,home=true,seed=0)=>{walls.push({x,y,w,h,painted:true,home,seed});wallBody(x,y,w,h,home,true,seed)}
+ // Helper: horizontal/vertical exterior wall segment with optional boarded-up window opening
+ const extH=(x0,y,x1,winX,home=false,seed=1)=>{
+  if(winX==null)return dw(x0,y-7,x1-x0,14,home,seed)
+  let s=48;dw(x0,y-7,(winX-s)-x0,14,home,seed);dw(winX+s,y-7,x1-(winX+s),14,home,seed)
+  rot(winX,y,0,()=>{sashArt({x:winX,y,v:false,a:0,glass:false,paneHP:120});plank(0,-3,.04,96,'#5a4230');plank(0,2,-.06,96,'#674d38');plank(-18,0,.22,60,'#4e3829');plank(22,0,-.19,52,'#644a37')})
  }
- // Salvaged leather armchair & wooden spool side-table by the camp stove
- pixPanel(684,744,44,42,'#4a3228',{mat:'fabric',cut:5,shadow:true});box(690,750,30,30,'#5c3e32');box(684,744,10,42,'#3a251c')
- // Sleeping bags around glowing burn-stove barrel seated on a steel hearth pad at rug edge
- for(let [x,y,a,col] of [[950,776,.18,'#39546e'],[1078,766,-.34,'#5e4228'],[1076,638,.45,'#456037'],[940,626,-.52,'#6e3737']])rot(x,y,a,()=>{box(-34,-13,68,26,'#0b0e10');box(-32,-11,64,22,col);box(-32,-11,16,22,'#d0c8b2');for(let i=-12;i<30;i+=7)box(i,-11,1,22,'#00000033')})
- pixPanel(1046,684,42,40,'#21272d',{mat:'metal',cut:2,shadow:true})
- O(1067,704,17,17,'#0a0a0a');O(1067,704,14,14,'#5a4a3a');O(1067,704,9,9,'#1a0f08')
-
- // Makeshift Galley / Kitchenette along the East Partition Wall (1132, 520..700): mini-fridge, stove hotplate, sink & pantry
- box(1118,512,62,196,'#22282d')
- for(let u=1118;u<1178;u+=16)for(let v=512;v<708;v+=16)box(u,v,15,15,((u+v)>>4)%2?'#2c343b':'#252c32')
- pixPanel(1134,522,40,44,'#6b7780',{mat:'metal',cut:3,shadow:true});box(1136,526,4,36,'#52c8b8');dot(1152,544,4,'#8aa0ad') // fridge
- pixPanel(1134,572,40,86,'#624934',{mat:'wood',cut:2,shadow:true}) // galley counter
- box(1138,578,24,24,'#22282c');dot(1148,590,6,'#525c62');dot(1162,590,3,'#e05832') // kettle & burner
- box(1140,612,26,18,'#3a4a54');box(1144,616,12,10,'#dcd8cc');dot(1156,638,5,'#d4cec0') // dish basin & plates
- pixPanel(1134,664,40,34,'#3c5666',{mat:'metal',cut:2,shadow:true});dot(1154,681,8,'#6ec4e0') // water jug dispenser
- label('GALLEY',1154,506,8,'#c8d2c888','center')
-
- // Detailed Map Table with Blackwater + Westbridge route string & coffee mug
- pixPanel(740,640,140,78,'#543d29',{shadow:true,cut:1,mat:'wood',seed:740640})
- pixPanel(745,645,130,68,'#d0c6a4',{shadow:false,mat:'stone',light:.18,dark:-.22,line:-.65})
- for(let i=0;i<14;i++)box(748+r(124),648+r(62),2+r(26),1,'#8a8a7a')
- for(let i=0;i<6;i++)box(748+r(120),648+r(60),10+r(20),6+r(10),'#b0a88a')
- g.strokeStyle='#b8382a';g.lineWidth=1;g.beginPath();g.moveTo(752,700);g.lineTo(790,660);g.lineTo(840,690);g.lineTo(868,652);g.stroke()
- for(let [x,y] of [[752,700],[790,660],[840,690],[868,652]])dot(x,y,2,'#d63c2e')
- label('EVAC W',754,712,6,'#7a1a1a');label('09R',850,662,6,'#7a1a1a')
- O(870,710,5,5,'#181c20');O(870,710,4,4,'#d8d0bc');O(870,710,2.5,2.5,'#4a2c1c')
-
- // Training desk, chalkboard, heavy bag & generator
- pixPanel(860,966,130,48,'#684e34',{shadow:true,mat:'wood',seed:860966})
- pixPanel(880,975,42,30,'#e2dac4',{shadow:false,mat:'stone',light:.18,dark:-.2,line:-.62});box(900,976,1,28,'#8e8674')
- for(let i=0;i<6;i++){box(884,980+i*4,14,1,'#6a6a7a');box(904,980+i*4,12,1,'#6a6a7a')}
- pixPanel(850,1034,160,20,'#213128',{shadow:true,mat:'metal'});for(let i=0;i<4;i++){dot(870+i*36,1044,3,'#dfe8d8');if(i)box(838+i*36,1043,30,1,'#dfe8d866')}
- O(1030,900,14,14,'#0a0a0a');O(1030,900,12,12,'#742a22');O(1030,898,6,6,'#92382a')
- pixPanel(1092,950,70,62,'#a88732',{shadow:true,cut:1,mat:'metal',seed:1092})
- box(1099,957,56,24,'#1a2024');for(let i=0;i<6;i++){box(1102+i*9,959,5,20,'#464e54');box(1102+i*9,959,5,2,'#7a848c')}
- label('5KW',1127,1002,9,'#23282b','center')
- g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.moveTo(1094,980);g.bezierCurveTo(1000,1010,900,880,760,760);g.stroke()
- g.beginPath();g.moveTo(1127,950);g.bezierCurveTo(1150,800,1150,620,1180,470);g.stroke()
-
- // Notice board corner: tallies, survivor list
- pixPanel(658,980,40,50,'#755638',{shadow:true,mat:'wood',seed:658980})
- g.save()
- for(let i=0;i<9;i++){for(let j=0;j<4;j++)box(300+i*26+j*4,1018,2,14,'#d8d0b8aa');g.strokeStyle='#d8d0b8aa';g.lineWidth=2;g.beginPath();g.moveTo(298+i*26,1030);g.lineTo(316+i*26,1020);g.stroke()}
- pixText(g,'DAY 47',300,1012,13,'#d8d0b8cc');g.restore()
- g.save();g.translate(636,1046)
- ;[['MARA',0],['JONAS x',44],['EVIE',102],['TOR x',140],['SAM',180]].forEach(([n,dx])=>pixText(g,n,dx,0,10,'#e8e0c8aa'));g.restore()
- g.save();g.translate(800,560);g.rotate(-.05);pixText(g,'THEY HEAR ENGINES',-120,0,30,'#a6322a4a');g.restore()
-
- // Locked doors: radio room & infirmary
- function locked(x,y,w,h,name){
-  box(x,y,w,h,'#2a3236');box(x+3,y+3,w-6,h-6,'#46535a');box(x+w/2-8,y+h/2-6,16,12,'#c9a23f');dot(x+w/2,y+h/2-8,4,'#c9a23f')
-  for(let i=0;i<w;i+=6)box(x+i,y+h/2-1,4,2,'#7a7f82')
-  label(name,x+w/2,y+(y<500?h+14:-6),10,'#e6dcc0','center');label('COMING SOON',x+w/2,y+(y<500?h+26:-18),8,'#c9a23f','center')
+ const extV=(x,y0,y1,winY,home=false,seed=1)=>{
+  if(winY==null)return dw(x-7,y0,14,y1-y0,home,seed)
+  let s=48;dw(x-7,y0,14,(winY-s)-y0,home,seed);dw(x-7,winY+s,14,y1-(winY+s),home,seed)
+  rot(x,winY,pi/2,()=>{sashArt({x,y:winY,v:true,a:pi/2,glass:false,paneHP:120});plank(0,-3,-.04,96,'#5a4230');plank(0,2,.06,96,'#674d38');plank(-18,0,-.22,60,'#4e3829');plank(22,0,.19,52,'#644a37')})
  }
- locked(400,236,50,20,'RADIO ROOM');locked(1050,1048,50,20,'INFIRMARY')
+ const intW=(x,y,w,h,doorAt,vert)=>{
+  if(doorAt==null)return dw(x,y,w,h,true,7)
+  let s=32
+  if(vert){dw(x,y,w,(doorAt-s)-y,true,7);dw(x,doorAt+s,w,(y+h)-(doorAt+s),true,7)}
+  else{dw(x,y,(doorAt-s)-x,h,true,7);dw(doorAt+s,y,(x+w)-(doorAt+s),h,true,7)}
+  let gx=vert?x+w/2:doorAt,gy=vert?doorAt:y+h/2
+  rot(gx,gy,vert?pi/2:0,()=>{box(-s,-5,s*2,10,'#1a1512c0');box(-s,-3,s*2,6,'#4a3c30');box(-s-2,-6,4,12,'#3a2c22');box(s-2,-6,4,12,'#3a2c22')})
+ }
+ const lockedDoor=(gx,gy,vert,lbl)=>{
+  rot(gx,gy,vert?pi/2:0,()=>{
+   box(-34,-7,68,14,'#12161b');box(-32,-5,64,10,'#3b464e');box(-32,-5,64,2,'#6a7b86')
+   for(let x of [-24,-8,8,24])box(x,-4,3,8,'#263038')
+   box(-9,-8,18,16,'#111820');box(-7,-6,14,12,'#26323a');box(-5,-4,10,5,'#e39a42')
+   box(-24,8,48,14,'#0d1216');box(-23,9,46,12,'#1e272e');label(lbl,0,18,7,'#d9a84e','center')
+  })
+ }
 
- // ---- East wing walls, Kennel & Shooting Range
- function inner(x,y,w,h){box(x,y,w,h,'#2a3338');box(x,y,w,2,'#56656e');box(x,y+h-2,w,2,'#151b1f')}
- inner(1180,244,16,136);inner(1180,460,16,300);inner(1180,840,16,216);inner(1196,552,430,16)
- box(1260,300,90,60,'#3a2a20');O(1305,330,40,24,'#7a5a3a');O(1305,330,30,16,'#9a7a4a');O(1360,360,8,8,'#555');O(1360,360,6,6,'#3a6a8a')
- label('SCOUT',1305,296,9,'#ffc378','center')
- box(1420,286,70,60,'#1c2226');O(1455,316,26,26,'#2a3a44');g.strokeStyle='#74dfd5';g.lineWidth=2;g.beginPath();g.arc(1455,316,22,0,pi*2);g.stroke();label('H',1455,321,13,'#74dfd5','center');label('KITE',1455,282,9,'#74dfd5','center')
- box(1530,400,70,90,'#1c2226');box(1536,406,58,78,'#2e3a44');box(1546,420,38,30,'#7f97b0');dot(1556,432,3,'#adc7ff');dot(1574,432,3,'#adc7ff');label('AXLE',1565,396,9,'#adc7ff','center')
- pixPanel(1560,270,50,34,'#8c342a',{shadow:true,mat:'metal',seed:1560});box(1564,274,42,5,'#b8483c');box(1570,282,30,2,'#d4dad6');box(1570,290,30,2,'#d4dad6')
- for(let i=0;i<8;i++)O(1230+r(340),470+r(60),3,2,'#6a5a3a88',r(3))
+ // Outer perimeter stepped walls (brick & steel/concrete with boarded windows!)
+ extH(270,430,660,450,false,3) // Garage N (boarded window)
+ extH(270,910,660,450,false,3) // Garage S (boarded window)
+ // Garage West bay + steel roll-up shutter
+ dw(263,430,14,142,false,3);dw(263,768,14,142,false,3)
+ box(262,570,16,200,'#1e2428');for(let y=574;y<768;y+=10)box(264,y,12,6,'#485258')
+ box(258,664,22,12,'#283036');box(259,666,20,3,'#9aa4aa')
+ extV(660,190,430,310,true,1) // Armory W (boarded window)
+ extH(660,190,1180,835,true,1) // Armory/Comms N (boarded window)
+ // Secondary North boarded window at x=1085 (Radio room)
+ extV(1180,190,280,null,false,3)
+ extH(1180,280,1580,1385,false,3) // Kennel N (boarded window)
+ extV(1580,280,520,null,false,3) // Kennel E
+ extH(1580,520,1780,null,false,3) // Range step
+ extV(1780,520,1030,null,false,3) // Range E
+ extH(1320,1030,1780,1520,false,3) // Range S (boarded window)
+ extV(1320,1030,1050,null,true,2)
+ extH(1020,1050,1320,null,true,2) // Kitchen/WC S
+ extV(1020,1050,1090,null,true,1)
+ // Living S with reinforced entry door (x=842? wait: put boarded window at 835, reinforced door at 732 or 948? Let's put boarded window 835 & entry door 725 -> actually door at 842 and boarded window at 945 or 835!)
+ dw(660,1083,100,14,true,1)
+ rot(796,1090,0,()=>{box(-36,-7,72,14,'#14110f');box(-34,-5,68,10,'#3b4248');box(-34,-5,68,2,'#6e7b84');box(-32,-1,64,2,'#1d2328');box(16,-7,8,14,'#1c2228');box(18,-4,4,8,'#c9a23f')})
+ extH(832,1090,1020,930,true,1) // Living S boarded window right at 930
+ extV(660,910,1090,995,true,1) // Living W boarded window at 995
 
- box(1196,568,430,488,'#2b3033');for(let x=1300;x<1600;x+=60){box(x,572,2,480,'#4a4f5266');label(Math.round((x-1260)/23)+'m',x+4,584,8,'#c9c0a088')}
- box(1596,580,30,460,'#5d5440');for(let y=584;y<1036;y+=14)O(1611,y,13,7,y%28?'#7a6c4e':'#6a5e44')
- box(1252,600,14,110,'#4d3b28');box(1252,750,14,120,'#4d3b28');box(1252,910,14,120,'#4d3b28')
- box(1330,728,250,6,'#c9a23f');box(1330,888,250,6,'#c9a23f')
- box(1200,600,46,70,'#1c2226');box(1204,604,38,62,'#3a4a52');label('LOCKER',1223,640,8,'#d8e8f0','center')
- for(let [x,y] of [[1556,650],[1556,810],[1556,970]]){box(x+8,y-4,8,8,'#2a2f32');g.strokeStyle='#8a949c';g.lineWidth=2;g.beginPath();g.moveTo(x+12,y);g.lineTo(x-2,y+3);g.stroke()}
- for(let i=0;i<60;i++)box(1580+r(16),590+r(440),2,1,'#c9a23f88')
+ // Interior walls & doorways
+ intW(654,430,12,270,645,true);intW(654,700,12,210,null,true) // x=660 Garage/Armory/Hall/Living
+ intW(984,190,12,400,510,true) // x=990 Armory / Comms+Vestibule
+ intW(990,414,190,12,null,false);lockedDoor(1085,420,false,'RADIO') // Locked Radio Room
+ intW(1174,280,12,240,470,true) // Vestibule -> Kennel door
+ intW(1174,520,12,180,645,true) // Hallway -> Range Prep door
+ intW(1180,514,400,12,null,false) // Kennel / Range wall
+ intW(660,584,520,12,760,false);rot(1085,590,0,()=>{box(-42,-5,84,10,'#1a1512c0');box(-40,-3,80,6,'#524234')}) // Hallway N
+ // Cut clean vestibule open arch in N Hallway wall (redraw exact gap x=1043..1127 clear)
+ intW(660,694,360,12,760,false);intW(1020,694,300,12,1100,false) // Hallway S (Living door 760, Kitchen door 1100)
+ intW(1014,700,12,390,805,true) // Living / Kitchen arch
+ intW(1020,899,300,12,1248,false);lockedDoor(1098,905,false,'MED') // Infirmary (locked) + WC door (1248)
+ intW(1169,905,12,145,null,true) // Infirmary / WC divider
+ intW(1314,520,12,180,612,true);intW(1314,700,12,330,null,true) // Range Prep / Range acoustic wall
+ joinWalls(walls.slice(w0))
 
- // ---- Pallets, extinguishers, bottles, guitar, footprints, fence gate & graffiti
- for(let [x,y] of [[1120,800],[1120,860],[540,940]]){pixPanel(x,y,52,40,'#5e4832',{shadow:true,mat:'wood',seed:x+y});for(let i=0;i<5;i++)box(x+1,y+2+i*8,50,2,'#826544');cargoCrate(x+5,y+5,20,15,'#8e7858');cargoCrate(x+27,y+7,20,15,'#7d684a')}
- for(let [x,y] of [[290,520],[1170,580],[640,1040]]){box(x,y,8,16,'#962424');box(x+2,y-3,4,4,'#222')}
- for(let i=0;i<9;i++){let x=930+r(150),y=600+r(200);rot(x,y,r(6),()=>{box(-5,-1.5,10,3,['#3a6a3a','#6a4a2a','#d8d0c0'][i%3]);box(5,-1,2,2,'#222')})}
- rot(792,812,.5,()=>{O(0,0,12,9,'#6b3d1f');O(0,0,6,5,'#1a0f08');box(10,-2,34,4,'#4a2a14');box(42,-3,6,6,'#2a1a0a')})
- for(let i=0;i<40;i++){let a=i*.32,x=900+Math.cos(a)*(120+i*3),y=760+Math.sin(a)*(70+i*2);rot(x,y,a+pi/2,()=>{O(0,0,3,5,'#2a2e3044')})}
- for(let i=0;i<14;i++)box(820+r(200),540+r(260),2,1,'#d8d0c099')
- for(let [x,y,rad,a,col] of baseLights)if(col){O(x+3,y+4,13,13,'#00000055');O(x,y,12,12,'#2b3236');O(x,y,9,9,'#4a565c');O(x,y,4,4,'#fff3cf')}
- O(1305,332,22,13,'#8a5a2a');O(1290,326,9,8,'#9a6a3a');O(1284,320,3,5,'#5a3a1a');O(1320,338,6,3,'#7a4a1a')
- rot(1455,316,.3,()=>{box(-14,-3,28,6,'#c9d4d8');box(-3,-14,6,28,'#c9d4d8');for(let [u,v] of [[-14,-14],[14,-14],[-14,14],[14,14]]){O(u,v,7,7,'#20282c');O(u,v,5,5,'#55656c')}O(0,0,6,6,'#2f3b40');dot(0,0,2,'#74dfd5')})
- box(1546,456,38,22,'#d79a3a');box(1548,458,34,6,'#f0b85a');for(let u of [1548,1560,1572])O(u+4,480,5,5,'#111')
- box(52,610,16,120,'#3a4248');for(let y=614;y<728;y+=8)box(54,y,12,2,'#6b767c');O(60,668,6,6,'#c9a23f');O(60,668,3,3,'#3a3a3a')
- for(let s of [-1,1])for(let x=70;x<WH.x;x+=8)box(x,660+s*48+Math.sin(x*.07)*3,5,8,'#0d1013aa')
- pixText(g,'ALIVE INSIDE',1200,206,22,'#b83a2a88')
- g.save();g.translate(20,600);g.rotate(-pi/2);pixText(g,'KNOCK 3x',-60,0,16,'#e6dcc088');g.restore()
- // ---- baked light: night outside, warm bulbs inside, a cold tube over the range.
+  // Smooth clean cargo van using Deadshift pixel bevels & weathered enamel (scaled 164×62)
+  {
+   const vx=402,vy=634
+   rot(vx,vy,pi,()=>{ // Facing west (-X) toward roll-up bay door; open rear doors point east (+X)
+    O(2,4,90,37,'#0307109c')
+    for(let d of [-1,1])for(let u of [-56,45]){
+     box(u-10,d*30-4,20,8,'#090d11');box(u-8,d*30-3,16,6,'#1e242a')
+     for(let t=-6;t<=6;t+=4)box(u+t,d*30-3,2,6,'#0b1014')
+    }
+    poly([[-82,-27],[34,-27],[52,-24],[77,-19],[82,-12],[83,0],[82,12],[77,19],[52,24],[34,27],[-82,27]],'#bfc6ca','#0b1018',2)
+    for(let s of [-1,1]){
+     box(-78,s*25-1,114,2,s<0?'#fff7e066':'#1c172277')
+     box(45,s*32-3,6,6,'#242a30');box(47,s*32-2,2,4,'#7a8e99')
+     box(76,s*19-4,5,8,'#eee2ab');box(-83,s*20-4,3,8,'#a3372d')
+     box(-8,s*26-1,38,1,'#2b323899')
+    }
+    // Stamped steel roof ribbing + sleek side rack rails + low-profile roof vents
+    box(-76,-22,108,44,'#b4bbc0')
+    for(let x=-72;x<26;x+=8){box(x,-20,2,40,'#323a4242');box(x+2,-20,1,40,'#eef4f658')}
+    for(let s of [-1,1])box(-72,s*20-1,96,2,'#343c44')
+    pixPanel(-66,-14,28,28,'#8c959b',{shadow:true,cut:1,mat:'metal',seed:402})
+    box(-60,-8,16,16,'#2f3b44');dot(-52,0,4,'#60727c') // flush van AC vent pod
+    // Cab hood bevels, grille slats & Deadshift multi-layered specular cab glass
+    poly([[52,-20],[74,-14],[79,0],[74,14],[52,20]],'#c8cfd2')
+    box(62,-12,15,24,'#bdc4c8');for(let i=-8;i<=8;i+=4)box(79,i-1,3,2,'#192026')
+    poly([[32,-21],[47,-22],[60,-16],[60,16],[47,22],[32,21]],'#101b25','#0b1016',1.5)
+    poly([[38,-18],[47,-19],[57,-13],[57,13],[47,19],[38,18]],'#2f4859')
+    poly([[40,-16],[44,-17],[54,11],[54,15],[50,15]],'#9cc2cc5c')
+    for(let j=0;j<28;j++)box((j*37)%150-76,(j*13)%44-22,2,1,'#14191f44')
+   })
+   label('NORTHLINE',vx+4,vy-4,8,'#264058aa','center');label('04',vx+4,vy+5,7,'#3a526699','center')
+   // Open rear doors swung east (x=484) + diamond-plate cargo threshold & interior crates
+   box(482,607,5,54,'#8d969c')
+   rot(486,608,-1.18,()=>box(0,-2,34,4,'#bfc6ca'));rot(486,660,1.18,()=>box(0,-2,34,4,'#bfc6ca'))
+   box(486,616,32,36,'#363d42');for(let x=489;x<516;x+=5)box(x,618,2,32,'#5d6770')
+   box(466,610,18,48,'#4f3c2a');cargoCrate(468,614,14,16,'#4b5a3c');cargoCrate(468,636,14,16,'#765c3e')
+  }
+
+ // ---- 5. Room Furniture & Props Using Real Deadshift Helpers
+ // 5a. Garage racks, workbench, tool chest, stacked tires, drums & 5KW Generator
+ for(let bx of [304,358,412]){cargoCrate(bx,454,48,34,'#6b553b');cargoCrate(bx,844,44,34,'#4d5c40')}
+ pixPanel(524,454,96,34,'#5d4632',{shadow:true,mat:'wood',seed:524})
+ for(let j=0;j<5;j++)pixPanel(532+j*17,462,12,7,['#889094','#9e4234','#626b70'][j%3],{shadow:false,mat:'metal'})
+ drawFilingCabinet(616,496,'W','#88362e') // red rolling tool cabinet
+ for(let j=0;j<4;j++)stampProp(tireSprite(),308,808-j*3)
+ stampProp(drumSprite('#315268'),585,848);stampProp(drumSprite('#6e3434'),612,860)
+ drawGeneratorProp(522,824,68,54)
+
+ // 5b. Armory & Quartermaster (stone slate room, North)
+ drawLockerRow(680,210,1,32,88,'#4e5b62','E');drawLockerRow(936,210,1,32,88,'#4e5b62','W')
+ pixPanel(728,224,194,28,'#4d3b29',{shadow:true,mat:'wood',seed:728})
+ for(let j=0;j<10;j++)pixPanel(734+j*18,229,14,18,['#4f5d3a','#913b2c','#b8a06e','#385463','#cfc9b8'][j%5],{shadow:false,mat:'metal'})
+ pixPanel(712,330,176,26,'#6a4f36',{shadow:true,mat:'wood',seed:712})
+ box(790,335,44,14,'#1c2326');box(792,336,40,12,'#82a66e');label('$',812,346,9,'#12230f','center')
+ label('QUARTERMASTER',798,318,10,'#d8eac0bb','center')
+ drawSafeProp(914,324,42,42)
+ cargoCrate(686,522,42,36,'#536044');cargoCrate(882,520,44,36,'#6d563c')
+ // Helper for Deadshift residence props in Safehouse rooms
+ const prop=(x,y,w,h,kind,face=null)=>paintResidenceProp(kind,x,y,w,h,0,'#5e4442',0,face)
+
+ // 5c. Central Hallway details
+ prop(692,626,456,36,'rug','E')
+ for(let [x,y] of [[684,606],[1146,606]])box(x,y,8,14,'#8f2424') // wall extinguishers
+ box(910,694,40,6,'#5a4a38')
+
+ // NE Vestibule & Locked Radio Room (using prop instead of wood-desk furnishing)
+ drawServerRack(1008,208,34,74);drawServerRack(1008,292,34,74)
+ prop(1062,216,96,34,'desk','S')
+ prop(1014,442,56,22,'halltable','S');plant(1152,556,false)
+
+ // 5d. Living Lounge (Real Deadshift residence furniture!)
+ prop(690,785,296,210,'rug','E')
+ prop(682,812,38,112,'sofa','E')
+ prop(734,846,42,58,'coffee','S')
+ prop(728,790,46,24,'tv','S')
+ prop(790,718,86,28,'bookcase','S')
+ prop(886,718,108,36,'desk','S');stampProp(chairSprite('#4a545e','office'),936,766,0) // Skill tree desk
+ // Notice board on wall + tally text
+ pixPanel(684,716,40,48,'#755638',{shadow:true,mat:'wood',seed:684716})
+ box(690,722,28,36,'#d8d0b6');label('OPS',704,744,8,'#6a2a24','center')
+ // Warm stone hearth & fireplace + bedside cot corner
+ prop(888,1046,84,30,'fireplace','N')
+ prop(682,970,96,50,'bed','E');prop(682,1028,34,32,'sidetable','S')
+ pixText(g,'DAY 47 · EVAC ROUTE',688,710,8,'#e2d8bca0')
+
+ // 5e. Kitchen / Mess Hall + WC + Locked Infirmary
+ drawFridge(1038,714,42,36,'#9aa4a4')
+ prop(1086,714,116,30,'counter','S')
+ stampProp(coolerSprite(),1210,728,0)
+ prop(1152,794,76,48,'table','S')
+ // Stocked kitchen pantry shelving (crates + dry goods tins)
+ pixPanel(1248,722,46,88,'#4e3c2a',{shadow:true,mat:'wood',seed:1248})
+ for(let y of [728,756,784])cargoCrate(1254,y,34,20,['#7c6244','#4c5a3e','#6a5846'][(y>>4)%3])
+ // Infirmary interior behind locked door
+ prop(1036,928,76,38,'bed','E');prop(1118,988,42,38,'drawer','N')
+ // WC / Bathroom
+ prop(1262,922,44,44,'shower','S');prop(1268,1004,32,32,'toilet','N');prop(1192,1008,42,24,'sink','N')
+
+ // 5f. Kennel Bay & Firing Range
+ // Companion kennels (SCOUT hound bed, KITE quad-rotor pad, AXLE charging bay + feeding bowls)
+ pixPanel(1285,305,72,50,'#3a2a20',{shadow:true,mat:'wood',seed:1285});O(1321,330,28,18,'#7a5a3a');O(1321,330,20,12,'#9a7a4a')
+ O(1321,332,16,9,'#8a5a2a');O(1310,327,7,6,'#9a6a3a');O(1306,323,3,4,'#5a3a1a');O(1332,337,5,3,'#7a4a1a')
+ O(1366,348,6,6,'#555');O(1366,348,4,4,'#3a6a8a');label('SCOUT',1321,299,8,'#ffc378','center')
+ pixPanel(1418,305,72,50,'#1c2226',{shadow:true,mat:'metal',seed:1418});O(1454,330,22,22,'#2a3a44');g.strokeStyle='#74dfd5';g.lineWidth=1.5;g.beginPath();g.arc(1454,330,19,0,pi*2);g.stroke()
+ rot(1454,330,.35,()=>{box(-12,-2.5,24,5,'#c9d4d8');box(-2.5,-12,5,24,'#c9d4d8');for(let [u,v] of [[-12,-12],[12,-12],[-12,12],[12,12]]){O(u,v,5.5,5.5,'#20282c');O(u,v,3.8,3.8,'#55656c')}O(0,0,5,5,'#2f3b40');dot(0,0,1.8,'#74dfd5')});label('KITE',1454,299,8,'#74dfd5','center')
+ pixPanel(1510,415,52,72,'#1c2226',{shadow:true,mat:'metal',seed:1510});box(1516,421,40,60,'#2c363e');box(1522,428,28,22,'#7f97b0');dot(1530,437,2.2,'#adc7ff');dot(1542,437,2.2,'#adc7ff')
+ box(1522,456,28,16,'#d79a3a');box(1524,458,24,4,'#f0b85a');for(let u of [1524,1533,1542])O(u+3,474,4,4,'#111');label('AXLE',1536,409,8,'#adc7ff','center')
+ // Range Arms Locker & Target Controls & Sandbag Trap
+ drawLockerRow(1214,536,3,22,28,'#3a4a52','S');label('LOCKER',1248,554,8,'#d8e8f0','center')
+ pixPanel(1348,935,74,34,'#5d4736',{shadow:true,mat:'wood',seed:1348});box(1364,944,42,16,'#1e2e24');label('RESET',1385,955,7,'#78e69a','center')
+ g.drawImage(sandbagSprite(30,435,77),1720,565)
+ // Wall lights fixtures
+ for(let [lx,ly,rad,a,col] of baseLights)if(col){O(lx+2,ly+3,11,11,'#00000055');O(lx,ly,9,9,'#2b3236');O(lx,ly,4,4,'#fff3cf')}
+
+ // ---- 6. Night Baked Lighting (Warmer indoor lamps + moonlight outside boarded windows so scratchers are visible!)
  let dark=document.createElement('canvas');dark.width=SW;dark.height=SH;let d=dark.getContext('2d')
- d.fillStyle='rgba(3,7,16,.66)';d.fillRect(0,0,SW,SH);d.clearRect(WH.x,WH.y,WH.w,WH.h);d.fillStyle='rgba(4,8,14,.5)';d.fillRect(WH.x,WH.y,WH.w,WH.h)
+ d.fillStyle='rgba(3,7,16,.68)';d.fillRect(0,0,SW,SH)
+ d.save();d.beginPath();SH_OUTER.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y));d.closePath();d.clip()
+ d.clearRect(0,0,SW,SH);d.fillStyle='rgba(4,8,14,.52)';d.fillRect(0,0,SW,SH);d.restore()
  d.globalCompositeOperation='destination-out'
  for(let [x,y,rad,a] of baseLights){let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.fillRect(x-rad,y-rad,rad*2,rad*2)}
  g.drawImage(dark,0,0)
  g.globalCompositeOperation='lighter'
- for(let [x,y,rad,a,col] of baseLights)if(col){let gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ for(let [x,y,rad,a,col] of baseLights)if(col){let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
  g.globalCompositeOperation='source-over'
- ctx=old;return k
+
+ cleanKeep()
+ ctx=old
+ return k
 }
-const baseLights=[[460,420,230,.9,'#ff9a3a22'],[460,860,220,.85,'#ff9a3a1c'],[910,500,260,1,'#ffb35a26'],[1067,704,200,1,'#ff6a2a30'],[910,930,200,.9,'#ffb35a1e'],[1400,400,210,.9,'#ffb35a1c'],[1420,810,300,1,'#bfe6ff1a'],[1222,640,120,.8,null]]
+const baseLights=[
+ // Indoor room warm bulbs & cool range lights
+ [440,560,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
+ [820,380,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
+ [840,860,250,1,'#ffaa522a'],[930,1030,170,.95,'#ff6a2a30'],
+ [1160,785,220,.95,'#ffd89a22'],[1360,410,200,.9,'#ffb35a1e'],
+ [1530,780,310,1,'#bfe6ff1a'],[1248,590,140,.85,'#bfe6ff14'],
+ // Exterior cold moonlight/streetlamp pools illuminating zombies outside boarded windows
+ [450,385,115,.65,'#82a8cc16'],[450,955,115,.65,'#82a8cc16'],
+ [615,310,110,.65,'#82a8cc16'],[835,145,120,.7,'#82a8cc18'],
+ [615,992,120,.72,'#82a8cc18'],[875,1145,150,.75,'#ffbb6818'],
+ [1385,235,115,.65,'#82a8cc16'],[1520,1075,120,.65,'#82a8cc16']
+]
+
 // ------------------------------------------------------------------ enter / leave
 function initBaseScene(){
  if(!maps.safehouse)maps.safehouse={OX:-BX,OY:-BY,X:SW,Y:SH,...rasterMap(SW,SH,[...baseRects].sort((a,b)=>!!b.low-!!a.low))}
  useMap('safehouse')
  baseArt??=paintBase()
  baseSpots=baseSpotList()
- Object.assign(p,{x:BX+905,y:BY+760,heading:-pi/2,zoom:1})
+ Object.assign(p,{x:BX+845,y:BY+875,heading:-pi/2,zoom:1})
  z=[];shots=[];fx=[];wave=0;time=0;rest=0;left=0;hordeQueue=[];queue=[];lab.f5=true;lab.f0=true
  spawnDummies()
- walkers=Array.from({length:9},(_,i)=>{let m={x:0,y:0,h:50,k:i%5===3?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/9+rnd(.05),dir:i%3?1:-1,pause:0};let [wx,wy,wa]=walkerPath(m.lap);m.x=BX+wx;m.y=BY+wy;m.a=wa+(m.dir<0?pi:0);design(m);return m})
+ // Patrol horde around fence + dedicated window-pounding zombies outside every boarded window
+ const patrol=Array.from({length:8},(_,i)=>{let m={x:0,y:0,h:50,k:i%4===2?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/8+rnd(.05),dir:i%3?1:-1,pause:0};let [wx,wy,wa]=walkerPath(m.lap);m.x=BX+wx;m.y=BY+wy;m.a=wa+(m.dir<0?pi:0);design(m);return m})
+ const scratch=windowScratchers.map((w,i)=>{let m={x:BX+w.x,y:BY+w.y,h:50,k:w.k,flash:0,slow:0,rise:0,s:.22,a:w.a,pin:w,phase:i*1.7};design(m);return m})
+ walkers=[...patrol,...scratch]
 }
 function enterBase(){
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
@@ -343,11 +417,10 @@ function enterBase(){
 }
 function spawnDummies(){
  z=z.filter(m=>!m.dummy)
- for(let y of [650,810,970]){let m={x:BX+1556,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,anchor:{x:BX+1556,y:BY+y}};design(m);z.push(m)}
+ for(let y of [660,785,910]){let m={x:BX+1685,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,anchor:{x:BX+1685,y:BY+y}};design(m);z.push(m)}
 }
-// The perimeter the infected shuffle along, outside the plates.
 function walkerPath(u){
- let x0=150,y0=130,x1=SW-150,y1=SH-130,w=x1-x0,h=y1-y0,L=2*(w+h),d=((u%1)+1)%1*L
+ let x0=115,y0=105,x1=SW-115,y1=SH-105,w=x1-x0,h=y1-y0,L=2*(w+h),d=((u%1)+1)%1*L
  if(d<w)return [x0+d,y0,0];d-=w
  if(d<h)return [x1,y0+d,pi/2];d-=h
  if(d<w)return [x1-d,y1,pi];d-=w
@@ -355,12 +428,20 @@ function walkerPath(u){
 }
 function baseTick(dt){
  for(let m of walkers){
+  if(m.pin){
+   // Window-banging infected claw and sway right outside boarded windows
+   let lung=(Math.sin(time*3.2+m.phase)>.72)?5:0
+   m.x=BX+m.pin.x+Math.cos(m.pin.a)*lung
+   m.y=BY+m.pin.y+Math.sin(m.pin.a)*lung
+   m.a=m.pin.a+Math.sin(time*2.1+m.phase)*.22
+   m.stepTime=lung?undefined:time
+   if(lung&&Math.sin((time-dt)*3.2+m.phase)<=.72&&dist(m,p)<520)playFX('claws',.06,m,.8+rnd(.3))
+   continue
+  }
   if(m.pause>0){m.pause-=dt;m.stepTime=m.stepTime??time;continue}
   m.lap+=dt*m.s*.012*m.dir;m.stepTime=undefined
   let [x,y,a]=walkerPath(m.lap);m.x=BX+x+Math.sin(time*.4+m.lap*40)*14;m.y=BY+y+Math.cos(time*.33+m.lap*30)*10;m.a=a+(m.dir<0?pi:0)+Math.sin(time*1.3+m.lap*9)*.15
-  if(rnd(1)<dt*.05){m.pause=1+rnd(3);m.stepTime=time
-   // Some of them turn to the wall and scratch at the plates.
-   if(rnd(1)<.5){m.a+=m.dir>0?pi/2:-pi/2;if(dist(m,p)<600)playFX('claws',.08,m,.8+rnd(.3))}}
+  if(rnd(1)<dt*.05){m.pause=1+rnd(3);m.stepTime=time;if(rnd(1)<.5){m.a+=m.dir>0?pi/2:-pi/2;if(dist(m,p)<600)playFX('claws',.08,m,.8+rnd(.3))}}
  }
  for(let m of z)if(m.dummy){
   let dealt=1e6-m.h
@@ -380,58 +461,52 @@ function drawBase(t){
  c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round(cameraY))
  box(0,0,960,540,'#05080b');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(cz,cz);c.translate(-Math.round(cx),-Math.round(cy))
  c.drawImage(baseArt,BX,BY)
- // Outside: the infected walking the fence line, and rain everywhere but under the roof.
+ // Outside: infected clawing at boarded-up windows & patrolling perimeter fence
  for(let m of walkers){
-  if(title){let [wx,wy,wa]=walkerPath(m.lap+t*m.s*.012*m.dir);m.x=BX+wx+Math.sin(t*.4+m.lap*40)*14;m.y=BY+wy+Math.cos(t*.33+m.lap*30)*10;m.a=wa+(m.dir<0?pi:0)+Math.sin(t*1.3+m.lap*9)*.15}
-  if(Math.abs(m.x-cx)<950/cz&&Math.abs(m.y-cy)<650/cz){c.save();c.globalAlpha=.85;actor(m,false,t);c.restore()}
+  if(title){
+   if(m.pin){m.x=BX+m.pin.x;m.y=BY+m.pin.y;m.a=m.pin.a+Math.sin(t*2.1+m.phase)*.22}
+   else{let [wx,wy,wa]=walkerPath(m.lap+t*m.s*.012*m.dir);m.x=BX+wx+Math.sin(t*.4+m.lap*40)*14;m.y=BY+wy+Math.cos(t*.33+m.lap*30)*10;m.a=wa+(m.dir<0?pi:0)+Math.sin(t*1.3+m.lap*9)*.15}
+  }
+  if(Math.abs(m.x-cx)<950/cz&&Math.abs(m.y-cy)<650/cz){c.save();c.globalAlpha=.92;actor(m,false,t);c.restore()}
  }
- c.save();let out=new Path2D();out.rect(BX,BY,SW,SH);out.rect(BX+WH.x,BY+WH.y,WH.w,WH.h);c.clip(out,'evenodd')
+ // Rain clipped strictly outside the stepped compound polygon!
+ c.save();let out=new Path2D();out.rect(BX,BY,SW,SH)
+ SH_OUTER.forEach(([x,y],i)=>i?out.lineTo(BX+x,BY+y):out.moveTo(BX+x,BY+y));out.closePath()
+ c.clip(out,'evenodd')
  c.strokeStyle='#9fc4e655';c.lineWidth=1;c.beginPath()
  for(let i=0;i<260;i++){let a=rainSeeds[i],x=BX+((a[0]*SW+t*40*a[2])%SW),y=BY+((a[1]*SH+t*(500+300*a[2]))%SH);c.moveTo(x,y);c.lineTo(x-3,y+10+a[2]*8)}
  c.stroke();c.restore()
- // Skylight: soft cold moonlight pool over the central aisle with rain streaks across the glass.
- c.save();c.globalAlpha=.09;box(BX+772,BY+492,190,94,'#9fc4e6');c.globalAlpha=.14;c.fillStyle='#0a1622'
- for(let i=0;i<20;i++){let a=rainSeeds[i+300],y=(a[1]*94+t*(30+30*a[2]))%94;c.fillRect(BX+772+a[0]*186,BY+492+y,2,5+a[3]*8)}
- for(let k=1;k<3;k++)c.fillRect(BX+772+k*63,BY+492,2,94);c.fillRect(BX+772,BY+538,190,2)
- c.restore()
- // Flickering bulbs and the fire.
+ // Fireplace / hearth glow & warm lamp flickers
  c.save();c.globalCompositeOperation='lighter'
  let fire=.7+.3*Math.sin(t*17)*Math.sin(t*5.3)
- glow(BX+1067,BY+704,60*fire,'#ff7a2a55');glow(BX+1067,BY+700,16,'#ffd08a99')
- for(let j=0;j<6;j++){let a=(t*1.4+j/6)%1;dot(BX+1067+Math.sin(j*2+t*3)*6*a,BY+700-a*26,2*(1-a),'#ffb050')}
- // Bulb cores, with the odd flicker.
- for(let [x,y,rad,a,col] of baseLights)if(col&&!(Math.sin(t*(7+x%5)+x*3)>.97)){glow(BX+x,BY+y,22,'#fff0c03a');dot(BX+x,BY+y,2.5,'#fff6dc')}
+ glow(BX+930,BY+1060,55*fire,'#ff7a2a55');glow(BX+930,BY+1056,14,'#ffd08a99')
+ for(let [x,y,rad,a,col] of baseLights)if(col&&!(Math.sin(t*(7+x%5)+x*3)>.97)){glow(BX+x,BY+y,18,'#fff0c030');dot(BX+x,BY+y,2,'#fff6dc')}
  c.restore()
- // Generator exhaust.
- for(let j=0;j<6;j++){let a=(t*.5+j/6)%1;c.save();c.globalAlpha=(1-a)*.25;oval(BX+1165+a*30,BY+960-a*40,6+a*16,5+a*12,'#8a8f92',0,c);c.restore()}
- // Range targets, the player, tracers and damage numbers.
+ // Range dummies & shooter
  for(let m of z)if(m.dummy){
   c.save();c.strokeStyle='#9aa4aa';c.lineWidth=2;c.beginPath();c.moveTo(m.anchor.x+16,m.anchor.y);c.lineTo(m.x+6,m.y+2);c.stroke();c.restore()
   actor(m,false,t)
  }
  drawChips?.()
  actor(p,true,t)
- c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
- for(let b of shots){
-  if(b.i===4){c.restore();drawCanister(b);c.save();c.globalCompositeOperation='lighter';c.lineCap='round';continue}
-  c.strokeStyle='#ffdf99cc';c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.v*.012,b.y-b.u*.012);c.stroke()
+ for(let s of shots){let a=clamp(1-(t-s.t)*9,0,1);if(a<=0)continue;stroke(s.x0,s.y0,s.x1,s.y1,1.6,'rgba(255,220,145,'+a+')',c)}
+ for(let m of z)if(m.dummy){
+  let d=dist(p,m),off=d*Math.sin(m.a-.4),h=d>80?100:clamp((1-Math.abs(off)/26)*100,25,100)
+  for(let q of dummyPops)if(Math.abs(q.y-m.anchor.y)<45){c.save();c.globalAlpha=clamp(1-(time-q.t)*1.1,0,1);label(String(q.n),q.x,q.y-(time-q.t)*18,12,'#ffd166','center');c.restore()}
+  if(!h)continue
  }
+ if(!title&&typeof drawChips==='function')drawChips()
  c.restore()
- for(let b of blasts)if(dist(b,p)<1050)fireball(b)
- for(let q of dummyPops){let a=(time-q.t)/.9;c.save();c.globalAlpha=1-a;label(q.n+'',q.x,q.y-a*30,14,'#ffe08a','center');c.restore()}
- if(basePrompt){let s=basePrompt;c.save();c.globalAlpha=.6+.4*Math.sin(t*5);c.strokeStyle='#f2b33d';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,16,0,pi*2);c.stroke();c.restore()}
- c.restore()
- // Vignette and HUD.
- let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
  if(title)return
+ c.save()
+ let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
  box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE STORAGE · DAY 47',26,52,9,'#9fb0aa')
  box(686,14,260,46,'#0a1014cc');label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
- if(basePrompt){box(280,470,400,34,'#0a1014dd');label('[E]  '+basePrompt.label,480,492,12,'#f3f0dc','center')}
- if(p.gun!=null&&p.ammo[p.gun]!=null){label(guns[p.gun][0],940,500,13,'#f3f0dc','right');label(p.ammo[p.gun]+' / '+p.reserve[p.gun],940,522,16,'#f2b33d','right')}
+ label(guns[p.gun][0].toUpperCase(),942,506,11,'#cbd5e0','right')
+ label(p.ammo[p.gun]+' / '+(p.ammo[p.gun]===Infinity?'∞':p.reserve[p.gun]),942,526,15,'#f2b33d','right')
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
- if(mode==='play'){
-  hitCross?.()
-  let i=p.gun
-  if(i!=null&&p.ammo[i]!=null)for(let j=0;j<4;j++)rot(mouse.x,mouse.y,j*pi/2,()=>{let gap=4+Math.min(37,spread(i)*34)+p.kick*.88;box(gap,-2,8,4,'#111');box(gap+1,-1,6,2,p.ammo[i]?sights[prefs.reticle]:'#ff8066')})
+ if(basePrompt){
+  box(300,456,360,34,'#0a1014e0');label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
  }
+ c.restore()
 }
