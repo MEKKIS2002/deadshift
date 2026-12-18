@@ -26,6 +26,19 @@ async function test(){
    check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
    check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
    const bag=westBags[0],origin={x:p.x,y:p.y}
+   check(westPlanes.map(b=>b.gate).join()==='A1,A3,A4,A6,B1','Unexpected occupied stands')
+   for(const {x,y,d,offset} of westPlanes){
+    const side=doors.find(g=>g.x===westX+x+d*190&&g.y===westY+y+d*235)
+    check(side?.v,'Missing aircraft side door')
+    check(blocked(westX+x,westY+y+d*1100,10),'Rear boarding possible')
+    for(let u=80;u<=offset;u+=5)check(!blocked(westX+x+d*u,westY+y+d*235,10),'Blocked boarding path')
+   }
+   for(const {x,y,tx,ty,len} of westWalks)for(const d of [-1,1]){
+    const a=p.x=westX+x+tx*len/2-ty*d*25,b=p.y=westY+y+ty*len/2+tx*d*25
+    westUpdate(.033)
+    check(((p.x-a)*tx+(p.y-b)*ty)*d>2,'Walkway failed to carry player')
+   }
+   Object.assign(p,origin)
    check(westBags.length===1&&westBelts.length===5,'Initial baggage')
    bag.s=240;westBaggageTick(0)
    const before=bag.y
