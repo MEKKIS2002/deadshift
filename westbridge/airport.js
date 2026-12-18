@@ -314,6 +314,16 @@ function westShell(){
  joinWalls()
  westArrivalsNorthShell()
  westATCShell()
+ // 2-Room Cargo Freight Office walls, glass observation window & interior doors inside Cargo (8245..8605, y=2175..2570)
+ westPartition(8245,2175,195,false,105)
+ Object.assign(doors.at(-1),{wood:true,metal:false,cell:false})
+ wall(8440,2166,34,18);wall(8526,2166,86,18)
+ doors.push({x:8500,y:2175,a:0,v:false,span:26,window:true,glass:true,h:0})
+ westPartition(8245,2368,360,false,180)
+ Object.assign(doors.at(-1),{wood:true,metal:false,cell:false})
+ wall(8596,2175,18,235)
+ westPartition(8605,2410,160,true,65)
+ Object.assign(doors.at(-1),{wood:true,metal:false,cell:false})
 }
 function westAirframeWalls(){
  // Build tapered nose & tail fuselage perimeter walls matching each aircraft's exact hull outline (no square protruding boxes).
@@ -925,7 +935,7 @@ function westFreight(){
 
  // Subtle dirty warehouse floor bay markings & aisle lanes inside Cargo (8245..9330, y = 1150..2570)
  box(8256,1160,1063,1400,'#30363c33')
- for(const [bx,by,lbl] of [[8305,1215,'BAY-01'],[8815,1205,'STAGING'],[8315,2445,'HAZMAT'],[9060,2180,'DISPATCH']]){
+ for(const [bx,by,lbl] of [[8305,1215,'BAY-01'],[8815,1205,'STAGING'],[9060,2180,'DISPATCH']]){
   box(bx-4,by-12,72,16,'#1e252b66');label(lbl,bx+32,by,11,'#c6a45699','center')
  }
  for(const [ux,uy,uw,uh] of [[8460,1360,280,2],[8790,1490,2,360],[8430,1915,440,2],[8680,2475,260,2]])box(ux,uy,uw,uh,'#b8944044')
@@ -947,7 +957,6 @@ function westFreight(){
  largeRack(9155,1610,52,315,'Freight shelf')
  largeRack(8262,2070,240,52,'Freight shelf')
  largeRack(8625,2070,52,340)
- largeRack(8360,2295,195,52)
  largeRack(8740,2105,290,52,'Freight shelf')
  largeRack(8975,2175,52,200)
  largeRack(8735,2485,240,52,'Freight shelf')
@@ -978,10 +987,42 @@ function westFreight(){
  boxTower(9030,1865,59,true);cargoCrate(9045,1975,62,56,'#4e5d45');furnitureRect(9045,1975,62,56);searchable(9045,1975,62,56,'Military footlocker','#4e5d45')
  largeRack(9262,1625,48,255,'Freight shelf');dollyCart(9272,1965,-.25)
 
- // South-West Hazmat Vault & Pallet Maze (x=8262..8600, y=2170..2555)
- largeRack(8262,2175,48,205,'Freight shelf');drumPallet(8345,2175,4,true);drumPallet(8445,2175,5,false)
- cargoCrate(8535,2175,62,56,'#6c4b32');furnitureRect(8535,2175,62,56);searchable(8535,2175,62,56,'Cargo crate','#6c4b32')
- tireCluster(8265,2490);cylinderRack(8335,2510);flightCase(8425,2475,70,44,'#c97e2c','Cabinet');totePallet(8535,2445,true)
+ // South-West 2-Room Freight Office Interior (x=8245..8605, y=2175..2570):
+ // Room 1 (North): Dispatch & Receiving Desk, Staff Lockers & Water Cooler
+ drawLockerRow(8258,2190,3,28,32,'#4d606a')
+ furnitureRect(8258,2190,84,32);searchable(8258,2190,84,32,'Office locker','#4d606a')
+ pixPanel(8258,2306,28,28,'#cad4db',{mat:'metal',cut:3,shadow:true})
+ dot(8272,2320,8,'#3a82a8');dot(8272,2320,5,'#64c4e8');furnitureRect(8258,2306,28,28)
+ pixPanel(8480,2194,112,36,'#5c4636',{mat:'wood',cut:3,shadow:true})
+ stampProp(monitorSprite(true,false),8512,2206);stampProp(keyboardSprite(),8512,2220)
+ box(8552,2200,16,18,'#d4ceb8');box(8555,2203,10,2,'#444a50')
+ furnitureRect(8480,2194,112,36);searchable(8480,2194,112,36,'Dispatch desk','#5c4636')
+ westDrawers.push(furnitureLoot.at(-1))
+ rot(8524,2248,0,()=>stampProp(chairSprite('#343d46','stool'),-9,-9))
+ lamp(8430,2272,'#ffd898',150)
+
+ // Room 2 (South): Supervisor's Break & Records Office (Filing Cabinets, Safe, Walnut Desk, Coffee Break Counter)
+ pixPanel(8258,2388,28,76,'#485762',{mat:'metal',cut:2,shadow:true})
+ for(let fy=2392;fy<2458;fy+=24){box(8261,fy,22,20,'#5b6b76');box(8276,fy+8,5,4,'#cfd8de')}
+ furnitureRect(8258,2388,28,76);searchable(8258,2388,28,76,'Filing cabinet','#485762')
+ westDrawers.push(furnitureLoot.at(-1))
+
+ pixPanel(8258,2506,40,40,'#36414a',{mat:'metal',cut:4,shadow:true})
+ box(8264,2512,28,28,'#262e36');dot(8278,2526,6,'#d1a64a');dot(8278,2526,2,'#1e262c')
+ furnitureRect(8258,2506,40,40);searchable(8258,2506,40,40,'Office safe','#36414a')
+
+ pixPanel(8342,2518,92,32,'#4e5962',{mat:'metal',cut:3,shadow:true})
+ box(8348,2523,24,20,'#222a30');box(8351,2526,14,12,'#50b8d4')
+ dot(8396,2534,6,'#9e3a2e');box(8412,2524,14,16,'#d8d2be')
+ furnitureRect(8342,2518,92,32);searchable(8342,2518,92,32,'Break counter','#4e5962')
+
+ pixPanel(8470,2500,112,40,'#6a4b35',{mat:'wood',cut:3,shadow:true})
+ box(8474,2504,104,32,'#7c583e')
+ stampProp(monitorSprite(true,true),8506,2514);box(8548,2510,16,12,'#dcd6c0')
+ furnitureRect(8470,2500,112,40);searchable(8470,2500,112,40,'Supervisor desk','#6a4b35')
+ westDrawers.push(furnitureLoot.at(-1))
+ stampProp(armchairSprite('#4a392e'),8520,2476,pi)
+ lamp(8430,2465,'#ffce8a',150)
 
  // South-East Cold-Chain & Dispatch Pockets (clear of 8880,2300 crate & 9090,2390 case & E2 9330,2215)
  cargoCrate(8680,2225,56,54,'#7a5436');furnitureRect(8680,2225,56,54);searchable(8680,2225,56,54,'Box','#7a5436')
@@ -2599,12 +2640,12 @@ function westOpenHalls(){
  westFeeder([[6795,2270],[6795,2245],[6952,2245]],1,true)
 
  // Extra Check-In Hall gameplay furniture & architectural details filling dead space cleanly
- // 1. Central Airport Information & Concierge Desk below Departures Board (searchable Info desk!)
- pixPanel(6430,1070,156,52,'#624734',{mat:'wood',cut:5});furnitureRect(6430,1070,156,52)
- box(6434,1073,148,4,'#b5924a');stampProp(monitorSprite(true,true),6468,1090);stampProp(keyboardSprite(),6468,1106)
- for(let bx=6515;bx<6565;bx+=14)box(bx,1084,10,16,bx%28?'#4d7894':'#d4aa52')
- searchable(6430,1070,156,52,'Desk','#624734');westDrawers.push(furnitureLoot.at(-1))
- westLamp(6508,1096,'#ffe1a2',165,'pendant')
+ // 1. Central Airport Information & Concierge Desk below Atrium Compass Rose (searchable Info desk!)
+ pixPanel(6430,1124,156,52,'#624734',{mat:'wood',cut:5});furnitureRect(6430,1124,156,52)
+ box(6434,1127,148,4,'#b5924a');stampProp(monitorSprite(true,true),6468,1144);stampProp(keyboardSprite(),6468,1160)
+ for(let bx=6515;bx<6565;bx+=14)box(bx,1138,10,16,bx%28?'#4d7894':'#d4aa52')
+ searchable(6430,1124,156,52,'Desk','#624734');westDrawers.push(furnitureLoot.at(-1))
+ westLamp(6508,1148,'#ffe1a2',165,'pendant')
 
  // 2. Oversize Baggage Scale & Freight Crate between Check-In 3 & 4 (clear of portal/doors)
  pixPanel(6200,1385,68,54,'#3c4750',{mat:'metal',cut:3});furnitureRect(6200,1385,68,54)
@@ -2622,7 +2663,7 @@ function westOpenHalls(){
   box(mx-46,712,92,38,'#1b2229');box(mx-42,715,84,32,'#27313b')
   trafficCone(mx+54,745,true);trafficCone(mx-56,748,false)
  }
- for(const [bx,by] of [[5525,816],[6500,720],[7200,816]]){
+ for(const [bx,by] of [[5525,816],[6215,718],[7200,816]]){
   pixPanel(bx,by,28,26,'#364d42',{mat:'metal',cut:3});box(bx+5,by+5,18,16,'#18221d')
   furnitureRect(bx,by,28,26);searchable(bx,by,28,26,'Bin','#364d42')
  }
@@ -2638,10 +2679,10 @@ function westOpenHalls(){
  for(const [x,y] of [[7955,1275]]){
   drawLockerRow(x,y,4,28,34,'#5e706e');furnitureRect(x,y,112,34);searchable(x,y,112,34,'Locker','#5e706e')
  }
- for(const [bx,by,seed] of [[5780,910,0],[6290,930,1],[6760,930,2],[7420,915,3],[5295,1515,4],[7540,1525,5]]){
+ for(const [bx,by,seed] of [[5780,910,0],[6200,930,1],[6805,930,2],[7420,915,3],[5295,1515,4],[7540,1525,5]]){
   westBag(bx,by,seed);furnitureRect(bx,by,26,18)
  }
- westBoard(6510,945);westBoard(6850,2910);westBoard(9520,2920)
+ westBoard(6500,784);westBoard(6850,2910);westBoard(9520,2920)
  for(const [x,y,t] of [[3940,3000,'←   B GATES   /   TAX FREE'],[9630,2795,'STAFF CORRIDOR ↑']])westSign(x,y,t,180)
  westSecurity()
  for(const b of westRooms.filter(b=>b.name.startsWith('Vacant'))){
@@ -2710,6 +2751,18 @@ function westDecor(){
    poly(shape.map(([u,v])=>[x+u,y+v]),null,'#c39e6159',4)
   }
   if(b.name!=='Rotunda')westTilework(b)
+  if(b.name==='Arrivals')westEntranceMedallion(6500,985)
+  if(b.name==='Cargo'){
+   // 2-Room Cargo Freight Office flooring (Dispatch Room carpet tiles + Supervisor laminate & rug)
+   for(let u=8250;u<8600;u+=28)for(let v=2180;v<2364;v+=28){
+    box(u,v,26,26,((u+v)/28)&1?'#2a3540':'#303c48')
+   }
+   box(8250,2374,350,186,'#443528')
+   for(let v=2374;v<2560;v+=12)box(8250,v,350,1,'#2d2219')
+   box(8454,2448,136,102,'#26313a');box(8458,2452,128,94,'#384854')
+   label('OFFICE',8425,2280,12,'#93aab844','center')
+   label('SUPERVISOR',8425,2440,11,'#c9b27a44','center')
+  }
   if(b.name==='Armory'||b.name==='Police')westPrecinctFloors(b)
   ctx.restore()
  }
@@ -2885,7 +2938,7 @@ function westDecor(){
   // Distributed map-wide airport emergency alarm strobe fixtures (activate when 09R beacon is triggered!)
   const beaconPts=[
    [8580,342],[8210,530],[9020,530],[9460,500],[9300,260],[9710,500],
-   [6500,322],[5720,520],[7280,520],[6500,820],[5040,1080],[6150,1220],[7500,1150],
+   [6500,322],[5720,520],[7280,520],[6500,718],[5040,1080],[6150,1220],[7500,1150],
    [5850,2150],[4580,1790],[4670,2110],[7450,2150],[8780,1450],[8780,2250],[9650,1460],[9650,2210],
    [4100,3100],[5620,3100],[7480,3100],[9730,3100],[1800,4550],[3100,3750]
   ]
@@ -3869,6 +3922,21 @@ function westAirfieldBlockade(){
   box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');westLamp(fx,fy,'#ff7348',95,'flare')
  }
  for(const [lx,ly] of [[8490,192],[8910,192],[9375,192],[9685,192],[9695,500]])westLamp(lx,ly,'#b8d8eb',195,'pole')
+}
+function westEntranceMedallion(cx,cy){
+ // Grand Arrivals main-entrance inlaid brass & slate compass rose matching the Westbridge Rotunda mosaic.
+ rot(cx,cy,0,()=>{
+  for(const r of [248,256,265,305,311]){
+   const pts=Array.from({length:8},(_,i)=>[Math.cos((i+.5)*pi/4)*r,Math.sin((i+.5)*pi/4)*r])
+   poly(pts,null,r===256?'#29363e':'#9a885f',r===256?11:2.5)
+  }
+  for(const [r,col] of [[218,'#1a2631'],[215,'#a88a51'],[210,'#363b40'],[196,'#977a4d'],[192,'#42474a'],[154,'#242e37'],[151,'#645f53']])dot(0,0,r,col)
+  for(let i=0;i<96;i++)rot(0,0,i*pi/48,()=>box(-1,-208,2,i%4?6:12,'#dab874'))
+  for(let i=0;i<8;i++)rot(0,0,i*pi/4,()=>{
+   for(let d of [-1,1])poly([[0,-(i%2?136:188)],[d*32,-66],[0,0]],d<0?'#b3965c':'#293741','#202731',1.8)
+  })
+  dot(0,0,38,'#ad915c');dot(0,0,35,'#223039');label('WBI',0,9,26,'#cfb479','center')
+ })
 }
 function westPrecinctFloors(b){
  if(b.name==='Armory'){
