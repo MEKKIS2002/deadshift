@@ -4,7 +4,7 @@ function stationRoutes(){
  for(let k=0;k<streetGrid.length;k++)if(blocked(k%cols*stride-OX,Math.floor(k/cols)*stride-OY,10))streetGrid[k]=-1
  }
  let from=streetGrid.slice(),queue=new Int32Array(from.length),tail=0
- for(let g of doors)if(g.window||!p.vault&&g.h>0&&!g.wood){
+ for(let g of doors)if(g.window||!p.vault&&g.h>0&&!g.wood&&!g.auto){
  for(let y=Math.floor((g.y-49)/stride);y<=(g.y+49)/stride;y++)
  for(let x=Math.floor((g.x-49)/stride);x<=(g.x+49)/stride;x++)
  if(overlapsGate(g,x*stride,y*stride))from[(y+OY/stride)*cols+x+OX/stride]=-1

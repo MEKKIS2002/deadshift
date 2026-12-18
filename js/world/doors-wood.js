@@ -63,14 +63,15 @@ function wornWood(g,leaf,paint,len=47){
  c.rect(Math.min(l,r),-12,Math.abs(l-r),24)
  }
  c.clip();paint()
+ let isMetal=!g.cell&&(g.metal||mapName==='westbridge')
  for(let [x,dir] of edges){
  if(leaf&&len<60&&leaf*x<0)continue
  c.save();c.translate(local(x),0);c.scale(leaf?-leaf*dir:dir,1)
  let h=leaf?4:6
  for(let i=-h;i<h;i+=2){
  let w=.55+(1+Math.sin(x*8+i*23))*(.45+d*1.35)
- poly([[0,i],[w+1,i+.38],[0,i+2]],'#281b17')
- poly([[0,i],[w,i+.4],[0,i+1]],i%4?'#c19362':'#916341')
+ poly([[0,i],[w+1,i+.38],[0,i+2]],isMetal?'#1b2329':'#281b17')
+ poly([[0,i],[w,i+.4],[0,i+1]],isMetal?(i%4?'#8d9aa4':'#56646e'):(i%4?'#c19362':'#916341'))
  }
  c.restore()
  }
@@ -78,8 +79,8 @@ function wornWood(g,leaf,paint,len=47){
  let x=local(-40+((i*31+Math.abs(g.x+g.y))%80)),s=i%2?1:-1
  if(leaf&&(x<0||x>len))continue
  let w=3+d*(5+i%4),y=s*4
- poly([[x,y],[x+2,y*.32],[x+w,y*.12],[x+3,y*.53],[x+1,y]],'#231817')
- stroke(x+2,y*.57,x+w,y*.18,.56,'#cd9763')
+ poly([[x,y],[x+2,y*.32],[x+w,y*.12],[x+3,y*.53],[x+1,y]],isMetal?'#192128':'#231817')
+ stroke(x+2,y*.57,x+w,y*.18,.56,isMetal?'#98a6b0':'#cd9763')
  }
  c.restore()
  // Torn fibres stay shallow near the sight line.
@@ -88,7 +89,7 @@ function wornWood(g,leaf,paint,len=47){
  let u=local(x),s=leaf?leaf*dir:-dir
  for(let j of [-1,1]){
  let v=j*(leaf?3:4),reach=(.7+d*2.4)*(1+.6*Math.sin(x*27+j*4))
- poly([[u-s,v-j*1.6],[u+s*reach,v+j*.35],[u-s,v+j]],j<0?'#ad7850':'#593820')
+ poly([[u-s,v-j*1.6],[u+s*reach,v+j*.35],[u-s,v+j]],isMetal?(j<0?'#7c8a94':'#3e4b54'):(j<0?'#ad7850':'#593820'))
  }
  }
 }

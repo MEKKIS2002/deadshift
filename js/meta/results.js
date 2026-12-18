@@ -24,7 +24,7 @@ function runScore(){
  gear+=parts*55
  rows.push(['Gear carried out',[p.main,p.side].filter(i=>i!=null).map(i=>guns[i][0]).join(' + ')+(parts?' · '+parts+' parts':''),gear])
  if(mapName!=='westbridge')rows.push(['Police cells looted',(p.cellsLooted||0)+' cells',(p.cellsLooted||0)*350])
- rows.push([mapName==='westbridge'?'Customs vault':'Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
+ if(bank.vault)rows.push([mapName==='westbridge'?'Customs vault':'Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
  let ranks=Object.values(p.ranks).reduce((a,b)=>a+b,0),built=p.built.reduce((a,l)=>a+l.length,0)
  rows.push(['Upgrades purchased',ranks+' perks · '+built+' parts',(ranks+built)*90])
  let total=rows.reduce((a,r)=>a+r[2],0)

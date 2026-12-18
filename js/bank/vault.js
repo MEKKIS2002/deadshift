@@ -3,7 +3,7 @@ function stockBank(){
  B.code=String(Math.floor(rnd(10000))).padStart(4,'0');B.codeOk=false;B.vaultOpen=false;B.vaultAnimStage=0;B.official=null;B.thumbDropped=false;B.noteDropped=false
  B.nextSpawn=0;B.entered=false;B.cash=1500+Math.floor(rnd(1001));B.entry='';B.noteShown=-99;B.power=true
  for(let r of B.dark){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
- for(let g of [...B.gates,B.vault]){g.wood=false;g.leaf=0;g.h=1;g.changed=-1;g.cell=g.steel=true}
+ for(let g of [...B.gates,...(B.vault?[B.vault]:[])]){g.wood=false;g.leaf=0;g.h=1;g.changed=-1;g.cell=g.steel=true}
  let gen=B.gens[Math.floor(rnd(B.gens.length))]
  for(let f of B.gens){f.kind=f===gen?'generator':'dead';f.looted=f!==gen}
  B.gen=gen
@@ -71,7 +71,7 @@ function bankTick(dt){
    playFX('iron',.7,B.vault,.36);shake=Math.max(shake,2.5);say('Vault open')
   }
  }
- if(!wavePlan)return
+ if(!wavePlan||!B.vault)return
  if(!B.official&&dist(p,{x:B.x+B.w/2,y:B.y+B.h/2})<2400){
   let sites=bankSites();if(!sites.length)sites=B.sites.map(([u,v])=>({x:B.x+u,y:B.y+v,street:true}))
   B.official=bankZombie('official',sites[Math.floor(rnd(sites.length))])

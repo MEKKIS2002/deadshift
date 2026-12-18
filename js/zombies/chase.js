@@ -164,7 +164,7 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}
-for(let g of doors)if((g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
+for(let g of doors)if(!g.auto&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
  let a=g.v?g.x-m.x:g.y-m.y,b=g.v?g.y-m.y:g.x-m.x
  if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(g.v?dx:dy)>0||gate===g)){
  if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}

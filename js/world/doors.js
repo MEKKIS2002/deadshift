@@ -13,15 +13,17 @@ function toggleDoor(g){
  if(!g.wood||!g.leaf)return
  if(!g.h&&([p,...z].some(n=>overlapsGate(g,n.x,n.y))))return say('Doorway blocked')
  g.h=g.h?0:g.leaf;g.changed=time;lastShadow=''
- playFX('wood1',.46,g,g.h?.82:1.15);playFX('snap',.22,g,.87,.12);lampRevision++
+ playFX(g.metal||mapName==='westbridge'?'iron':'wood1',.46,g,g.h?.82:1.15);playFX('snap',.22,g,.87,.12);lampRevision++
 }
 // Doors: narrow openings get one ordinary leaf, wide entrances keep double doors.
 // Drawn in the 48-unit frame the caller scales to the real opening.
 function doorLook(g){
  if(g.doorLook)return g.doorLook
  let h=Math.abs(Math.sin(g.x*12.9898+g.y*78.233)*43758.5453)%1,k=Math.abs(Math.sin(g.x*3.71+g.y*91.13)*9137.13)%1
- let tones=g.outer?[['#4f3a2a','#735743','#24190f'],['#37453d','#55695c','#18201b'],['#5a2a21','#7e3d31','#2a120e'],['#383b42','#585d68','#17191d']]
-                  :[['#6f5a49','#917a65','#33281f'],['#827e71','#a7a292','#3e3c35'],['#5d4b3a','#7b6752','#2a211a'],['#61665e','#848a80','#2c2f2b']]
+ let tones=g.metal||(!g.cell&&mapName==='westbridge')
+  ?(g.outer?[['#39454e','#5b6c77','#182026'],['#2e3a42','#4c5b66','#13191e'],['#404952','#64707c','#1b2126']]:[['#4d5962','#71808b','#232b32'],['#58636b','#7b8992','#293138'],['#414e57','#62727c','#1d252b']])
+  :g.outer?[['#4f3a2a','#735743','#24190f'],['#37453d','#55695c','#18201b'],['#5a2a21','#7e3d31','#2a120e'],['#383b42','#585d68','#17191d']]
+          :[['#6f5a49','#917a65','#33281f'],['#827e71','#a7a292','#3e3c35'],['#5d4b3a','#7b6752','#2a211a'],['#61665e','#848a80','#2c2f2b']]
  let [base,hi,deep]=tones[Math.floor(h*tones.length)]
  let L={single:!g.cell&&(g.span||48)<=37,hinge:k<.5?-1:1,swing:1,base,hi,deep,blood:k>.7?(h*997)%1:-1}
  doorSwing(g,L)
@@ -47,10 +49,37 @@ function doorSwing(g,L){
  L.swing=best.w
 }
 function doorLeaf(g,L,len){
+ if(g.cell&&g.code==='STAFF'){
+  box(0,-4,len,10,'#04070b99')
+  box(0,-4,len,8,'#13191e');box(1,-3,len-2,6,'#3f4d57')
+  box(1,-3,len-2,1,'#7a8c98');box(1,2,len-2,1,'#222c34')
+  box(6,-2,Math.max(8,len-14),4,'#2b363e')
+  if(len>26){
+   box(9,-1,Math.min(14,len-20),2,'#10202a')
+   box(10,-1,Math.min(10,len-22),1,'#537a8c88')
+  }
+  box(len-11,-3,9,6,'#1f2830');box(len-9,-2,5,4,'#8d9aa2')
+  return
+ }
  if(g.cell){
   box(0,-5,len,11,'#05080c88');box(1,-4,len-2,8,'#2b343a')
   for(let j=3;j<len-3;j+=7){box(j,-5,3,10,'#11171c');box(j,-5,1,9,'#7d8a88')}
   box(len-7,-3,5,6,'#8f7a4c');box(len-6,-2,2,2,'#2a2214');return
+ }
+ if(g.metal||mapName==='westbridge'){
+  box(0,-4,len,10,'#03050899')
+  box(0,-4,len,8,'#12181e')
+  box(1,-3,len-2,6,L.base)
+  box(1,-3,len-2,1,L.hi);box(1,2,len-2,1,L.deep)
+  box(5,-2,Math.max(8,len-11),4,L.deep+'88')
+  if(len>28){
+   box(9,-1,Math.min(11,len-22),2,'#15232d')
+   box(10,-1,Math.min(8,len-24),1,'#5e819288')
+  }
+  box(len-16,-2,10,4,'#8f9da6');box(len-15,-1,8,2,'#343f47')
+  box(len-6,-2,4,4,'#9daab2')
+  box(1,-3,3,6,'#7c8a92')
+  return
  }
  box(0,-4,len,10,'#03050799')
  box(0,-4,len,8,'#0d0a09')
@@ -82,11 +111,19 @@ function drawDoor(g){
  c.save();c.scale(1/k,1)
  for(let [s,len] of leaves)rot(s*47*k,0,L.swing*s*open*(L.single?1.4:1.48),()=>{
   c.scale(-s*k,1)
-  wornWood(g,s,()=>doorLeaf(g,L,len),len)
+  if(g.cell)doorLeaf(g,L,len);else wornWood(g,s,()=>doorLeaf(g,L,len),len)
  })
  c.restore()
- if(g.cell&&g.h){box(-8,-8,16,16,'#111820');box(-5,-3,10,8,p.cellKeys.has(g.code)?'#8defb2':'#e3b450');box(-4,-7,8,5,'#c3cccd');box(-2,-5,4,2,'#1c2025');box(-1,-1,2,4,'#141716')}
- if(g.h&&(g.hot>0||g.h<gateMax(g)&&dist(g,p)<80)){
+ if(g.cell&&g.h){
+  if(g.code==='STAFF'){
+   box(-9,-8,18,16,'#111820');box(-7,-6,14,12,'#26323a')
+   box(-5,-4,10,5,p.cellKeys.has(g.code)?'#52e69a':'#e39a42')
+   box(-4,2,8,3,'#798a96');box(-2,3,4,1,'#0e151a')
+  }else{
+   box(-8,-8,16,16,'#111820');box(-5,-3,10,8,p.cellKeys.has(g.code)?'#8defb2':'#e3b450');box(-4,-7,8,5,'#c3cccd');box(-2,-5,4,2,'#1c2025');box(-1,-1,2,4,'#141716')
+  }
+ }
+ if(g.h&&!g.cell&&(g.hot>0||g.h<gateMax(g)&&dist(g,p)<80)){
  box(-23,-15,46,4,'#151515');box(-22,-14,44*g.h/gateMax(g),2,'#ffab65')
  }
 }
@@ -131,10 +168,28 @@ function plank(x,y,a,w,col,steel=false){
  for(let s of [-1,1]){dot((w*.5-6)*s,0,1.6,'#25282b');box((w*.5-6)*s,-1,1,1,'#ccbea1')}
  })
 }
+function drawAutoDoor(g){
+ let s=Math.max(0,Math.min(1,g.slide??0))
+ // Floor brushed steel guide track
+ box(-48,-4,96,8,'#1b232a');box(-47,-3,94,6,'#3e4c56');box(-46,-1,92,2,'#141b21')
+ // Bi-parting tempered glass sliding leaves
+ for(let d of [-1,1]){
+  let x0=d<0?-46-42*s:42*s
+  box(x0,-3,46,6,'#1a232b')
+  box(x0+1,-2,44,4,'#3c6c82cc')
+  box(x0+2,-2,42,1,'#a6e2f788')
+  box(x0+(d<0?42:1),-3,3,6,'#677985')
+  box(x0+12,0,22,1,'#dceef566')
+ }
+ // Overhead sensor header housing across piers
+ box(-50,-9,100,4,'#141c23');box(-49,-8,98,2,'#627582')
+ box(-7,-9,14,3,'#0e151c');box(-4,-8,8,1,s>.05?'#58ee9e':'#8fa6b4')
+}
 function barricade(g){
+ if(g.auto)return drawAutoDoor(g)
  if(g.steel)return steelArt(g)
  if(g.window){sashArt(g);if(!g.h)return}
- if(g.wood)return drawDoor(g)
+ if(g.wood||g.cell)return drawDoor(g)
  let ratio=g.h/gateMax(g),sign=Math.sin(g.x*37+g.y)>0?1:-1
  if(!g.h){
  for(let s of [-1,1])plank(42*s,2*s,.25*s,13,'#47362a')

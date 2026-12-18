@@ -83,6 +83,7 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.official){box(-3,-2,11,4,'#e9e6dc');box(-2,-1,10,2,'#a01c27');box(7,-1.5,2,3,'#a01c27');box(-7,3,5,4,'#e8dfb8');box(-6,4,3,1,'#4a6a9a');for(let s of [-1,1])box(-6,s*6-1,8,2,'#0f1520')}
  if(m.bankGuard){box(-8,-7,12,14,'#1c2028');box(-2,3,3,3,'#d9b44a')}
 if(m.officer){box(-12,-10,15,20,'#0b1521');box(-11,-8,12,16,'#354454');for(let i=-7;i<8;i+=5){box(-10,i,5,4,'#101e29');box(-10,i,5,1,'#667783')}box(-4,-8,3,16,'#151e29');box(-4,4,3,3,'#f6cc65')}
+if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let i of [-7,-1,5])box(-10,i,10,2,'#eef6a4');box(-3,-8,3,16,'#152536');box(-3,4,3,3,'#b6c8d6')}
  for(let s of [-1,1]){
  if(m.lost&(s<0?1:2)){oval(0,s*9,3.5,3,'#681622');continue}
  let g=gaits[r.gait],drag=s===r.lead?g[3]:0,swat=clamp(1-(dist(p,m)-22)/28,0,1)

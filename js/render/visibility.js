@@ -99,7 +99,7 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
  let machine=!looting&&stations.find(q=>machineLocations[q.type]&&Math.abs(q.x-p.x)<36&&p.y>=q.y+34&&dist(q,p)<89&&aimed(q)&&inSight(q))
  if(machine)return machine
  let choices=looting?[...(nearby?[nearby]:[]),...caches.filter(q=>!q.fall),...stations.filter(q=>q.type==='crate'),...loot.filter(q=>!q.used),...searches()]:[...stations.filter(q=>q.type!=='crate'),...doors]
- return choices.filter(q=>(!q.cell||q.h)&&dist(p,q)<(machineLocations[q.type]?89:76)&&aimed(q)&&(doors.includes(q)?line(p,q,0)&&clearSight(q):inSight(q))).sort((a,b)=>aimDistance(a)-aimDistance(b)||dist(p,a)-dist(p,b))[0]}
+ return choices.filter(q=>(!q.cell||q.h)&&!q.auto&&dist(p,q)<(machineLocations[q.type]?89:76)&&aimed(q)&&(doors.includes(q)?line(p,q,0)&&clearSight(q):inSight(q))).sort((a,b)=>aimDistance(a)-aimDistance(b)||dist(p,a)-dist(p,b))[0]}
 const shade=document.createElement('canvas'),sc=shade.getContext('2d'),rays=Array.from({length:1800},(_,j)=>[Math.cos(j*pi/900),Math.sin(j*pi/900)])
 shade.width=900;shade.height=522
 let viewPath,viewX,viewY
