@@ -192,7 +192,7 @@ function testRun(cmd,j){
  case 'credit':p.coins+=50000;msg='Added 50,000 coins';break
  case 'tradeTest':return inventory(true)
  case 'keys':
- for(let g of doors)if(g.cell&&g.h)p.cellKeys.add(g.code)
+ for(let g of doors)if(g.cell&&g.h){p.cellKeys.add(g.code);if(g.code==='STAFF')p.staffKeyUses=3}
  for(let k=floorGuns.length-1;k>=0;k--)if(floorGuns[k].type==='key'&&p.cellKeys.has(floorGuns[k].code))floorGuns.splice(k,1)
  msg='Keys for all locked cells added';break
  case 'buddy':dropDelivery(p.crewBots[j]);if(p.crewBots[j])p.crewBots[j]=null;else joinCrew(j)

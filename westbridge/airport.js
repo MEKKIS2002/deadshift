@@ -71,16 +71,16 @@ function westLayout(){
  room('Power',4300,2060,500,550,'#30393b')
  room('Customs',2950,1620,1850,440)
  room('Screening',6900,1620,1200,1100,'#394750')
- // Right-side operational wing consists entirely of restricted Staff Corridors & rooms.
- room('Staff corridor',8100,1000,260,1720,'#344149')
- room('South staff corridor',8360,2460,1740,260,'#344149')
- room('Staff passage',8360,1000,1740,220,'#344149')
- room('Staff access',9260,1220,210,1240,'#344149')
- room('Cargo',8360,1220,900,1240,'#373d43')
+ // Right-side operational wing consists of tighter, claustrophobic Staff Corridors & rooms.
+ room('Staff corridor',8100,1000,145,1720,'#344149')
+ room('South staff corridor',8245,2570,1855,150,'#344149')
+ room('Staff passage',8245,1000,1855,150,'#344149')
+ room('Staff access',9330,1150,140,1420,'#344149')
+ room('Cargo',8245,1150,1085,1420,'#373d43')
  room('ATC',8100,100,1000,900,'#2f3c45')
  room('Runway 09R',9100,200,1050,600,'#222c34',true)
- room('Police',9470,1760,630,700,'#34434e')
- room('Armory',9470,1220,630,540,'#383d40')
+ room('Police',9470,1760,630,810,'#34434e')
+ room('Armory',9470,1150,630,610,'#383d40')
  room('Sky lounge',3550,2260,760,460,'#473639')
  room('Departures',3550,2720,8050,780)
  room('Rotunda',950,3890,1700,1400,'#555352')
@@ -869,7 +869,7 @@ function makeAirportSecurity(m){
 }
 function westSecurityDrop(m){
  if(!m.security||p.cellKeys.has('STAFF')||rnd(1)>=.10)return
- floorGuns.push({type:'key',code:'STAFF',x:m.x,y:m.y,angle:rnd(pi)})
+ floorGuns.push({type:'key',code:'STAFF',uses:3,x:m.x,y:m.y,angle:rnd(pi)})
 }
 function westAutoDoors(dt){
  for(const g of doors){
@@ -2110,17 +2110,17 @@ function westDecor(){
   }
   westStripe(410,4012,150);westStripe(410,4100,150)
  })
- for(const [x,y,l,vertical,staff] of [[8230,1070,1570,true,true],[8400,2590,1640,false,true],[8400,1110,1640,false,true],[9365,1220,1240,true,true]]){
+ for(const [x,y,l,vertical,staff] of [[8172,1070,1570,true,true],[8280,2645,1760,false,true],[8280,1075,1760,false,true],[9400,1150,1420,true,true]]){
   rot(x,y,vertical?pi/2:0,()=>{
    for(let side of [-1,1]){
-    box(0,side*78,l,4,staff?'#d6a055':'#73b7cf')
-    for(let i=0;i<l-50;i+=64)box(i,side*70,48,2,'#bbcbce')
+    box(0,side*48,l,3,staff?'#d6a055':'#73b7cf')
+    for(let i=0;i<l-50;i+=64)box(i,side*42,42,2,'#bbcbce')
    }
    for(let i=84;i<l;i+=178)for(let d of [-1,1])
-    poly([[i,d*22],[i,d*43],[i+d*15,d*32]],staff?'#dea853':'#8cb9c9')
+    poly([[i,d*14],[i,d*28],[i+d*12,d*21]],staff?'#dea853':'#8cb9c9')
   })
  }
- for(const [x,y,t] of [[8730,1110,'STAFF   ·   ↑ ATC'],[9650,1110,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,146)
+ for(const [x,y,t] of [[8730,1075,'STAFF   ·   ↑ ATC'],[9650,1075,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,146)
  westPlace(1900,-700,()=>{
   for(let x of [6340,6800])for(let y of [1050,1440])westDesk(x,y,'RADAR  /  09R')
   westSign(6700,1190,'09R   ·   EVAC BEACON',168)
@@ -2393,7 +2393,7 @@ function resetWestbridge(){
  Object.assign(p,{x:westX+6500,y:westY+465})
  unlit.length=0
  changeSets();resetSupply();resetRooms()
- p.westC4=false;westFuse=0
+ p.westC4=false;westFuse=0;p.staffKeyUses=0
  bank.vault=null;bank.official=null
  Object.assign(westHatch,{wood:false,h:1,leaf:0,changed:-1})
  for(const g of doors){
@@ -2651,20 +2651,20 @@ function westServiceArt(){
    }
   })
  }
- for(const [x,l] of [[8390,88],[8620,220],[8990,1080]])pipes(x,1012,l,0)
- for(const [y,l] of [[1240,210],[1610,460],[2230,210]])pipes(9301,y,l,pi/2)
- for(const [x,y] of [[9135,1163],[9475,1163],[9870,1163],[9408,1330],[9408,1620],[9408,2210]]){
-  pixPanel(x,y,45,40,'#57646a',{mat:'metal'})
-  box(x+4,y+4,37,13,'#15202a')
-  for(let i=0;i<7;i++)box(x+7+i*4,y+7,2,7,i===3?'#f4aa4d':'#87c4a1')
-  for(let i=0;i<4;i++)box(x+6,y+22+i*3,16,1,'#222d33')
-  poly([[x+32,y+20],[x+24,y+33],[x+40,y+33]],'#efb947')
-  box(x+31,y+24,2,6,'#342d24')
-  furnitureRect(x,y,45,40)
+ for(const [x,l] of [[8390,88],[8620,220],[8990,1080]])pipes(x,1010,l,0)
+ for(const [y,l] of [[1240,210],[1610,460],[2230,210]])pipes(9364,y,l,pi/2)
+ for(const [x,y] of [[9135,1104],[9475,1104],[9870,1104],[9422,1330],[9422,1620],[9422,2210]]){
+  pixPanel(x,y,40,36,'#57646a',{mat:'metal'})
+  box(x+4,y+4,32,11,'#15202a')
+  for(let i=0;i<6;i++)box(x+6+i*4,y+6,2,6,i===3?'#f4aa4d':'#87c4a1')
+  for(let i=0;i<3;i++)box(x+5,y+20+i*3,14,1,'#222d33')
+  poly([[x+28,y+18],[x+21,y+30],[x+35,y+30]],'#efb947')
+  box(x+27,y+22,2,5,'#342d24')
+  furnitureRect(x,y,40,36)
  }
  for(const x of [8660,9590,9970]){
-  drawLockerRow(x,1165,3,31,38,'#506670')
-  furnitureRect(x,1165,93,38);searchable(x,1165,93,38,'Staff locker','#506670')
+  drawLockerRow(x,1104,3,31,34,'#506670')
+  furnitureRect(x,1104,93,34);searchable(x,1104,93,34,'Staff locker','#506670')
  }
  for(const [x,y,t,w] of [
   [5460,895,'↑ EVAC   ·   ↓ BAGGAGE',176],

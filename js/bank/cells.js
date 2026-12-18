@@ -82,7 +82,7 @@ function precinctDraw(t){
 }
 function cellPrompt(g){
  if(g.code==='STAFF'){
-  return p.cellKeys.has('STAFF')?'Swipe keycard · Unlock permanently':'Locked · Airport Security Keycard required'
+  return p.cellKeys.has('STAFF')?'Swipe keycard ('+(p.staffKeyUses??3)+'/3 uses left) · Unlock permanently':'Locked · Airport Security Keycard required'
  }
  let name=g.code==='ARMORY'?'Armory':g.code
  return p.cellKeys.has(g.code)?'Unlock '+name+' permanently':name+' locked · Key hidden in a desk or cabinet'
@@ -90,18 +90,24 @@ function cellPrompt(g){
 function unlockCell(g){
  if(!g.h)return
  if(!p.cellKeys.has(g.code)){playFX('iron',.25,g);say(cellPrompt(g));return}
- if(g.code!=='STAFF')p.cellKeys.delete(g.code)
- if(g.code==='STAFF'){g.cell=false;g.wood=true;g.leaf=gateMax(g);g.h=0}
- else g.h=0
+ if(g.code==='STAFF'){
+  p.staffKeyUses=(p.staffKeyUses??3)-1
+  if(p.staffKeyUses<=0){p.cellKeys.delete('STAFF');p.staffKeyUses=0}
+  g.cell=false;g.wood=true;g.leaf=gateMax(g);g.h=0
+ }else{
+  p.cellKeys.delete(g.code)
+  g.h=0
+ }
  g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
  playFX('snap',.56,g);playFX('iron',.54,g,.8,.09)
- say(g.code==='STAFF'?'Security keycard accepted':g.code+' unlocked')
+ say(g.code==='STAFF'?(p.cellKeys.has('STAFF')?'Security keycard accepted · '+p.staffKeyUses+'/3 left':'Security keycard accepted · Card expired'):g.code+' unlocked')
 }
 function keyPickup(q){
  let i=floorGuns.indexOf(q)
  if(i<0)return
  floorGuns.splice(i,1);p.cellKeys.add(q.code)
- playFX('coin',.48);say((q.code==='STAFF'?'Security Keycard':q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code))
+ if(q.code==='STAFF')p.staffKeyUses=q.uses??3
+ playFX('coin',.48);say((q.code==='STAFF'?'Security Keycard · '+(p.staffKeyUses??3)+' uses':q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code))
 }
 function keyArt(q){
  rot(q.x,q.y,q.angle,()=>{

@@ -87,7 +87,7 @@ function hud(){
   label('C4   /   '+Math.ceil(westFuse)+' s    MOVE AWAY',480,72,20,'#ff9a65','center')
  }
  if(mapName==='westbridge'&&p.westC4)label('C4   /   GATE A4',21,(lab.used?47:29)+(p.cellKeys.size?17:0),14,'#ffbd52')
- if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].map(c=>c==='STAFF'?'SECURITY PASS':c).join('  '),21,lab.used?47:29,12,'#ebc770')
+ if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].map(c=>c==='STAFF'?'SECURITY PASS ('+(p.staffKeyUses??3)+'/3)':c).join('  '),21,lab.used?47:29,12,'#ebc770')
  label(rest?'NEXT IN '+Math.ceil(rest):'WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center','Impact')
  box(21,501,14,4,tone);box(26,496,4,14,tone)
  label(Math.max(0,Math.ceil(p.h)),43,510,20,'#fff9eb')
