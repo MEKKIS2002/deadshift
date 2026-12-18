@@ -140,7 +140,7 @@ function truckPage(){
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small></button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  hubFrame('Deployment','NORTHLINE TRUCK',`<div class="deploy"><nav class="maplist">${list}</nav>
- <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=4':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
+ <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=5':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
  <aside class="detail"><div class="dHead"><small>EXTRACTION POINTS</small><b>Ways out</b></div><div class="exits">${exits||'<p class="dNote">Unknown.</p>'}</div>
  <div class="dHead"><small>LOADOUT</small><b>Going with you</b></div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
  <p class="dNote">If you die, everything from the raid is lost.</p>

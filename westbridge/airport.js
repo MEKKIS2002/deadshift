@@ -71,11 +71,16 @@ function westLayout(){
  room('Screening',6900,2180,600,540,'#394750')
  room('Passport control',7350,1620,750,560)
  room('Fast track',7500,2180,600,540)
- room('Hangar',8100,1220,2400,1500,'#373d43')
- room('ATC',8100,100,1000,1120,'#2f3c45')
+ // Passenger circulation stays on the west and south sides of operations.
+ room('East concourse',8100,1000,260,1720,'#42505a')
+ room('Gate corridor',8360,2460,1740,260,'#42505a')
+ room('Staff passage',8360,1000,1740,220,'#344149')
+ room('Staff access',9260,1220,210,1240,'#344149')
+ room('Cargo',8360,1220,900,1240,'#373d43')
+ room('ATC',8100,100,1000,900,'#2f3c45')
  room('Runway 09R',9100,200,1050,600,'#222c34',true)
- room('Police',10500,1920,1100,800,'#34434e')
- room('Armory',10500,1380,530,540,'#383d40')
+ room('Police',9470,1760,630,700,'#34434e')
+ room('Armory',9470,1220,630,540,'#383d40')
  room('Sky lounge',3550,2260,760,460,'#473639')
  room('Departures',3550,2720,8050,780)
  room('Rotunda',950,3890,1700,1400,'#555352')
@@ -148,6 +153,15 @@ function westShell(){
    if(!pair.length)continue
    const x=v?axis:lo,y=v?lo:axis
    if(pair.length===2&&pair.every(r=>/^(Dock|Bridge) /.test(r.b.name)))continue
+   const joins=(a,b)=>pair.some(r=>r.b.name===a)&&pair.some(r=>r.b.name===b)
+   if(joins('East concourse','Gate corridor')||joins('Staff passage','Staff access'))continue
+   // The armory is entered through dispatch. Freight and the tower use the staff route.
+   if(joins('Armory','Staff passage')||joins('ATC','East concourse')||
+      joins('Cargo','East concourse')||joins('Cargo','Gate corridor')||
+      joins('Fast track','East concourse')||joins('Passport control','East concourse')){
+    if(v)wall(x-8,y,16,len);else wall(x,y-8,len,16)
+    continue
+   }
    const portal=v&&((axis===2650&&lo===3890)||(axis===3550&&lo===2720))
    if(portal){
     partition(x,y,len,true,(axis===2650?4350:3230)-lo)
@@ -180,9 +194,9 @@ function westShell(){
   furnitureRect(x+w-145,y+24,112,25);searchable(x+w-145,y+24,112,25,'Locker','#566268')
  }
  westPlace(1400,-1060,()=>{shop(1860,2700,440,240,'CUSTOMS');shop(2690,2700,480,240,'FIRST AID')})
- shop(10650,1950,420,240,'DISPATCH')
+ shop(9560,1810,420,240,'DISPATCH')
  shop(4980,1640,440,240,'LOST PROPERTY')
- shop(9830,1290,500,280,'TOOLS')
+
  for(const {x,y,d} of westPlanes)partition(x-190,y+155*d,380,false,190)
  for(const sx of [-1,1])for(const sy of [-1,1]){
   const x=1800+sx*850,y=4590+sy*700
@@ -256,7 +270,7 @@ function westTilework(b){
    poly(pts,null,r===323?'#29363e':'#9a885f',r===323?15:3)
   }
  }
- if(name==='Baggage'||name==='Hangar'||name==='Power'||name.startsWith('Staff')){
+ if(name==='Baggage'||name==='Cargo'||name==='Power'||name.startsWith('Staff')){
   for(let u=x;u<x+w;u+=128)for(let v=y;v<y+h;v+=128){
    box(u,v,127,2,'#121e28a0');box(u,v,2,128,'#121e28a0')
    for(let a of [6,120])for(let d of [6,120])westRivet(u+a,v+d)
@@ -424,22 +438,25 @@ function westFreight(){
   for(const a of [[2355,2692,16,257],[2545,2840,16,267],[1870,3036,396,16],[2680,3020,386,16],[3235,2690,16,236]])cage(...a)
   for(const a of [[2400,2724,109,53],[2405,2830,63,132],[2600,2970,100,40],[1945,2864,92,41],[2130,2850,102,49],[2890,2855,163,46]])rack(...a)
  })
- westPlace(4300,-580,()=>{
-  // Airport police and customs evidence bays.
-  for(const a of [[6830,2510,16,222],[6980,2850,310,16],[6380,2910,284,16],[6730,3035,16,255]])cage(...a)
-  for(const a of [[6868,2620,54,168],[7145,2680,60,122],[6260,2990,162,55],[6510,3090,151,57],[6850,3170,210,57]])rack(...a)
- })
+ for(const x of [8450,8700,8990]){
+  for(const y of [1420,1880]){
+   rack(x,y,62,318,1)
+   cage(x+65,y,14,318)
+   for(let j=0;j<3;j++){
+    const u=x+88,v=y+j*91
+    cargoCrate(u,v,62,66);furnitureRect(u,v,62,66)
+    searchable(u,v,62,66,'Cargo crate','#815633')
+   }
+  }
+ }
+ rack(9570,2200,158,55);rack(9870,2200,148,55)
+ cage(9740,2140,16,200)
  westPlace(4000,-2040,()=>{
   // Baggage lanes alternate access from opposite ends. The west generator and
   // the customs safe each have multiple approaches through the sorting floor.
   for(const a of [[921,3990,16,360],[1244,4050,16,604],[1669,3670,16,535],[2000,3990,16,546],[2347,3740,16,595],[2703,4010,16,404],[2630,4535,259,16],[1740,4656,450,16]])cage(...a)
   for(const a of [[864,3735,53,218],[855,4480,92,149],[1310,3980,65,335],[1320,4410,64,117],[1480,4460,120,55],[1735,3780,56,159],[2080,3710,54,185],[2100,4420,52,165],[2260,4480,179,56],[2405,3800,60,253],[2590,3730,225,58],[2780,4040,50,160],[2748,4610,81,75],[1160,4660,195,49]])rack(...a)
   cage(2990,3860,218,16);rack(3296,3750,34,230)
- })
- westPlace(2400,-2380,()=>{
-  // Parallel build-up lanes, quarantine cages and airline freight containers.
-  for(const a of [[5810,3810,16,245],[6165,3608,16,301],[6200,4000,16,516],[6558,3850,16,325],[5850,4395,230,16],[6240,4600,345,16],[5945,4600,16,150],[6135,4780,16,308],[6710,4560,16,346],[7305,3970,16,225],[7718,4020,16,396],[7460,4720,16,372],[7830,4580,16,175],[7988,3820,16,520]])cage(...a)
-  for(const a of [[5900,3690,57,231],[6025,3780,63,147],[6270,3690,135,67],[6645,3690,65,330],[6760,3850,47,194],[5760,4140,58,205],[6100,4095,43,144],[6300,4110,64,240],[6380,4220,107,55],[5845,4555,64,157],[6010,4640,62,112],[6250,4930,214,67],[6780,4700,52,220],[7285,4350,58,160],[7470,4040,40,169],[7520,4140,126,53],[7830,4170,83,163],[7710,4600,59,321],[7370,4620,175,55],[7890,4900,112,58]])rack(...a,1)
  })
  for(const x of [4810,6070,7470,8820,10190]){
   rack(x,3050,235,55)
@@ -520,12 +537,18 @@ const westWalks=[
 const westWalkSpeed=76
 function westUpdate(dt){
  westBaggageTick(dt)
- if(!bank.power||p.vaulting||spectating())return
+ if(!bank.power)return
+ if(!p.vaulting&&!spectating())westCarry(p,dt)
+ for(const m of z)if(m.h>0&&!m.flight&&!m.hidden&&!m.climb)westCarry(m,dt)
+ for(const list of [drops,floorGuns])for(const q of list)if(!(q.height>0)&&!q.pull)westCarry(q,dt)
+}
+function westCarry(q,dt){
  for(const {x,y,end,len,tx,ty} of westWalks){
-  const u=p.x-westX-x,v=p.y-westY-y,s=u*tx+v*ty,h=v*tx-u*ty
+  const u=q.x-westX-x,v=q.y-westY-y,s=u*tx+v*ty,h=v*tx-u*ty
   if(s<end||s>len-end||Math.abs(h)<4||Math.abs(h)>46)continue
-  const delta=Math.sign(h)*westWalkSpeed*dt
-  move(delta*tx,delta*ty)
+  const delta=Math.sign(h)*Math.min(westWalkSpeed*dt,1+(h>0?len-end-s:s-end))
+  if(q===p)move(delta*tx,delta*ty)
+  else pushBody(q,delta*tx,delta*ty)
   break
  }
 }
@@ -649,14 +672,13 @@ function westNacelle(x,y,w){
   westStripe(-p+13,9,w-26)
  })
 }
-function westWings(x,y,cargo){
+function westWings(x,y){
  const R=seeded(x+17)
  for(const d of [-1,1])rot(x,y,0,()=>{
   ctx.scale(d,1)
   const wing=[[156,315],[230,343],[655,653],[682,651],[684,698],[622,698],[355,605],[170,602]]
   poly(wing.map(([u,v])=>[u+12,v+35]),'#040a10ac','#03091166',18)
   westNacelle(350,433,96)
-  if(cargo)westNacelle(521,558,80)
   poly(wing,'#677783','#101b24',7)
   ctx.save();ctx.clip()
   poly([[148,303],[685,669],[662,685],[188,387]],'#99a6ad')
@@ -681,11 +703,6 @@ function westWings(x,y,cargo){
    box(u-3,v,3,57,'#9ba7ac')
   }
   box(670,657,10,33,d>0?'#258675':'#9f3b36')
-  if(!cargo)return
-  const tail=[[148,905],[347,1055],[359,1099],[131,1044]]
-  poly(tail,'#536470','#1b2a34',4)
-  poly([[161,981],[345,1081],[350,1094],[157,1037]],'#344754')
-  for(let i=0;i<5;i++)box(196+26*i,961+i*20,2,80-i*12,'#293949')
  })
 }
 function westApron(){
@@ -718,7 +735,7 @@ function westApron(){
 }
 function westHullArt(){
  const x=0
- westWings(x,100,false)
+ westWings(x,100)
   // The nose and pressure shell extend beyond the walkable cabin.
   for(let d of [-1,1])rot(x,0,0,()=>{
    ctx.scale(d,1)
@@ -797,17 +814,7 @@ function westFlightDeck(x,y){
  }
  furnitureRect(x-13,y+68,26,48)
 }
-function westPlane(x,y,cargo){
- if(cargo){
-  westWings(x,y,true)
-  for(let d of [-1,1])for(let [u,v,w] of [[350,433,96],[521,558,80]])furnitureRect(x+d*u-w/2,y+v-67,w,135)
-  area(x-190,y,380,1200,'#404a54',24)
-  for(let d of [-1,1]){
-   const u=x+d*184
-   for(let [a,h] of [[0,285],[390,440],[940,260]])wall(u-6,y+a,12,h)
-  }
-  partition(x-190,y+145,380,false,190);wall(x-190,y,380,14)
- }
+function westPlane(x,y){
  const R=seeded(x)
  westFlightDeck(x,y)
  for(let d of [-1,1]){
@@ -815,7 +822,7 @@ function westPlane(x,y,cargo){
   box(u-9,y+166,18,912,'#6a7881')
   for(let i=0;i<31;i++){
    let v=y+176+i*29
-   if(!cargo&&d===1&&i<5)continue
+   if(d===1&&i<5)continue
    box(u-8,v,16,1,'#374650')
    pixPanel(u-6,v+4,12,19,'#85939d',{cut:3,shadow:false})
    box(u-4,v+7,8,13,'#101f2e');box(u-3,v+8,3,10,'#406078')
@@ -827,8 +834,8 @@ function westPlane(x,y,cargo){
    for(let v=177;v<996;v+=23)box(a+s*18,y+v,2,4,'#94cdce')
   }
   // Reclining premium seats in individual partitioned shells.
-  for(let j=cargo?0:1;j<2;j++)for(let k of [0,1]){
-   if(!cargo&&d>0&&k)continue
+  for(let j=1;j<2;j++)for(let k of [0,1]){
+   if(d>0&&k)continue
    const px=x+d*(k?131:32),py=y+201+61*j
    furnitureRect(px-26,py,52,49)
    pixPanel(px-26,py,52,49,'#88765d',{cut:5,mat:'metal'})
@@ -853,25 +860,15 @@ function westPlane(x,y,cargo){
    box(u-5,y+v-7,10,14,'#41291f')
    lamp(u,y+v,'#f39b52',78);lights.at(-1).bank=true
   }
-  if(cargo)continue
   const rear=x+(d<0?-159:74)
   counter(rear,y+1028,85,44,'#808d92');furnitureRect(rear,y+1028,85,44)
   drawLockerRow(rear+3,y+1031,3,26,36,'#717f85')
   searchable(rear,y+1028,85,44,'Crew locker','#717f85')
  }
  for(let j=0;j<12;j++){
-  const v=y+420+j*48+(cargo&&j===9?98:0)
+  const v=y+420+j*48
   if(j===5){
    for(let d of [-1,1])rot(x+125*d,v,ctx.getTransform().a<0?pi:0,()=>label('EXIT',0,5,12,'#fff0be','center'))
-   continue
-  }
-  if(cargo&&j>=3){
-   if(j%3===0)for(let d of [-1,1]){
-    const a=x+100*d-56
-    cargoCrate(a,v,112,93);furnitureRect(a,v,112,93)
-    for(let k=0;k<5;k++){box(a+9+k*21,v,3,93,'#22282a');box(a,v+7+k*19,112,2,'#1b2427')}
-    box(a+38,v+20,17,13,'#ddcfa9');searchable(a,v,112,93,'Cargo crate','#815633')
-   }
    continue
   }
   for(let [u,n] of [[-158,2],[-56,4],[102,2]]){
@@ -887,34 +884,144 @@ function westPlane(x,y,cargo){
  }
 }
 // The distant ramp moves at 96.5% of camera speed. Aircraft and window frames
-// stay at full world scale. Grade the supplied ground textures once per raid map.
-const westGround=[]
-const westHull=document.createElement('canvas')
-function westLoadRamp(){
- for(const [i,name] of ['apron','taxi','runway'].entries()){
-  const img=new Image()
-  img.onload=()=>{
-   const tile=document.createElement('canvas')
-   tile.width=2048;tile.height=1152
-   const g=tile.getContext('2d')
-   g.filter='blur(2.6px) saturate(74%) brightness(74%)'
-   g.drawImage(img,-10,-10,2068,1172)
-   g.fillStyle='#04152d42';g.fillRect(0,0,2048,1152)
-   // Feather adjacent service roads at the tile boundaries.
-   g.globalCompositeOperation='destination-in'
-   for(const edge of [[96,0],[0,96]]){
-    const fade=g.createLinearGradient(0,0,...edge)
-    fade.addColorStop(0,'transparent');fade.addColorStop(1,'black')
-    g.fillStyle=fade;g.fillRect(0,0,2048,1152)
-   }
-   westGround[i]=tile
-  }
-  img.src='westbridge/'+name+'.png'
+// Orthographic apron tiles. All vehicles use roof plans at the same scale.
+const westGround=[],westHull=document.createElement('canvas')
+function westRampTile(index){
+ const raw=document.createElement('canvas'),tile=document.createElement('canvas')
+ raw.width=tile.width=1952;raw.height=tile.height=1056
+ const g=raw.getContext('2d'),R=seeded(177+index)
+ function fill(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+ fill(0,0,1952,1056,'#171f29')
+ for(let i=0;i<21;i++)for(let j=0;j<11;j++)
+  fill(i*96,j*96,94,94,['#29343d','#26313a','#253039','#29343b'][Math.floor(R()*4)])
+ for(let y of [0,528]){
+  fill(0,y,1952,110,'#18232d')
+  for(const v of [3,104])fill(0,y+v,1952,3,'#626d73')
+  for(let x=0;x<1952;x+=61)fill(x,y+54,33,3,'#727b80')
  }
+ for(let x=0;x<1952;x+=488)for(let y of [110,638]){
+  const gold='#857143'
+  fill(x+242,y,4,328,gold)
+  for(let k=0;k<3;k++)fill(x+209,y+290+k*19,70,4,gold)
+  for(let d of [-1,1]){
+   g.beginPath();g.moveTo(x+244,y+290);g.quadraticCurveTo(x+244,y+388,x+244+d*98,y+388)
+   g.strokeStyle=gold;g.lineWidth=4;g.stroke()
+   fill(x+(d<0?0:342),y+386,146,4,gold)
+  }
+  fill(x+13,y+18,146,108,'#19242c')
+  for(let k=0;k<9;k++){
+   g.beginPath();g.moveTo(x+14+k*12,y+121);g.lineTo(x+54+k*12,y+22);g.stroke()
+  }
+  for(let k=0;k<4;k++)fill(x+288+k*50,y+12,2,110,'#69737a')
+  for(let k=0;k<3;k++){
+   const u=x+301+k*50,v=y+21+Math.floor(R()*48)
+   if(R()<.25)continue
+   fill(u-3,v-3,32,53,'#0b131c');fill(u,v,26,47,k?'#576573':'#82633e')
+   for(let j=0;j<6;j++)fill(u+3,v+3+j*7,20,2,'#303f4a')
+   fill(u+11,v+47,4,14,'#65717a')
+  }
+  g.save();g.translate(x+80,y+80);g.rotate(Math.floor(R()*4)*pi/2)
+  for(const d of [-1,1])for(const v of [-31,18])fill(d*22-4,v,8,15,'#070e16')
+  fill(-22,-42,44,85,'#111c27');fill(-20,-40,40,81,'#63707a')
+  fill(-18,-32,36,14,'#122535');fill(-14,-30,26,4,'#416276')
+  fill(-16,-14,32,21,'#889096');fill(-15,10,30,27,'#37434a')
+  for(let j=0;j<4;j++)fill(-12,12+j*6,24,3,'#1e2831')
+  for(let u of [-17,10])fill(u,-41,7,3,'#f3ce83')
+  g.restore()
+  // A tanker seen from above, with two filler caps and safety rails.
+  if(R()<.65){
+   g.save();g.translate(x+356,y+212);g.rotate(R()<.5?pi/2:0)
+   fill(-31,-75,62,155,'#111a22')
+   fill(-29,-73,58,43,'#86929a');fill(-26,-65,52,14,'#1d3546')
+   fill(-22,-49,44,16,'#a5b1b7');fill(-18,-46,36,2,'#697a88')
+   for(let d of [-1,1]){
+    fill(d*24-4,-28,8,100,'#374751')
+    fill(d*24-3,-28,3,100,'#879ba9')
+    fill(d*22-4,-73,8,3,'#ffdb91')
+   }
+   for(const [r,col] of [[22,'#4d606d'],[18,'#738592'],[12,'#94a3ab']]){
+    g.beginPath();g.roundRect(-r,-28,r*2,102,r*.6);g.fillStyle=col;g.fill()
+   }
+   for(let j=0;j<3;j++)fill(-22,-10+j*32,44,5,'#43515e')
+   for(let k=0;k<2;k++){
+    g.beginPath();g.arc(0,8+k*32,9,0,2*pi);g.fillStyle='#485a62';g.fill()
+    fill(-5,6+k*32,10,3,'#98a6ac')
+   }
+   g.restore()
+  }
+  for(let k=0;k<9;k++){
+   const u=x+R()*480,v=y+R()*370
+   g.beginPath();g.ellipse(u,v,7+R()*46,3+R()*14,R()*3,0,2*pi)
+   g.fillStyle='#0d192645';g.fill()
+  }
+  for(let k=0;k<4;k++){
+   const u=x+30+k*116,v=y+406
+   const light=g.createRadialGradient(u,v,0,u,v,34)
+   light.addColorStop(0,'#679edb66');light.addColorStop(1,'#376da200')
+   fill(u-34,v-34,68,68,light);fill(u-2,v-2,5,5,'#98bfdb')
+  }
+ }
+ for(let k=0;k<24000;k++)fill(R()*1952,R()*1056,1+R()*5,1,k%2?'#060d1944':'#c0d0dc21')
+ const out=tile.getContext('2d')
+ out.filter='blur(1.45px)';out.drawImage(raw,-2,-2,1956,1060)
+ return tile
+}
+function westLoadRamp(){
+ for(let i=0;i<3;i++)westGround.push(westRampTile(i))
  const previous=ctx
  westHull.width=1370;westHull.height=1750
  ctx=westHull.getContext('2d')
  try{ctx.translate(685,0);westHullArt()}finally{ctx=previous}
+}
+// Project only visible portions of the glass into the apron. Trace to the
+// inner face so the solid outer wall still stops bullets and navigation.
+function westWindowView(x,y,v){
+ const home=inside(p.x,p.y),path=new Path2D()
+ if(!home)return path
+ const aim=aimAngle(),fx=Math.cos(aim),fy=Math.sin(aim)
+ function pane(a,b,u,w){
+  const n=Math.ceil(Math.hypot(u-a,w-b)/12)
+  let start=-1
+  function ray(t){
+   const dx=a+(u-a)*t-x,dy=b+(w-b)*t-y
+   const k=1800*v/Math.max(1,Math.hypot(dx,dy))
+   path.lineTo(x+dx*k,y+dy*k)
+  }
+  for(let i=0;i<=n;i++){
+   const t=(i+.5)/n,m=a+(u-a)*t,h=b+(w-b)*t
+   const dx=m-x,dy=h-y
+   const visible=i<n&&dx*fx+dy*fy>0&&Math.abs(dx)<610*v&&Math.abs(dy)<370*v&&clearSight({x:westX+m,y:westY+h})
+   if(visible&&start<0)start=i
+   if(!visible&&start>=0){
+    path.moveTo(x,y);ray(start/n);ray(i/n);path.closePath();start=-1
+   }
+  }
+ }
+ const left=home.x-westX,top=home.y-westY
+ if(home.name==='Departures')for(const gate of westStands){
+  if(Math.abs(x-gate)>600+610*v)continue
+  for(const d of [-1,1])for(let i=0;i<10;i++){
+   const u=gate+d*(119+i*47)
+   if(Math.abs(u-gate-427)<89&&westPlanes.some(b=>b.x===gate))continue
+   pane(u-24,3488,u+24,3488)
+  }
+ }
+ if(home.name==='Satellite link')for(const offset of [4230,4470])pane(2650,offset,3550,offset-1120)
+ if(home.name.startsWith('Bridge '))for(const u of [left+13,left+home.w-13])pane(u,top+12,u,top+home.h-12)
+ if(home.name.startsWith('Vacant')){
+  if(home.w>home.h)for(const h of [top+14,top+home.h-14])pane(left,h,left+home.w,h)
+  else for(const u of [left+14,left+home.w-14])pane(u,top,u,top+home.h)
+ }
+ if(home.name.startsWith('777')){
+  const plane=westPlanes.find(b=>home.name.endsWith(b.gate))
+  const {x:a,y:b,d}=plane
+  pane(a-88,b+12*d,a+88,b+12*d)
+  for(const side of [-1,1]){
+   const u=a+side*d*176
+   pane(u,b+d*(side>0?293:167),u,b+d*1004)
+  }
+ }
+ return path
 }
 function westExterior(t){
  const x=p.x-westX,y=p.y-westY,v=view()
@@ -936,9 +1043,13 @@ function westExterior(t){
  c.moveTo(2642,4190)
  for(const [u,a] of [[3558,3050],[3558,3390],[2642,4530]])c.lineTo(u,a)
  c.closePath();c.clip('evenodd')
+ const windows=westWindowView(x,y,v)
+ box(cx-w,cy-h,w*2,h*2,'#050b13')
+ c.clip(windows)
+ c.beginPath();c.moveTo(x,y);c.arc(x,y,1800*v,aimAngle()-1.18,aimAngle()+1.18);c.closePath();c.clip()
  const dx=Math.round(.035*cx),dy=Math.round(.035*cy)
- for(let i=Math.floor((cx-w-dx-96)/1952);i*1952+dx<cx+w;i++){
-  for(let j=Math.floor((cy-h-dy-96)/1056);j*1056+dy<cy+h;j++){
+ for(let i=Math.floor((cx-w-dx)/1952);i*1952+dx<cx+w;i++){
+  for(let j=Math.floor((cy-h-dy)/1056);j*1056+dy<cy+h;j++){
    const tile=westGround[j===4||j===0?2:(i+j)&1]
    if(tile)c.drawImage(tile,i*1952+dx,j*1056+dy)
   }
@@ -1040,7 +1151,7 @@ function westOpenHalls(){
   drawLockerRow(x,y,4,28,34,'#5e706e');furnitureRect(x,y,112,34);searchable(x,y,112,34,'Locker','#5e706e')
  }
  westBoard(6510,955);westBoard(6850,2910);westBoard(9610,2920)
- for(const [x,y,t] of [[5240,985,'←   BAGGAGE'],[7580,995,'CHECK-IN   /   A1 – A6'],[7140,2650,'SECURITY'],[7720,2270,'FAST TRACK'],[3940,3000,'←   B GATES   /   TAX FREE'],[5460,2960,'↑   BAGGAGE  /  CUSTOMS'],[8490,3010,'↑   AIRCRAFT MAINTENANCE'],[11060,2950,'↑   AIRPORT POLICE']])westSign(x,y,t,250)
+ for(const [x,y,t] of [[5240,985,'←   BAGGAGE'],[7580,995,'CHECK-IN   /   A1 – A6'],[7140,2650,'SECURITY'],[7720,2270,'FAST TRACK'],[3940,3000,'←   B GATES   /   TAX FREE'],[5460,2960,'↑   BAGGAGE  /  CUSTOMS'],[8280,3010,'↑   ARRIVALS'],[9800,3010,'↑   AIRPORT POLICE']])westSign(x,y,t,250)
  for(let x of [7500,7720,7910]){
   counter(x,1740,97,170,'#67757d');furnitureRect(x,1740,97,170)
   stampProp(monitorSprite(true,true),x+47,1753);searchable(x,1740,97,170,'Desk','#67757d')
@@ -1074,7 +1185,7 @@ function westDecor(){
  }
  westLink()
  for(const {x,y,d,offset,reach} of westPlanes)westPlace(x,y-100*d,()=>{
-  westPlane(0,100,false);westBridge(offset,reach)
+  westPlane(0,100);westBridge(offset,reach)
  },d)
  westOpenHalls()
  westPlace(2650,260,westLounge)
@@ -1119,33 +1230,17 @@ function westDecor(){
   }
   westSign(2750,3930,'CUSTOMS  /  VAULT')
  })
- westPlace(2400,-2380,()=>{
-  westPlane(7050,3760,true)
-  for(let x of [5890,6320,7520,7800])for(let y of [4010,4470,4800]){
-   for(let j=0;j<3;j++){
-    let u=x+j*57;cargoCrate(u,y,54,60);furnitureRect(u,y,54,60);searchable(u,y,54,60,'Cargo crate','#815633')
+ for(const [x,y,l,vertical,staff] of [[8230,1070,1570,true,false],[8400,2590,1640,false,false],[8400,1110,1640,false,true],[9365,1220,1240,true,true]]){
+  rot(x,y,vertical?pi/2:0,()=>{
+   for(let side of [-1,1]){
+    box(0,side*78,l,4,staff?'#d6a055':'#73b7cf')
+    for(let i=0;i<l-50;i+=64)box(i,side*70,48,2,'#bbcbce')
    }
-   for(let j=0;j<9;j++)box(x+j*19,y+67,10,4,'#d0a94c')
-  }
-  // Service gantries. Cross bracing, grated platforms and wheel brakes.
-  for(let [x,y] of [[5910,4220],[7350,4345],[6160,4680],[7240,3670]]){
-   counter(x,y,177,54,'#545f66');furnitureRect(x,y,177,54)
-   for(let i=0;i<28;i++)box(x+5+i*6,y+3,3,46,'#18232d')
-   for(let v of [y,y+48]){
-    box(x,v,177,5,'#b98a4b')
-    for(let k=0;k<4;k++){
-     let a=x+k*56
-     box(a,v-5,9,13,'#111920');westRivet(a+4,v)
-    }
-   }
-   for(let i=0;i<3;i++)for(let d of [0,1])stroke(x+i*56+6,y+6+d*40,x+i*56+59,y+46-d*40,3,'#a2a7a5',ctx)
-  }
-  for(let i=0;i<3;i++){
-   let x=5750+i*650
-   for(let k=0;k<18;k++)box(x+k*28,5056,25,28,'#596670')
-   westStripe(x,5046,504)
-  }
- })
+   for(let i=84;i<l;i+=178)for(let d of [-1,1])
+    poly([[i,d*22],[i,d*43],[i+d*15,d*32]],staff?'#dea853':'#8cb9c9')
+  })
+ }
+ for(const [x,y,t] of [[8230,1440,'↓  A GATES'],[8230,2350,'↑  ARRIVALS'],[8630,2590,'POLICE  →'],[9670,2590,'←  ARRIVALS'],[8730,1110,'STAFF   /   ↑ ATC'],[9650,1110,'OPERATIONS'],[9365,1560,'←  CARGO'],[9365,2030,'POLICE  →'],[9790,1510,'ARMORY']])westSign(x,y,t,178)
  westPlace(1900,-700,()=>{
   for(let x of [6340,6800])for(let y of [1050,1440])westDesk(x,y,'RADAR  /  09R')
   westSign(6700,1190,'09R   /   EVAC BEACON',212)
@@ -1162,7 +1257,7 @@ function westDecor(){
   label('09R',7410,1230,94,'#c5caba80','center')
   for(let i=0;i<6;i++)box(7970+i*31,1010,16,245,'#afbbba77')
  })
- westPlace(3200,-1220,()=>{
+ westPlace(2210,-1380,()=>{
   for(let x of [7390,7590])for(let y of [2690,3000]){
    drawLockerRow(x,y,5,30,36,'#485a4e');furnitureRect(x,y,150,36);searchable(x,y,150,36,'Locker','#485a4e')
    furnitureLoot.at(-1).police=true
@@ -1199,7 +1294,7 @@ function westDecor(){
   })
  }
  for(const {x} of westPlanes.filter(b=>b.d>0))papers(x-120,3400)
- for(const [x,y] of [[1480,4590],[2020,4900],[5630,2300],[6710,1750],[8450,650],[9750,2010],[10840,2230],[6340,1160]])papers(x,y)
+ for(const [x,y] of [[1480,4590],[2020,4900],[5630,2300],[6710,1750],[8450,650],[8870,1800],[9840,2150],[6340,1160]])papers(x,y)
  for(const q of westExits)drawDebrisClutter(q.x-westX,q.y-westY,185,R)
 }
 function westLighting(){
@@ -1213,7 +1308,7 @@ function westLighting(){
    }
    bank.dark.push(b);continue
   }
-  const cold=/Bridge|777|Tower|ATC|Hangar|Engineering|Screening|Staff/.test(b.name)
+  const cold=/Bridge|777|Tower|ATC|Cargo|Engineering|Screening|Staff/.test(b.name)
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
    let u=Math.round(x+(i+.5)*w/n),v=Math.round(y+(j+.5)*h/m)
    const hit=(a,d)=>westSigns.some(s=>Math.abs(a-s.x)<s.w/2+12&&Math.abs(d-s.y)<28)||walls.some(r=>a>=r.x-18&&a<=r.x+r.w+18&&d>=r.y-15&&d<=r.y+r.h+15)
@@ -1255,9 +1350,9 @@ function westDetails(t){
 }
 function westStations(){
  const locations={
-  shop:[[1780,4050],[4580,2820],[5550,1690],[11380,2050],[8210,1310]],
-  bench:[[2210,4110],[7070,940],[4950,2640],[8220,180],[8480,1300]],
-  field:[[1250,4830],[7970,2910],[11340,2490]]
+  shop:[[1780,4050],[4580,2820],[5550,1690],[10020,2340],[8460,1340]],
+  bench:[[2210,4110],[7070,940],[4950,2640],[8220,180],[9120,1330]],
+  field:[[1250,4830],[7970,2910],[9580,2350]]
  }
  for(const [type,sites] of Object.entries(locations)){
   const units=stations.filter(q=>q.type===type)
@@ -1266,7 +1361,7 @@ function westStations(){
    machineMask(q,true)
   })
  }
- for(const [x,y] of [[3800,2690],[1440,4920],[4450,2030],[10700,1590],[9050,2570],[6810,1530],[5580,2670],[11150,2800]]){
+ for(const [x,y] of [[3800,2690],[1440,4920],[4450,2030],[9780,1580],[9090,2390],[6810,1530],[5580,2670],[11150,2800]]){
   const house=inside(x+westX,y+westY)
   const spot={x:x+westX,y:y+westY,w:46,h:20,face:'S',house}
   if(house.name==='Armory')precinct.caseSpots=[spot]
@@ -1293,7 +1388,7 @@ function buildWestbridge(){
  baseGraph()
  for(const g of doors)if(!g.window)point(g.x,g.y)
  // Waypoints for the sharp turn between narrow aisles and the cockpit door.
- for(const {x,y,d} of [...westPlanes,{x:9450,y:1380,d:1}]){
+ for(const {x,y,d} of westPlanes){
   for(const side of [-1,1])for(const offset of [181,323,400,650,1005])point(x+westX+80*side,y+westY+d*offset)
   for(const side of [-1,1])for(const h of [84,120,134])point(x+westX+138*side,y+westY+d*h)
   for(const offset of [120,181,329,399,1005])point(x+westX,y+westY+d*offset)
@@ -1310,7 +1405,7 @@ function buildWestbridge(){
   point(q.x,q.y);roadGraph.push(q);if(!westLocked(q))entrySites.push(q)
  }
  // Movable baggage, radios and freight use the existing vehicle physics.
- for(const [x,y,kind] of [[1450,4450,'cart'],[1950,4760,'case'],[2520,4570,'radio'],[5130,2950,'cart'],[6240,1170,'case'],[8420,1840,'crates'],[9770,1680,'crates'],[7720,2140,'lantern'],[5380,2570,'cart'],[10890,2430,'case']]){
+ for(const [x,y,kind] of [[1450,4450,'cart'],[1950,4760,'case'],[2520,4570,'radio'],[5130,2950,'cart'],[6240,1170,'case'],[8590,1800,'crates'],[8880,2300,'crates'],[7720,2140,'lantern'],[5380,2570,'cart'],[9930,2120,'case']]){
   const cargo=kind==='crates',w=cargo?48:28,h=cargo?42:22
   const q={x:x+westX,y:y+westY,w,h,kinds:[kind],area:cargo?'alley':'curb',fixedCrate:cargo}
   if(!blocked(q.x,q.y,10))streetSites.push(q)
@@ -1336,7 +1431,7 @@ function resetWestbridge(){
 }
 function westAtlas(s){
  for(const b of westRooms)if(b.outside)box(b.x*s,b.y*s,b.w*s,b.h*s,'#54616a')
- for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[9380,1980,'CARGO'],[10900,2330,'POLICE'],[8630,630,'ATC'],[6150,1220,'CHECK-IN']]){
+ for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'POLICE'],[8630,630,'ATC'],[6150,1220,'CHECK-IN']]){
   label(t,(x+westX)*s,(y+westY)*s,12,'#e6e3cb','center')
  }
 }

@@ -26,6 +26,17 @@ async function test(){
    check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
    check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
    const bag=westBags[0],origin={x:p.x,y:p.y}
+   const cursor={x:mouse.x,y:mouse.y}
+   Object.assign(p,{x:westX+5880,y:westY+3440})
+   mouse.x=480;mouse.y=520
+   const canSeeRamp=()=>c.isPointInPath(westWindowView(p.x-westX,p.y-westY,view()),5880,3610)
+   check(canSeeRamp(),'No view through departure windows')
+   mouse.y=10
+   check(!canSeeRamp(),'Apron visible behind the player')
+   Object.assign(p,{x:westX+9220,y:westY+1110})
+   mouse.y=520
+   check(!c.isPointInPath(westWindowView(9220,1110,view()),9220,1400),'Apron visible through staff walls')
+   Object.assign(mouse,cursor);Object.assign(p,origin)
    check(westPlanes.map(b=>b.gate).join()==='A1,A3,A4,A6,B1','Unexpected occupied stands')
    for(const {x,y,d,offset} of westPlanes){
     const side=doors.find(g=>g.x===westX+x+d*190&&g.y===westY+y+d*235)
@@ -63,7 +74,18 @@ async function test(){
    shatter(pane);check(!pane.glass,'Unbreakable pane')
    rummage({target:bank.gen});check(!bank.power&&unlit.length,'Power stayed on')
    westBaggageTick(5);check(westBags[0].s===stopped,'Unpowered belt moved')
+   const rider={x:5100+westX,y:2885+westY,h:100},cash={x:5200+westX,y:2835+westY},gun={x:5500+westX,y:2885+westY}
+   z.push(rider);drops.push(cash);floorGuns.push(gun)
+   const xs=()=>[rider.x,cash.x,gun.x,p.x,westMotor]
+   Object.assign(p,{x:6000+westX,y:2885+westY})
+   const off=xs()
+   westUpdate(.033)
+   check(xs().every((value,i)=>value===off[i]),'Unpowered walkway moved')
    rummage({target:bank.gen});check(bank.power&&!unlit.length,'Power stayed off')
+   westUpdate(.033)
+   check(rider.x>off[0]&&cash.x<off[1]&&gun.x>off[2]&&p.x>off[3],'Walkway did not resume for all riders')
+   z.pop();drops.pop();floorGuns.pop()
+   Object.assign(p,origin)
    screen('atlas');radar();play()
    lab.f0=true
    for(let j=0;j<190;j++)tick(.033)
