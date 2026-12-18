@@ -77,6 +77,14 @@ function atmosphere(t,title){
  glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
  continue
  }
+ if(l.kind==='ambient'){
+ glow(x,y,radius*1.35,col+'24');glow(x,y,radius*.65,col+'16')
+ continue
+ }
+ if(l.kind){
+ glow(x,y,radius*1.4,col+'2c');glow(x,y,radius*.68,col+'1e')
+ continue
+ }
  glow(x,y,radius*1.52,col+'37');glow(x,y,58,col+'50');glow(x,y,13,col+'9a')
  rot(x,y,0,()=>{c.scale(1,3.9);glow(0,13,25,col+'23')})
  }

@@ -27,7 +27,7 @@ function world(t){
  let lv=current(l)
  if(mode!=='home'&&(inside(l.x,l.y)||inside(p.x,p.y))&&!clearSight(l))continue
  if(l.post)streetFixture(l)
- else if(lv>0){
+ else if(!l.kind&&lv>0){
   c.save();c.globalAlpha*=lv
   if(eastPowered(l)){glow(l.x,l.y,l.radius,l.col+'44');glow(l.x,l.y,33,l.col+'8c');box(l.x-6,l.y-3,12,6,l.col)}
   glow(l.x,l.y,76,l.col+(Math.sin(t*3+l.x)>.78?'0a':'25'))
