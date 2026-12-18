@@ -25,6 +25,22 @@ async function test(){
    check(doors.every(g=>!blocked(g.x,g.y,10)),'Blocked door')
    check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
    check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
+   const bag=westBags[0],origin={x:p.x,y:p.y}
+   check(westBags.length===1&&westBelts.length===5,'Initial baggage')
+   bag.s=240;westBaggageTick(0)
+   const before=bag.y
+   westBaggageTick(.5)
+   check(bag.y!==before,'Stationary bag')
+   Object.assign(p,{x:bag.x-38,y:bag.y})
+   const hit=searches().find(q=>q.target===bag)
+   check(hit&&!blocked(p.x,p.y,10),'Bag out of reach')
+   const count=()=>drops.length+floorGuns.length,n=count()
+   rummage(hit);rummage(hit)
+   check(count()===n+1&&!furnitureLoot.includes(bag),'Bag duplicated or missing loot')
+   westBaggageTick(22)
+   check(westBags.length===1&&westBags[0]!==bag,'Baggage did not renew')
+   Object.assign(p,origin)
+   const stopped=westBags[0].s
    const g=doors.find(g=>g.wood&&!g.cell)
    g.h=g.leaf
    check(playerBlocked(g.x,g.y),'Closed door lets player pass')
@@ -33,6 +49,7 @@ async function test(){
    const pane=doors.find(g=>g.window)
    shatter(pane);check(!pane.glass,'Unbreakable pane')
    rummage({target:bank.gen});check(!bank.power&&unlit.length,'Power stayed on')
+   westBaggageTick(5);check(westBags[0].s===stopped,'Unpowered belt moved')
    rummage({target:bank.gen});check(bank.power&&!unlit.length,'Power stayed off')
    screen('atlas');radar();play()
    lab.f0=true

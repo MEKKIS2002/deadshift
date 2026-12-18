@@ -151,7 +151,7 @@ function drawGps(cv2){
  ctx=old
 }
 function radar(){
- if(mode!=='atlas')return;let big=true,s=mapName==='westbridge' ? .059 : .0525,w=X*s,h=Y*s,x=36,y=110
+ if(mode!=='atlas')return;let big=true,s=mapName==='westbridge' ? .052 : .0525,w=X*s,h=Y*s,x=36,y=110
  if(big)box(0,0,960,540,'#040b13f5')
  rot(x,y,0,()=>{
  box(-4,-4,w+8,h+8,'#08111b');box(0,0,w,h,'#243340')

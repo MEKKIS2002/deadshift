@@ -74,7 +74,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  for(let b of blasts)if(b.age<.28&&dist(b,p)<750&&clearSight(b)){
  let f=1-b.age/.28;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*.56;glow(b.x,b.y,b.radius*1.6,'#ff933c');c.restore()
  }
- if(!spec)roomOcclusion();drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
+ if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
  }if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
  for(let b of shots)if(revealed(b)&&lit(b)){
   if(b.i===4){drawCanister(b);continue}

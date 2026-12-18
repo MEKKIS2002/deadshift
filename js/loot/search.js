@@ -26,6 +26,7 @@ function searches(){
 }
 function rummage(q){
  let f=q.target
+ if(f.onSearch)return f.onSearch(q)
  if(f.kind==='lantern'){f.on=!f.on;playFX('snap',.45,f);return}
  if(f.kind==='beacon')return westBeacon()
  if(f.kind==='generator'){if(f.side)setPrecinctPower(f.side,!precinct.power[f.side]);else setBankPower(!bank.power);return}
