@@ -53,8 +53,8 @@ function shBuildCollision(){
  bwall(1169,905,12,145)
  // x=1320 Kitchen/WC / Firing Range solid barrier + Range Prep archway (y=615)
  bwall(1314,520,12,56);bwall(1314,660,12,370)
- // Firing Range safety wall & shooting stalls (x=1450)
- bwall(1446,568,14,160);bwall(1446,784,14,200)
+ // Firing Range chest-high bench (bfurn = low cover so bullets pass cleanly over to all 3 targets!)
+ bfurn(1446,560,16,440)
  bwall(1720,565,30,435) // backstop sandbags
  // Large White Van chassis in Garage (x=312..498, y=588..712 + open ramp space)
  bfurn(314,598,176,72)
@@ -73,15 +73,15 @@ function shBuildCollision(){
 shBuildCollision()
 
 function baseSpotList(){return [
- {x:535,y:634,r:62,label:'Deployment · board the van',use:()=>truckPage()},
- {x:796,y:374,r:56,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>shopPage()},
- {x:932,y:788,r:52,label:'Skill tree · spend XP',use:()=>skillPage()},
- {x:1355,y:430,r:58,label:'Quartermaster · companions',use:()=>crewPage()},
- {x:1248,y:582,r:52,label:'Range locker · try any weapon and attachment',use:()=>lockerPage()},
- {x:706,y:752,r:48,label:'Notice board · raid history',use:()=>boardPage()},
- {x:1085,y:442,r:44,label:'Radio room · locked (coming soon)',use:()=>{ttl=2.2;notice='LOCKED · NEEDS CLEARANCE'}},
- {x:1098,y:882,r:44,label:'Infirmary · locked (coming soon)',use:()=>{ttl=2.2;notice='LOCKED · NEEDS CLEARANCE'}},
- {x:1386,y:915,r:48,label:'Reset targets',use:()=>{spawnDummies();ttl=1.8;notice='TARGETS RESET'}}
+ {x:BX+526,y:BY+634,r:72,label:'Deployment · board the van',use:()=>truckPage()},
+ {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>quartermaster(0)},
+ {x:BX+936,y:BY+786,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
+ {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
+ {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
+ {x:BX+726,y:BY+756,r:62,label:'Notice board · raid history',use:()=>noticeBoard()},
+ {x:BX+1085,y:BY+456,r:56,label:'Radio room · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
+ {x:BX+1098,y:BY+872,r:56,label:'Infirmary · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
+ {x:BX+1385,y:BY+908,r:64,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
 ]}
 
 // Dedicated zombies visibly clawing and pounding right outside boarded windows + fence patrol
