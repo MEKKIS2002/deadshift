@@ -636,17 +636,165 @@ function westFreight(){
   for(const a of [[2355,2692,16,257],[2545,2840,16,267],[1870,3036,396,16],[2680,3020,386,16],[3235,2690,16,236]])cage(...a)
   for(const a of [[2400,2724,109,53],[2405,2830,63,132],[2600,2970,100,40],[1945,2864,92,41],[2130,2850,102,49],[2890,2855,163,46]])rack(...a)
  })
- for(const x of [8450,8700,8990]){
-  for(const y of [1420,1880]){
-   rack(x,y,62,318,1)
-   cage(x+65,y,14,318)
-   for(let j=0;j<3;j++){
-    const u=x+88,v=y+j*91
-    cargoCrate(u,v,62,66);furnitureRect(u,v,62,66)
-    searchable(u,v,62,66,'Cargo crate','#815633')
-   }
-  }
+ // Unique chaotic Warehouse / Storage maze props (pallets, forklift, flight cases, cardboard towers, drum pallets, gas cages)
+ function pallet(x,y,w,h,ang=0){
+  rot(x+w/2,y+h/2,ang,()=>{
+   box(-w/2+1,-h/2+2,w,h,'#060b1077')
+   pixPanel(-w/2,-h/2,w,h,'#5a422b',{mat:'wood',cut:1,shadow:false,seed:Math.round(x+y)})
+   for(let s=-w/2+4;s<w/2-3;s+=8)box(s,-h/2+1,2,h-2,'#241910')
+   for(const r of [-h/2+2,0,h/2-5])box(-w/2+1,r,w-2,3,'#78593a')
+  })
  }
+ function flightCase(x,y,w,h,stripe='#c97e2c',lootName='Equipment shelf'){
+  pixPanel(x,y,w,h,'#2a323a',{mat:'metal',cut:2,shadow:true,seed:x+y})
+  box(x+3,y+3,w-6,h-6,'#1b2228')
+  if(w>=h)box(x+3,y+Math.floor(h/2)-2,w-6,4,stripe)
+  else box(x+Math.floor(w/2)-2,y+3,4,h-6,stripe)
+  for(const [cx,cy] of [[x+1,y+1],[x+w-5,y+1],[x+1,y+h-5],[x+w-5,y+h-5]]){
+   box(cx,cy,4,4,'#8f9ba4');box(cx+1,cy+1,2,2,'#343d44')
+  }
+  for(const lx of [x+Math.floor(w*.32),x+Math.floor(w*.66)])box(lx-2,y+h-4,4,3,'#c8a44e')
+  furnitureRect(x,y,w,h);searchable(x,y,w,h,lootName,'#38434e')
+ }
+ function boxTower(x,y,seed=0,loot=true){
+  const R0=seeded(seed*97+x+y),w=52,h=46
+  pallet(x,y,w,h,(R0()-.5)*.08)
+  rot(x+14,y+14,(R0()-.5)*.22,()=>{
+   pixPanel(-11,-10,22,20,'#9e7a4e',{mat:'wood',cut:1,shadow:true})
+   box(-11,-2,22,3,'#bfa472');box(-8,-8,7,4,'#dcd3be');box(4,4,4,4,'#b84232')
+  })
+  rot(x+37,y+16,(R0()-.5)*.24,()=>{
+   pixPanel(-10,-9,20,18,'#88663f',{mat:'wood',cut:1,shadow:true})
+   box(-2,-9,3,18,'#b59866');box(2,-6,5,3,'#e2dac5')
+  })
+  rot(x+25,y+33,(R0()-.5)*.28,()=>{
+   pixPanel(-13,-8,26,16,'#aa8354',{mat:'wood',cut:1,shadow:true})
+   box(-13,-1,26,2,'#c8ad7a');box(-9,-6,7,3,'#dcd3be')
+  })
+  furnitureRect(x,y,w,h)
+  if(loot)searchable(x,y,w,h,'Parcel','#967448')
+ }
+ function drumPallet(x,y,seed=0,loot=false){
+  pallet(x,y,50,48,0)
+  const cols=['#943a2e','#49623b','#345875','#b68c2e']
+  const offs=[[13,13],[36,13],[13,35],[36,35]]
+  offs.forEach(([dx,dy],i)=>{
+   if(seed%2&&i===1)return
+   stampProp(drumSprite(cols[(seed+i)%cols.length]),x+dx-11,y+dy-11)
+  })
+  furnitureRect(x,y,50,48)
+  if(loot)searchable(x,y,50,48,'Toolbox','#64543e')
+ }
+ function totePallet(x,y,loot=true){
+  pallet(x,y,48,38,0)
+  for(const [dx,dy,col] of [[3,3,'#325d82'],[25,3,'#465864'],[10,19,'#2e5476']]){
+   pixPanel(x+dx,y+dy,20,16,col,{mat:'metal',cut:2,shadow:true})
+   box(x+dx+2,y+dy+6,16,3,'#1a2630');box(x+dx+7,y+dy+7,6,1,'#d4c262')
+  }
+  furnitureRect(x,y,48,38)
+  if(loot)searchable(x,y,48,38,'Cooler','#3a5c76')
+ }
+ function forklift(x,y,ang=0){
+  rot(x,y,ang,()=>{
+   box(-26,-16,58,34,'#050a0f88')
+   // Twin steel forks + wooden pallet carrying strapped cargo crate
+   for(const fy of [-9,6]){box(16,fy,26,3,'#8a969e');box(16,fy,26,1,'#c6d0d6')}
+   box(20,-13,22,26,'#5c432b');cargoCrate(22,-11,18,22,'#8f643c')
+   // Vertical mast channels
+   box(12,-14,5,28,'#1b2126');box(13,-12,3,24,'#4d5760')
+   // Yellow counterweight body & hazard stripes
+   pixPanel(-26,-14,40,28,'#d49b28',{mat:'metal',cut:4,shadow:false})
+   box(-26,-12,6,24,'#21272c');for(let hy=-10;hy<10;hy+=5)box(-25,hy,4,2,'#d49b28')
+   dot(-21,0,3,'#e85a38') // amber strobe beacon
+   // Driver compartment, dark cushioned seat & roll-cage canopy bars
+   box(-14,-10,22,20,'#1c2329');pixPanel(-12,-7,10,14,'#343c44',{mat:'fabric',cut:2,shadow:false})
+   dot(4,0,4.5,'#262d34');dot(4,0,2.5,'#6b7680') // steering wheel
+   for(const ry of [-11,9])box(-15,ry,26,2,'#2a3138')
+   for(const rx of [-15,9])box(rx,-11,2,22,'#2a3138')
+  })
+  furnitureRect(x-32,y-22,68,44)
+ }
+ function cylinderRack(x,y){
+  pixPanel(x,y,44,24,'#2e3840',{mat:'metal',cut:2,shadow:true})
+  box(x+2,y+2,40,20,'#171e24')
+  for(const [cx,col] of [[x+9,'#3c7652'],[x+18,'#3c7652'],[x+27,'#9c3832'],[x+36,'#3c7652']]){
+   dot(cx,y+12,4.5,col);dot(cx,y+12,2.2,'#c8a654');dot(cx,y+12,1,'#22282e')
+  }
+  box(x+2,y+19,40,2,'#6e7a84');furnitureRect(x,y,44,24)
+ }
+ function dollyCart(x,y,ang=0){
+  rot(x,y,ang,()=>{
+   box(-18,-11,38,24,'#060b1077');pixPanel(-18,-12,36,22,'#46545e',{mat:'metal',cut:2,shadow:false})
+   box(14,-11,3,20,'#9aa6ae');cargoCrate(-14,-9,18,16,'#7a5436');stampProp(tireSprite(),-2,-10)
+  })
+  furnitureRect(x-18,y-14,38,28);searchable(x-18,y-14,38,28,'Luggage cart','#5a6872')
+ }
+ function tireCluster(x,y){
+  box(x,y,38,34,'#070c1260')
+  stampProp(tireSprite(),x,y);stampProp(tireSprite(),x+16,y+3);stampProp(tireSprite(),x+6,y+14)
+  furnitureRect(x,y,38,34)
+ }
+
+ // Subtle dirty warehouse floor bay markings & aisle lanes inside Cargo (8245..9330, y = 1150..2570)
+ box(8256,1160,1063,1400,'#30363c33')
+ for(const [bx,by,lbl] of [[8305,1215,'BAY-01'],[8815,1205,'STAGING'],[8315,2445,'HAZMAT'],[9060,2180,'DISPATCH']]){
+  box(bx-4,by-12,72,16,'#1e252b66');label(lbl,bx+32,by,11,'#c6a45699','center')
+ }
+ for(const [ux,uy,uw,uh] of [[8460,1360,280,2],[8790,1490,2,360],[8430,1915,440,2],[8680,2475,260,2]])box(ux,uy,uw,uh,'#b8944044')
+
+ // Chainlink maze partitions splitting Cargo into winding alleys, tight blind corners & loot alcoves
+ for(const c of [
+  [8390,1165,16,205], [8260,1520,255,16], [8590,1260,16,165], [8765,1165,16,230],
+  [8915,1345,280,16], [8665,1465,16,245], [8395,1665,16,290], [8525,1520,16,195],
+  [8825,1590,275,16], [8930,1606,16,355], [9140,1665,16,285], [8515,1945,250,16],
+  [8780,1850,16,210], [8260,2145,205,16], [8640,2095,16,320], [8765,2135,255,16],
+  [8995,2151,16,205]
+ ])cage(...c)
+
+ // NW Manifest Supervisor Office & Hazmat Corner (x=8255..8385, y=1165..1510, open doorway at x=8390, y=1370..1520)
+ pixPanel(8260,1170,74,34,'#5d4a3a',{mat:'wood',cut:2,shadow:true})
+ stampProp(monitorSprite(true,false),8278,1176);stampProp(keyboardSprite(),8278,1192)
+ box(8312,1178,15,18,'#d4ceb8');box(8315,1181,9,2,'#444a50')
+ furnitureRect(8260,1170,74,34);searchable(8260,1170,74,34,'Desk','#5d4a3a')
+ rot(8292,1214,0,()=>stampProp(chairSprite('#343d46','stool'),-9,-9))
+ drawLockerRow(8260,1270,3,26,28,'#4f5e66');furnitureRect(8260,1270,78,28);searchable(8260,1270,78,28,'Lockers','#4f5e66')
+ rack(8262,1350,48,135,1);drumPallet(8326,1445,1,true)
+
+ // North Staging, NE Forklift Bay & Mixed Crate Maze (y=1170..1460)
+ boxTower(8420,1235,5,true);cargoCrate(8425,1318,48,46,'#815633');furnitureRect(8425,1318,48,46);searchable(8425,1318,48,46,'Cargo crate','#815633')
+ boxTower(8618,1175,11,true);flightCase(8684,1180,68,38,'#c97e2c','Toolbox')
+ forklift(8870,1265,.22)
+ rack(8790,1370,110,48,1);cylinderRack(9268,1180);totePallet(9245,1270,true)
+ boxTower(8615,1305,23,true);flightCase(8475,1395,46,66,'#4d98b4','Equipment shelf');tireCluster(8520,1260)
+
+ // West Corridors & Mid-Maze Labyrinth (y=1545..2130, staying clear of physics crate 8590,1800)
+ rack(8262,1555,52,240,1);boxTower(8325,1630,31,true);tireCluster(8330,1860)
+ drumPallet(8265,1945,2,false);cargoCrate(8328,1975,54,48,'#7c5234');furnitureRect(8328,1975,54,48);searchable(8328,1975,54,48,'Box','#7c5234')
+ rack(8450,1565,54,195,1);totePallet(8555,1565,true);cargoCrate(8575,1655,54,50,'#5c4a38');furnitureRect(8575,1655,54,50);searchable(8575,1655,54,50,'Parcel','#5c4a38')
+ flightCase(8430,1825,64,40,'#b8483c','Ammo crate')
+ cargoCrate(8705,1515,62,56,'#4e5d45');furnitureRect(8705,1515,62,56);searchable(8705,1515,62,56,'Military footlocker','#4e5d45')
+ rack(8705,1665,56,210,1);dollyCart(8845,1745,-.35)
+ boxTower(8810,1865,47,true);totePallet(8455,2005,true);boxTower(8555,2005,63,true)
+
+ // East High-Bay & Avionics Cages (x=8955..9315, y=1445..2140, clear of E1 door 9330,1505)
+ rack(8960,1625,140,48,1)
+ flightCase(8970,1740,72,42,'#d4a23a','Equipment shelf');drumPallet(9065,1745,3,true)
+ cargoCrate(8965,1845,60,64,'#815633');furnitureRect(8965,1845,60,64);searchable(8965,1845,60,64,'Box','#815633')
+ totePallet(9060,1860,true)
+ rack(9205,1630,52,250,1);boxTower(9215,1935,59,true);flightCase(9015,2020,76,42,'#58a472','Toolbox')
+
+ // South-West Hazmat Vault & Pallet Maze (x=8255..8755, y=2170..2555)
+ rack(8260,2175,48,195,1);drumPallet(8335,2210,4,true);drumPallet(8415,2210,5,false)
+ cargoCrate(8515,2165,64,58,'#6c4b32');furnitureRect(8515,2165,64,58);searchable(8515,2165,64,58,'Cargo crate','#6c4b32')
+ tireCluster(8265,2490);cylinderRack(8335,2510);flightCase(8420,2475,70,44,'#c97e2c','Cabinet')
+ boxTower(8540,2315,71,true);totePallet(8545,2445,true);cargoCrate(8700,2480,58,64,'#7a5436');furnitureRect(8700,2480,58,64);searchable(8700,2480,58,64,'Box','#7a5436')
+
+ // South-East Cold-Chain & Secure Dispatch Maze (x=8675..9315, y=2005..2555, clear of 8880,2300 crate & 9090,2390 case & E2 9330,2215)
+ rack(8685,1990,190,48,1);dollyCart(8785,2220,.4)
+ flightCase(8695,2280,44,68,'#4d98b4','Cooler');boxTower(8755,2375,79,true)
+ totePallet(9035,2185,true);boxTower(9115,2180,83,true)
+ cargoCrate(9210,2345,60,64,'#4e5d45');furnitureRect(9210,2345,60,64);searchable(9210,2345,60,64,'Military footlocker','#4e5d45')
+ rack(8830,2490,175,48,1);boxTower(9215,2475,91,true)
  rack(9570,2200,158,55);rack(9870,2200,148,55)
  cage(9740,2140,16,200)
  westPlace(4000,-2040,()=>{
@@ -1743,8 +1891,44 @@ function westLuggageTrolley(x,y,seed,lootable=false){
   searchable(x,y,42,28,'Luggage cart','#745042')
  }
 }
+function westCafeTable(tx,ty,variant=0,marble=false){
+ box(tx-17,ty-14,36,31,'#050a0f80')
+ // Contoured wooden café chairs tucked facing east/west toward the table
+ rot(tx-20,ty,-pi/2,()=>stampProp(chairSprite(variant%2?'#445a6a':'#6e4733','wood'),-9,-9))
+ rot(tx+20,ty,pi/2,()=>stampProp(chairSprite(variant%2?'#445a6a':'#6e4733','wood'),-9,-9))
+ // Detailed bistro tabletop: cream veined marble or oiled walnut planks with edge trim
+ if(marble){
+  pixPanel(tx-17,ty-16,34,32,'#8d8b82',{mat:'stone',cut:5,shadow:false,seed:tx+ty})
+  box(tx-15,ty-14,30,28,'#9d998e')
+  box(tx-14,ty-13,28,1,'#c7c3b788');box(tx-12,ty-6,9,1,'#6d6a6266');box(tx+1,ty+5,8,1,'#6d6a6266')
+  box(tx-16,ty+13,32,2,'#342c24')
+ }else{
+  pixPanel(tx-17,ty-16,34,32,'#755136',{mat:'wood',cut:4,shadow:false,seed:tx*3+ty})
+  for(let py=ty-11;py<=ty+10;py+=6){box(tx-15,py,30,1,'#49301f66');box(tx-15,py+1,30,1,'#966b4833')}
+  box(tx-15,ty-14,30,1,'#a97c5455');box(tx-16,ty+14,32,2,'#3b2517')
+ }
+ // Authentic ceramic tableware, pastries, coffee mugs, napkins & sugar/menu props
+ if(variant%3===0){
+  // Glazed plate + golden croissant + saucer latte + folded napkin
+  dot(tx-6,ty-4,5.5,'#25292e');dot(tx-6,ty-4,4.5,'#dcd9ce');box(tx-8,ty-6,4,3,'#cf9240');box(tx-7,ty-5,2,1,'#ecc068')
+  dot(tx+6,ty+4,4,'#25292e');dot(tx+6,ty+4,3,'#e6e2d6');dot(tx+6,ty+4,1.7,'#523220');box(tx+9,ty+3,2,2,'#e6e2d6')
+  box(tx+5,ty-9,6,4,'#b89b6e');box(tx-12,ty+5,7,5,'#c75548')
+ }else if(variant%3===1){
+  // Pair of porcelain mugs + spilled ring stain + brass menu stand + napkin box
+  dot(tx-7,ty+2,3.4,'#dedbd0');dot(tx-7,ty+2,1.8,'#422818');box(tx-10,ty+1,2,2,'#dedbd0')
+  dot(tx+7,ty-3,3.4,'#c75548');dot(tx+7,ty-3,1.8,'#563422');dot(tx+1,ty+6,2.6,'#3f281866')
+  box(tx+2,ty-11,9,4,'#1c2329');box(tx+3,ty-10,7,2,'#c8a454')
+  box(tx-11,ty-10,7,6,'#626c74');box(tx-10,ty-9,5,3,'#e4dfd2')
+ }else{
+  // Berry tart slice + glass water tumbler + two espresso cups
+  dot(tx-5,ty-5,5,'#dcd9ce');box(tx-7,ty-7,4,4,'#9e3b42');box(tx-6,ty-6,2,2,'#df8c52')
+  dot(tx+8,ty-6,2.8,'#5990a4');dot(tx+7.5,ty-6.5,1.4,'#a8e0f2')
+  dot(tx-7,ty+6,3,'#e6e2d6');dot(tx-7,ty+6,1.6,'#4d2e1c');dot(tx+6,ty+6,3,'#e6e2d6');dot(tx+6,ty+6,1.6,'#4d2e1c')
+ }
+ furnitureRect(tx-25,ty-16,50,32)
+}
 function westCafeStand(){
- // Reworked Skybrew Café: NW Breakroom + SW Cleaning/Dishroom + Front Espresso Bar + spacious indoor seating + Terrace extension.
+ // Reworked Skybrew Café: NW Breakroom + SW Cleaning/Dishroom + Front Espresso Bar + detailed indoor seating + Terrace extension.
  box(4809,809,442,602,'#28211d')
  for(let u=4809;u<5251;u+=16)for(let v=809;v<1411;v+=16){
   const alt=((Math.floor((u-4809)/16)+Math.floor((v-809)/16))%2)
@@ -1760,73 +1944,138 @@ function westCafeStand(){
  wall(4956,809,12,136);wall(4956,1005,12,262);wall(4956,1335,12,76) // East doorways: Breakroom (945..1005) & Dishroom (1267..1335)
  wall(4809,1040,92,12) // Shared Breakroom<->Dishroom pass doorway (x = 4901..4956)
 
- // 1. Tiny Breakroom (x = 4809..4956, y = 809..1040): staff lockers, microwave/kettle counter & break table
+ // 1. Tiny Breakroom (x = 4809..4956, y = 809..1040): staff lockers, detailed kitchenette & staff table
  drawLockerRow(4815,816,3,28,28,'#4f6066');furnitureRect(4815,816,84,28);searchable(4815,816,84,28,'Locker','#4f6066');furnitureLoot.at(-1).side=0
- pixPanel(4904,816,46,28,'#5b412e',{mat:'wood',cut:2});box(4908,820,18,16,'#262e34');box(4910,822,10,12,'#192128');box(4932,821,12,12,'#b8c2c6')
- furnitureRect(4904,816,46,28)
- pixPanel(4822,916,58,38,'#6c4c34',{mat:'wood',cut:3});box(4830,926,12,10,'#d8d2be');dot(4858,934,3.5,'#3a2315')
- for(const sx of [4836,4862]){pixPanel(sx-7,896,14,14,'#3c505e',{mat:'fabric',cut:5})}
+ // Kitchenette counter with stainless microwave, electric kettle & porcelain mugs
+ pixPanel(4904,816,48,28,'#5b412e',{mat:'wood',cut:2,shadow:true})
+ pixPanel(4907,818,22,19,'#3a434a',{mat:'metal',cut:1,shadow:false});box(4909,820,13,13,'#121b22');box(4910,822,5,8,'#263d4a55')
+ box(4923,820,5,5,'#356054');box(4924,821,3,2,'#7cf5b6');box(4924,827,4,6,'#8d98a0') // microwave
+ dot(4940,825,5.5,'#192026');dot(4940,825,4.2,'#b8c2c6');dot(4940,825,1.8,'#293138');box(4944,823,3,4,'#192026') // kettle
+ dot(4934,836,2.3,'#dcd8cc');dot(4941,837,2.3,'#a95240')
+ furnitureRect(4904,816,48,28)
+ // Break table with contoured chairs, newspaper, thermos & mugs
+ rot(4836,899,pi,()=>stampProp(chairSprite('#3c505e','wood'),-9,-9))
+ rot(4864,899,pi,()=>stampProp(chairSprite('#3c505e','wood'),-9,-9))
+ box(4822,916,60,40,'#050a0f7a');pixPanel(4822,916,58,38,'#6c4c34',{mat:'wood',cut:3,shadow:false})
+ for(let py=923;py<950;py+=7)box(4824,py,54,1,'#422c1c55')
+ box(4827,924,14,11,'#dcd7c5');box(4829,926,5,3,'#585c60');box(4829,931,9,1,'#6f7276');box(4835,926,4,3,'#8e463a') // open folded newspaper
+ dot(4850,938,4.2,'#26343c');dot(4850,938,3.2,'#4f766c');dot(4850,938,1.5,'#b8c4cc') // steel thermos
+ dot(4864,929,3,'#e2ddd0')
+ dot(4864,929,1.5,'#3a2315');dot(4872,942,2.5,'#4b545c');box(4871,941,2,1,'#c66846')
  furnitureRect(4822,916,58,38);searchable(4822,916,58,38,'Desk','#6c4c34');furnitureLoot.at(-1).side=0
- box(4814,872,3,24,'#b89c62') // staff schedule clipboard
+ // Wall cork bulletin board with colorful shift notes on west wall
+ pixPanel(4812,866,6,34,'#785334',{cut:0,shadow:false});box(4813,869,4,8,'#e0d28c');box(4813,880,4,7,'#78b6d4');box(4813,890,4,6,'#d87c68')
  westLamp(4820,895,'#ffcf88',145,'sconce')
 
- // 2. Backroom for Cleaning & Dishes (x = 4809..4956, y = 1052..1411): commercial sink, dish cabinet, mop bucket & bin
- pixPanel(4815,1066,44,76,'#76828a',{mat:'metal',cut:2})
- box(4821,1073,30,28,'#1c2a32');box(4821,1107,30,28,'#1c2a32');dot(4836,1087,2,'#0d1418');dot(4836,1121,2,'#0d1418')
- box(4844,1101,12,5,'#c2ced6');furnitureRect(4815,1066,44,76);searchable(4815,1066,44,76,'Sink counter','#76828a');furnitureLoot.at(-1).side=3
+ // 2. Backroom for Cleaning & Dishes (x = 4809..4956, y = 1052..1411): stainless twin sink, dish rack, mop bucket & supplies
+ // Twin-basin commercial stainless steel dishwashing sink + drainboard ribs & gooseneck sprayer
+ pixPanel(4815,1066,46,78,'#76828a',{mat:'metal',cut:2,shadow:true})
+ for(let dy=1069;dy<=1076;dy+=2)box(4818,dy,38,1,'#535f67')
+ for(const by of [1080,1112]){
+  box(4820,by,30,25,'#233038');box(4822,by+2,26,21,'#141e25');box(4822,by+2,26,1,'#4c5c66')
+  dot(4835,by+12,2.5,'#64747e');dot(4835,by+12,1.2,'#0b1116')
+ }
+ box(4847,1104,11,6,'#92a0a8');box(4845,1105,8,4,'#d2dee6') // gooseneck faucet arm
+ dot(4853,1099,2,'#b8483c');dot(4853,1115,2,'#4688b8') // hot/cold taps
+ box(4821,1139,8,4,'#529864') // green dish soap bottle
+ furnitureRect(4815,1066,46,78);searchable(4815,1066,46,78,'Sink counter','#76828a');furnitureLoot.at(-1).side=3
 
- pixPanel(4815,1154,44,74,'#606c74',{mat:'metal',cut:2})
- for(let dy=1162;dy<1220;dy+=14){box(4821,dy,32,10,'#3b464e');for(let px0=4824;px0<4848;px0+=8)dot(px0+3,dy+5,3,'#dcd8cc')}
- furnitureRect(4815,1154,44,74);searchable(4815,1154,44,74,'Cabinet','#606c74');furnitureLoot.at(-1).side=3
+ // Tiered stainless dish drying rack loaded with white ceramic plates, bowls & espresso cups
+ pixPanel(4815,1154,46,76,'#58646c',{mat:'metal',cut:2,shadow:true})
+ box(4818,1157,40,70,'#27323a')
+ for(let dy=1161;dy<1220;dy+=16){
+  box(4820,dy,36,13,'#35424b');box(4820,dy+12,36,1,'#7d8b94')
+  for(let px0=4824;px0<4848;px0+=9){dot(px0+3,dy+6,3.6,'#cfd2ca');dot(px0+3,dy+6,2.2,'#ebeae2')}
+ }
+ box(4845,1164,8,58,'#78868e44')
+ furnitureRect(4815,1154,46,76);searchable(4815,1154,46,76,'Cabinet','#606c74');furnitureLoot.at(-1).side=3
 
- // Yellow wheeled janitorial mop bucket, detergent jugs & Café waste bin
- pixPanel(4818,1242,26,32,'#c49a34',{mat:'metal',cut:2});box(4822,1248,16,18,'#26343c');box(4836,1252,5,10,'#8c969c');furnitureRect(4818,1242,26,32)
- pixPanel(4816,1292,38,38,'#3a4d44',{mat:'metal',cut:4});box(4823,1300,24,22,'#17201c');box(4826,1303,18,4,'#7c8a84')
+ // Detailed wheeled yellow wringer mop bucket with protruding wooden handle
+ box(4819,1244,28,34,'#050a0f78')
+ for(const [wx,wy] of [[4817,1242],[4841,1242],[4817,1271],[4841,1271]])box(wx,wy,4,4,'#14191e')
+ pixPanel(4819,1243,26,30,'#c69a2e',{mat:'metal',cut:3,shadow:false})
+ box(4822,1247,16,18,'#21313a');box(4823,1248,14,16,'#33505e') // murky wash water inside bucket
+ box(4834,1246,10,24,'#4d5760');box(4836,1250,6,16,'#1f262c');box(4837,1256,8,3,'#9da7ad') // wringer lever & mop stick
+ rot(4842,1272,.55,()=>{box(0,-2,16,3,'#9e7a52');box(14,-4,5,7,'#b8b5a6')})
+ furnitureRect(4818,1242,28,32)
+
+ // Commercial swing-lid waste bin & janitorial chemical shelf
+ pixPanel(4816,1292,38,38,'#3a4d44',{mat:'metal',cut:4,shadow:true})
+ box(4821,1297,28,28,'#212b26');box(4824,1300,22,22,'#141b17');box(4826,1308,18,5,'#53665d');box(4828,1309,14,2,'#889a91')
  furnitureRect(4816,1292,38,38);searchable(4816,1292,38,38,'Bin','#3a4d44');furnitureLoot.at(-1).side=3
- pixPanel(4816,1352,48,44,'#4d565e',{mat:'metal',cut:2});box(4822,1358,12,14,'#4288a8');box(4838,1360,12,14,'#c9763c');furnitureRect(4816,1352,48,44)
+
+ pixPanel(4816,1352,50,46,'#4d565e',{mat:'metal',cut:2,shadow:true})
+ box(4820,1356,42,38,'#222a32')
+ box(4822,1358,13,15,'#d4d9d0');box(4824,1362,9,5,'#4288a8');box(4826,1356,5,3,'#c8463a') // bleach gallon
+ box(4838,1359,10,12,'#3682a4');box(4842,1357,4,3,'#e0e6e8') // spray cleaner
+ box(4823,1378,14,12,'#c9763c');box(4841,1379,14,11,'#d4c25e') // sanitizer & stacked microfiber cloths
+ furnitureRect(4816,1352,50,46)
  westLamp(4882,1180,'#ffe1ad',155,'pendant')
 
- // 3. Barista Passage & Front Espresso Desk (x = 4968..5075): glass fridge at north wall + open walk passes top & bottom
- pixPanel(4974,814,56,36,'#828e94',{mat:'metal',cut:3})
- box(4980,820,44,24,'#14252e');box(4984,824,36,16,'#2b5564')
- for(let bx=4986;bx<5016;bx+=6)box(bx,826,4,10,bx%12?'#6fc6aa':'#c45848')
- furnitureRect(4974,814,56,36);searchable(4974,814,56,36,'Cafe fridge','#828e94');furnitureLoot.at(-1).side=0
+ // 3. Barista Passage & Front Espresso Desk (x = 4968..5075): glowing glass chiller, vitrine pastry case, espresso machine & POS
+ pixPanel(4974,814,58,36,'#828e94',{mat:'metal',cut:3,shadow:true})
+ box(4978,818,50,28,'#101d24');box(4981,821,44,22,'#1e424e');box(4982,821,42,2,'#8aeef5') // cold interior LED
+ for(let bx=4984;bx<5021;bx+=6){box(bx,825,4,8,bx%12?'#6fc6aa':'#d65848');box(bx,835,4,6,bx%12?'#e2b856':'#5ca4d8')}
+ box(4981,843,44,3,'#b6c2c8') // double glass sliding door pulls
+ furnitureRect(4974,814,58,36);searchable(4974,814,58,36,'Cafe fridge','#828e94');furnitureLoot.at(-1).side=0
 
- // Front Espresso Service Counter (5025..5073, y=906..1264) leaving generous 56px North pass & 147px South pass!
- pixPanel(5025,906,48,92,'#6a4932',{mat:'wood',cut:3})
- pixPanel(5029,911,40,82,'#1c303a',{mat:'metal',cut:2,shadow:false});box(5033,915,32,74,'#396f7d')
- for(let py=921;py<982;py+=15)for(let px0=5036;px0<5060;px0+=12)box(px0,py,8,7,px0%24?'#dba854':'#94563a')
- box(5031,915,34,2,'#b8eaf8aa');furnitureRect(5025,906,48,92);searchable(5025,906,48,92,'Pastry case','#6a4932');furnitureLoot.at(-1).side=1
+ // Illuminated Glass Pastry Display Case with tiered pastries & brass price tags
+ pixPanel(5025,906,48,92,'#6a4932',{mat:'wood',cut:3,shadow:true})
+ pixPanel(5029,910,40,84,'#182a34',{mat:'metal',cut:2,shadow:false});box(5032,913,34,78,'#2c5664')
+ for(let py=919;py<982;py+=19){
+  box(5034,py,30,14,'#d2cebe') // porcelain display tray
+  for(let px0=5037;px0<5060;px0+=10){
+   box(px0,py+2,7,6,px0%20?'#d9a248':'#7e442c');box(px0+1,py+3,4,2,'#f2ce7c')
+   box(px0,py+10,7,3,'#9e523a')
+  }
+  box(5035,py+15,6,2,'#f0d890') // tiny brass price tag
+ }
+ stroke(5032,922,5062,948,3,'#b8eaf844',ctx);stroke(5032,956,5062,982,2,'#b8eaf838',ctx) // vitrine glass glare
+ furnitureRect(5025,906,48,92);searchable(5025,906,48,92,'Pastry case','#6a4932');furnitureLoot.at(-1).side=1
 
- pixPanel(5025,1000,48,180,'#6d4c35',{mat:'wood',cut:3})
- pixPanel(5031,1010,36,52,'#444e56',{mat:'metal',cut:2})
- for(const cy of [1024,1040]){dot(5042,cy,4.5,'#b8c4cc');box(5045,cy-1,10,2,'#191f24')}
- box(5035,1050,26,5,'#8f9ca4');dot(5037,1057,2,'#5ae2b8')
- pixPanel(5033,1076,32,26,'#525d66',{mat:'metal',cut:2,shadow:false});dot(5049,1089,5,'#8c9aa4')
- box(5035,1120,26,20,'#cfc7b4');box(5038,1124,8,8,'#8e5938');box(5049,1126,8,10,'#dcd8cc')
- box(4988,1018,22,102,'#181c21');box(4990,1020,18,98,'#252a30') // barista floor mat
+ // Main Espresso Counter: chrome 2-group espresso machine, burr grinder, syrup bottles, knock-box, cup stack & rubber mat
+ pixPanel(5025,1000,48,180,'#6d4c35',{mat:'wood',cut:3,shadow:true})
+ for(let py=1004;py<1176;py+=14)box(5027,py,44,1,'#49302033')
+ // Chrome 2-group commercial espresso machine
+ pixPanel(5030,1008,38,54,'#4d575f',{mat:'metal',cut:2,shadow:true})
+ box(5032,1012,18,46,'#8d9aa2') // warm cup tray with 4 demitasse cups on top
+ for(let cy=1016;cy<1052;cy+=11){dot(5037,cy,3,'#e6e2d6');dot(5045,cy,3,'#e6e2d6')}
+ box(5052,1014,12,42,'#1e262c');box(5054,1016,8,38,'#6a767e') // stainless perforated drip tray
+ for(const cy of [1023,1041]){dot(5051,cy,4.5,'#b8c4cc');box(5053,cy-1,12,2.5,'#191f24')} // protruding portafilter handles
+ dot(5052,1051,1.6,'#6cf29a');dot(5052,1013,2,'#e2b858') // brew power LED + pressure gauge
+ // Conical burr coffee grinder with bean hopper
+ pixPanel(5033,1072,28,28,'#2c353d',{mat:'metal',cut:3,shadow:false})
+ dot(5047,1084,9,'#182026');dot(5047,1084,7,'#3b2316');dot(5047,1084,2,'#c8a252')
+ // Flavored syrup pumps, steel milk pitcher, knock-box & paper cup sleeve stack
+ for(const [sy,col] of [[1110,'#c97e38'],[1119,'#e0ca7a'],[1128,'#6b3c2c']]){dot(5037,sy,3.2,col);box(5039,sy-1,4,2,'#d4dee2')}
+ box(5048,1112,16,14,'#222a30');box(5050,1114,12,10,'#3b2618');box(5050,1118,12,2,'#8d98a0') // coffee knock-box
+ box(5034,1142,26,24,'#cbbca0');dot(5041,1150,4.5,'#e8dfd0');dot(5041,1150,3,'#24292e');dot(5053,1156,4,'#8d99a0') // paper cup lids & steel pitcher
+ box(4988,1012,22,158,'#14191e');box(4990,1014,18,154,'#21272e')
+ for(let my=1020;my<1162;my+=10)box(4993,my,12,5,'#161b20') // anti-fatigue rubber floor mat holes
  furnitureRect(5025,1000,48,180);searchable(5025,1000,48,180,'Serving counter','#6d4c35');furnitureLoot.at(-1).side=1
  furnitureLoot.at(-1).onSearch=westLootAction('Serving counter',(q)=>{spill(q,'hp',16+Math.floor(rnd(8)));spill(q,'cash',4+Math.floor(rnd(6)))})
 
- pixPanel(5025,1182,48,82,'#5a3e2b',{mat:'wood',cut:3});box(5027,1182,44,2,'#b89448')
- register(5049,1212);box(5032,1232,18,12,'#cfc8b4')
+ // Register / Pickup Counter with POS, tip jar, napkin caddy & stirrers
+ pixPanel(5025,1182,48,82,'#5a3e2b',{mat:'wood',cut:3,shadow:true});box(5027,1182,44,2,'#b89448')
+ register(5049,1208)
+ box(5032,1228,16,14,'#2c363e');box(5034,1230,12,10,'#e2ddd0') // napkin holder
+ dot(5055,1236,5,'#5a7882');box(5053,1234,4,4,'#7aa874') // glass tip jar with bills
+ box(5034,1248,26,10,'#453022');for(let sx=5037;sx<5058;sx+=4)box(sx,1250,2,6,'#d8caa4') // wooden stirrers & sleeves
  furnitureRect(5025,1182,48,82);searchable(5025,1182,48,82,'Cash register','#454f56');furnitureLoot.at(-1).side=1
  furnitureLoot.at(-1).onSearch=westLootAction('Cash register',(q)=>{spill(q,'cash',8+Math.floor(rnd(9)));if(rnd(1)<.35)spill(q,'scrap',1)})
 
- // 4. Spacious Main Seating Area (x = 5075..5251): North booth + 4 easy-walk bistro tables
- pixPanel(5100,816,142,24,'#6b3135',{mat:'fabric',cut:3});furnitureRect(5100,816,142,24)
- for(let bx=5125;bx<5230;bx+=34)box(bx,819,2,18,'#3b181b')
- pixPanel(5114,850,114,30,'#735036',{mat:'wood',cut:2});furnitureRect(5114,850,114,30)
- box(5144,857,12,8,'#d8d2be');dot(5192,866,3,'#3a2315')
- for(const [tx,ty] of [[5148,948],[5148,1068],[5148,1190],[5148,1318]]){
-  box(tx-16,ty-14,34,30,'#060b1077');pixPanel(tx-16,ty-15,32,30,'#745238',{mat:'wood',cut:6})
-  box(tx-14,ty-2,28,1,'#4c332244');box(tx-14,ty+5,28,1,'#4c332244')
-  box(tx-8,ty-8,9,8,'#d8d2be');box(tx-6,ty-6,4,3,'#c99044')
-  dot(tx+6,ty+3,3,'#e2ddd0');dot(tx+6,ty+3,1.5,'#3a2315')
-  for(const d of [-1,1]){pixPanel(tx+d*20-6,ty-7,12,14,'#3a5264',{mat:'fabric',cut:3})}
-  furnitureRect(tx-25,ty-16,50,32)
+ // 4. Spacious Main Seating Area (x = 5075..5251): Tufted booth, facing chairs & 4 varied realistic bistro tables
+ pixPanel(5100,816,142,26,'#6b3135',{mat:'fabric',cut:3,shadow:true});furnitureRect(5100,816,142,26)
+ for(let bx=5122;bx<5230;bx+=28){box(bx,819,2,20,'#3b181b');dot(bx-14,829,1.5,'#3b181b')}
+ box(5103,818,136,2,'#9e4e5266')
+ pixPanel(5112,852,118,32,'#735036',{mat:'wood',cut:3,shadow:true});furnitureRect(5112,852,118,32)
+ box(5136,860,14,10,'#dcd8cc');dot(5143,865,2.5,'#c88e42');dot(5174,869,3.5,'#e6e2d6');dot(5174,869,1.8,'#3a2315')
+ box(5198,860,10,5,'#1c2329');box(5199,861,8,3,'#c8a454');dot(5216,871,2.8,'#c75548')
+ for(const cx of [5142,5198])rot(cx,894,0,()=>stampProp(chairSprite('#445a6a','wood'),-9,-9))
+ for(const [i,[tx,ty]] of [[5148,956],[5148,1076],[5148,1198],[5148,1322]].entries()){
+  westCafeTable(tx,ty,i,i%2===1)
  }
- plant(5226,844,true);plant(4982,1376,false)
+ plant(5228,844,true);plant(4982,1378,false)
  for(const py of [955,1105,1235])westLamp(5049,py,'#ffcf88',165,'pendant')
 
  // 5. Skybrew Café Terrace Seating Extension directly underneath Café (x = 4815..5290, y = 1428..1598)
@@ -1839,14 +2088,11 @@ function westCafeStand(){
   pixPanel(rx,1590,rw,8,'#2c3842',{mat:'metal',cut:1,shadow:false});box(rx+2,1592,rw-4,3,'#b69254')
   furnitureRect(rx,1590,rw,8)
  }
- for(const [tx,ty] of [[4912,1512],[5006,1512],[5215,1512]]){
-  box(tx-16,ty-14,34,30,'#060b1077');pixPanel(tx-16,ty-15,32,30,'#745238',{mat:'wood',cut:6})
-  box(tx-7,ty-7,8,7,'#d8d2be');dot(tx+6,ty+4,3,'#e2ddd0');dot(tx+6,ty+4,1.5,'#3a2315')
-  for(const d of [-1,1]){pixPanel(tx+d*20-6,ty-7,12,14,'#3a5264',{mat:'fabric',cut:3})}
-  furnitureRect(tx-25,ty-16,50,32)
+ for(const [i,[tx,ty]] of [[4914,1514],[5012,1514],[5216,1514]].entries()){
+  westCafeTable(tx,ty,i+2,i===1)
  }
  // Tray return Bin + west wall Lockers tucked cleanly without blocking patio walk
- pixPanel(4856,1430,34,34,'#3a4d44',{mat:'metal',cut:3});box(4862,1436,22,22,'#17201c')
+ pixPanel(4856,1430,34,34,'#3a4d44',{mat:'metal',cut:3,shadow:true});box(4862,1436,22,22,'#17201c');box(4865,1444,16,4,'#7c8a84')
  furnitureRect(4856,1430,34,34);searchable(4856,1430,34,34,'Bin','#3a4d44');furnitureLoot.at(-1).side=0
  rot(4826,1505,pi/2,()=>{drawLockerRow(-56,-14,4,28,28,'#5e706e')})
  furnitureRect(4812,1449,28,112);searchable(4812,1449,28,112,'Locker','#5e706e');furnitureLoot.at(-1).side=3

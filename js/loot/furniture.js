@@ -293,7 +293,7 @@ function openedFurniture(){
    rot(q.x,q.y,!laundromat&&q.w<q.h?pi/2:0,()=>openWasher(q,t,laundromat?q.w:Math.max(q.w,q.h),laundromat?q.h:Math.min(q.w,q.h),'#0e1319'))
    continue
   }
-  if(['Shelf','Archive shelf','Equipment shelf'].includes(q.name)){
+  if(['Shelf','Archive shelf','Equipment shelf','Freight shelf'].includes(q.name)){
    let raw=q.tone||'#5a5f55'
    rot(q.x,q.y,0,()=>openShelf(q,t,q.w,q.h,raw,shadeHex(raw,-.74),shadeHex(raw,.26),shadeHex(raw,-.32)))
    continue
@@ -305,7 +305,7 @@ function openedFurniture(){
    if(['Box','Parcel','Ammo crate','Field trauma kit','Military footlocker','Lost luggage','Luggage cart'].includes(q.name))return openChest(t,w,h,tone,ink,hi,lo)
    if(q.name==='Vase')return openVase(t,w,raw)
    if(q.name==='Generator')return openGenerator(t,w,h,tone,ink,hi,lo)
-   if(['Shelf','Archive shelf','Equipment shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)
+   if(['Shelf','Archive shelf','Equipment shelf','Freight shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)
    if(['Cooler','Cafe fridge','Pastry case','Espresso bar','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter','Ticket kiosk'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
    openDrawer(q,t,w,h,tone,ink,hi,lo)
   })

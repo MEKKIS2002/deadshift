@@ -334,6 +334,9 @@ function ingress(pack,alarm,chosen){
  }
  options=[]
  }
- return openVents.filter(q=>!blocked(q.x,q.y,10)).sort((a,b)=>dist(p,a)-dist(p,b))[0]
+ let vent=openVents.filter(q=>!blocked(q.x,q.y,10)).sort((a,b)=>dist(p,a)-dist(p,b))[0]
+ if(vent)return vent
+ let fallback=options[0]?.q||entrySites.filter(q=>!blocked(q.x,q.y,10)).sort((a,b)=>dist(p,a)-dist(p,b))[0]
+ return fallback?{x:fallback.x,y:fallback.y,street:true}:null
 }
 // A Stalker shares walker health and collision, but plans its own routes in the open.
