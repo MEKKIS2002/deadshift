@@ -5,7 +5,7 @@ const cityExits=extractSites.slice()
 const westExits=[
  {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Quiet evac truck on east road · −50% XP and coins'},
  {...cityExits[1],name:'Private Jet',x:westX+3090,y:westY+4870},
- {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9690,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
+ {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9460,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
 ]
 const westSigns=[],westRooms=[],westScreens=[],westDrawers=[],westDetectors=[],westAlarmBeacons=[]
 function deployWestbridge(){
@@ -42,7 +42,7 @@ function westPlace(dx,dy,paint,sign=1){
   }
  })
 }
-const westStands=[4250,5620,6990,8360,9730,11100]
+const westStands=[4250,5620,6990,8360,9730]
 const westPlanes=[
  ...westStands.map((x,i)=>({x,y:3800,d:1,offset:427,reach:300,gate:'A'+(i+1)})).filter(b=>!['A2','A5'].includes(b.gate)),
  {x:1630,y:3580,d:-1,offset:290,reach:310,gate:'B1'}
@@ -80,18 +80,18 @@ function westLayout(){
  room('Screening',6900,1620,1200,1100,'#394750')
  // Right-side operational wing consists of tighter, claustrophobic Staff Corridors & rooms.
  room('Staff corridor',8100,1000,145,1720,'#344149')
- room('South staff corridor',8245,2570,1855,150,'#344149')
- room('Staff passage',8245,1000,1855,150,'#344149',false,[[0,0],[1715,0],[1855,140],[1855,150],[0,150]])
+ room('South staff corridor',8245,2570,1585,150,'#344149')
+ room('Staff passage',8245,1000,1585,150,'#344149',false,[[0,0],[1445,0],[1585,140],[1585,150],[0,150]])
  room('Staff access',9330,1150,140,1420,'#344149')
  room('Cargo',8245,1150,1085,1420,'#373d43')
  // Smaller freestanding octagon ATC Radar Tower in an outdoor tarmac apron reached via exterior stairs.
  room('ATC Apron',8100,120,1000,880,'#222c34',true)
- room('Runway 09R',9100,120,1000,880,'#222c34',true)
+ room('Runway 09R',9100,120,730,880,'#222c34',true)
  room('ATC',8365,315,430,430,'#2f3c45',false,[[126,0],[304,0],[430,126],[430,304],[304,430],[126,430],[0,304],[0,126]])
- room('Police',9470,1760,630,810,'#34434e')
- room('Armory',9470,1150,630,610,'#383d40')
+ room('Police',9470,1760,360,810,'#34434e')
+ room('Armory',9470,1150,360,610,'#383d40')
  room('Sky lounge',3550,2260,760,460,'#473639')
- room('Departures',3550,2720,8050,780)
+ room('Departures',3550,2720,6800,780)
  room('Rotunda',950,3890,1700,1400,'#555352')
  room('Taxiway',2650,4650,1000,440,'#202934',true)
  // Only B1 is occupied. The remaining gate bridges terminate at an empty stand.
@@ -191,7 +191,7 @@ function westShell(){
    if(!v&&axis===800&&pair.every(r=>r.b.name==='Curbside'))continue
    if(v&&axis===8100&&lo<1000&&pair.some(r=>r.b.name==='Arrivals'))continue
    if(!v&&axis===1000&&pair.some(r=>r.b.name==='Staff passage'))continue
-   if(v&&axis===10100&&lo<1140)continue
+   if(v&&axis===9830&&lo<1140)continue
    if(v&&axis===4800&&lo<800&&pair.some(r=>r.b.name==='Arrivals')){wall(4792,791,16,838);continue}
    if(pair.length===1&&pair[0].b.outside){
     if(pair[0].b.name==='Curbside'){
@@ -277,11 +277,15 @@ function westShell(){
   furnitureRect(x+w-145,y+24,112,25);searchable(x+w-145,y+24,112,25,'Locker','#566268')
  }
  westPlace(1150,-1060,()=>{shop(1860,2700,440,240,'CUSTOMS');shop(2690,2700,480,240,'FIRST AID')})
- shop(9560,1810,420,240,'EVIDENCE ROOM')
- pixPanel(9770,1940,86,50,'#635533',{cut:4,mat:'metal'})
- for(let u of [9779,9840])box(u,1940,8,50,'#1b2225')
- box(9792,1951,42,28,'#292517');label('C4',9813,1972,21,'#ffcb62','center')
- furnitureRect(9770,1940,86,50);searchable(9770,1940,86,50,'Confiscated C4','#655333')
+ // Police Precinct: barred Holding Cell (W) + Evidence Lockup Cage (NE) with Confiscated C4
+ wall(9478,2028,142,12);wall(9478,2224,142,12)
+ wall(9610,2036,12,62);wall(9610,2170,12,58)
+ // Evidence lockup wire-mesh bulkhead & C4 crate
+ wall(9694,1770,12,136);wall(9694,1978,12,152);wall(9694,2128,128,12)
+ pixPanel(9724,1824,78,46,'#635533',{cut:4,mat:'metal'})
+ for(let u of [9732,9787])box(u,1824,8,46,'#1b2225')
+ box(9744,1834,38,26,'#292517');label('C4',9763,1853,19,'#ffcb62','center');dot(9779,1839,2,'#ff5442')
+ furnitureRect(9724,1824,78,46);searchable(9724,1824,78,46,'Confiscated C4','#655333')
  westCharge=Object.assign(furnitureLoot.at(-1),{onSearch:westTakeCharge})
  shop(4980,1640,440,240,'LOST PROPERTY')
  westCafeWalls()
@@ -856,8 +860,6 @@ function westFreight(){
  flightCase(8680,2325,48,66,'#4d98b4','Cooler');boxTower(8770,2390,79,true)
  boxTower(9145,2170,83,true);cargoCrate(9210,2345,60,62,'#4e5d45');furnitureRect(9210,2345,60,62);searchable(9210,2345,60,62,'Military footlocker','#4e5d45')
  totePallet(9155,2480,true);boxTower(9235,2475,91,true)
- rack(9570,2200,158,55);rack(9870,2200,148,55)
- cage(9740,2140,16,200)
  westPlace(4000,-2040,()=>{
   // Organized Baggage sorting cages, I-beam pillars & Freight shelving kept completely clear of conveyors & stair-bridges.
   for(const a of [[1410,3680,16,320],[2140,3680,16,320],[1580,4590,165,16],[2340,4535,180,16]])cage(...a)
@@ -868,7 +870,7 @@ function westFreight(){
   }
   rack(745,3750,32,230)
  })
- for(const x of [4810,6070,7470,8820,10190]){
+ for(const x of [4810,6070,7470,8820]){
   rack(x,3050,235,55)
   if(x!==7470)cage(x+100,3130,16,190)
  }
@@ -1056,7 +1058,7 @@ function westSecurity(){
 const westWalks=[
  [2650,4350,3550,3230,130],
  [4790,2860,6560,2860,32],[7120,2860,7810,2860,32],
- [8190,2860,9350,2860,32],[9930,2860,11250,2860,32]
+ [8190,2860,9350,2860,32]
 ].map(([x,y,u,v,end])=>{
  const len=Math.hypot(u-x,v-y),a=Math.atan2(v-y,u-x)
  return {x,y,end,len,a,tx:(u-x)/len,ty:(v-y)/len}
@@ -1594,13 +1596,13 @@ function westArrivalsNorthShell(){
  westAngledWall(7500,800,8100,1000,18,true,[1,0],[0,1])
 }
 function westATCShell(){
- // Staff Passage north wall with unlocked stairwell door at (8580,1000) & 45° NE terminal chamfer (9960,1000)->(10100,1140)
- westPartition(8245,1000,1715,false,8580-8245,true)
+ // Staff Passage north wall with unlocked stairwell door at (8580,1000) & 45° NE terminal chamfer (9690,1000)->(9830,1140)
+ westPartition(8245,1000,1445,false,8580-8245,true)
  const stepDoor=doors.at(-1)
  Object.assign(stepDoor,{outer:true,metal:true,wood:true,leaf:gateMax(stepDoor),h:gateMax(stepDoor),cell:false,staffDoor:false})
- westAngledWall(9960,1000,10100,1140,18,false,[1,0],[0,1])
- // East fence down to (10100,1140) sealing the outdoor tarmac yard perimeter cleanly
- westFence(10100,1000,140,true,{x:9100})
+ westAngledWall(9690,1000,9830,1140,18,false,[1,0],[0,1])
+ // East fence down to (9830,1140) sealing the outdoor tarmac yard perimeter cleanly
+ westFence(9830,1000,140,true,{x:9100})
  // Octagonal freestanding ATC Radar Tower (8365..8795, y = 315..745): panoramic N/W/E + NW/NE slanted windows, S keycard entrance & armored SW/SE bulkheads
  westPartition(8491,745,178,false,89,true)
  Object.assign(doors.at(-1),{cell:true,metal:true,code:'STAFF',staffDoor:true,wood:false,leaf:0,h:1})
@@ -1691,7 +1693,7 @@ westGlass.width=1040;westGlass.height=620
 // lane. The normal camera eases back as soon as the player leaves the glass.
 function westStandLook(){
  const x=p.x-westX,y=p.y-westY
- if(y<3330||y>=3500||x<3550||x>11600)return 0
+ if(y<3330||y>=3500||x<3550||x>10350)return 0
  const gate=westStands.find(u=>Math.abs(x-u)<580)
  if(!gate||Math.abs(x-gate)<92||westPlanes.some(b=>b.x===gate&&Math.abs(x-gate-427)<78))return 0
  return 119*clamp((y-3330)/115,0,1)
@@ -2361,7 +2363,7 @@ function westOpenHalls(){
    stampProp(monitorSprite(j!==1),u+19,3402)
    box(u+6,3420,26,4,'#15222e');box(u+7,3421,15,1,'#70dabd')
   }
-  if(i<5){
+  if(i<4){
    const u=x+609
    for(let k=0;k<3;k++){
     drawVendingProp(u+k*43,3340,38,60,k%2?'#875249':'#4a6274')
@@ -2442,8 +2444,8 @@ function westOpenHalls(){
  for(const [bx,by,seed] of [[5780,910,0],[6290,930,1],[6760,930,2],[7420,915,3],[5295,1515,4],[7540,1525,5]]){
   westBag(bx,by,seed);furnitureRect(bx,by,26,18)
  }
- westBoard(6510,945);westBoard(6850,2910);westBoard(9610,2920)
- for(const [x,y,t] of [[3940,3000,'←   B GATES   /   TAX FREE'],[9800,3010,'STAFF CORRIDOR ↑']])westSign(x,y,t,190)
+ westBoard(6510,945);westBoard(6850,2910);westBoard(9520,2920)
+ for(const [x,y,t] of [[3940,3000,'←   B GATES   /   TAX FREE'],[9630,2795,'STAFF CORRIDOR ↑']])westSign(x,y,t,180)
  westSecurity()
  for(const b of westRooms.filter(b=>b.name.startsWith('Vacant'))){
   const v=b.h>b.w
@@ -2471,8 +2473,8 @@ function westDecor(){
  },d)
  // Empty stands share the same pavement, safety markings and service road.
  for(const x of westStands)if(!westPlanes.some(b=>b.x===x))westPlace(x,3700,()=>westApron(false))
- box(3550,3500,8050,200,'#25313a')
- for(let x=3550;x<11600;x+=96){
+ box(3550,3500,6800,200,'#25313a')
+ for(let x=3550;x<10350;x+=96){
   box(x,3597,50,3,'#a5aeae')
   for(const y of [3520,3676])box(x,y,96,3,'#92855c')
  }
@@ -2511,6 +2513,7 @@ function westDecor(){
    poly(shape.map(([u,v])=>[x+u,y+v]),null,'#c39e6159',4)
   }
   if(b.name!=='Rotunda')westTilework(b)
+  if(b.name==='Armory'||b.name==='Police')westPrecinctFloors(b)
   ctx.restore()
  }
  westLink()
@@ -2568,7 +2571,7 @@ function westDecor(){
   }
   westStripe(410,4012,150);westStripe(410,4100,150)
  })
- for(const [x,y,l,vertical,staff] of [[8172,1070,1570,true,true],[8280,2645,1760,false,true],[8280,1075,1760,false,true],[9400,1150,1420,true,true]]){
+ for(const [x,y,l,vertical,staff] of [[8172,1070,1570,true,true],[8280,2645,1510,false,true],[8280,1075,1510,false,true],[9400,1150,1420,true,true]]){
   rot(x,y,vertical?pi/2:0,()=>{
    for(let side of [-1,1]){
     box(0,side*48,l,3,staff?'#d6a055':'#73b7cf')
@@ -2578,7 +2581,7 @@ function westDecor(){
     poly([[i,d*14],[i,d*28],[i+d*12,d*21]],staff?'#dea853':'#8cb9c9')
   })
  }
- for(const [x,y,t] of [[8580,1075,'↑ ATC TOWER (OUTSIDE)'],[9650,1075,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,158)
+ for(const [x,y,t] of [[8580,1075,'↑ ATC TOWER (OUTSIDE)'],[9610,1075,'OPERATIONS'],[9650,1222,'ARMORY']])westSign(x,y,t,158)
  // Redesigned octagonal ATC Radar Control Cab (8365..8795, y = 315..745): raised cab flooring, cable raceways & angled workstations flush against slanted walls
  {
   const cx=8580,cy=530
@@ -2686,9 +2689,9 @@ function westDecor(){
 
   // Distributed map-wide airport emergency alarm strobe fixtures (activate when 09R beacon is triggered!)
   const beaconPts=[
-   [8580,342],[8210,530],[9020,530],[9690,500],[9300,260],[9920,500],
+   [8580,342],[8210,530],[9020,530],[9460,500],[9300,260],[9710,500],
    [6500,322],[5720,520],[7280,520],[6500,820],[5040,1080],[6150,1220],[7500,1150],
-   [5850,2150],[4600,2350],[7450,2150],[8780,1450],[8780,2250],[9780,1500],[9780,2150],
+   [5850,2150],[4600,2350],[7450,2150],[8780,1450],[8780,2250],[9650,1460],[9650,2210],
    [4100,3100],[5620,3100],[7480,3100],[9730,3100],[1800,4550],[3100,3750]
   ]
   beaconPts.forEach(([bx,by],i)=>{
@@ -2702,15 +2705,9 @@ function westDecor(){
   lamp(cx+60*(cx<8500?1:-1),cy+20,'#b8d8eb',185)
  }
  westPlace(1900,-700,()=>{
-  drawPadH(7790,1200,152,'#a8aea8','#c7a45b',R)
-  label('09R',7410,1230,94,'#c5caba80','center')
-  for(let i=0;i<6;i++)box(7970+i*31,1010,16,245,'#afbbba77')
- })
- westPlace(2210,-1380,()=>{
-  for(let x of [7390,7590])for(let y of [2690,3000]){
-   drawLockerRow(x,y,5,30,36,'#485a4e');furnitureRect(x,y,150,36);searchable(x,y,150,36,'Locker','#485a4e')
-   furnitureLoot.at(-1).police=true
-  }
+  drawPadH(7560,1200,152,'#a8aea8','#c7a45b',R)
+  label('09R',7280,1230,94,'#c5caba80','center')
+  for(let i=0;i<6;i++)box(7735+i*22,1010,13,245,'#afbbba77')
  })
  westCheckpoint()
  westAirfieldBlockade()
@@ -2745,7 +2742,7 @@ function westDecor(){
   })
  }
  for(const {x} of westPlanes.filter(b=>b.d>0))papers(x-120,3400)
- for(const [x,y] of [[1480,4590],[2020,4900],[5630,2300],[6710,1750],[8450,650],[8870,1800],[9840,2150],[6340,1160]])papers(x,y)
+ for(const [x,y] of [[1480,4590],[2020,4900],[5630,2300],[6710,1750],[8450,650],[8870,1800],[9650,2310],[6340,1160]])papers(x,y)
  for(const q of westExits)drawDebrisClutter(q.x-westX,q.y-westY,185,R)
 }
 function westLighting(){
@@ -2886,9 +2883,9 @@ function westDetails(t){
 }
 function westStations(){
  const locations={
-  shop:[[1780,4050],[4580,2820],[7450,1120],[8850,2960],[10320,2820]],
-  bench:[[2210,4110],[7070,940],[3780,2480],[6020,2960],[10920,2960]],
-  field:[[1250,4830],[7970,2910],[9720,3220]]
+  shop:[[1780,4050],[4580,2820],[7450,1120],[8850,2960],[10120,2820]],
+  bench:[[2210,4110],[7070,940],[3780,2480],[6020,2960],[10020,2960]],
+  field:[[1250,4830],[7970,2910],[9520,3020]]
  }
  for(const [type,sites] of Object.entries(locations)){
   const units=stations.filter(q=>q.type===type)
@@ -2897,7 +2894,7 @@ function westStations(){
    machineMask(q,true)
   })
  }
- for(const [x,y] of [[3800,2690],[1440,4920],[4350,2030],[9780,1580],[9090,2390],[6810,1530],[5580,2670],[11150,2800]]){
+ for(const [x,y] of [[3800,2690],[1440,4920],[4350,2030],[9748,1652],[9090,2390],[6810,1530],[5580,2670],[10220,2880]]){
   const house=inside(x+westX,y+westY)
   const spot={x:x+westX,y:y+westY,w:46,h:20,face:'S',house}
   if(house.name==='Armory')precinct.caseSpots=[spot]
@@ -2923,7 +2920,7 @@ function westInitCatwalks(){
 }
  let westExtLights=[]
  function buildWestbridge(){
- mapName='westbridge';OX=-westX;OY=-westY;X=11960;Y=5760
+ mapName='westbridge';OX=-westX;OY=-westY;X=10800;Y=5760
  floor.width=X;floor.height=Y;ctx=floor.getContext('2d')
  try{
   westInitCatwalks();westLoadRamp();westLandscape();westLayout();westDecor();westShell();westFacade();westCustoms();westFreight();westTravelators(false);westSkin();westServiceArt()
@@ -2974,7 +2971,7 @@ function westInitCatwalks(){
   point(westX+vx+sx,westY+vy+sy)
  }
  // Movable baggage, radios and freight use the existing vehicle physics.
- for(const [x,y,kind] of [[1450,4450,'cart'],[1950,4760,'case'],[2520,4570,'radio'],[5130,2950,'cart'],[6240,1170,'case'],[8590,1800,'crates'],[8880,2300,'crates'],[7635,2500,'lantern'],[5425,2520,'cart'],[9930,2120,'case']]){
+ for(const [x,y,kind] of [[1450,4450,'cart'],[1950,4760,'case'],[2520,4570,'radio'],[5130,2950,'cart'],[6240,1170,'case'],[8590,1800,'crates'],[8880,2300,'crates'],[7635,2500,'lantern'],[5425,2520,'cart'],[9655,2270,'case']]){
   const cargo=kind==='crates',w=cargo?48:28,h=cargo?42:22
   const q={x:x+westX,y:y+westY,w,h,kinds:[kind],area:cargo?'alley':'curb',fixedCrate:cargo}
   if(!blocked(q.x,q.y,10))streetSites.push(q)
@@ -3008,7 +3005,7 @@ function resetWestbridge(){
 }
 function westAtlas(s){
  for(const b of westRooms)if(b.outside)box(b.x*s,b.y*s,b.w*s,b.h*s,'#54616a')
- for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'EVIDENCE'],[8360,4000,'A4 MILITARY'],[8580,530,'ATC'],[6150,1220,'CHECK-IN']]){
+ for(const [x,y,t] of [[6990,3340,'A1 – A5'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9650,2160,'POLICE'],[8360,4000,'A4 MILITARY'],[8580,530,'ATC'],[6150,1220,'CHECK-IN']]){
   label(t,(x+westX)*s,(y+westY)*s,12,'#e6e3cb','center')
  }
 }
@@ -3258,9 +3255,9 @@ function westServiceArt(){
    }
   })
  }
- for(const [x,l] of [[8390,88],[8620,220],[8990,1080]])pipes(x,1010,l,0)
+ for(const [x,l] of [[8390,88],[8620,220],[8990,680]])pipes(x,1010,l,0)
  for(const [y,l] of [[1240,210],[1610,460],[2230,210]])pipes(9364,y,l,pi/2)
- for(const [x,y] of [[9135,1104],[9475,1104],[9870,1104],[9422,1330],[9422,1620],[9422,2210]]){
+ for(const [x,y] of [[9135,1104],[9475,1104],[9650,1104],[9422,1330],[9422,1620],[9422,2210]]){
   pixPanel(x,y,40,36,'#57646a',{mat:'metal'})
   box(x+4,y+4,32,11,'#15202a')
   for(let i=0;i<6;i++)box(x+6+i*4,y+6,2,6,i===3?'#f4aa4d':'#87c4a1')
@@ -3269,10 +3266,11 @@ function westServiceArt(){
   box(x+27,y+22,2,5,'#342d24')
   furnitureRect(x,y,40,36)
  }
- for(const x of [8660,9590,9830]){
+ for(const x of [8660,9555]){
   drawLockerRow(x,1104,3,31,34,'#506670')
   furnitureRect(x,1104,93,34);searchable(x,1104,93,34,'Staff locker','#506670')
  }
+ westPrecinctInterior()
  for(const [x,y,t,w] of [
   [5460,895,'↑ EVAC   ·   ↓ BAGGAGE',176],
   [7960,1500,'STAFF ONLY →',118],
@@ -3639,31 +3637,197 @@ function westAirfieldBlockade(){
  westMilitaryVehicle(8908,154,pi-.08,'truck',true)
  sandbags(8992,128,240,24,35);westConcreteBarrier(9236,128,68,false)
  westPatrolTruck(9374,152,-.1,true)
- sandbags(9448,128,240,24,36)
- for(const hx of [9694,9728])placeHesco(hx,124,hx%5)
- westMilitaryVehicle(9826,154,pi+.1,'humvee',true)
- sandbags(9890,128,175,24,37)
+ sandbags(9448,128,150,24,36)
+ for(const hx of [9604,9638])placeHesco(hx,124,hx%5)
+ westMilitaryVehicle(9738,154,pi+.1,'humvee',true)
+ sandbags(9786,128,42,24,37)
 
- // East Runway 09R Perimeter (x = 10008..10096, y = 130..988): sealed east behind Runway 09R extraction pad (9690,500)
- for(const hy of [154,188,222,520,554,845,879,913,947])placeHesco(10064,hy,(hy>>5)%5)
- sandbags(10038,256,24,132,38);westConcreteBarrier(10042,394,116,true)
- westMilitaryVehicle(10018,412,pi/2+.16,'truck',true)
- sandbags(10038,590,24,162,39)
- westMilitaryVehicle(10024,752,-pi/2-.18,'humvee',true)
- sandbags(10038,760,24,90,40)
+ // East Runway 09R Perimeter (x = 9738..9826, y = 130..988): sealed east behind Runway 09R extraction pad (9460,500)
+ for(const hy of [154,188,222,520,554,845,879,913,947])placeHesco(9794,hy,(hy>>5)%5)
+ sandbags(9768,256,24,132,38);westConcreteBarrier(9772,394,116,true)
+ westMilitaryVehicle(9748,412,pi/2+.16,'truck',true)
+ sandbags(9768,590,24,162,39)
+ westMilitaryVehicle(9754,752,-pi/2-.18,'humvee',true)
+ sandbags(9768,760,24,90,40)
 
  // South Apron shoulder along Staff Passage north wall (leaving 8526..8634 stairs & [8210,835]/[8945,835] crates completely clear)
  sandbags(8205,968,265,22,41);for(const hx of [8170,8474])placeHesco(hx,962,hx%5)
  sandbags(8705,968,215,22,42);westConcreteBarrier(8926,968,86,false)
  sandbags(9020,968,260,22,43)
  westPatrolTruck(9450,956,.06,true)
- sandbags(9540,968,420,22,44);for(const hx of [9966,10000])placeHesco(hx,962,hx%5)
+ sandbags(9540,968,180,22,44);for(const hx of [9726,9760])placeHesco(hx,962,hx%5)
 
  // Perimeter tactical flares & floodlights around the outdoor ATC & 09R zone
- for(const [fx,fy] of [[8190,530],[9945,355],[9945,645]]){
+ for(const [fx,fy] of [[8190,530],[9675,355],[9675,645]]){
   box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');westLamp(fx,fy,'#ff7348',95,'flare')
  }
- for(const [lx,ly] of [[8490,192],[8910,192],[9375,192],[9825,192],[9965,500]])westLamp(lx,ly,'#b8d8eb',195,'pole')
+ for(const [lx,ly] of [[8490,192],[8910,192],[9375,192],[9685,192],[9695,500]])westLamp(lx,ly,'#b8d8eb',195,'pole')
+}
+function westPrecinctFloors(b){
+ if(b.name==='Armory'){
+  // Modular tactical gunmetal plating, olive armor runner mat & Armory south hazard apron
+  for(let u=9482;u<9818;u+=32)for(let v=1162;v<1748;v+=32){
+   box(u,v,30,30,((u+v)>>5)%2?'#2c3339':'#313940')
+   dot(u+3,v+3,1,'#4c5761');dot(u+27,v+27,1,'#1a2026')
+  }
+  box(9586,1245,128,450,'#2e392f');box(9586,1245,128,2,'#586b4a');box(9586,1693,128,2,'#586b4a')
+  box(9538,1236,3,304,'#c89c3b66')
+  box(9604,1724,92,16,'#1a2024')
+  for(let x=9608;x<9692;x+=12)box(x,1727,6,10,'#d4a23a')
+ }else if(b.name==='Police'){
+  // Slate-blue precinct tilework, Holding Cell concrete slab, Evidence Cage hazard zone & navy hallway runner
+  for(let u=9482;u<9818;u+=32)for(let v=1772;v<2558;v+=32){
+   box(u,v,30,30,((u+v)>>5)%2?'#27343f':'#2d3b47')
+  }
+  // Holding Cell raw concrete slab (SW middle enclosure)
+  box(9480,2034,132,190,'#32393f')
+  for(let v=2066;v<2220;v+=36)box(9480,v,132,1,'#22282d')
+  // Evidence Lockup concrete slab & yellow safety border
+  box(9704,1774,114,354,'#293138')
+  box(9682,1904,14,74,'#182026')
+  for(let y=1908;y<1974;y+=12)box(9685,y,8,6,'#d8a53c')
+  // Police Reception navy aisle runner & mugshot scale floor strip
+  box(9614,2252,72,286,'#1e2d3b');box(9616,2252,2,286,'#5c7c9955');box(9682,2252,2,286,'#5c7c9955')
+  label('POLICE',9650,2405,15,'#86a7c455','center')
+  label('CELL 01',9546,2142,12,'#8b9aa366','center')
+  label('EVIDENCE',9760,1796,12,'#d4ad5666','center')
+  // White/black mugshot backdrop & height scale strip against booking desk east wall
+  box(9732,2488,48,10,'#d4dce0')
+  for(let x=9734;x<9778;x+=8)box(x,2490,4,6,'#1d262e')
+ }
+}
+function westPrecinctInterior(){
+ const rifleRack=(rx,ry,tag)=>{
+  pixPanel(rx,ry,44,134,'#2b333a',{mat:'metal',cut:3,shadow:true})
+  box(rx+4,ry+4,36,126,'#182026')
+  for(let i=0;i<5;i++){
+   const sy=ry+12+i*24
+   // Slotted long guns inside rack (stock + receiver + barrel + strap)
+   box(rx+6,sy,10,6,'#6e4d34');box(rx+14,sy-1,16,8,'#3a434a');box(rx+28,sy+1,11,4,'#7a8792')
+   box(rx+16,sy+7,12,2,i%2?'#c79a4b':'#455240')
+  }
+  label(tag,rx+22,ry+128,8,'#dfb255','center')
+  furnitureRect(rx,ry,44,134);searchable(rx,ry,44,134,'Gun rack','#36424a')
+  furnitureLoot.at(-1).police=true
+ }
+ // --- ARMORY (9470..9830, y = 1150..1760) ---
+ // 1. NW Armorer's Workbench with cleaning mat, disassembled rifle, vise & worklamp
+ pixPanel(9486,1164,132,36,'#333d45',{mat:'metal',cut:3,shadow:true})
+ box(9494,1170,58,24,'#384d35') // Olive gunsmith cleaning mat
+ box(9500,1179,22,5,'#1e252a');box(9526,1180,20,3,'#6f7d87');box(9504,1173,6,4,'#c99c44')
+ box(9562,1170,18,16,'#355c78');box(9567,1174,8,8,'#8fa3b0') // Blue bench vise
+ box(9588,1172,10,12,'#824634');box(9602,1174,10,8,'#d4c46a') // Oil bottle & brass tray
+ furnitureRect(9486,1164,132,36);searchable(9486,1164,132,36,'Armorer bench','#3a4852')
+ Object.assign(furnitureLoot.at(-1),{police:true});westDrawers.push(furnitureLoot.at(-1))
+ lamp(9552,1184,'#ffe4a6',135)
+
+ // 2. NE Heavy Rifle Locker Bank
+ drawLockerRow(9686,1164,4,31,36,'#3d4c40')
+ furnitureRect(9686,1164,124,36);searchable(9686,1164,124,36,'Weapon locker','#3d4c40')
+ furnitureLoot.at(-1).police=true
+
+ // 3. West Standing Long-Gun Racks & Ammo Crate + Tactical Pelicase Pallet
+ rifleRack(9486,1242,'R-01')
+ rifleRack(9486,1402,'R-02')
+ pixPanel(9488,1568,62,48,'#49593c',{mat:'wood',cut:3,shadow:true})
+ for(const u of [9496,9536])box(u,1568,6,48,'#263020')
+ label('5.56',9519,1597,12,'#e2d89c','center')
+ furnitureRect(9488,1568,62,48);searchable(9488,1568,62,48,'Ammo crate','#49593c')
+ furnitureLoot.at(-1).police=true
+ pixPanel(9490,1634,56,42,'#222930',{mat:'metal',cut:4,shadow:true})
+ box(9498,1634,6,42,'#46515c');box(9532,1634,6,42,'#46515c');box(9513,1648,10,14,'#d1a345')
+ furnitureRect(9490,1634,56,42);searchable(9490,1634,56,42,'Tactical case','#222930')
+ furnitureLoot.at(-1).police=true
+
+ // 4. East Tactical Gear Lockers & Ordnance Shelf
+ pixPanel(9774,1242,38,140,'#323f49',{mat:'metal',cut:3,shadow:true})
+ for(let vy=1250;vy<1372;vy+=32){
+  box(9778,vy,26,24,'#1c252c');box(9782,vy+4,16,16,'#3f4c3d');box(9798,vy+6,6,12,'#2a353d')
+ }
+ furnitureRect(9774,1242,38,140);searchable(9774,1242,38,140,'Tactical locker','#323f49')
+ furnitureLoot.at(-1).police=true
+ pixPanel(9766,1410,46,148,'#3a434a',{mat:'metal',cut:2,shadow:true})
+ for(let sy=1418;sy<1545;sy+=32){
+  box(9770,sy,38,24,'#222930')
+  box(9774,sy+4,14,16,'#526142');box(9792,sy+5,12,14,'#b88c38')
+ }
+ furnitureRect(9766,1410,46,148);searchable(9766,1410,46,148,'Ordnance shelf','#3a434a')
+ furnitureLoot.at(-1).police=true
+
+ // --- POLICE PRECINCT (9470..9830, y = 1760..2570) ---
+ // 1. NW Sergeant / Forensics Desk & Filing Cabinets (clear of NW door at y=1962)
+ pixPanel(9490,1782,94,38,'#684c35',{mat:'wood',cut:3,shadow:true})
+ box(9494,1786,86,30,'#78593f')
+ stampProp(monitorSprite(true,false),9522,1796);stampProp(keyboardSprite(),9522,1810)
+ box(9556,1789,20,16,'#4d7e9c');box(9558,1791,16,12,'#82c4e0') // Nitrile glove/evidence kit
+ furnitureRect(9490,1782,94,38);searchable(9490,1782,94,38,'Sergeant desk','#684c35')
+ Object.assign(furnitureLoot.at(-1),{police:true});westDrawers.push(furnitureLoot.at(-1))
+ stampProp(armchairSprite('#2b3844'),9526,1836,pi)
+ pixPanel(9488,1846,28,56,'#485762',{mat:'metal',cut:2,shadow:true})
+ for(let fy=1850;fy<1896;fy+=22){box(9491,fy,22,18,'#5b6b76');box(9506,fy+7,5,4,'#cfd8de')}
+ furnitureRect(9488,1846,28,56);searchable(9488,1846,28,56,'Filing cabinet','#485762')
+ furnitureLoot.at(-1).police=true
+
+ // 2. Holding Cell Fixtures & Jail Bar Overlays (rendered cleanly above westSkin)
+ box(9609,2036,14,62,'#26313a');box(9609,2170,14,58,'#26313a')
+ for(let by=2040;by<2096;by+=8){box(9611,by,10,4,'#4f616e');box(9613,by+1,6,2,'#9cb2c2')}
+ for(let by=2173;by<2224;by+=8){box(9611,by,10,4,'#4f616e');box(9613,by+1,6,2,'#9cb2c2')}
+ box(9608,2095,16,6,'#6d7e8a');box(9608,2168,16,6,'#6d7e8a')
+ box(9576,2166,34,6,'#222c34');for(let bx=9578;bx<9608;bx+=7)box(bx,2167,3,4,'#a4bac9')
+ // Evidence Cage chain-link & steel post trim overlay
+ box(9695,1772,10,134,'#252e36');box(9695,1978,10,152,'#252e36');box(9695,2129,125,10,'#252e36')
+ for(let ey=1780;ey<1902;ey+=10)box(9696,ey,8,3,'#6f808c')
+ for(let ey=1984;ey<2126;ey+=10)box(9696,ey,8,3,'#6f808c')
+ for(let ex=9704;ex<9816;ex+=12)box(ex,2130,4,8,'#6f808c')
+ box(9692,1903,16,6,'#8697a3');box(9692,1975,16,6,'#8697a3')
+ pixPanel(9486,2042,26,32,'#7a8994',{mat:'metal',cut:4,shadow:true})
+ dot(9499,2058,8,'#4e5d68');dot(9499,2058,4,'#222c34')
+ furnitureRect(9486,2042,26,32)
+ pixPanel(9486,2088,24,122,'#3c4a55',{mat:'metal',cut:2,shadow:true})
+ for(let cy=2094;cy<2202;cy+=18)box(9490,cy,16,12,'#50606c')
+ furnitureRect(9486,2088,24,122)
+ box(9548,2126,12,12,'#1e262c');box(9550,2128,8,8,'#414e57')
+
+ // 3. Evidence Cage Shelving (east lockup next to Confiscated C4 crate)
+ for(const ey of [1896,2014]){
+  pixPanel(9766,ey,46,102,'#3b464f',{mat:'metal',cut:2,shadow:true})
+  for(let k=0;k<3;k++){
+   const sy=ey+8+k*32
+   box(9770,sy,38,24,'#242d34')
+   box(9773,sy+3,18,16,'#8c6b42');box(9794,sy+4,12,14,'#b84238') // Brown evidence bags & seized tape boxes
+  }
+  furnitureRect(9766,ey,46,102);searchable(9766,ey,46,102,'Evidence shelf','#3b464f')
+  furnitureLoot.at(-1).police=true
+ }
+
+ // 4. Suspect / Case Corkboard + L-Shaped Booking & Dispatch Desk (South zone)
+ pixPanel(9788,2242,26,68,'#7c5b3b',{mat:'wood',cut:2,shadow:true})
+ box(9792,2246,18,60,'#9e774f')
+ box(9794,2250,6,8,'#e6e2d4');box(9801,2262,6,8,'#c8d4dc');box(9795,2276,6,8,'#e6e2d4');box(9801,2288,6,8,'#a33a32')
+ stroke(9797,2254,9804,2266,1,'#b8322a',ctx);stroke(9804,2266,9798,2280,1,'#b8322a',ctx)
+ furnitureRect(9788,2242,26,68)
+
+ pixPanel(9684,2322,42,140,'#465866',{mat:'metal',cut:3,shadow:true})
+ pixPanel(9726,2322,88,36,'#465866',{mat:'metal',cut:3,shadow:true})
+ box(9688,2326,34,132,'#5e7180');box(9726,2326,84,28,'#5e7180')
+ stampProp(monitorSprite(true,true),9705,2376,-pi/2);stampProp(monitorSprite(false,true),9705,2426,-pi/2)
+ stampProp(keyboardSprite(),9715,2401,-pi/2)
+ stampProp(armchairSprite('#2b3844'),9752,2402,pi/2)
+ box(9742,2330,18,14,'#18222a');box(9744,2332,14,10,'#54c2e0') // Dispatch CAD screen
+ furnitureRect(9684,2322,42,140);furnitureRect(9726,2322,88,36)
+ searchable(9684,2322,42,140,'Booking desk','#465866')
+ Object.assign(furnitureLoot.at(-1),{police:true});westDrawers.push(furnitureLoot.at(-1))
+ lamp(9708,2390,'#cce9f8',140)
+
+ // 5. Waiting/Cuffing Bench, Trash Bin & SE Duty Officer Lockers
+ pixPanel(9512,2494,88,26,'#313e49',{mat:'metal',cut:3,shadow:true})
+ for(let bx=9516;bx<9592;bx+=28)box(bx,2498,24,18,'#496278')
+ furnitureRect(9512,2494,88,26)
+ pixPanel(9488,2446,24,24,'#364d42',{mat:'metal',cut:3});box(9492,2450,16,16,'#18221d')
+ furnitureRect(9488,2446,24,24);searchable(9488,2446,24,24,'Bin','#364d42')
+ drawLockerRow(9704,2514,4,27,34,'#3b4c5c')
+ furnitureRect(9704,2514,108,34);searchable(9704,2514,108,34,'Police locker','#3b4c5c')
+ furnitureLoot.at(-1).police=true
 }
 // The road continues past both checkpoints; rough grass and a service lane
 // occupy the verge behind the northern cordon, including beyond map bounds.
