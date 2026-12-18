@@ -4,6 +4,7 @@ function stockBank(){
  B.nextSpawn=0;B.entered=false;B.cash=1500+Math.floor(rnd(1001));B.entry='';B.noteShown=-99;B.power=true
  for(let r of B.dark){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
  for(let g of [...B.gates,...(B.vault?[B.vault]:[])]){g.wood=false;g.leaf=0;g.h=1;g.changed=-1;g.cell=g.steel=true}
+ cellRevision++
  let gen=B.gens[Math.floor(rnd(B.gens.length))]
  for(let f of B.gens){f.kind=f===gen?'generator':'dead';f.looted=f!==gen}
  B.gen=gen
@@ -19,7 +20,7 @@ function setBankPower(on){
  for(let r of B.dark){let i=unlit.indexOf(r);if(on&&i>=0)unlit.splice(i,1);if(!on&&i<0)unlit.push(r)}
  // With the mains down the security doors fail open, and stay open.
  if(!on)for(let g of B.gates)if(g.h){g.h=0;g.changed=time}
- lastShadow='';guide=streetGrid=null;lampRevision++
+ lastShadow='';guide=streetGrid=null;lampRevision++;cellRevision++
  playFX(on?'grid':'staticBurst',.75,B.gen,on?1:.66);playFX('iron',.45,B.gen,.55,.08)
  say(on?'Generator running':'Generator off')
 }

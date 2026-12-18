@@ -1,5 +1,5 @@
 // graphRevision changes whenever the navigation graph is rebuilt or relinked
-let flowNet=null,graphRevision=0
+let flowNet=null,graphRevision=0,cellRevision=0,lastCellRevision=-1
 function baseGraph(){
  indexCover()
  nodes.length=0;graphRevision++
@@ -271,7 +271,17 @@ for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
  let a=nodes[i],b=nodes[j];if(Math.abs(a.x-b.x)>780||Math.abs(a.y-b.y)>780)continue;let l=dist(a,b)
  if(l<(a.x>5600&&b.x>5600?450:780)&&line(a,b)){a.links.push([b,l]);b.links.push([a,l])}
 }
-indexSets();graphRevision++
+indexSets();graphRevision++;cellRevision++
+}
+function syncCellLinks(){
+ lastCellRevision=cellRevision
+ for(let a of nodes){
+  a.cellBlocked=onLockedCell(a)
+  for(let edge of a.links){
+   let b=edge[0]
+   edge.cellClosed=a.cellBlocked||onLockedCell(b)||!cellClear(a,b)
+  }
+ }
 }
 citySteps.push(()=>linkGraph())
 let destination={x:-1000,y:-1000},revision=0
@@ -323,9 +333,10 @@ function flowGraph(){
  return flowNet={grid,rev:graphRevision,n,off,to,len,edge,cost:new Float64Array(n),next:new Int32Array(n),hq:new Int32Array(L+n+1),hd:new Float64Array(L+n+1)}
 }
 function flow(){
- if(dist(destination,p)<40&&line(destination,p))return
+ if(lastCellRevision===cellRevision&&dist(destination,p)<40&&line(destination,p)&&cellClear(destination,p))return
  destination={x:p.x,y:p.y};revision++
  refreshTrafficLinks()
+ if(lastCellRevision!==cellRevision)syncCellLinks()
  let {n,off,to,len,edge,cost,next,hq,hd}=flowGraph(),size=0
  function push(q,d){
  cost[q]=d;let i=size++
@@ -333,21 +344,21 @@ function flow(){
  }
  cost.fill(Infinity);next.fill(-1)
  let px=p.x,py=p.y
- for(let i=0;i<n;i++){let q=nodes[i];if(Math.abs(q.x-px)>=790||Math.abs(q.y-py)>=790)continue;let d=dist(q,p);if(d<790&&line(q,p))push(i,d)}
+ for(let i=0;i<n;i++){let q=nodes[i];if(q.cellBlocked||Math.abs(q.x-px)>=790||Math.abs(q.y-py)>=790)continue;let d=dist(q,p);if(d<790&&line(q,p)&&cellClear(q,p))push(i,d)}
  while(size){
  let a=hq[0],d=hd[0],eq=hq[--size],ed=hd[size]
  if(size){let i=0;while(i*2+1<size){let j=i*2+1;if(j+1<size&&hd[j+1]<hd[j])j++
  if(hd[j]>=ed)break;hq[i]=hq[j];hd[i]=hd[j];i=j}hq[i]=eq;hd[i]=ed}
  if(cost[a]<d)continue
  if(d>2600)continue
- for(let k=off[a],e=off[a+1];k<e;k++){let b=to[k],w=len[k];if(d+w<cost[b]&&!edge[k].closed){next[b]=a;push(b,d+w)}}
+ for(let k=off[a],e=off[a+1];k<e;k++){let b=to[k],w=len[k];if(d+w<cost[b]&&!edge[k].closed&&!edge[k].cellClosed){next[b]=a;push(b,d+w)}}
  }
  for(let i=0;i<n;i++){let q=nodes[i];q.cost=cost[i];q.next=next[i]<0?null:nodes[next[i]]}
 }
 // A short, committed detour. Leave the shared pursuit field untouched.
 function flankPath(m){
  let home=inside(p.x,p.y),direct=waypoint(m),d=dist(m,p)
- let gates=doors.filter(g=>g.outer&&home&&g.x>=home.x-1&&g.y>=home.y-1&&g.x<=home.x+home.w+1&&g.y<=home.y+home.h+1)
+ let gates=doors.filter(g=>g.outer&&!g.cell&&home&&g.x>=home.x-1&&g.y>=home.y-1&&g.x<=home.x+home.w+1&&g.y<=home.y+home.h+1)
  function crosses(a,b,g){
  let x=g.v?a.x-g.x:a.y-g.y,y=g.v?b.x-g.x:b.y-g.y
  if(x*y>0||x===y)return false
@@ -387,8 +398,8 @@ function flankPath(m){
  return path
  }
  if(n===m){
- for(let q of nodes)if(Math.abs(q.x-m.x)<640&&Math.abs(q.y-m.y)<640&&outside(m,q)&&line(m,q))offer(q,dist(m,q),r)
- }else for(let [q,w] of n.links)if(cost+w<(best.get(q)??Infinity)&&outside(n,q)&&line(n,q))offer(q,cost+w,r)
+ for(let q of nodes)if(!q.cellBlocked&&Math.abs(q.x-m.x)<640&&Math.abs(q.y-m.y)<640&&outside(m,q)&&line(m,q)&&cellClear(m,q))offer(q,dist(m,q),r)
+ }else for(let edge of n.links){let [q,w]=edge;if(!edge.closed&&!edge.cellClosed&&cost+w<(best.get(q)??Infinity)&&outside(n,q)&&line(n,q))offer(q,cost+w,r)}
  }
  }
  }
@@ -421,15 +432,15 @@ function flankWaypoint(m){
 }
 
 function waypoint(m){
- if(line(m,p))return p
+ if(line(m,p)&&cellClear(m,p))return p
  let best=Infinity,target=null
  for(let q of nodes){
- if(q.cost>=best||Math.abs(q.x-m.x)>850||Math.abs(q.y-m.y)>850)continue
+ if(q.cellBlocked||q.cost>=best||Math.abs(q.x-m.x)>850||Math.abs(q.y-m.y)>850)continue
  let d=dist(m,q)
- if(d<850&&d+q.cost<best&&d>4&&line(m,q)){target=q;best=d+q.cost}
+ if(d<850&&d+q.cost<best&&d>4&&line(m,q)&&cellClear(m,q)){target=q;best=d+q.cost}
  }
- for(let step=0;step<3&&target&&target.next&&line(m,target.next);step++)target=target.next
- return target||destination
+ for(let step=0;step<3&&target&&target.next&&line(m,target.next)&&cellClear(m,target.next);step++)target=target.next
+ return target||{x:m.x,y:m.y}
 }
 const outfits=['#6c796d','#9f5744','#536783','#754964','#77674d','#416a62','#a6a398','#9b7441','#383d46','#7c8d93','#4c4d67','#8c4739','#969060','#347187','#b49782','#5b6250']
 const skins=['#b6ac84','#a89a79','#91856c','#9baf96','#826953','#697763','#b2a49d','#817567']

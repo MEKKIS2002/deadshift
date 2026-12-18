@@ -8,7 +8,7 @@ function raidPath(start,end,pass=line,limit=900){
  while(i){let k=(i-1)>>1;if(heap[k][1]<=score)break;heap[i]=heap[k];i=k}
  heap[i]=[q,score,d]
  }
- for(let q of nodes)if(Math.abs(q.x-start.x)<325&&Math.abs(q.y-start.y)<325&&pass(start,q))offer(q,dist(start,q),null)
+ for(let q of nodes)if(!q.cellBlocked&&Math.abs(q.x-start.x)<325&&Math.abs(q.y-start.y)<325&&pass(start,q)&&cellClear(start,q))offer(q,dist(start,q),null)
  for(let n=0;heap.length&&n<limit;n++){
  let [q,,d]=heap[0],last=heap.pop()
  if(heap.length){
@@ -18,12 +18,12 @@ function raidPath(start,end,pass=line,limit=900){
  heap[i]=last
  }
  if(costs.get(q)<d)continue
- if(dist(q,end)<500&&pass(q,end)){
+ if(dist(q,end)<500&&pass(q,end)&&cellClear(q,end)){
  let path=[end]
  while(q){path.push(q);q=parent.get(q)}
  return path.reverse()
  }
- for(let edge of q.links)if(!edge.closed){let [b,w]=edge;if(d+w<(costs.get(b)??Infinity)&&(pass===line||pass(q,b)))offer(b,d+w,q)}
+ for(let edge of q.links)if(!edge.closed&&!edge.cellClosed){let [b,w]=edge;if(d+w<(costs.get(b)??Infinity)&&(pass===line||pass(q,b)))offer(b,d+w,q)}
  }
 }
 // ---- Road patrols ---------------------------------------------------------
@@ -264,17 +264,17 @@ function patrolStep(m){
 
 function huntStep(m){
  let a=m.party,t=a.target,leader=a.lead
- if(m!==leader&&dist(m,leader)>145&&line(m,leader))return {x:leader.x,y:leader.y}
+ if(m!==leader&&dist(m,leader)>145&&line(m,leader)&&cellClear(m,leader))return {x:leader.x,y:leader.y}
  if(m!==leader&&!a.contact&&!m.tracking&&dist(m,t)>70){
   let angle=m.look.phase+time*.08,r=58+34*Math.abs(m.lane)
   let q={x:t.x+Math.cos(angle)*r,y:t.y+Math.sin(angle)*r}
   if(crewClear(m,q))return q
  }
- if(line(m,t))return t
+ if(line(m,t)&&cellClear(m,t))return t
  function join(path){
  for(let i=(path?.length||0)-1;i>=0;i--){
  let q=path[i]
- if(dist(m,q)>3&&dist(m,q)<800&&line(m,q))return q
+ if(dist(m,q)>3&&dist(m,q)<800&&line(m,q)&&cellClear(m,q))return q
  }
  }
  let next=join(a.path)

@@ -386,6 +386,19 @@ function clearRoute(a,b,ignore=null){
  }
  return true
 }
+function cellClear(a,b){
+ for(let g of doorsNear(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)))if(g.cell&&g.h>0){
+ let x=g.v?a.x-g.x:a.y-g.y,y=g.v?b.x-g.x:b.y-g.y
+ if(x*y>0||x===0&&y===0)continue
+ let u=x===y?0:x/(x-y)
+ if(Math.abs(g.v?a.y+u*(b.y-a.y)-g.y:a.x+u*(b.x-a.x)-g.x)<(g.span||48)+4)return false
+ }
+ return true
+}
+function onLockedCell(q){
+ for(let g of doorsNear(q.x-14,q.y-14,q.x+14,q.y+14))if(g.cell&&g.h>0&&overlapsGate(g,q.x,q.y))return true
+ return false
+}
 // Test spawn positions against the final collision map, including vending machines.
 
 // Shots and melee from behind (more than 120° off where the infected is facing) do 6× damage.

@@ -98,7 +98,7 @@ function unlockCell(g){
   p.cellKeys.delete(g.code)
   g.h=0
  }
- g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
+ g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++;cellRevision++
  playFX('snap',.56,g);playFX('iron',.54,g,.8,.09)
  say(g.code==='STAFF'?(p.cellKeys.has('STAFF')?'Security keycard accepted · '+p.staffKeyUses+'/3 left':'Security keycard accepted · Card expired'):g.code+' unlocked')
 }

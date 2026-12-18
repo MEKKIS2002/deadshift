@@ -124,7 +124,7 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}
  if(!follower&&deployed.length&&distracted(m,dt))return
  let gate=m.bashing
- if(gate&&(!gate.h||dist(m,gate)>(gate.span||48)+10||m.tracking&&clearRoute(m,p)&&line(m,p)))m.bashing=gate=null
+ if(gate&&(!gate.h||gate.cell||dist(m,gate)>(gate.span||48)+10||m.tracking&&clearRoute(m,p)&&line(m,p)))m.bashing=gate=null
  let entry=gate||(m.breaker||m.breachPlan)&&time>=(m.noiseFocus||0)&&seekBreach(m,last)
  if(entry){m.goal=entry;m.rethink=0}else if(!last&&!m.tracking&&m.holdUntil>time){
  // Waiting for the rest of the wave: stand still and slowly look around.
@@ -156,7 +156,7 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  if(m.k===3&&leap(m,d,dt))return;
  m.rethink=(m.rethink||0)-dt
  if(follower)m.goal=packTarget(m)
- else if(!m.goal||m.rethink<=0||dist(m,m.goal)<(m.goal===p?2:12)||m.goal===p&&!line(m,p)){
+ else if(!m.goal||m.rethink<=0||dist(m,m.goal)<(m.goal===p?2:12)||m.goal===p&&(!line(m,p)||!cellClear(m,p))){
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}
@@ -164,7 +164,7 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}
-for(let g of doors)if(!g.auto&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
+for(let g of doors)if(!g.auto&&!g.cell&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
  let a=g.v?g.x-m.x:g.y-m.y,b=g.v?g.y-m.y:g.x-m.x
  if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(g.v?dx:dy)>0||gate===g)){
  if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}

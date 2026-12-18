@@ -790,7 +790,7 @@ function westSecurity(){
   box(dx-18,dy-10,36,20,'#2a354044');box(dx-18,dy-2,36,4,'#d4a24688')
   label('0'+(i+1),dx,dy+48,16,'#c8c6a6','center')
   westDetectors.push({x:dx,y:dy,w:38,h:44,trippedAt:-99})
-  if(i<3){box(lx+64,2079,40,6,'#8d322c');furnitureRect(lx+64,2078,40,8)}
+  if(i<3){westRope(lx+64,2082,lx+104,2082,2.6);furnitureRect(lx+64,2078,40,8)}
   westLamp(lx-8,1945,'#c6e6f5',175,'troffer');westLamp(lx-8,2255,'#c6e6f5',175,'troffer')
  }
 
@@ -1645,19 +1645,54 @@ function westCheckInBay(x,y,num){
  dot(x+107,y+31,3,'#382112');dot(x+107,y+31,1.5,'#b89c78')
  box(x+2,y+40,144,3,'#c5984e')
 }
+function westRope(x1,y1,x2,y2,sag=3.6){
+ const len=Math.hypot(x2-x1,y2-y1),bays=Math.max(1,Math.round(len/112))
+ for(let i=0;i<bays;i++){
+  const t0=i/bays,t1=(i+1)/bays
+  const ax=x1+(x2-x1)*t0,ay=y1+(y2-y1)*t0,bx=x1+(x2-x1)*t1,by=y1+(y2-y1)*t1
+  const bayLen=Math.hypot(bx-ax,by-ay),horiz=Math.abs(bx-ax)>=Math.abs(by-ay)
+  const drop=Math.min(sag,bayLen*.12)
+  const cx=(ax+bx)/2+(horiz?0:drop*.7),cy=(ay+by)/2+(horiz?drop*2:0)
+  ctx.save();ctx.lineCap='round'
+  ctx.strokeStyle='#070c126e';ctx.lineWidth=4.4
+  ctx.beginPath();ctx.moveTo(ax,ay+3);ctx.quadraticCurveTo(cx+1,cy+5,bx,by+3);ctx.stroke()
+  ctx.strokeStyle='#381115';ctx.lineWidth=4.2
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(cx,cy,bx,by);ctx.stroke()
+  ctx.strokeStyle='#8e2c2e';ctx.lineWidth=2.6
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(cx,cy,bx,by);ctx.stroke()
+  const steps=Math.max(4,Math.floor(bayLen/9))
+  for(let k=1;k<steps;k++){
+   const u=k/steps,m=1-u
+   const px=m*m*ax+2*m*u*cx+u*u*bx,py=m*m*ay+2*m*u*cy+u*u*by
+   dot(px-.4,py-.7,1.05,k%2?'#c9695e':'#5e1a1e')
+  }
+  for(const [ex,ey] of [[ax+(bx-ax)*.04,ay+(by-ay)*.04],[bx-(bx-ax)*.04,by-(by-ay)*.04]]){
+   dot(ex,ey,2.2,'#c8a656');dot(ex,ey,1,'#f2df9e')
+  }
+  ctx.restore()
+ }
+ for(let i=0;i<=bays;i++){
+  const t=i/bays,px=x1+(x2-x1)*t,py=y1+(y2-y1)*t
+  dot(px+1,py+2.5,6.2,'#070c1292')
+  dot(px,py,5.2,'#192128')
+  dot(px,py,3.8,'#43505c')
+  dot(px,py,2.3,'#b89448')
+  dot(px-.5,py-.5,1.3,'#e6eef2')
+ }
+}
 function westQueueMaze(x,y,w,h){
- // Retractable burgundy & chrome airport stanchion belts with spacious walkable corridors (>30px clear of padding).
+ // Weighted brass/chrome stanchion posts with sagging braided velvet ropes and spacious aisles.
  const gap=76
  const posts=[[x-w/2,y-h/2],[x+w/2,y-h/2],[x-w/2,y],[x+w/2-gap,y],[x-w/2+gap,y+h/2],[x+w/2,y+h/2]]
- box(x-w/2-8,y-h/2-6,w+16,h+12,'#262e3628')
+ box(x-w/2-8,y-h/2-6,w+16,h+12,'#1d26302a')
  const segs=[[posts[0],posts[1]],[posts[2],posts[3]],[posts[4],posts[5]]]
  for(const [a,b] of segs){
   const u=Math.min(a[0],b[0]),v=Math.min(a[1],b[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1])
-  box(u,v-3,len,6,'#0b111688');box(u,v-2,len,4,'#8d322c');box(u,v-1,len,1,'#c66858')
+  westRope(a[0],a[1],b[0],b[1],3.8)
   furnitureRect(u,v-3,len,6)
  }
- for(const [px,py] of [...posts,[x-w/2,y+h/2],[x+w/2,y]]){
-  dot(px,py+2,6,'#090f1588');dot(px,py,5,'#232d35');dot(px,py,3,'#b6c2c8')
+ for(const [px,py] of [[x-w/2,y+h/2],[x+w/2,y]]){
+  dot(px+1,py+2.5,6.2,'#070c1292');dot(px,py,5.2,'#192128');dot(px,py,3.8,'#43505c');dot(px,py,2.3,'#b89448');dot(px-.5,py-.5,1.3,'#e6eef2')
  }
 }
 function westKioskBank(x,y,count){
@@ -2331,7 +2366,7 @@ function westInitCatwalks(){
   {x:5755,y:1988,w:56,h:84,v:true},
   {x:6043,y:1905,w:84,h:56,v:false},{x:6043,y:2130,w:84,h:56,v:false},
   {x:5935,y:2433,w:56,h:84,v:true},{x:5970,y:2603,w:56,h:84,v:true},
-  {x:6148,y:2060,w:84,h:56,v:false},{x:6365,y:2158,w:56,h:84,v:true},{x:6615,y:1913,w:56,h:84,v:true},
+  {x:6148,y:2060,w:84,h:56,v:false},{x:6347,y:1688,w:56,h:84,v:true},{x:6365,y:2158,w:56,h:84,v:true},{x:6615,y:1913,w:56,h:84,v:true},
   {x:6238,y:2435,w:84,h:56,v:false},{x:6410,y:2583,w:56,h:84,v:true}
  )
 }
@@ -2403,7 +2438,7 @@ function resetWestbridge(){
   if(g.auto){g.h=1;g.slide=0;g.autoHold=0;g.wood=false}
   else if(g.staffDoor){g.cell=true;g.metal=true;g.code='STAFF';g.wood=false;g.leaf=0;g.h=1}
  }
- guide=streetGrid=null;lastShadow=''
+ guide=streetGrid=null;lastShadow='';cellRevision++
  for(const f of westDrawers)f.key=null
  westDrawers[Math.floor(rnd(westDrawers.length))].key='ARMORY'
  for(const g of doors)if(g.cell&&g.code!=='STAFF'&&!g.steel){g.wood=true;g.h=g.leaf=gateMax(g)}
