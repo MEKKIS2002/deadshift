@@ -1068,10 +1068,6 @@ function westFreight(){
    pixPanel(cx-12,cy-12,24,24,'#4d5964',{mat:'metal',cut:2});box(cx-6,cy-6,12,12,'#263038');furnitureRect(cx-12,cy-12,24,24)
   }
  })
- for(const x of [4810,6070,7470,8820]){
-  rack(x,3050,235,55)
-  if(x!==7470)cage(x+100,3130,16,190)
- }
 }
 function westBeltPath(trace){
  // Helper emits canvas trace along curve
@@ -1502,70 +1498,173 @@ function westWings(x,y){
   box(670,657,10,33,d>0?'#258675':'#9f3b36')
  })
 }
-function westPuddle(x,y,rx,ry,ang=0,R=seeded(x+y)){
- // Organic multi-lobed storm rainwater puddle with wet concrete apron rim and dark sky reflection.
- westPuddles.push({x,y,rx,ry})
- rot(x,y,ang,()=>{
-  const lobes=[[0,0,rx,ry,0]]
-  for(let k=0;k<3;k++){
-   const a=R()*pi*2,d=(.32+R()*.28)*rx
-   lobes.push([Math.cos(a)*d,Math.sin(a)*d*.75,rx*(.48+R()*.32),ry*(.44+R()*.34),(R()-.5)*.9])
+function westPuddle(x,y,scale=1,ang=0,style=null){
+ // Register real Blackwater water puddle site; converted into full depth/tile/rim puddles after floor & lights build.
+ const s=style??(Math.abs(Math.round(x*3+y*7))%9)
+ westPuddles.push({x,y,scale:clamp(scale,.65,1.45),ang,style:s})
+}
+function westPopulateBlackwaterPuddles(){
+ puddles.length=0
+ for(const q of westPuddles){
+  const wx=q.x,wy=q.y
+  if(inside(wx,wy)||shelter({x:wx,y:wy}))continue
+  if(cars.some(c=>Math.abs(c.x-wx)<64&&Math.abs(c.y-wy)<48)||buses.some(b=>Math.abs(b.x-wx)<125&&Math.abs(b.y-wy)<55))continue
+  const scale=q.scale||1,style=q.style,angle=q.ang||0,phase=((Math.abs(wx*13+wy*7))%628)/100
+  const flip=(Math.round(wx+wy)&1)?1:-1
+  let major=(36+((wx*17+wy*5)%34+34)%34)*scale,minor=(17+((wx*7+wy*11)%16+16)%16)*scale
+  if(style===2||style===6){major=(26+((wx*13)%17+17)%17)*scale;minor=major*(.72+((wy%24)/100))}
+  if(style===4||style===7){major=(54+((wx*19)%20+20)%20)*scale;minor=(11+((wy*5)%8+8)%8)*scale}
+  const cs=Math.cos(angle),sn=Math.sin(angle)
+  const w=Math.ceil(major*Math.abs(cs)+minor*Math.abs(sn))+3,h=Math.ceil(major*Math.abs(sn)+minor*Math.abs(cs))+3
+  const fx=wx+OX,fy=wy+OY
+  if(fx<w+4||fx>X-w-4||fy<h+4||fy>Y-h-4)continue
+  // Never overlap walls, rooms, fences, or buildings — allow outdoor background tarmac & roads freely.
+  if(walls.some(r=>wx+w>r.x-4&&wx-w<r.x+r.w+4&&wy+h>r.y-4&&wy-h<r.y+r.h+4))continue
+  if(inside(wx-w,wy-h)||inside(wx+w,wy-h)||inside(wx-w,wy+h)||inside(wx+w,wy+h))continue
+  const edge=new Path2D(),points=[]
+  let count=0
+  const ellipse=(u,v,a,b)=>u*u/(a*a)+v*v/(b*b)
+  const depth=(u,v)=>{
+   switch(style){
+    case 0:return ellipse(u,v-.48*Math.sin(3.6*u),.92,.46+.11*Math.cos(6*u+phase))
+    case 1:return ellipse(u,v-.82*u*u+.29,.93,.54)
+    case 2:return ellipse(u,v,.84,.78)+.19*Math.sin(5*u+phase)*Math.cos(7*v)-.17*Math.cos(4*v+phase)
+    case 3:return Math.min(ellipse(u+.4,v-.15,.53,.61),ellipse(u-.39,v+.26,.49,.65),ellipse(u,v,.55,.34))
+    case 4:return Math.max((Math.abs(u)/.93)**5,(Math.abs(v+.17*Math.sin(6*u))/.67)**2)+.36*Math.sin(8*u+phase)
+    case 5:return Math.min(ellipse(u+.17,v-.26*u,.77,.46),ellipse(u-.35,v+1.02*u-.04,.49,.34))
+    case 6:return Math.max(ellipse(u,v,.88,.84),1.64-ellipse(u-.61,v+.4,.8,.68))
+    case 7:return Math.min(ellipse(u,v+.33,.92,.39),ellipse(u+.16,v-.53,.55,.22),ellipse(u+.64,v,.2,.76))
+    case 8:return ellipse(u,v+.23*Math.sin(5*u),.92,.49-.34*u)
+    default:return Math.min(ellipse(u+.46,v-.35,.44,.44),ellipse(u-.42,v-.14,.47,.52),ellipse(u,v+.36,.47,.57))
+   }
   }
-  for(const [lx,ly,lrx,lry,la] of lobes)oval(lx,ly,lrx+6,lry+5,'#0b141c55',la,ctx)
-  for(const [lx,ly,lrx,lry,la] of lobes)oval(lx,ly,lrx+2,lry+2,'#101d2888',la,ctx)
-  for(const [lx,ly,lrx,lry,la] of lobes)oval(lx,ly,lrx,lry,'#091722cc',la,ctx)
-  for(const [lx,ly,lrx,lry,la] of lobes)oval(lx-lrx*.08,ly-lry*.07,lrx*.76,lry*.74,'#16304288',la,ctx)
-  oval(-rx*.15,-ry*.14,rx*.46,ry*.36,'#528aa424',-.18,ctx)
-  for(let k=0;k<6;k++){
-   const px=(R()-.5)*rx*1.15,py=(R()-.5)*ry*1.05
-   dot(px,py,1+R()*1.8,'#7ac2d828')
+  for(let j=-h;j<h;j++){
+   let start=null
+   for(let i=-w;i<=w;i++){
+    const u=(cs*i+sn*j)/major,v=(-sn*i+cs*j)/minor*flip
+    const noise=.105*Math.sin(i*.33+j*.14+phase)+.07*Math.cos(j*.58-i*.18)+.045*Math.sin(i*1.9+j*.83)
+    const wet=i<w&&Math.abs(u)<1&&Math.abs(v)<1&&depth(u,v)+noise<1
+    if(wet){
+     if(start===null)start=i
+     count++
+     if((count%24)===0)points.push([i,j])
+    }else if(start!==null){edge.rect(start,j,i-start,1);start=null}
+   }
+  }
+  if(count<Math.round(340*scale*scale)||!points.length)continue
+  const near=westExtLights.find(l=>dist(l,{x:wx,y:wy})<360)||{x:wx+18,y:wy-64,col:'#7ab4d4'}
+  puddles.push({x:wx,y:wy,w,h,phase,edge,points,count,style,angle,tile:waterTile(w,h,near,wx,wy),l:near})
+ }
+}
+function westWeatherRoad(x,y,len,w,vertical=false,R=seeded(x+y),taxiway=false){
+ // Multi-layered weathered asphalt road/taxiway with patches, lane tire ruts, tar cracks & drains.
+ rot(x,y,vertical?pi/2:0,()=>{
+  box(0,0,len,w,taxiway?'#1a232b':'#1e2730')
+  // Irregular resurfaced asphalt patches along the roadbed
+  for(let u=0;u<len;u+=72){
+   const segW=Math.min(72,len-u),h0=wallHash(Math.round(x+u),Math.round(y))
+   if(h0<.45)box(u,2,segW,w-4,h0<.22?'#17202888':'#242e3888')
+   if(h0>.76){
+    const py=10+Math.floor(wallHash(u+9,y+3)*Math.max(12,w-48))
+    box(u+4,py,Math.min(54,segW-6),18+Math.floor(h0*24),'#151d25aa')
+   }
+  }
+  // Longitudinal worn dark tire tracks in both driving/taxi lanes
+  const lanes=taxiway?[w*.34,w*.66]:[w*.24,w*.39,w*.61,w*.76]
+  for(const ly of lanes){
+   for(let u=0;u<len;u+=48){
+    const d=Math.sin(u*.04+ly)*.8
+    box(u,ly+d-2,44,4,'#11192044')
+   }
+  }
+  // Subtle jagged tar-sealed frost/heat cracks & road surface grit
+  for(let u=40;u<len-40;u+=135){
+   if(wallHash(u+17,y)>.55)continue
+   let cx=u,cy=16+wallHash(u,y+7)*(w-32)
+   for(let s=0;s<6;s++){
+    const nx=cx+6+R()*9,ny=clamp(cy+(R()-.5)*14,6,w-6)
+    stroke(cx,cy,nx,ny,1,'#0c121888',ctx);cx=nx;cy=ny
+   }
+  }
+  // Storm drain catch-basin grates spaced naturally along road shoulders
+  for(let u=140;u<len-80;u+=380){
+   const gy=w-18
+   box(u,gy,22,12,'#10171d');box(u+2,gy+2,18,8,'#263038')
+   for(let gx=u+4;gx<u+19;gx+=3)box(gx,gy+2,1,8,'#0c1218')
+  }
+  for(let j=0;j<len*w/420;j++){
+   box(Math.floor(R()*len),Math.floor(R()*w),1+Math.floor(R()*2),1,R()<.55?'#0e151c66':'#c4d0c21a')
   }
  })
 }
 function westGSELift(x,y,ang=0,open=false){
- // Detailed Airport Scissor-Lift Catering / Cargo Hi-Lift Truck.
+ // Detailed Airport Scissor-Lift Catering / Cargo Hi-Lift Truck matching Blackwater vehicle fidelity.
  rot(x,y,ang,()=>{
-  box(-46,-17,96,38,'#060b10aa')
-  for(const d of [-1,1])for(const wx of [-31,23]){box(wx-8,d*16-3,16,6,'#0d1216')}
-  pixPanel(-44,-15,86,30,'#3b454d',{mat:'metal',cut:3,shadow:false})
-  // Forward driver cab (low-profile airport chassis with orange beacon)
-  pixPanel(14,-14,28,28,'#d49b32',{mat:'metal',cut:3,shadow:false})
-  box(30,-11,8,22,'#142430');box(32,-9,3,18,'#4f768c')
-  dot(24,0,2.5,'#ff9a38')
-  // X-frame hydraulic scissor lift arms + elevated insulated cargo box
-  for(const sy of [-10,7])box(-36,sy,46,3,'#20282e')
-  stroke(-32,-8,-4,8,2.5,'#7a8892',ctx);stroke(-32,8,-4,-8,2.5,'#7a8892',ctx)
-  pixPanel(-42,-14,54,28,'#cdd5db',{mat:'metal',cut:2,shadow:false})
-  for(let u=-36;u<=4;u+=8)box(u,-13,2,26,'#98a4ad')
-  box(-40,-2,48,4,'#385a7c')
+  oval(2,4,52,22,'#04080f99',0,ctx)
+  for(const d of [-1,1])for(const wx of [-32,24]){
+   box(wx-10,d*17-4,20,8,'#090e12');box(wx-8,d*17-3,16,6,'#1e252b')
+   for(let t=-7;t<8;t+=4)box(wx+t,d*17-3,2,6,'#0a0f14')
+  }
+  // Chassis + low-profile industrial cab with beveled glass, mirrors, grille & headlights
+  poly([[-46,-14],[-42,-16],[40,-16],[46,-11],[46,11],[40,16],[-42,16],[-46,14]],'#354049','#0b1018',1.5)
+  poly([[12,-14],[38,-14],[44,-9],[44,9],[38,14],[12,14]],'#d49c34','#141c24',1.5)
+  poly([[26,-11],[34,-12],[40,-8],[40,8],[34,12],[26,11]],'#12212d')
+  poly([[28,-10],[33,-11],[39,6],[39,10],[36,10]],'#84a8b858')
+  for(const d of [-1,1]){
+   box(28,d*15-2,5,4,'#d49c34');box(43,d*10-3,3,6,'#efe2a6');box(-46,d*10-3,3,6,'#b83d30')
+  }
+  dot(20,0,2.5,'#ff9b38')
+  // Hydraulic pantograph scissor rails + insulated ribbed cargo van body
+  for(const sy of [-12,9])box(-38,sy,46,3,'#1e262c')
+  stroke(-34,-9,-4,9,2,'#82909a',ctx);stroke(-34,9,-4,-9,2,'#82909a',ctx)
+  pixPanel(-43,-13,54,26,'#c8d2d9',{mat:'metal',cut:2,shadow:false})
+  for(let u=-37;u<=4;u+=7)box(u,-12,1,24,'#93a1ab')
+  box(-41,-12,50,2,'#f2efe444');box(-41,-2,48,4,'#345678')
   if(open){
-   pixPanel(10,-11,22,22,'#62707a',{mat:'metal',cut:1,shadow:false})
+   pixPanel(10,-11,22,22,'#5e6c76',{mat:'metal',cut:1,shadow:false})
+   for(let gy=-8;gy<=8;gy+=4)box(12,gy,18,1,'#29343c')
    box(12,-11,18,2,'#d4a644');box(12,9,18,2,'#d4a644')
   }
  })
 }
 function westFuelTruck(x,y,ang=0){
- // Jet-A1 Aviation Fuel Bowser Tanker.
+ // Detailed Jet-A1 Aviation Fuel Bowser Tanker matching Blackwater truck fidelity.
  rot(x,y,ang,()=>{
-  box(-52,-18,108,40,'#060b10aa')
-  for(const d of [-1,1])for(const wx of [-36,-16,28]){box(wx-8,d*17-3,16,6,'#0c1216')}
-  pixPanel(20,-14,28,28,'#b83d32',{mat:'metal',cut:3,shadow:false})
-  box(36,-11,8,22,'#13222e');box(38,-9,3,18,'#547b90')
-  pixPanel(-48,-15,64,30,'#98a4ad',{mat:'metal',cut:6,shadow:false})
-  for(const sx of [-36,-16,4])box(sx,-14,3,28,'#26323a')
-  box(-44,-5,54,10,'#d4a442');box(-30,-3,26,6,'#b83a30')
-  label('JET-A1',-17,2.5,6.5,'#f4efe2','center')
+  oval(2,4,58,23,'#04080f99',0,ctx)
+  for(const d of [-1,1])for(const wx of [-38,-16,30]){
+   box(wx-9,d*18-4,18,8,'#090e12');box(wx-7,d*18-3,14,6,'#1f262b')
+   for(let t=-6;t<7;t+=4)box(wx+t,d*18-3,2,6,'#0a0f14')
+  }
+  // Tractor cab with contoured glass, wing mirrors, grille & chrome bumper
+  poly([[16,-14],[44,-14],[50,-9],[50,9],[44,14],[16,14]],'#b23b30','#0c1218',1.5)
+  poly([[31,-11],[39,-12],[45,-8],[45,8],[39,12],[31,11]],'#13222e')
+  poly([[33,-10],[38,-11],[44,6],[44,10],[41,10]],'#8ab0c05a')
+  box(49,-9,3,18,'#9aa6ae')
+  for(const d of [-1,1]){box(33,d*15-2,5,4,'#b23b30');box(48,d*10-3,3,6,'#eee0a4')}
+  // Ribbed pressurized stainless tank + top specular crown + pump cabinet + JET-A1 placard
+  pixPanel(-50,-15,64,30,'#8d9ba4',{mat:'metal',cut:6,shadow:false})
+  box(-47,-8,58,6,'#ced8de38');box(-47,6,58,5,'#19232b44')
+  for(const sx of [-38,-22,-6,8]){
+   box(sx,-14,3,28,'#25323b');dot(sx-6,0,3.2,'#46545e')
+  }
+  box(-45,-5,54,10,'#d4a442');box(-30,-3,26,6,'#a83228')
+  label('JET-A1',-17,2.2,6,'#f6f1e4','center')
+  box(-51,-11,4,22,'#2a353e');box(-52,-9,3,5,'#be4032');box(-52,4,3,5,'#be4032')
  })
 }
 function westFollowMe(x,y,ang=0){
- // Airport Ops Checkered Yellow/Black FOLLOW ME Vehicle.
+ // Full-size Airport Follow-Me Utility Wagon (Blackwater motorPaint chassis + amber/black ops checker + strobe rack).
  rot(x,y,ang,()=>{
-  box(-28,-13,58,28,'#060b1099')
-  pixPanel(-26,-11,52,22,'#d6a234',{mat:'metal',cut:3,shadow:false})
-  box(-8,-10,24,20,'#17232c')
-  for(let k=0;k<4;k++){box(-6+k*6,-9,3,9,k%2?'#181e24':'#e6cf62');box(-6+k*6,0,3,9,k%2?'#e6cf62':'#181e24')}
-  box(10,-9,9,18,'#152532');box(12,-7,4,14,'#538298')
-  box(-2,-10,4,20,'#1e262c');box(-1,-7,2,6,'#ff9b38');box(-1,1,2,6,'#52c8ff')
+  motorPaint({model:2,color:'#d29e32',wreck:false,hp:640,looted:false,ox:Math.round(x),oy:Math.round(y)},true)
+  // Checkered airport ops hood & roof markings
+  for(let r=0;r<3;r++)for(let c0=0;c0<4;c0++){
+   box(27+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#f0d664')
+  }
+  for(let r=0;r<4;r++)for(let c0=0;c0<4;c0++){
+   box(-30+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#f0d664')
+  }
+  // Aluminum roof strobe lightbar
+  box(-5,-14,6,28,'#1b242c');box(-4,-12,4,9,'#ff9b38');box(-4,3,4,9,'#56caff');box(-4,-3,4,6,'#e8f4f8')
  })
 }
 function westApron(occupied=true,military=false){
@@ -2664,37 +2763,251 @@ function westATMBank(x,y){
   box(x+7,ay+18,16,6,'#8d98a2');box(x+26,ay+5,4,14,'#222c34')
  }
 }
-function westOpenHalls(){
- for(const [i,x] of westStands.entries()){
-  const code='A'+(i+1),occupied=westPlanes.some(b=>b.gate===code),hasBridge=occupied||westEmptyStands.some(b=>b.gate===code)
-  for(let d of [-1,1]){
-   for(let row=0;row<3;row++){
-    const u=x+d*320-105,v=3140+row*82
-    westGateSeats(u,v,7);westBag(u+216,v+6,i+row)
-   }
-   for(let j=0;j<4;j++){
-    const v=3250+j*51,u=x+94*d
-    if(j<3)box(u-2,v,4,50,'#993c2d')
-    dot(u,v,7,'#192537');dot(u,v,4,'#abb6b9')
-   }
-  }
-  label(code,x,3195,54,'#b9c7c166','center')
-  westDesk(x-290,3395,occupied?'GATE  '+code:code+'   /   NO FLIGHT')
-  for(let j=0;j<3;j++){
-   const u=x+133+j*65
-   counter(u,3390,39,55,'#87949b');furnitureRect(u,3390,39,55)
-   stampProp(monitorSprite(j!==1),u+19,3402)
-   box(u+6,3420,26,4,'#15222e');box(u+7,3421,15,1,'#70dabd')
-  }
-  if(i<4){
-   const u=x+609
-   for(let k=0;k<3;k++){
-    drawVendingProp(u+k*43,3340,38,60,k%2?'#875249':'#4a6274')
-    furnitureRect(u+k*43,3340,38,60);searchable(u+k*43,3340,38,60,'Cooler','#486776')
-   }
-   for(let k=0;k<4;k++)plant(u+k*32,3260,k===3)
-  }
+function westDeparturesZones(){
+ // Distinct flooring zones across Departures Gates A1-A5 (drawn inside Departures clip).
+ // Helper for patterned plank / tile zones with warm brass transition trim.
+ const plank=(x,y,w,h,c1,c2,stepX=24,stepY=12,trim='#9b7a46')=>{
+  box(x,y,w,h,c1)
+  for(let u=x;u<x+w;u+=stepX)for(let v=y;v<y+h;v+=stepY)
+   box(u,v,Math.min(stepX-1,x+w-u),Math.min(stepY-1,y+h-v),((u/stepX+v/stepY)&1)?c2:c1)
+  ctx.strokeStyle=trim;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h)
  }
+ const carpet=(x,y,w,h,base,dotCol,trim='#6b5f49')=>{
+  box(x,y,w,h,base)
+  for(let u=x+12;u<x+w-8;u+=24)for(let v=y+12;v<y+h-8;v+=24)box(u,v,3,3,dotCol)
+  ctx.strokeStyle='#182028';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h)
+  ctx.strokeStyle=trim;ctx.lineWidth=1.5;ctx.strokeRect(x+4,y+4,w-8,h-8)
+ }
+ // 1. Airside Espresso Bar (NW near Skyline Bistro / A1)
+ plank(3790,2945,256,245,'#3d2a1f','#4a3427',22,11,'#b5904c')
+ // 2. Gate A1 Flagship Departure Carpet (x=3920..4590, y=3085..3430)
+ carpet(4055,3085,535,345,'#23303d','#3e546844','#9e824c')
+ // 3. Gateway Souvenirs & Gifts Oak Parquet (x=4910..5260, y=3005..3255)
+ plank(4910,3005,350,250,'#463327','#553e2f',20,10,'#c69e54')
+ // 4. Flight Press & Snacks Mini-Mart + Gate A2 Closed Alcove Carpet
+ plank(5440,2970,350,205,'#222a33','#2a343f',20,20,'#5d7080')
+ carpet(5385,3195,525,235,'#222931','#38465433','#5e6872')
+ // Spilled wet puddle inside closed A2 near maintenance bridge
+ oval(5960,3365,36,24,'#12273699',.2,ctx);oval(5954,3361,16,10,'#5aa6c433',-.1,ctx)
+ // 5. Duty Free Express Luxury Checkerboard Marble (x=6310..6730, y=3005..3365)
+ plank(6310,3005,420,360,'#1e242c','#2d343e',28,28,'#c8a24e')
+ ctx.strokeStyle='#c8a24e66';ctx.lineWidth=1.5;ctx.strokeRect(6322,3017,396,336)
+ // 6. Gate A3 Warm Taupe Lounge Carpet + Circular Planter Plinth
+ carpet(6820,3075,540,355,'#2e2a29','#544b4444','#a88a55')
+ // 7. Roast & Croissant Bakery Cafe Espresso Wood + Barista Checkered Pad
+ plank(7525,3010,330,320,'#422d22','#51382a',24,12,'#ba8c4e')
+ plank(7540,3022,190,118,'#262b31','#353c44',16,16,'#8d6e42')
+ // 8. SkyMed Pharmacy & Travel Essentials Clinical Vinyl
+ plank(7880,3045,275,235,'#263638','#2f4345',22,22,'#5cc498')
+ // 9. Gate A4 AMC Military Airlift Non-Slip Tactical Matting
+ carpet(8210,3080,690,375,'#232922','#3f4a3c44','#887d44')
+ westStripe(8210,3080,690);westStripe(8210,3446,690)
+ label('AMC AIRLIFT  ·  GATE A4',8440,3132,12,'#a4a87844','center')
+ // 10. Chapters & Maps Bookshop Mahogany Runner + Cork Floor
+ plank(9045,3090,410,350,'#4a3225','#583c2d',20,10,'#a67c4c')
+ carpet(9140,3150,230,220,'#4f272d','#8f555533','#b88e52')
+ // 11. Gate A5 Quiet Executive Micro-Lounge
+ carpet(9575,3105,705,360,'#242934','#454e6344','#8d7e58')
+}
+function westSmallCafeKiosk(x,y,title,theme='espresso'){
+ // Compact airport coffee & pastry kiosk with glowing glass vitrine, espresso bar & register.
+ const wood=theme==='bakery'?'#6e4933':'#5b3f2f',trim=theme==='bakery'?'#d4a254':'#b88d48'
+ counter(x,y,196,42,wood);furnitureRect(x,y,196,42)
+ box(x+4,y+4,188,3,trim)
+ // Dual-group stainless espresso machine + steam wands + cup warmer tray
+ pixPanel(x+14,y+8,54,26,'#6f7b85',{mat:'metal',cut:2,shadow:false})
+ box(x+18,y+11,22,12,'#19232c');box(x+20,y+13,6,3,'#52e0c4');box(x+30,y+13,6,3,'#ffa248')
+ for(const dx of [48,58]){dot(x+dx,y+16,4,'#d8d4c8');dot(x+dx,y+16,2,'#4a2c1c')}
+ // Lit curved pastry glass display (croissants, berry tarts, muffins)
+ pixPanel(x+76,y+7,64,28,'#26343e',{mat:'metal',cut:2,shadow:false})
+ box(x+79,y+10,58,22,'#5e869933');box(x+80,y+11,56,2,'#b8eaf866')
+ for(let px=0;px<3;px++){
+  dot(x+89+px*18,y+17,4,'#cf913e');dot(x+89+px*18,y+26,4,px===1?'#a84248':'#c78846')
+ }
+ register(x+156,y+18)
+ searchable(x,y,196,42,title,wood);westDrawers.push(furnitureLoot.at(-1))
+ furnitureLoot.at(-1).onSearch=westLootAction(title,(q)=>{
+  spill(q,'cash',4+Math.floor(rnd(6)));spill(q,'hp',8+Math.floor(rnd(8)))
+ })
+ westLamp(x+98,y+21,'#ffd48e',155,'pendant')
+}
+function westDeparturesGates(){
+ // --- GATEWAY A1: Airside Espresso + Active 777 Lounge ---
+ westSmallCafeKiosk(3820,2970,'Coffee counter','espresso')
+ // Back barista fridge & cup stack behind espresso bar
+ pixPanel(3828,3038,94,30,'#4e5b65',{mat:'metal',cut:2});furnitureRect(3828,3038,94,30)
+ drawVendingProp(3938,3038,44,30,'#466070');furnitureRect(3938,3038,44,30)
+ searchable(3828,3038,94,30,'Cooler','#4e5b65')
+ westCafeTable(3855,3135,0,true);westCafeTable(3965,3135,1,false)
+ westSign(3918,2952,'AIRSIDE ESPRESSO',138)
+
+ label('A1',4295,3155,46,'#c8d2cc4a','center')
+ for(const v of [3130,3225,3320]){
+  westGateSeats(4100,v,5);westGateSeats(4360,v,5)
+ }
+ westBag(4268,3145,0);westLuggageTrolley(4065,3295,2,true)
+ westDesk(4325,3395,'GATE A1')
+ for(const [i,u] of [4495,4548].entries()){
+  counter(u,3395,36,48,'#87949b');furnitureRect(u,3395,36,48)
+  stampProp(monitorSprite(i===0),u+18,3408)
+ }
+ for(let d of [-1,1])for(let j=0;j<4;j++){
+  const u=4677+d*66,v=3285+j*48
+  if(j<3)box(u-2,v,4,46,'#993c2d');dot(u,v,6,'#192537');dot(u,v,3.5,'#abb6b9')
+ }
+ westLamp(4280,3250,'#d4eef7',185,'troffer')
+
+ // --- PLAZA A1-A2: Gateway Souvenirs & Gifts Shop ---
+ westSign(5085,2992,'GATEWAY SOUVENIRS  ·  GIFTS',214)
+ // Apparel & luggage tag wall rack (west side of shop)
+ pixPanel(4925,3028,36,144,'#5d4736',{mat:'wood',cut:2});products(4928,3032,30,136,1)
+ furnitureRect(4925,3028,36,144);searchable(4925,3028,36,144,'Gift shelf','#5d4736')
+ // Central Glass Vitrine with Die-Cast Airplane Models & Snow Globes
+ pixPanel(5008,3044,126,46,'#33434e',{mat:'metal',cut:4});box(5014,3050,114,34,'#507e9438')
+ box(5022,3065,18,4,'#d8e2e8');box(5029,3058,4,18,'#9cb2bf') // mini airliner model
+ box(5060,3065,18,4,'#e0a848');box(5067,3058,4,18,'#c48636')
+ dot(5102,3067,7,'#9be2f5');dot(5102,3067,3,'#ffffff') // snow globe
+ furnitureRect(5008,3044,126,46);searchable(5008,3044,126,46,'Display case','#466272')
+ // Gondola mug/keychain island + Postcard Spinner + Shop Checkout
+ pixPanel(5072,3124,96,38,'#6a4f3b',{mat:'wood',cut:3});products(5076,3128,88,30,3)
+ furnitureRect(5072,3124,96,38);searchable(5072,3124,96,38,'Souvenir rack','#6a4f3b')
+ pixPanel(5196,3044,32,32,'#626c75',{mat:'metal',cut:6});box(5202,3050,20,20,'#c45f48')
+ furnitureRect(5196,3044,32,32)
+ counter(4950,3192,110,40,'#6e513b');furnitureRect(4950,3192,110,40)
+ register(5025,3210);box(4962,3200,32,18,'#859ea8')
+ searchable(4950,3192,110,40,'Cash register','#6e513b')
+ furnitureLoot.at(-1).onSearch=westLootAction('Cash register',(q)=>{
+  spill(q,'cash',5+Math.floor(rnd(7)));if(rnd(1)<.35)spill(q,'ammo',6+Math.floor(rnd(5)),0)
+ })
+ westLamp(5085,3135,'#ffdca2',165,'pendant')
+ westPlanterBench(5085,3355,210)
+ pixPanel(5235,3338,28,28,'#364d42',{mat:'metal',cut:3});box(5240,3343,18,18,'#18221d')
+ furnitureRect(5235,3338,28,28);searchable(5235,3338,28,28,'Bin','#364d42')
+
+ // --- GATEWAY A2: Flight Press Mini-Mart & Closed Maintenance Gate ---
+ westSign(5615,2958,'FLIGHT PRESS  ·  SNACKS',184)
+ for(let k=0;k<2;k++){
+  drawVendingProp(5455+k*48,2980,42,38,k?'#3b5c72':'#7a4942')
+  furnitureRect(5455+k*48,2980,42,38);searchable(5455+k*48,2980,42,38,'Cooler','#486776')
+ }
+ pixPanel(5565,2980,104,36,'#54483c',{mat:'wood',cut:2});products(5569,2984,96,28,4)
+ furnitureRect(5565,2980,104,36);searchable(5565,2980,104,36,'News shelf','#54483c')
+ counter(5500,3095,96,38,'#3e4a54');furnitureRect(5500,3095,96,38);register(5570,3113)
+ searchable(5500,3095,96,38,'Cash register','#3e4a54')
+ westKioskBank(5655,3090,2)
+ westLamp(5600,3065,'#cce6f2',160,'troffer')
+
+ label('A2  CLOSED',5645,3265,24,'#c97b5466','center')
+ // Acoustic Sleep & Charging Alcove Pods instead of normal seats
+ for(const px0 of [5425,5565,5705]){
+  pixPanel(px0,3295,104,44,'#1c2630',{mat:'metal',cut:6});furnitureRect(px0,3295,104,44)
+  pixPanel(px0+8,3305,88,28,'#354d60',{mat:'fabric',cut:3,shadow:false})
+  box(px0+14,3299,76,3,'#4fe6ff66')
+ }
+ westBag(5842,3275,3);westDesk(5460,3395,'A2 CLOSED')
+ // Maintenance Janitor Trolley & Wet-Floor Cones blocking Vacant Bridge A2
+ pixPanel(5930,3330,44,30,'#3d596b',{mat:'metal',cut:3});box(5936,3334,20,22,'#c4983c');furnitureRect(5930,3330,44,30)
+ trafficCone(5995,3375);trafficCone(6047,3415);trafficCone(6095,3370,true)
+ box(5982,3448,130,6,'#d8a438');for(let s=5982;s<6112;s+=18)box(s,3448,9,6,'#181e24')
+
+ // --- PLAZA A2-A3: Duty Free Express Boutique ---
+ westSign(6520,2992,'DUTY FREE EXPRESS',176)
+ pixPanel(6328,3030,40,175,'#4a3c32',{mat:'wood',cut:2});products(6332,3034,32,167,0)
+ furnitureRect(6328,3030,40,175);searchable(6328,3030,40,175,'Spirits shelf','#4a3c32')
+ // Central Fragrance & Cosmetics Octagon/Rounded Island
+ pixPanel(6460,3105,120,74,'#2b333d',{mat:'metal',cut:10});box(6468,3113,104,58,'#49607055')
+ for(let fx=6478;fx<6568;fx+=18){dot(fx,3130,3.5,'#f4d482');dot(fx,3152,3.5,'#e08ea8')}
+ furnitureRect(6460,3105,120,74);searchable(6460,3105,120,74,'Perfume island','#3a4752')
+ // Luxury Watch & Sunglasses Vitrine (east side)
+ pixPanel(6655,3040,42,155,'#2c353f',{mat:'metal',cut:3});box(6661,3046,30,143,'#5c8da433')
+ for(let wy=3060;wy<3180;wy+=24){box(6668,wy,16,8,'#d4b464');box(6672,wy+2,8,4,'#182028')}
+ furnitureRect(6655,3040,42,155);searchable(6655,3040,42,155,'Showcase','#3a4a56')
+ counter(6430,3290,150,42,'#343d48');furnitureRect(6430,3290,150,42)
+ register(6545,3308);box(6446,3300,34,18,'#cbb070')
+ searchable(6430,3290,150,42,'Duty free register','#343d48')
+ furnitureLoot.at(-1).onSearch=westLootAction('Duty free register',(q)=>{
+  spill(q,'cash',7+Math.floor(rnd(8)));if(rnd(1)<.3)spill(q,'scrap',2)
+ })
+ westLamp(6520,3145,'#fff0ca',175,'pendant')
+
+ // --- GATEWAY A3: Botanical Rotunda Lounge + Roast & Croissant Bakery Cafe ---
+ label('A3',6990,3128,46,'#c8d2cc4a','center')
+ westPlanterBench(7115,3195,215)
+ westGateSeats(6845,3135,5);westGateSeats(6845,3265,5)
+ westBag(6875,3210,1);westBag(7045,3305,4);westLuggageTrolley(7255,3155,3,true)
+ westDesk(7095,3395,'GATE A3')
+ for(let d of [-1,1])for(let j=0;j<4;j++){
+  const u=7417+d*66,v=3285+j*48
+  if(j<3)box(u-2,v,4,46,'#993c2d');dot(u,v,6,'#192537');dot(u,v,3.5,'#abb6b9')
+ }
+ westSmallCafeKiosk(7565,3030,'Roast & Croissant','bakery')
+ westSign(7665,3008,'ROAST & CROISSANT  ·  CAFE',196)
+ for(const [i,[tx,ty]] of [[7605,3175],[7715,3175],[7660,3270]].entries())westCafeTable(tx,ty,i+1,i%2===0)
+ plant(7545,3285,true);plant(7820,3100,false)
+
+ // --- PLAZA A3-A4: SkyMed Pharmacy & Travel Essentials ---
+ westSign(8018,3035,'SKYMED PHARMACY  +',166)
+ pixPanel(7892,3068,36,120,'#39544f',{mat:'metal',cut:2});products(7895,3072,30,112,2)
+ furnitureRect(7892,3068,36,120);searchable(7892,3068,36,120,'Pharmacy shelf','#39544f')
+ furnitureLoot.at(-1).onSearch=westLootAction('Pharmacy shelf',(q)=>{
+  spill(q,'hp',14+Math.floor(rnd(10)));if(rnd(1)<.45)spill(q,'hp',8+Math.floor(rnd(6)))
+ })
+ pixPanel(8102,3068,36,120,'#3c5652',{mat:'metal',cut:2});products(8105,3072,30,112,0)
+ furnitureRect(8102,3068,36,120);searchable(8102,3068,36,120,'Med rack','#3c5652')
+ counter(7945,3210,126,38,'#425b58');furnitureRect(7945,3210,126,38);register(8035,3226)
+ // Lit medical green cross sign on counter front
+ box(7968,3221,16,16,'#d8ece4');box(7974,3223,4,12,'#2fa86b');box(7970,3227,12,4,'#2fa86b')
+ searchable(7945,3210,126,38,'Pharmacy counter','#425b58')
+ westLamp(8018,3145,'#c8f7df',160,'troffer')
+
+ // --- GATEWAY A4: Military Airlift C-17 Charter Staging Gate ---
+ for(const by of [3165,3265]){
+  // Olive steel crew waiting benches
+  pixPanel(8245,by,180,26,'#364234',{mat:'metal',cut:3});furnitureRect(8245,by,180,26)
+  for(let bx=8252;bx<8415;bx+=36)box(bx,by+4,30,18,'#475644')
+ }
+ westMilitaryLoot(8485,3155,'locker');westMilitaryLoot(8555,3155,'ammo');westMilitaryLoot(8485,3215,'med')
+ for(const cx of [8465,8530,8595])cargoCrate(cx,3280,44,36,'#5c5438')
+ // Tactical Dispatch Desk & Radio Table
+ counter(8425,3395,160,42,'#444e3c');furnitureRect(8425,3395,160,42)
+ stampProp(monitorSprite(true,true),8465,3412);box(8515,3404,46,24,'#242d22');box(8522,3409,12,6,'#6cf0a8')
+ searchable(8425,3395,160,42,'Charter desk','#444e3c');westDrawers.push(furnitureLoot.at(-1))
+ for(let d of [-1,1])for(let j=0;j<4;j++){
+  const u=8787+d*66,v=3285+j*48
+  if(j<3)box(u-2,v,4,46,'#c69340');dot(u,v,6,'#192537');dot(u,v,3.5,'#c69340')
+ }
+ westLamp(8520,3240,'#e8dab0',180,'troffer')
+
+ // --- PLAZA A4-A5 & GATE A5: Chapters & Maps Bookshop + Quiet Micro-Lounge ---
+ westSign(9250,3075,'CHAPTERS & MAPS  ·  BOOKS',192)
+ for(const sx of [9065,9402]){
+  pixPanel(sx,3115,38,160,'#5c3e2c',{mat:'wood',cut:2});products(sx+3,3119,32,152,sx===9065?1:4)
+  furnitureRect(sx,3115,38,160);searchable(sx,3115,38,160,'Bookcase','#5c3e2c')
+ }
+ // Warm wooden reading & map table with banker lamps
+ pixPanel(9190,3185,120,44,'#6d4932',{mat:'wood',cut:4});furnitureRect(9190,3185,120,44)
+ for(const bx of [9215,9275]){box(bx-8,3198,16,14,'#d9ceb4');dot(bx+12,3200,5,'#357e4f')}
+ counter(9165,3365,130,38,'#63422e');furnitureRect(9165,3365,130,38);register(9262,3382)
+ searchable(9165,3365,130,38,'Bookshop desk','#63422e')
+ westLamp(9250,3210,'#ffd28c',160,'pendant')
+
+ label('A5  VACANT',9910,3165,24,'#93aab855','center')
+ // Curved quiet micro-lounge sofas + solo glass phone/charging booths
+ for(const ly of [3210,3315]){
+  pixPanel(9625,ly,144,32,'#344252',{mat:'fabric',cut:4});furnitureRect(9625,ly,144,32)
+  for(let bx=9633;bx<9758;bx+=44)box(bx,ly+5,38,22,'#46586e')
+ }
+ box(9655,3264,84,30,'#4f3d2e');dot(9697,3279,5,'#d9ceb4') // low coffee table
+ westDesk(9790,3395,'A5 NO FLIGHT')
+ for(const py of [3150,3250,3350]){
+  pixPanel(10275,py,46,66,'#25303b',{mat:'metal',cut:3});furnitureRect(10275,py,46,66)
+  box(10282,py+10,20,46,'#3a5266');box(10306,py+20,10,26,'#18222a')
+ }
+ box(10092,3448,130,6,'#d8a438');for(let s=10092;s<10222;s+=18)box(s,3448,9,6,'#181e24')
+ trafficCone(10157,3415);westLuggageTrolley(9995,3290,5,true)
+}
+function westOpenHalls(){
+ westDeparturesGates()
  // Check-In Group 1 (CHECK-IN 1–3): seamless curved collector trunks merging -> portal (5765,1620) -> Belt 1
  for(const j of [0,1,2]){
   const cx=5455+207*j
@@ -2768,7 +3081,7 @@ function westOpenHalls(){
   westBag(bx,by,seed);furnitureRect(bx,by,26,18)
  }
  westBoard(6500,784);westBoard(6850,2910);westBoard(9520,2920)
- for(const [x,y,t] of [[3940,3000,'←   B GATES   /   TAX FREE'],[9630,2795,'STAFF CORRIDOR ↑']])westSign(x,y,t,180)
+ for(const [x,y,t,w] of [[3700,3225,'←  B GATES / BISTRO',168],[9630,2795,'STAFF CORRIDOR ↑',158]])westSign(x,y,t,w)
  westSecurity()
 }
 function westDecor(){
@@ -2791,12 +3104,13 @@ function westDecor(){
   const gx=Math.floor(R()*X),gy=2304+Math.floor(R()*(Y-2304))
   box(gx,gy,1+Math.floor(R()*3),1,R()<.5?'#0a111866':'#cdd9c422')
  }
- // Continuous South Taxiway Alpha (y=5310..5570) & West Airside Taxilane Bravo (x=360..620)
- box(160,5310,X-260,260,'#1b242c');box(360,1800,260,3770,'#1b242c')
+ // Weathered South Taxiway Alpha (y=5310..5570) & West Airside Taxilane Bravo (x=360..620)
+ westWeatherRoad(160,5310,X-260,260,false,R,true)
+ westWeatherRoad(360,1800,3770,260,true,R,true)
  box(160,5312,X-260,3,'#c5a04b');box(160,5565,X-260,3,'#c5a04b')
  box(362,1800,3,3515,'#c5a04b');box(615,1800,3,3768,'#c5a04b')
  for(let u=220;u<X-120;u+=68){
-  box(u,5438,38,4,'#d9ae4d')
+  if(wallHash(u,5438)<.86)box(u,5438,38,4,'#d9ae4d')
   if(u%136===16){box(u+16,5438,5,4,'#4ad8a0');glow(u+18,5440,18,'#4ad8a044')}
   if(u%204===16){
    box(u,5300,6,6,'#18222a');dot(u+3,5303,2,'#5ebaff');glow(u+3,5303,14,'#5ebaff38')
@@ -2804,7 +3118,7 @@ function westDecor(){
   }
  }
  for(let v=1840;v<5320;v+=68){
-  box(488,v,4,38,'#d9ae4d')
+  if(wallHash(488,v)<.86)box(488,v,4,38,'#d9ae4d')
   if(v%136===4){box(488,v+16,4,5,'#4ad8a0');glow(490,v+18,18,'#4ad8a044')}
   if(v%204===4){
    box(350,v,6,6,'#18222a');dot(353,v+3,2,'#5ebaff');glow(353,v+3,14,'#5ebaff38')
@@ -2825,17 +3139,18 @@ function westDecor(){
   ctx.beginPath();ctx.moveTo(490,vy);ctx.lineTo(295,vy)
   ctx.strokeStyle='#c59d4599';ctx.lineWidth=3;ctx.stroke()
  }
- // Continuous East-West Head-of-Stand Service Road (x=620..10450, y=3500..3700) terminating cleanly at Taxilane Bravo
+ // Weathered Continuous East-West Head-of-Stand Service Road (x=620..10450, y=3500..3700)
  // plus North-South Apron Link Road (x=2690..2860, y=3500..4760) beside Rotunda & Private Jet ramp
- box(620,3500,9830,200,'#1e2730')
- box(2690,3500,170,1260,'#1e2730')
+ westWeatherRoad(620,3500,9830,200,false,R,false)
+ westWeatherRoad(2690,3500,1260,170,true,R,false)
  for(let x=620;x<10450;x+=96){
-  box(x,3597,50,3,'#a9b2b0')
-  for(const y of [3514,3682])box(x,y,96,3,'#988a5d')
+  const wear=wallHash(x,3597)
+  if(wear>.18)box(x,3597,wear>.7?40:50,3,'#a9b2b0')
+  for(const y of [3514,3682])if(wallHash(x,y)>.12)box(x,y,88,3,'#988a5d')
   box(x,3500,96,2,'#626d75');box(x,3698,96,2,'#626d75')
  }
  box(620,3514,6,170,'#b5bebc')
- for(let y=3716;y<4740;y+=72)box(2773,y,4,38,'#a9b2b0')
+ for(let y=3716;y<4740;y+=72)if(wallHash(2773,y)>.15)box(2773,y,4,38,'#a9b2b0')
  box(2692,3700,3,1060,'#988a5d');box(2855,3700,3,1060,'#988a5d')
  // Pedestrian zebra crosswalks & yellow GSE staging boxes east/underneath Satellite Link (zero overlap with diagonal skybridge!)
  for(let cy=3516;cy<3684;cy+=16)box(2915,cy,44,8,'#b5bebc88')
@@ -2865,8 +3180,8 @@ function westDecor(){
   else if(i===3){westMilitaryVehicle(x+225,3555,pi,'truck',false);westPatrolTruck(x-190,3556,0,false)}
   else{westFollowMe(x+210,3554,pi);westCivilianCar(x-210,3554,.05,'#c49438')}
   for(let k=0;k<4;k++)trafficCone(x-153+k*34,3655)
-  westPuddle(x-380+((i*97)%160),3430+((i*43)%70),54+(i%3)*14,34+(i%2)*10,i*.35,R)
-  westPuddle(x+340-((i*83)%140),5180+((i*61)%90),68+(i%2)*18,38+(i%3)*8,-i*.25,R)
+  westPuddle(x-380+((i*97)%160),3585+((i*43)%75),.95+(i%3)*.15,i*.35)
+  westPuddle(x+340-((i*83)%140),5180+((i*61)%90),1.05+(i%2)*.2,-i*.25)
  }
  // Vehicles, Cargo Dollies, Hi-Lifts, Cars & Puddles clearly staged east of Satellite Link shadow
  westFuelTruck(3374,3794,.04)
@@ -2878,13 +3193,13 @@ function westDecor(){
  for(const ux of [2460,2560,2660])for(let j=0;j<2;j++){
   box(ux+j*46,3560,3,86,'#93937a88');cargoCrate(ux+5+j*46,3574,38,44,'#7e7156')
  }
- westPuddle(2920,3360,64,38,.25,R);westPuddle(3190,3625,78,42,-.18,R)
- westPuddle(2780,4180,58,34,.42,R);westPuddle(3140,4290,74,40,-.3,R)
- westPuddle(3380,4460,62,32,.15,R)
+ westPuddle(2920,3360,1.0,.25);westPuddle(2760,3625,1.1,-.18)
+ westPuddle(2770,4460,.95,.42);westPuddle(3180,4240,1.15,-.3)
+ westPuddle(3380,4460,1.0,.15)
  // West Terminal Ramp & Rotunda Airfield (B1, Vacant B2-B6, Taxiway Bravo) — cars, lifts, fuel & puddles
- westPuddle(1180,2620,76,44,.22,R);westPuddle(2180,2880,68,36,-.35,R)
- westPuddle(760,3280,62,38,.12,R);westPuddle(810,4520,72,42,.38,R)
- westPuddle(1180,5450,82,42,-.14,R);westPuddle(1770,5480,74,38,.18,R);westPuddle(2420,5420,88,46,-.22,R)
+ westPuddle(1180,2620,1.15,.22);westPuddle(2180,2880,1.05,-.35)
+ westPuddle(760,3280,.95,.12);westPuddle(810,4520,1.1,.38)
+ westPuddle(1180,5450,1.2,-.14);westPuddle(1770,5480,1.1,.18);westPuddle(2420,5420,1.25,-.22)
  westGSELift(2240,3260,-pi/2+.08,true)
  westFuelTruck(1080,3180,1.42)
  westFollowMe(820,3555,0)
@@ -2908,6 +3223,7 @@ function westDecor(){
    poly(shape.map(([u,v])=>[x+u,y+v]),null,'#c39e6159',4)
   }
   if(b.name!=='Rotunda')westTilework(b)
+  if(b.name==='Departures')westDeparturesZones()
   if(b.name==='Arrivals')westEntranceMedallion(6500,985)
   if(b.name==='Cargo'){
    // 2-Room Cargo Freight Office flooring (Dispatch Room carpet tiles + Supervisor laminate & rug)
@@ -3199,14 +3515,7 @@ function westDetails(t){
   for(let u=0;u<X;u+=1952)c.drawImage(westVerge,u,-976)
   c.restore()
  }
- westRadar(t);westBeltArt();westTravelators(true)
- // Subtle animated storm raindrop ripples on airfield apron puddles
- for(const q of westPuddles){
-  if(Math.abs(q.x-p.x)>820*view()||Math.abs(q.y-p.y)>540*view())continue
-  const ph=(t*1.15+(q.x*13+q.y*7)%100/100)%1
-  c.beginPath();c.ellipse(q.x,q.y,3+ph*Math.min(26,q.rx*.55),2+ph*Math.min(16,q.ry*.55),0,0,pi*2)
-  c.strokeStyle=`rgba(155,212,235,${((1-ph)*.28).toFixed(2)})`;c.lineWidth=1.2;c.stroke()
- }
+ westRadar(t);westBeltArt();westTravelators(true);wetStreet(t)
  // Render short industrial gridmetal stair-bridges ON TOP of single conveyor runs & passing luggage!
  for(const cw of westCatwalks){
   const cx=westX+cw.x,cy=westY+cw.y
@@ -3349,6 +3658,7 @@ function westInitCatwalks(){
  solids=collision(0);pads=collision(10);mask.width=1;westFenceMasks()
  westStations()
  westExtLights=lights.filter(l=>!inside(l.x,l.y))
+ westPopulateBlackwaterPuddles()
  baseGraph()
  for(const g of doors)if(!g.window)point(g.x,g.y)
  // Waypoints for the sharp turn between narrow aisles and the cockpit door.
@@ -3701,8 +4011,8 @@ function westServiceArt(){
  for(const [x,y,t,w] of [
   [5460,895,'↑ EVAC   ·   ↓ BAGGAGE',176],
   [7960,1500,'STAFF ONLY →',118],
-  [8390,3330,'A4  ·  MILITARY',142],
-  [6540,3040,'← B GATES   ·   A4 →',174],
+  [8500,3068,'A4  ·  MILITARY AIRLIFT',172],
+  [6850,2985,'←  B GATES   ·   A4 →',174],
   [1800,4330,'← B GATES   ·   A GATES →',184]
  ])westSign(x,y,t,w)
 }
@@ -3793,15 +4103,9 @@ function westMilitaryVehicle(x,y,heading,variant='humvee',solid=true){
  }
 }
 function westCivilianCar(x,y,heading,col='#5b646f'){
+ // Render full Deadshift Blackwater car sprites (tapered bodywork, specular glass, mirrors, trim & grime).
  rot(x,y,heading,()=>{
-  box(-45,-21,92,44,'#070e1599')
-  for(const d of [-1,1])for(const u of [-26,22])box(u-8,d*19-3,16,6,'#090f13')
-  pixPanel(-42,-18,84,36,col,{mat:'metal',cut:6})
-  pixPanel(-18,-15,38,30,shadeHex(col,.12),{mat:'metal',cut:3,shadow:false})
-  box(14,-14,10,28,'#13222d');box(16,-12,3,24,'#4d6b7c')
-  box(-26,-13,8,26,'#14212a')
-  box(38,-14,3,6,'#e2ce88');box(38,8,3,6,'#e2ce88')
-  box(-42,-14,3,6,'#a83c2c');box(-42,8,3,6,'#a83c2c')
+  motorPaint({model:Math.abs(Math.round(x+y))%3,color:col,wreck:false,hp:640,looted:false,ox:Math.round(x),oy:Math.round(y)},true)
  })
 }
 function westConcreteBarrier(x,y,len,vertical=false){
@@ -3904,7 +4208,7 @@ function westTarmac(b,R){
    cargoCrate(u+36,5125,54,49,'#776749');ctx.drawImage(hescoSprite(2),u-47,5128)
    trafficCone(u-22,4615)
   }
-  westPuddle(2980,4730,68,36,.2,R);westPuddle(3430,4910,76,42,-.28,R);westPuddle(3160,5240,64,34,.14,R)
+  westPuddle(2980,4730,1.05,.2);westPuddle(3430,4910,1.15,-.28);westPuddle(3160,5240,1.0,.14)
   return
  }
  const x=b.name==='Curbside'?b.x-1056:b.x
@@ -3925,10 +4229,10 @@ function westTarmac(b,R){
   if(h0<.28)westOil(u+40,v+48,28+wallHash(u+17,v+31)*60,R)
  }
  if(b.name==='Curbside'){
-  // Eastbound checkpoint road (y = 397..644) turns a sharp 90° hard left NORTH at x = 7693..7940 so it avoids ATC Apron & the Radar Tower!
+  // Eastbound checkpoint road (y = 397..644) turns a sharp 90° hard left NORTH at x = 7693..7940 with weathered asphalt & Blackwater puddles!
   const turnX=7693,roadW=247
-  box(x,397,turnX+roadW-x,roadW,'#20282e')
-  box(turnX,y,roadW,644-y,'#20282e')
+  westWeatherRoad(x,397,turnX+roadW-x,roadW,false,R,false)
+  westWeatherRoad(turnX,y,644-y,roadW,true,R,false)
   // Yellow perimeter road curbs following the 90° left turn
   box(x,397,turnX-x+2,5,'#acb1a4');box(x,404,turnX-x,2,'#76715d')
   box(x,638,turnX+roadW-x,5,'#acb1a4');box(x,645,turnX+roadW-x,2,'#76715d')
@@ -3937,11 +4241,13 @@ function westTarmac(b,R){
   for(let v of [444,571])for(let j=0;j<5;j++)box(x,v+j*5,turnX-x+140,2,'#111b2250')
   for(let u=b.x+45;u<turnX-40;u+=161)box(u,650,3,98,'#9fa497')
   for(let u=x+12;u<turnX-30;u+=128)box(u,358,96,5,'#c5a04e')
-  for(let u=x+12;u<turnX+110;u+=96)box(u,530,57,6,'#ada996')
-  for(let vy=y+16;vy<505;vy+=96)box(turnX+120,vy,6,57,'#ada996')
-  // Sparse off-map abandoned cars west of checkpoint only
+  for(let u=x+12;u<turnX+110;u+=96)if(wallHash(u,530)>.15)box(u,530,57,6,'#ada996')
+  for(let vy=y+16;vy<505;vy+=96)if(wallHash(turnX,vy)>.15)box(turnX+120,vy,6,57,'#ada996')
+  // Abandoned cars west of checkpoint & realistic northern Blackwater puddles along Curbside
   westCivilianCar(4860,468,.12,'#505a66')
   westCivilianCar(5180,582,pi-.08,'#8f7438')
+  westPuddle(5020,515,1.05,.22);westPuddle(5560,490,.95,-.18);westPuddle(6120,560,1.0,.14)
+  westPuddle(6920,475,.95,-.25);westPuddle(7480,590,1.0,.12);westPuddle(7810,275,.95,pi/2-.15)
   for(let u=x+30;u<turnX-40;u+=215){
    if(u>b.x-90&&u<b.x+b.w+90)continue
    trafficCone(u+56,367);lamp(u+54,345,'#c6deef',189)
@@ -3954,9 +4260,10 @@ function westTarmac(b,R){
   // Yellow hold-short runway threshold warning bars on the east edge separating ATC tarmac from Runway 09R
   for(const hx of [9084,9090])box(hx,160,3,800,'#c8a24a')
   for(let hy=170;hy<950;hy+=24)box(9095,hy,3,12,'#c8a24a')
+  westPuddle(8215,340,1.0,.28);westPuddle(8945,420,1.05,-.22);westPuddle(8420,860,.95,.15)
  }else{
   const mid=y+h/2
-  box(x,mid-104,w,208,'#252e36')
+  westWeatherRoad(x,mid-104,w,208,false,R,true)
   for(const d of [-1,1]){
    box(x,mid+d*101,w,4,'#9b9e94')
    for(let u=x+45;u<x+w;u+=94){
@@ -3975,6 +4282,7 @@ function westTarmac(b,R){
    westStripe(u,b.y+35,78)
    trafficCone(u+25,b.y+b.h-45)
   }
+  westPuddle(9320,310,1.1,.18);westPuddle(9740,620,1.15,-.14);westPuddle(10180,460,1.05,.24)
  }
  // Ground equipment and lights above the north shoulder (skip ATC/Runway where perimeter barricade stands, or keep behind y=85).
  for(let u=b.x+80;u<b.x+b.w;u+=323){
