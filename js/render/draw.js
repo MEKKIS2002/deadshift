@@ -60,7 +60,10 @@ if(!title){drawCompanions(t);drawTreeCanopies()}
   }
  }
 }lootEdges()
-if(dist(p,broker)<720&&(spec||clearSight(broker)))drawBroker(t)
+if(dist(p,broker)<720&&(spec||clearSight(broker))){
+  if(mapName==='westbridge')rot(broker.x-4800,broker.y-3058,0,()=>drawBroker(t))
+  else drawBroker(t)
+ }
  let elapsed=time-stormTime
  if(elapsed>=0&&elapsed<1.1&&!inDrain(p)&&!shelter(p)){
  c.save();clipView()

@@ -123,7 +123,7 @@ function bankGateUse(g){
 function keypad(){
  bank.entry=''
  let keysHtml=[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k=>`<button style="font:700 2.2cqw var(--fh);padding:1cqw 0;background:#1b2529;color:#e9e4cf;border:1px solid #4d5d5c" onclick="keyIn('${k}')">${k}</button>`).join('')
- screen('keypad',`<section style="background:#0c1417;border:2px solid #3e4c4b;padding:2cqw 3cqw;box-shadow:0 0 4cqw #000"><div class=k>BLACKWATER SAVINGS · VAULT CONTROL</div><h2 style="margin:.6cqw 0 1.2cqw">Enter code</h2>
+ screen('keypad',`<section style="background:#0c1417;border:2px solid #3e4c4b;padding:2cqw 3cqw;box-shadow:0 0 4cqw #000"><div class=k>${mapName==='westbridge'?'WESTBRIDGE CUSTOMS':'BLACKWATER SAVINGS'} · VAULT CONTROL</div><h2 style="margin:.6cqw 0 1.2cqw">Enter code</h2>
  <div id=kpd style="font:700 4cqw var(--fh);letter-spacing:1.4cqw;background:#071012;color:#7dffb0;padding:.8cqw 1.4cqw;margin-bottom:1.2cqw;border:1px solid #2b4a40">____</div>
  <div style="display:grid;grid-template-columns:repeat(3,7cqw);gap:.6cqw;justify-content:center">${keysHtml}</div>
  <button class=go style="margin-top:1.4cqw" onclick="play()">Leave &nbsp; [Esc]</button></section>`)
@@ -145,7 +145,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();e.stopImmediatePropagation()
 },true)
 function takeNote(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.bankNote=true;bank.noteShown=time;playFX('snap',.32)}
-function takeThumb(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.thumb=true;playFX('flesh',.45);say("Bank official's thumb")}
+function takeThumb(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.thumb=true;playFX('flesh',.45);say(mapName==='westbridge'?"Customs official's thumb":"Bank official's thumb")}
 function vaultLoot(q){
  p.vaultCrates=(p.vaultCrates||0)+1
  let f=q.target,keep=()=>{let d=drops.at(-1);if(d){d.life=1e9;d.since=1e9}}

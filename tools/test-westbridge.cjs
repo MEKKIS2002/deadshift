@@ -1,0 +1,73 @@
+// Run with Playwright and Chrome installed: node tools/test-westbridge.cjs
+// Chromium's temporary profile never touches a player's stash.
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { pathToFileURL } = require('node:url')
+const path = require('node:path')
+
+async function test(){
+ const browser = await chromium.launch({channel:'chrome'})
+ try{
+  const page = await browser.newPage({viewport:{width:1280,height:720}})
+  const errors = []
+  page.on('pageerror',error=>errors.push(error.message))
+  const waitRaid = id=>page.waitForFunction(id=>typeof wave!=='undefined'&&wave===1&&mapName===id&&time>.3,id,{timeout:60000})
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+  await page.waitForFunction(()=>typeof lab!=='undefined'&&typeof deploy==='function')
+  await page.evaluate(()=>{enterBase();truckPage()})
+  await page.locator('.mapRow').filter({hasText:'Westbridge'}).click()
+  await page.locator('.dBuy button').click()
+  await waitRaid('westbridge')
+  await page.evaluate(()=>{
+   function check(condition,label){if(!condition)throw Error(label)}
+   check(inRun()&&profile.activeRun,'Raid did not consume the loadout')
+   check(stationRoutes().routes.every(r=>r.path.length),'Unreachable station')
+   check(doors.every(g=>!blocked(g.x,g.y,10)),'Blocked door')
+   check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
+   check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
+   const g=doors.find(g=>g.wood&&!g.cell)
+   g.h=g.leaf
+   check(playerBlocked(g.x,g.y),'Closed door lets player pass')
+   toggleDoor(g);check(!playerBlocked(g.x,g.y),'Open door blocks player')
+   toggleDoor(g);check(playerBlocked(g.x,g.y),'Door does not close')
+   const pane=doors.find(g=>g.window)
+   shatter(pane);check(!pane.glass,'Unbreakable pane')
+   rummage({target:bank.gen});check(!bank.power&&unlit.length,'Power stayed on')
+   rummage({target:bank.gen});check(bank.power&&!unlit.length,'Power stayed off')
+   screen('atlas');radar();play()
+   lab.f0=true
+   for(let j=0;j<190;j++)tick(.033)
+   check(z.some(m=>!m.bankSpawn),'No wave spawns')
+   const ammo=p.ammo[p.gun]
+   fire=true;tick(.033);fire=false
+   check(p.ammo[p.gun]<ammo,'Weapon did not fire')
+   for(const exit of extractSites){
+    check(!blocked(exit.x,exit.y,10),'Blocked extraction')
+    wave=exit.wave-1;check(!siteOpen(exit),'Early extraction')
+    wave++
+    if(exit.beacon){
+     check(!siteOpen(exit),'Beacon was bypassed')
+     rummage({target:furnitureLoot.find(f=>f.kind==='beacon')})
+    }
+    check(siteOpen(exit),'Extraction unavailable')
+    p.x=exit.x;p.y=exit.y
+    extractTick(.25);check(p.extract.site===exit,'Hold did not begin')
+    p.x+=exit.r+10;extractTick(.1);check(!p.extract.site,'Hold did not reset')
+   }
+   const q=extractSites[0]
+   p.x=q.x;p.y=q.y;extractTick(q.time)
+   check(mode==='results'&&!profile.activeRun&&profile.history[0].site===q.name,'Results missing')
+   enterBase();deploy('westbridge')
+   check(!p.beacon&&wave===1&&bank.power&&!bank.vaultOpen,'Stale raid state')
+   end();enterBase();deploy('city')
+  })
+  await waitRaid('city')
+  assert.equal(await page.evaluate(()=>extractSites[0].name),'Fishing Boat')
+  await page.evaluate(()=>{end();enterBase();deploy('westbridge')})
+  await waitRaid('westbridge')
+  assert.equal(await page.evaluate(()=>extractSites[0].name),'Curbside Shuttle')
+  assert.deepEqual(errors,[])
+  console.log('Westbridge raid and round-trip deployment passed')
+ }finally{await browser.close()}
+}
+test().catch(error=>{console.error(error);process.exitCode=1})

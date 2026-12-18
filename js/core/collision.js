@@ -5,7 +5,7 @@ function collision(r){
  mask.width=X;mask.height=Y
  ctx=mask.getContext('2d',{willReadFrequently:true});ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,X,Y);ctx.translate(OX,OY)
  // Black furniture and white structures share one collision raster. Structures win overlaps.
- marineMask(r)
+ if(mapName==='westbridge')westMask();else marineMask(r)
  if(!r)for(let b of walls)if(b.low)box(b.x,b.y,b.w,b.h,'#000')
  for(let b of walls)if(r||!b.low)box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
  ctx.lineJoin='round'

@@ -118,7 +118,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
 
  if(k==='e'&&!tearing)interact()
 }
-function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>BLACKWATER / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
+function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
 function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
 
 window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}

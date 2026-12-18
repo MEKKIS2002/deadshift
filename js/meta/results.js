@@ -13,7 +13,7 @@ function runScore(){
  let rows=[]
  let mins=Math.floor(time/60)
  rows.push(['Waves survived',wave+' waves',wave*300])
- rows.push(['Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
+ rows.push([mapName==='westbridge'?'Time in terminal':'Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
  rows.push(['Infected killed',kills+' kills',kills*12])
  let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
  rows.push(['Loot collected','$ '+(p.cash||0)+' · '+p.valuables.length+' valuables · '+(p.sold||0)+' sold',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
@@ -23,8 +23,8 @@ function runScore(){
  if(p.melee)gear+=(meleeGear[p.melee.index].tier+1)*110
  gear+=parts*55
  rows.push(['Gear carried out',[p.main,p.side].filter(i=>i!=null).map(i=>guns[i][0]).join(' + ')+(parts?' · '+parts+' parts':''),gear])
- rows.push(['Police cells looted',(p.cellsLooted||0)+' cells',(p.cellsLooted||0)*350])
- rows.push(['Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
+ if(mapName!=='westbridge')rows.push(['Police cells looted',(p.cellsLooted||0)+' cells',(p.cellsLooted||0)*350])
+ rows.push([mapName==='westbridge'?'Customs vault':'Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
  let ranks=Object.values(p.ranks).reduce((a,b)=>a+b,0),built=p.built.reduce((a,l)=>a+l.length,0)
  rows.push(['Upgrades purchased',ranks+' perks · '+built+' parts',(ranks+built)*90])
  let total=rows.reduce((a,r)=>a+r[2],0)

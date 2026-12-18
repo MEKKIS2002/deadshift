@@ -51,6 +51,7 @@ function reset(randomStart=true){resetRunState();for(let v of vents){v.open=-10;
  doors.forEach(g=>{g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
+ if(mapName==='westbridge')return resetWestbridge()
  if(randomStart&&playedOnce)refreshHomes()
  if(randomStart)playedOnce=true
  shuffleMachines();resetSupply();changeSets()
@@ -136,7 +137,7 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
  mode=m;fire=false;layer.className=m;layer.innerHTML=html;
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
-function start(){useMap('city');ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
+function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
 function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
 if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mouse={x:690,y:167}
  let last=profile.history[0]

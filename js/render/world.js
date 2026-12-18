@@ -1,6 +1,6 @@
 function world(t){
  let v=view(),hw=520*v+160,hh=300*v+160
- if(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY){
+ if(mapName!=='westbridge'&&(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY)){
   let x0=p.x-hw,y0=p.y-hh,w=hw*2,h=hh*2,coastY=p.x<5600?2640:2550
   if(y0<coastY){c.fillStyle=skyline;c.fillRect(x0,y0,w,Math.min(h,coastY-y0))}
   if(y0+h>coastY){
@@ -13,7 +13,9 @@ function world(t){
    }
   }
  }
- c.drawImage(floor,-OX,-OY);tide(t);wetStreet(t);drainMotion(t);manholes()
+ c.drawImage(floor,-OX,-OY);if(mapName==='westbridge')westDetails(t)
+ else{tide(t);wetStreet(t);drainMotion(t)}
+ manholes()
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
   for(let q of roofGlows){
    if(Math.abs(q.x-p.x)>520*v+80||Math.abs(q.y-p.y)>300*v+80)continue

@@ -28,11 +28,11 @@ function heliLevel(v,boat=false){
  h.whine.frequency.setTargetAtTime(boat?90:1200+700*v,ac.currentTime,.6)
  h.level=v;h.boat=boat
 }
-function siteOpen(q){return wave>=q.wave}
+function siteOpen(q){return wave>=q.wave&&(!q.beacon||p.beacon)}
 function extractSpawnPoint(q){
  for(let tries=0;tries<40;tries++){
   let n=nodes[Math.floor(rnd(nodes.length))],d=dist(n,q)
-  if(d<420||d>950||blocked(n.x,n.y,12)||inside(n.x,n.y)||line(n,p))continue
+  if(d<420||d>950||blocked(n.x,n.y,12)||(mapName!=='westbridge'&&inside(n.x,n.y))||line(n,p))continue
   return {x:n.x,y:n.y,street:true}
  }
  return null
@@ -50,7 +50,7 @@ function extractTick(dt){
   say(q.name.toUpperCase()+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
  }
  e.t+=dt
- let k=Math.min(1,e.t/q.time),boat=q.id==='boat'
+ let k=Math.min(1,e.t/q.time),boat=q.id==='boat'||q.id==='shuttle'
  heliLevel(boat?.05+.25*k:.08+.62*k,boat)
  if(q.loud>0&&!lab.f5){
   if(time>=e.call){e.call=time+3.5;reportNoise(p,Infinity,true)}
@@ -203,7 +203,7 @@ function drawExtraction(t){
   c.beginPath();c.arc(q.x,q.y,q.r,0,pi*2);c.stroke();c.setLineDash([])
   if(held){c.strokeStyle=q.col;c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,q.r+5,-pi/2,-pi/2+pi*2*k);c.stroke()}
   c.restore()
-  if(!open){label('OPENS WAVE '+q.wave,q.x,q.y+4,11,'#b8c2c688','center');continue}
+  if(!open){label(q.beacon&&!p.beacon?'ACTIVATE BEACON AT ATC':'OPENS WAVE '+q.wave,q.x,q.y+4,11,'#b8c2c688','center');continue}
   if(q.id==='west'){
    let R=q.r+36
    windsockArt(q.x-R+88,q.y-R+6,t)

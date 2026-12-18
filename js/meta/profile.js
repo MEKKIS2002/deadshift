@@ -101,4 +101,4 @@ const skill={
  appraise:()=>skillLevel('l_appraise')?.75:.5
 }
 // Skills only shape real runs, not the admin test tools.
-function inRun(){return typeof mapName==='undefined'||mapName==='city'}
+function inRun(){return typeof mapName==='undefined'||mapName==='city'||mapName==='westbridge'}

@@ -62,7 +62,7 @@ function spawnAmmo(){
  for(let j=0;j<180;j++){
  let angle=rnd(2*pi),distance=155+rnd(245)
  let q={x:Math.round(p.x+Math.cos(angle)*distance),y:Math.round(p.y+Math.sin(angle)*distance*.64+48),type:'ammo',fall:10,phase:rnd(6.28)}
- if(q.y>1975||dist(q,p)<135||shelter(q)||!clearBoxSpot(q))continue
+ if(q.y>1975||dist(q,p)<135||(mapName!=='westbridge'&&shelter(q))||!clearBoxSpot(q))continue
  if([...loot,...caches].some(n=>dist(n,q)<96))continue
  if(j<100&&!clearSight(q))continue
  if(!nodes.some(n=>n.cost<900&&dist(n,q)<550&&line(n,q)))continue
