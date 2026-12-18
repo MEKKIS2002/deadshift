@@ -49,7 +49,21 @@ function readyCrew(){
 function dressOfficer(m,officer,helmet){m.officer=officer;m.inmate=!officer;m.helmeted=helmet;if(officer)m.h*=m.helmeted?4:2
  Object.assign(m.look,officer?{job:12,shirt:'#335178',pants:'#1d3049',hat:m.helmeted?13:8,accent:'#edc26b'}:{job:13,shirt:'#cb5b27',pants:'#a24625',hat:0,accent:'#edd2a2'})}
 function labPlaces(){
- let list=[['Market fountain',7290,1210],['Harbour',7110,2500],['Yacht',7110,2788],['Old town',1410,938],['Canal bridge',8300,950],['Night Exchange · trader',4800,3007]]
+ let list=mapName==='westbridge'?[
+  ['Military Checkpoint',westX+6500,westY+465],
+  ['Arrivals · Check-In',westX+6500,westY+1150],
+  ['Skybrew Café',westX+5050,westY+1120],
+  ['Baggage Sorting',westX+5850,westY+2150],
+  ['Security Screening',westX+7500,westY+2150],
+  ['Cargo Warehouse',westX+8800,westY+1800],
+  ['Police · C4 Lockup',westX+9650,westY+2050],
+  ['ATC Radar Tower',westX+8580,westY+530],
+  ['Runway 09R Beacon',westX+9460,westY+500],
+  ['Departures A1–A5',westX+6990,westY+3250],
+  ['Rotunda B-Gates',westX+1800,westY+4590],
+  ['Private Jet Ramp',westX+3090,westY+4870],
+  ['C-17 Military · A4',westX+8360,westY+4350]
+ ]:[['Market fountain',7290,1210],['Harbour',7110,2500],['Yacht',7110,2788],['Old town',1410,938],['Canal bridge',8300,950],['Night Exchange · trader',4800,3007]]
  for(let b of blocks)list.push([b.name,b.x+b.w/2,b.y+b.h/2,b])
  for(let q of stations)if(['bench','shop','field','crate'].includes(q.type))list.push([({shop:'Supply',bench:'Workbench',field:'Field gear',crate:'Night crate'})[q.type]+' · '+q.x,q.x,q.y+52])
  return list
@@ -76,7 +90,7 @@ function labPanel(note=''){
  '<hr>'+title('Vitals & wallet')+resource('h','Health',Math.ceil(p.h))+resource('cash','Cash',p.cash)+resource('scrap','Scrap',p.scrap)+resource('coins','Coins',p.coins)+row(btn('heal','Heal fully',0,'wide'),btn('rich','+10k cash / 500 scrap',0,'wide'))
  r=title('Wave control')+row(num('wave',wave,1,Math.floor((Number.MAX_SAFE_INTEGER-12)/5)),values('direction',['Auto','North','East','South','West'],lab.side+1),btn('wave','Start'))+
  row(btn('clear','Clear active',0,'wide'),btn('finish','Finish wave',0,'wide'))+
- '<hr>'+title('Spawn infected')+row(values('enemy',['Walker','Runner','Crawler','Jumper','Horde','Stalker','Wrecker','Officer','Riot officer','Inmate','Screamer'],lab.kind),num('count',lab.count,1,100),btn('spawn','Spawn'))+
+ '<hr>'+title('Spawn infected')+row(values('enemy',['Walker','Runner','Crawler','Jumper','Horde','Stalker','Wrecker','Officer','Riot officer','Inmate','Screamer','Bomber (WBI)','Security (WBI)'],lab.kind),num('count',lab.count,1,100),btn('spawn','Spawn'))+
  '<small>1–100 nearby infected or one horde of 15–50. '+hordeQueue.length+' scheduled hordes remaining.</small><hr>'+title('Simulation speed')+row(...[.25,.5,1,2,4].map(v=>btn('speed',v+'×',v,'wide '+(lab.speed===v?'on':''))))
  }else if(tab===1){
  l=title('Weapon rack')+row(values('weapon',guns.map((g,j)=>g[0]+' · '+(sidearm(j)?'Sidearm':'Primary')+' / '+rarity(j).name),i),btn('gun','Give'))+
@@ -112,7 +126,8 @@ function labPanel(note=''){
  row(values('valuable',valuableNames.map((n,k)=>n+' · '+treasure(k).price+' coins'),lab.valuable??0))+
  row('<span>Quantity</span>',num('quantity',lab.quantity??1,1,50),btn('value','Give'),btn('collection','One of each'))+
  '<hr>'+title('Night Exchange')+row(btn('tradeTest','Open market',0,'wide'),btn('credit','+50,000 coins',0,'wide'))+
- '<hr>'+title('Police station')+row(btn('keys','Give all cell keys',0,'wide'),'<b>'+p.cellKeys.size+' held</b>')
+ '<hr>'+title('Keys & access')+row(btn('keys','Give all keys & master card',0,'wide'),'<b>'+p.cellKeys.size+' keys · '+(p.staffKeyUses||0)+' card uses</b>')+
+ (mapName==='westbridge'?row(btn('westKey','+1 Security card',1,'wide'),btn('westKey','+5 Master card',5,'wide'),btn('westC4','Give C4',0,'wide'+(p.westC4?' on':''),!!p.westC4)):'')
  }else if(tab===5){
  l=title('Companions · '+p.crewBots.filter(Boolean).length+' / 3')+
  recruits.map((rowData,id)=>{
@@ -135,7 +150,8 @@ function labPanel(note=''){
  row(btn('cleanup','Clear remains',0,'wide'),btn('resetLoot','Restock searches',0,'wide'))
  r=title('Test supplies')+pair([btn('drop','Supply box',0),btn('drop','Ammo chute',1),btn('drop','Cash',2),btn('drop','Scrap',3),btn('drop','Main ammo',4),btn('drop','Side ammo',5)])+
  '<hr>'+title('Defenses')+row(btn('repair','Repair standing defenses',0,'wide'))+
- '<small>Broken doors stay broken.</small><hr>'+title('Remote access')+row(btn('remote','Workbench',0,'wide'),btn('remote','Supply shop',1,'wide'),btn('remote','Field gear',2,'wide'))
+ '<small>Broken doors stay broken.</small><hr>'+title('Remote access')+row(btn('remote','Workbench',0,'wide'),btn('remote','Supply shop',1,'wide'),btn('remote','Field gear',2,'wide'))+
+ (mapName==='westbridge'?'<hr>'+title('Westbridge systems')+row(btn('westPower','Power: '+(bank.power?'ON':'OFF'),0,'wide'+(bank.power?' on':'')),btn('westBeacon','09R Beacon: '+(p.beacon?'ACTIVE':'OFF'),0,'wide'+(p.beacon?' on':'')))+row(btn('westAlarm','Metal detector alarm',0,'wide'),btn('westOpenExits','Open all exits',0,'wide')):'')
  }
  let old=mode==='admin'&&layer.dataset.page===String(tab)?[...layer.querySelectorAll('.bank')].map(q=>q.scrollTop):[]
  screen('admin','<section class=dev><header><div>'+title('Dead Shift / '+(lab.used?'Test run':'Paused'))+'<h2>Admin panel</h2></div><div class=sum>WAVE '+wave+' &nbsp; '+z.length+' ACTIVE &nbsp; '+queuedInfected()+' QUEUED<br>'+Math.ceil(p.h)+' HP &nbsp; $'+p.cash+' &nbsp; '+p.scrap+' SCRAP &nbsp; ◈ '+p.coins+'</div><button class=resume onclick="play()">Resume [F2]</button></header><nav>'+['Run & waves','Loadout','Upgrades','World','Gear & loot','Companions','Armory'].map((a,j)=>btn('tab',a,j,j===tab?'on':'')).join('')+'</nav>'+(tab===6?'<div class="sheet wide"><div class=bank>'+l+'</div></div>':'<div class=sheet><div class=bank>'+l+'</div><div class=bank>'+r+'</div></div>')+'<div class=foot><b>'+note+'</b><span class=tag>'+(lab.used?'Test run · best wave disabled':'Using a control disables best wave for this raid')+'</span></div></section>')
@@ -192,9 +208,17 @@ function testRun(cmd,j){
  case 'credit':p.coins+=50000;msg='Added 50,000 coins';break
  case 'tradeTest':return inventory(true)
  case 'keys':
- for(let g of doors)if(g.cell&&g.h){p.cellKeys.add(g.code);if(g.code==='STAFF')p.staffKeyUses=3}
+ for(let g of doors)if(g.cell&&g.h){p.cellKeys.add(g.code);if(g.code==='STAFF'){p.staffKeyUses=Math.max(p.staffKeyUses||0,5);p.hasMasterKey=true}}
  for(let k=floorGuns.length-1;k>=0;k--)if(floorGuns[k].type==='key'&&p.cellKeys.has(floorGuns[k].code))floorGuns.splice(k,1)
- msg='Keys for all locked cells added';break
+ msg='Keys and master card granted';break
+ case 'westKey':
+ p.cellKeys.add('STAFF');p.staffKeyUses=(p.staffKeyUses||0)+j;if(j>=5)p.hasMasterKey=true
+ msg='Added +'+j+' security keycard uses (total '+p.staffKeyUses+')';break
+ case 'westC4':p.westC4=true;msg='Confiscated C4 granted';break
+ case 'westPower':setBankPower(!bank.power);msg=bank.power?'Airport backup power restored':'Airport power shut off';break
+ case 'westBeacon':if(mapName==='westbridge'){setBankPower(true);wave=Math.max(wave,10);if(!p.beacon)westBeacon();msg='09R emergency beacon activated'}break
+ case 'westAlarm':if(typeof westAlertAirport==='function'){westAlertAirport();msg='Security alarm triggered'}break
+ case 'westOpenExits':for(let ex of extractSites)ex.wave=1;wave=Math.max(wave,10);if(typeof westBeacon==='function'&&!p.beacon)westBeacon();msg='All Westbridge exits unlocked';break
  case 'buddy':dropDelivery(p.crewBots[j]);if(p.crewBots[j])p.crewBots[j]=null;else joinCrew(j)
  msg=recruits[j][0][0]+(p.crewBots[j]?' recruited':' removed');break
  case 'ability':{
@@ -225,15 +249,15 @@ function testRun(cmd,j){
  case 'rich':p.cash+=10000;p.scrap+=500;break
  case 'heal':p.h=p.max;p.hit=0;break
  case 'wave':
- if(inBase()){msg='Deploy to Blackwater first';break}
+ if(inBase()){msg='Deploy to a raid first';break}
  clearActive();queue=[];shots=[];deployed=[];blasts=[];wave=read('wave')-1;next()
  lab.side=read('direction')-1
  if(lab.side>=0)fronts=[lab.side]
  msg='Wave '+wave+' ready'+(lab.f5?' · spawns paused':'');break
- case 'finish':if(inBase()){msg='Deploy to Blackwater first';break}hordeQueue=[];left=rest=0;lab.f5=false;clearActive();msg='Wave ends on resume';break
+ case 'finish':if(inBase()){msg='Deploy to a raid first';break}hordeQueue=[];left=rest=0;lab.f5=false;clearActive();msg='Wave ends on resume';break
  case 'clear':clearActive();msg='Active infected cleared';break
  case 'spawn':{
- if(inBase()){msg='Deploy to Blackwater first';break}
+ if(inBase()){msg='Deploy to a raid first';break}
  let k=lab.kind=read('enemy'),n=lab.count=read('count'),before=z.length
  flow()
  let near=[]
@@ -242,7 +266,14 @@ function testRun(cmd,j){
  if(!playerBlocked(x,y)&&line(p,{x,y})&&clearRoute(p,{x,y}))near.push({x,y,street:true})
  }
  if(k===4)spawnHorde(clamp(n,15,50),near[0])
- else for(let a=0;a<n;a++){let m=spawnOne(false,false,k>=7&&k<=9?0:k,near[a%near.length]);if(k>=7&&k<=9)dressOfficer(m,k!==9,k===8)}
+ else for(let a=0;a<n;a++){
+  let kindArg=(k>=7&&k<=9)?0:((k===11||k===12)?1:k)
+  let m=spawnOne(false,false,kindArg,near[a%near.length])
+  if(!m)continue
+  if(k>=7&&k<=9)dressOfficer(m,k!==9,k===8)
+  else if(k===11&&!m.bomber&&typeof makeAirportBomber==='function')makeAirportBomber(m)
+  else if(k===12&&!m.security&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
+ }
  msg=(z.length-before)+' infected spawned';break
  }
  case 'gun':{
@@ -267,7 +298,7 @@ function testRun(cmd,j){
  case 'deal':setDeal(deals[read('deal')-1]?.[0]||null);break
  case 'choice':queue=[!!j];return upgrade()
  case 'travel':case 'coords':{
- if(inBase()){msg='Deploy to Blackwater first';break}
+ if(inBase()){msg='Deploy to a raid first';break}
  let [name,x,y,b]=cmd==='travel'?labPlaces()[lab.place=read('place')]:['Coordinates',read('x'),read('y')]
  let spot=labSpot(x,y,b,420)
  if(!spot){msg='No clear floor nearby';break}
