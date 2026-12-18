@@ -82,7 +82,8 @@ function precinctDraw(t){
 }
 function cellPrompt(g){
  if(g.code==='STAFF'){
-  return p.cellKeys.has('STAFF')?'Swipe keycard ('+(p.staffKeyUses??3)+'/3 uses left) · Unlock permanently':'Locked · Airport Security Keycard required'
+  let uses=p.staffKeyUses||0
+  return p.cellKeys.has('STAFF')?'Swipe keycard ('+uses+(uses===1?' use left':' uses left')+') · Unlock permanently':'Locked · Airport Security Keycard required'
  }
  let name=g.code==='ARMORY'?'Armory':g.code
  return p.cellKeys.has(g.code)?'Unlock '+name+' permanently':name+' locked · Key hidden in a desk or cabinet'
@@ -91,8 +92,8 @@ function unlockCell(g){
  if(!g.h)return
  if(!p.cellKeys.has(g.code)){playFX('iron',.25,g);say(cellPrompt(g));return}
  if(g.code==='STAFF'){
-  p.staffKeyUses=(p.staffKeyUses??3)-1
-  if(p.staffKeyUses<=0){p.cellKeys.delete('STAFF');p.staffKeyUses=0}
+  p.staffKeyUses=(p.staffKeyUses||0)-1
+  if(p.staffKeyUses<=0){p.cellKeys.delete('STAFF');p.staffKeyUses=0;p.hasMasterKey=false}
   g.cell=false;g.wood=true;g.leaf=gateMax(g);g.h=0
  }else{
   p.cellKeys.delete(g.code)
@@ -100,21 +101,31 @@ function unlockCell(g){
  }
  g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++;cellRevision++
  playFX('snap',.56,g);playFX('iron',.54,g,.8,.09)
- say(g.code==='STAFF'?(p.cellKeys.has('STAFF')?'Security keycard accepted · '+p.staffKeyUses+'/3 left':'Security keycard accepted · Card expired'):g.code+' unlocked')
+ say(g.code==='STAFF'?(p.cellKeys.has('STAFF')?'Keycard accepted · '+p.staffKeyUses+(p.staffKeyUses===1?' use left':' uses left'):'Keycard accepted · Card expired'):g.code+' unlocked')
 }
 function keyPickup(q){
  let i=floorGuns.indexOf(q)
  if(i<0)return
  floorGuns.splice(i,1);p.cellKeys.add(q.code)
- if(q.code==='STAFF')p.staffKeyUses=q.uses??3
- playFX('coin',.48);say((q.code==='STAFF'?'Security Keycard · '+(p.staffKeyUses??3)+' uses':q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code))
+ if(q.code==='STAFF'){
+  p.staffKeyUses=(p.staffKeyUses||0)+(q.uses??1)
+  if(q.master)p.hasMasterKey=true
+ }
+ playFX('coin',.48);say(q.code==='STAFF'?(q.master?'Master Keycard (+'+(q.uses??5)+' uses)':'Security Keycard (+'+(q.uses??1)+' use)')+' · Total: '+p.staffKeyUses:q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code)
 }
 function keyArt(q){
  rot(q.x,q.y,q.angle,()=>{
   if(q.code==='STAFF'){
-   box(-12,-8,25,17,'#070d14bb');box(-13,-9,25,17,'#1d2c38');box(-12,-8,23,15,'#dce6ec')
-   box(-12,-8,23,4,'#1d4268');box(-10,-7,8,2,'#62d2f4');box(-9,0,5,5,'#d9ad48')
-   box(-2,0,11,2,'#364856');box(-2,4,8,2,'#5d7180')
+   const master=!!q.master
+   box(-8,-5,17,11,'#050a10cc')
+   box(-8,-5,16,10,'#172028')
+   box(-7,-4,14,8,master?'#2c333b':'#dde5eb')
+   box(-7,-3,14,2,master?'#e6be2e':'#2c86c9') // Yellow line for master, blue line for normal
+   box(-7,-3,14,1,master?'#fff18a':'#6cd6ff')
+   box(-5,0,3,2,'#d9ad48') // Gold RFID smart chip
+   box(0,0,5,1,master?'#9aa6b2':'#465868')
+   box(0,2,4,1,master?'#687684':'#788996')
+   box(-1,-5,2,1,'#0b1116') // Lanyard punch slot
    return
   }
   dot(-7,1,7,'#080d14');dot(-7,0,6,'#ffe28c');dot(-7,0,3,'#372c20')

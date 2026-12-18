@@ -51,6 +51,6 @@ function rummage(q){
  // Cash turns up as often as before but in smaller amounts; scrap is 60% as likely.
  else if(n<.8)spill(q,'cash',2+Math.floor(rnd(5)))
  else if(n<.92)spill(q,'scrap',1)
- containerGear(q);queueRefill(f);utilityDrop(q,.005)
+ containerGear(q);queueRefill(f);utilityDrop(q,.005);if(mapName==='westbridge'&&typeof westStaffLoot==='function')westStaffLoot(f)
 
 }

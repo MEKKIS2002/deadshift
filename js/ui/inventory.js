@@ -148,7 +148,11 @@ function packIcon(q){
  g.drawImage(cv,0,0,44,32,0,0,44,32);c.restore()
  }else if(q.type==='key'){
   if(q.code==='STAFF'){
-   r(7,8,30,17,'#213342');r(8,9,28,15,'#dce6ec');r(8,9,28,4,'#1d4268');r(10,10,10,2,'#62d2f4');r(10,15,6,6,'#d9ad48');r(18,16,14,2,'#465868');r(18,20,10,2,'#6d8090')
+   let master=!!(q.master||p.hasMasterKey)
+   r(11,10,22,13,'#172028');r(12,11,20,11,master?'#2c333b':'#dde5eb')
+   r(12,12,20,3,master?'#e6be2e':'#2c86c9');r(12,12,20,1,master?'#fff18a':'#6cd6ff')
+   r(14,17,4,3,'#d9ad48');r(21,17,8,1,master?'#9aa6b2':'#465868');r(21,20,6,1,master?'#687684':'#788996')
+   r(20,9,4,2,'#0b1116')
   }else{
    r(7,8,13,14,'#a67732');r(10,11,7,8,'#23313b');r(18,13,20,5,'#e2ae55');r(18,13,20,2,'#ffe48d');r(30,17,3,5,'#d39036');r(35,17,3,4,'#ecb96b')
   }
@@ -185,7 +189,7 @@ function inventory(trade=false,focus=null){
  let m=p.melee,h=m&&meleeGear[m.index]
  let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',scrapPrice(Math.max(1,(2+2*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
  p.bag.map((n,i)=>n?cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],scrapPrice(items[i][0]==='Frag grenade'||items[i][0]==='Medkit'?3:1),()=>{p.bag[i]--;p.aimItem=false},items[i][3],'×'+n):'').join('')+
- [...p.cellKeys].map(code=>cell(code==='STAFF'?'Pass':'Cell',{type:'key',code},code==='STAFF'?'Security Keycard':code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Airport security RFID pass. Opens up to 3 luggage, radar or staff doors before expiring.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF')p.staffKeyUses=0},code==='STAFF'?'#6ed8ff':'#e4b96a',code==='STAFF'?(p.staffKeyUses??3)+' / 3':'')).join('')+
+ [...p.cellKeys].map(code=>cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')

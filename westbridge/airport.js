@@ -735,6 +735,29 @@ function westFreight(){
   furnitureRect(x,y,38,34)
  }
 
+ function largeRack(x,y,w,h,lootName=null){
+  // Tall heavy warehouse shelving packed with large timber shipping crates & straps (no solid light-blocking walls)
+  furnitureRect(x,y,w,h)
+  const v=h>w,L=v?h:w,D=v?w:h
+  rot(x+(v?w:0),y,v?pi/2:0,()=>{
+   box(3,4,L,D,'#050a1088')
+   pixPanel(0,0,L,D,'#34424e',{mat:'metal',cut:2,shadow:false,seed:x+y})
+   box(2,2,L-4,D-4,'#182028')
+   for(let i=4;i<L-20;i+=42){
+    const bw=Math.min(38,L-i-4),bh=D-8
+    const tone=['#8a5e3b','#6d4e34','#4f5d44','#3e5060','#926c42'][Math.floor(wallHash(x+i,y+7)*5)]
+    pixPanel(i,4,bw,bh,tone,{mat:'wood',cut:2,shadow:false,seed:x*3+i})
+    box(i+3,7,bw-6,bh-6,'#1a140f33')
+    for(const sx of [i+6,i+bw-8])box(sx,4,2,bh,'#2c333a')
+    box(i+Math.floor(bw*.28),Math.floor(D*.34),Math.min(12,bw-10),6,'#d8ccb0')
+    box(i+Math.floor(bw*.28)+2,Math.floor(D*.34)+2,Math.min(8,bw-14),2,'#7c3a2b')
+   }
+   for(const ry of [1,D-4])box(1,ry,L-2,3,'#9e7338')
+   for(let i=2;i<L-5;i+=52){box(i,0,4,D,'#22303b');westRivet(i+2,2);westRivet(i+2,D-3)}
+  })
+  if(lootName)searchable(x,y,w,h,lootName,'#556470')
+ }
+
  // Subtle dirty warehouse floor bay markings & aisle lanes inside Cargo (8245..9330, y = 1150..2570)
  box(8256,1160,1063,1400,'#30363c33')
  for(const [bx,by,lbl] of [[8305,1215,'BAY-01'],[8815,1205,'STAGING'],[8315,2445,'HAZMAT'],[9060,2180,'DISPATCH']]){
@@ -742,59 +765,64 @@ function westFreight(){
  }
  for(const [ux,uy,uw,uh] of [[8460,1360,280,2],[8790,1490,2,360],[8430,1915,440,2],[8680,2475,260,2]])box(ux,uy,uw,uh,'#b8944044')
 
- // Chainlink maze partitions splitting Cargo into winding alleys, tight blind corners & loot alcoves
- for(const c of [
-  [8390,1165,16,205], [8260,1520,255,16], [8590,1260,16,165], [8765,1165,16,230],
-  [8915,1345,280,16], [8665,1465,16,245], [8395,1665,16,290], [8525,1520,16,195],
-  [8825,1590,275,16], [8930,1606,16,355], [9140,1665,16,285], [8515,1945,250,16],
-  [8780,1850,16,210], [8260,2145,205,16], [8640,2095,16,320], [8765,2135,255,16],
-  [8995,2151,16,205]
- ])cage(...c)
+ // Natural heavy pallet-racking shelves with large crates replacing all interior Cargo walls (zero overlaps, dead ends + loops)
+ largeRack(8395,1170,50,190,'Freight shelf')
+ largeRack(8262,1488,285,52)
+ largeRack(8605,1245,52,200,'Freight shelf')
+ largeRack(8765,1170,52,235)
+ largeRack(8875,1350,310,52,'Freight shelf')
+ largeRack(8262,1560,52,255,'Freight shelf')
+ largeRack(8420,1615,52,290)
+ largeRack(8530,1485,52,225,'Freight shelf')
+ largeRack(8678,1485,52,265)
+ largeRack(8500,1885,270,52,'Freight shelf')
+ largeRack(8810,1755,52,265)
+ largeRack(8810,1560,290,52,'Freight shelf')
+ largeRack(8925,1625,52,345)
+ largeRack(9155,1610,52,315,'Freight shelf')
+ largeRack(8262,2070,240,52,'Freight shelf')
+ largeRack(8625,2070,52,340)
+ largeRack(8360,2295,195,52)
+ largeRack(8740,2105,290,52,'Freight shelf')
+ largeRack(8975,2175,52,200)
+ largeRack(8735,2485,240,52,'Freight shelf')
 
- // NW Manifest Supervisor Office & Hazmat Corner (x=8255..8385, y=1165..1510, open doorway at x=8390, y=1370..1520)
- pixPanel(8260,1170,74,34,'#5d4a3a',{mat:'wood',cut:2,shadow:true})
+ // NW Manifest Supervisor Office & Dead-End Pocket (x=8260..8385, y=1165..1470)
+ pixPanel(8262,1170,76,34,'#5d4a3a',{mat:'wood',cut:2,shadow:true})
  stampProp(monitorSprite(true,false),8278,1176);stampProp(keyboardSprite(),8278,1192)
  box(8312,1178,15,18,'#d4ceb8');box(8315,1181,9,2,'#444a50')
- furnitureRect(8260,1170,74,34);searchable(8260,1170,74,34,'Desk','#5d4a3a')
- rot(8292,1214,0,()=>stampProp(chairSprite('#343d46','stool'),-9,-9))
- drawLockerRow(8260,1270,3,26,28,'#4f5e66');furnitureRect(8260,1270,78,28);searchable(8260,1270,78,28,'Lockers','#4f5e66')
- rack(8262,1350,48,135,1);drumPallet(8326,1445,1,true)
+ furnitureRect(8262,1170,76,34);searchable(8262,1170,76,34,'Desk','#5d4a3a')
+ rot(8295,1214,0,()=>stampProp(chairSprite('#343d46','stool'),-9,-9))
+ drawLockerRow(8262,1260,3,26,28,'#4f5e66');furnitureRect(8262,1260,78,28);searchable(8262,1260,78,28,'Lockers','#4f5e66')
+ drumPallet(8264,1345,1,true);boxTower(8338,1425,1,true)
 
- // North Staging, NE Forklift Bay & Mixed Crate Maze (y=1170..1460)
- boxTower(8420,1235,5,true);cargoCrate(8425,1318,48,46,'#815633');furnitureRect(8425,1318,48,46);searchable(8425,1318,48,46,'Cargo crate','#815633')
- boxTower(8618,1175,11,true);flightCase(8684,1180,68,38,'#c97e2c','Toolbox')
- forklift(8870,1265,.22)
- rack(8790,1370,110,48,1);cylinderRack(9268,1180);totePallet(9245,1270,true)
- boxTower(8615,1305,23,true);flightCase(8475,1395,46,66,'#4d98b4','Equipment shelf');tireCluster(8520,1260)
+ // North Staging, NE Forklift Bay & Crate Pockets (y=1170..1460)
+ tireCluster(8465,1250);cargoCrate(8465,1350,56,54,'#815633');furnitureRect(8465,1350,56,54);searchable(8465,1350,56,54,'Cargo crate','#815633')
+ boxTower(8674,1170,11,true);flightCase(8680,1295,68,42,'#c97e2c','Toolbox')
+ forklift(8895,1255,.18)
+ cylinderRack(9262,1175);totePallet(9245,1255,true);boxTower(9145,1210,19,true)
 
- // West Corridors & Mid-Maze Labyrinth (y=1545..2130, staying clear of physics crate 8590,1800)
- rack(8262,1555,52,240,1);boxTower(8325,1630,31,true);tireCluster(8330,1860)
- drumPallet(8265,1945,2,false);cargoCrate(8328,1975,54,48,'#7c5234');furnitureRect(8328,1975,54,48);searchable(8328,1975,54,48,'Box','#7c5234')
- rack(8450,1565,54,195,1);totePallet(8555,1565,true);cargoCrate(8575,1655,54,50,'#5c4a38');furnitureRect(8575,1655,54,50);searchable(8575,1655,54,50,'Parcel','#5c4a38')
- flightCase(8430,1825,64,40,'#b8483c','Ammo crate')
- cargoCrate(8705,1515,62,56,'#4e5d45');furnitureRect(8705,1515,62,56);searchable(8705,1515,62,56,'Military footlocker','#4e5d45')
- rack(8705,1665,56,210,1);dollyCart(8845,1745,-.35)
- boxTower(8810,1865,47,true);totePallet(8455,2005,true);boxTower(8555,2005,63,true)
+ // Mid-Maze Labyrinth & Dead-End Alcoves (staying clear of physics crate 8590,1800)
+ boxTower(8326,1630,31,true);tireCluster(8330,1735)
+ drumPallet(8264,1865,2,true);cargoCrate(8330,1860,54,48,'#7c5234');furnitureRect(8330,1860,54,48);searchable(8330,1860,54,48,'Box','#7c5234')
+ flightCase(8596,1520,68,40,'#b8483c','Ammo crate');totePallet(8604,1615,true)
+ rack(8450,1970,130,48,1);boxTower(8710,1980,47,true)
 
- // East High-Bay & Avionics Cages (x=8955..9315, y=1445..2140, clear of E1 door 9330,1505)
- rack(8960,1625,140,48,1)
- flightCase(8970,1740,72,42,'#d4a23a','Equipment shelf');drumPallet(9065,1745,3,true)
- cargoCrate(8965,1845,60,64,'#815633');furnitureRect(8965,1845,60,64);searchable(8965,1845,60,64,'Box','#815633')
- totePallet(9060,1860,true)
- rack(9205,1630,52,250,1);boxTower(9215,1935,59,true);flightCase(9015,2020,76,42,'#58a472','Toolbox')
+ // East High-Bay & Avionics Aisles (clear of E1 door 9330,1505)
+ flightCase(9000,1665,72,42,'#d4a23a','Equipment shelf');drumPallet(9082,1765,3,true)
+ boxTower(9000,1865,59,true);cargoCrate(9045,1975,62,56,'#4e5d45');furnitureRect(9045,1975,62,56);searchable(9045,1975,62,56,'Military footlocker','#4e5d45')
+ rack(9262,1625,48,255,1);dollyCart(9272,1965,-.25)
 
- // South-West Hazmat Vault & Pallet Maze (x=8255..8755, y=2170..2555)
- rack(8260,2175,48,195,1);drumPallet(8335,2210,4,true);drumPallet(8415,2210,5,false)
- cargoCrate(8515,2165,64,58,'#6c4b32');furnitureRect(8515,2165,64,58);searchable(8515,2165,64,58,'Cargo crate','#6c4b32')
- tireCluster(8265,2490);cylinderRack(8335,2510);flightCase(8420,2475,70,44,'#c97e2c','Cabinet')
- boxTower(8540,2315,71,true);totePallet(8545,2445,true);cargoCrate(8700,2480,58,64,'#7a5436');furnitureRect(8700,2480,58,64);searchable(8700,2480,58,64,'Box','#7a5436')
+ // South-West Hazmat Vault & Pallet Maze (x=8262..8600, y=2170..2555)
+ rack(8262,2175,48,205,1);drumPallet(8345,2175,4,true);drumPallet(8445,2175,5,false)
+ cargoCrate(8535,2175,62,56,'#6c4b32');furnitureRect(8535,2175,62,56);searchable(8535,2175,62,56,'Cargo crate','#6c4b32')
+ tireCluster(8265,2490);cylinderRack(8335,2510);flightCase(8425,2475,70,44,'#c97e2c','Cabinet');totePallet(8535,2445,true)
 
- // South-East Cold-Chain & Secure Dispatch Maze (x=8675..9315, y=2005..2555, clear of 8880,2300 crate & 9090,2390 case & E2 9330,2215)
- rack(8685,1990,190,48,1);dollyCart(8785,2220,.4)
- flightCase(8695,2280,44,68,'#4d98b4','Cooler');boxTower(8755,2375,79,true)
- totePallet(9035,2185,true);boxTower(9115,2180,83,true)
- cargoCrate(9210,2345,60,64,'#4e5d45');furnitureRect(9210,2345,60,64);searchable(9210,2345,60,64,'Military footlocker','#4e5d45')
- rack(8830,2490,175,48,1);boxTower(9215,2475,91,true)
+ // South-East Cold-Chain & Dispatch Pockets (clear of 8880,2300 crate & 9090,2390 case & E2 9330,2215)
+ cargoCrate(8700,2225,56,54,'#7a5436');furnitureRect(8700,2225,56,54);searchable(8700,2225,56,54,'Box','#7a5436')
+ flightCase(8700,2325,48,66,'#4d98b4','Cooler');boxTower(8770,2390,79,true)
+ boxTower(9145,2170,83,true);cargoCrate(9210,2345,60,62,'#4e5d45');furnitureRect(9210,2345,60,62);searchable(9210,2345,60,62,'Military footlocker','#4e5d45')
+ totePallet(9155,2480,true);boxTower(9235,2475,91,true)
  rack(9570,2200,158,55);rack(9870,2200,148,55)
  cage(9740,2140,16,200)
  westPlace(4000,-2040,()=>{
@@ -1018,8 +1046,18 @@ function makeAirportSecurity(m){
  return m
 }
 function westSecurityDrop(m){
- if(!m.security||p.cellKeys.has('STAFF')||rnd(1)>=.10)return
- floorGuns.push({type:'key',code:'STAFF',uses:3,x:m.x,y:m.y,angle:rnd(pi)})
+ if(!m.security||rnd(1)>=.10)return
+ floorGuns.push({type:'key',code:'STAFF',uses:1,x:m.x,y:m.y,angle:rnd(pi)})
+}
+function isWestStaffContainer(f){
+ const x=f.x-westX,y=f.y-westY
+ if(x>=4809&&x<=4956&&y>=809&&y<=1411)return true
+ return westLocked(f)
+}
+function westStaffLoot(f){
+ if(!f||!isWestStaffContainer(f)||rnd(1)>=.12)return
+ const s=dropSpot()
+ floorGuns.push({type:'key',code:'STAFF',uses:5,master:true,x:s.x,y:s.y,angle:rnd(pi)-.5})
 }
 function westAutoDoors(dt){
  for(const g of doors){
@@ -1721,6 +1759,7 @@ function westBoard(x,y){
   f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi)
   playFX('rack',.45,f,/Ammo|footlocker|trauma/i.test(name)?1.12:.84)
   fn(q,f)
+  westStaffLoot(f)
  }
 }
 function westMilitaryLoot(x,y,kind){
@@ -2480,6 +2519,7 @@ function westLighting(){
    if(b.name==='Rotunda'&&Math.hypot(u-1800,v-4590)<170)continue
    lamp(u,v,cold?'#9bd7ef':(i+j)%3?'#ffe0a1':'#bce3e8',182)
    const l=lights.at(-1);l.bank=b.name!=='Power';l.kind=/Arrivals|Skybrew Café|Bureaux Exchange|Travel Mart|Passport control|Screening/.test(b.name)?'ambient':'troffer'
+   if(b.name==='Cargo'&&wallHash(u,v)<.62)l.flicker=true
   }
   if(b.name!=='Power')bank.dark.push(b)
  }
@@ -2677,7 +2717,7 @@ function resetWestbridge(){
  Object.assign(p,{x:westX+6500,y:westY+465})
  unlit.length=0
  changeSets();resetSupply();resetRooms()
- p.westC4=false;westFuse=0;p.staffKeyUses=0
+ p.westC4=false;westFuse=0;p.staffKeyUses=0;p.hasMasterKey=false
  bank.vault=null;bank.official=null
  Object.assign(westHatch,{wood:false,h:1,leaf:0,changed:-1})
  for(const g of doors){
