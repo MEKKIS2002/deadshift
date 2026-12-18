@@ -91,7 +91,9 @@ function unlockCell(g){
  if(!g.h)return
  if(!p.cellKeys.has(g.code)){playFX('iron',.25,g);say(cellPrompt(g));return}
  if(g.code!=='STAFF')p.cellKeys.delete(g.code)
- g.h=0;g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
+ if(g.code==='STAFF'){g.cell=false;g.wood=true;g.leaf=gateMax(g);g.h=0}
+ else g.h=0
+ g.changed=time;lastShadow='';guide=streetGrid=null;lampRevision++
  playFX('snap',.56,g);playFX('iron',.54,g,.8,.09)
  say(g.code==='STAFF'?'Security keycard accepted':g.code+' unlocked')
 }

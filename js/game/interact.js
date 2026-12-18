@@ -28,7 +28,7 @@ function interact(looting=false){
  if(!q)return say('Aim at a nearby object')
 if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){if(q.type==='treasure')p.valuables.push(q);else if(carried()<bagSize())p.bag[q.slot]++;else return say('Pouch full');floorGuns.splice(floorGuns.indexOf(q),1);playFX('coin',.4);return}
  if(q.steel)return bankGateUse(q);if(q.type==='note')return takeNote(q);if(q.type==='thumb')return takeThumb(q)
- if(q.wood)return toggleDoor(q)
+ if(q.cell||q.wood)return toggleDoor(q)
  if(q.type==='search')return rummage(q)
  if(q.type==='wear')return takeWear(q)
  if(q.type==='key')return keyPickup(q)
