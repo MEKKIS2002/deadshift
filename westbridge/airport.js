@@ -392,18 +392,58 @@ function westLounge(){
 const westBelts=[],westBags=[],westCatwalks=[]
 let westMotor=0,westArrival=0
 function westBuildTrack(pts){
- const segs=[],lenList=[]
- let loop=0
- for(let i=0;i<pts.length;i++){
-  const [x0,y0]=pts[i],[x1,y1]=pts[(i+1)%pts.length]
+ const segs=[],segsC=[],n=pts.length,R=16
+ let loop=0,cLoop=0
+ for(let i=0;i<n;i++){
+  const [x0,y0]=pts[i],[x1,y1]=pts[(i+1)%n]
   const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)
   if(L<1)continue
   segs.push({x0,y0,x1,y1,dx,dy,L,ux:dx/L,uy:dy/L,start:loop})
-  lenList.push(L);loop+=L
+  loop+=L
  }
- return {pts,segs,loop}
+ // Build a continuous rounded-corner polyline+arc sequence (R = 16) for seamless belts, slats & bags
+ for(let i=0;i<segs.length;i++){
+  const a=segs[i],b=segs[(i+1)%segs.length],r=Math.min(R,a.L*.45,b.L*.45)
+  const prevB=segs[(i+segs.length-1)%segs.length],rIn=Math.min(R,prevB.L*.45,a.L*.45)
+  const sx=a.x0+a.ux*rIn,sy=a.y0+a.uy*rIn,ex=a.x1-a.ux*r,ey=a.y1-a.uy*r
+  const sl=Math.hypot(ex-sx,ey-sy)
+  if(sl>.5){
+   segsC.push({kind:'line',x0:sx,y0:sy,x1:ex,y1:ey,ux:a.ux,uy:a.uy,ang:Math.atan2(a.uy,a.ux),L:sl,start:cLoop})
+   cLoop+=sl
+  }
+  const cx=a.x1-a.ux*r+b.ux*r,cy=a.y1-a.uy*r+b.uy*r
+  const ang0=Math.atan2(ey-cy,ex-cx)
+  const nx=a.x1+b.ux*r,ny=a.y1+b.uy*r
+  let ang1=Math.atan2(ny-cy,nx-cx)
+  let sweep=ang1-ang0
+  while(sweep>pi)sweep-=pi*2
+  while(sweep<-pi)sweep+=pi*2
+  const arcL=Math.abs(sweep)*r
+  if(arcL>.5){
+   segsC.push({kind:'arc',cx,cy,r,ang0,sweep,L:arcL,start:cLoop})
+   cLoop+=arcL
+  }
+ }
+ return {pts,segs,loop,curve:segsC,curveLoop:cLoop}
+}
+function westCurveAt(b,s){
+ const t=((s%b.curveLoop)+b.curveLoop)%b.curveLoop
+ for(const seg of b.curve){
+  if(t<=seg.start+seg.L){
+   const u=t-seg.start
+   if(seg.kind==='line'){
+    return {x:seg.x0+seg.ux*u+westX,y:seg.y0+seg.uy*u+westY,ang:seg.ang,ux:seg.ux,uy:seg.uy}
+   }
+   const f=u/seg.L,th=seg.ang0+seg.sweep*f,dir=seg.sweep>0?1:-1
+   const tx=-Math.sin(th)*dir,ty=Math.cos(th)*dir
+   return {x:seg.cx+Math.cos(th)*seg.r+westX,y:seg.cy+Math.sin(th)*seg.r+westY,ang:Math.atan2(ty,tx),ux:tx,uy:ty}
+  }
+ }
+ const seg=b.curve[0]
+ return {x:seg.x0+westX,y:seg.y0+westY,ang:seg.ang||0,ux:1,uy:0}
 }
 function westTrack(b,s){
+ if(b.curve?.length)return westCurveAt(b,s*b.curveLoop/b.loop)
  const t=((s%b.loop)+b.loop)%b.loop
  for(const g of b.segs){
   if(t<=g.start+g.L){
@@ -494,42 +534,39 @@ function westBeltArt(){
   }
   c.stroke();c.restore()
  }
- // Winding Baggage Sorting Conveyors: smooth tread + chevrons + ambient suitcases/crates
+ // Winding Baggage Sorting Conveyors: continuous rounded corners, tangent-aligned slats & gliding chevrons
  for(const b of westBelts){
   const bx0=b.minX+westX,by0=b.minY+westY,bx1=b.maxX+westX,by1=b.maxY+westY
   if(bx1<p.x-720*view()||bx0>p.x+720*view()||by1<p.y-420*view()||by0>p.y+420*view())continue
   const bShift=((westMotor*b.speed*b.direction)%beltStep+beltStep)%beltStep
   const aShift=((westMotor*b.speed*b.direction)%arrowStep+arrowStep)%arrowStep
-  c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
-  for(const g of b.segs){
-   const horiz=Math.abs(g.dx)>Math.abs(g.dy),sx=Math.min(g.x0,g.x1)+westX,sy=Math.min(g.y0,g.y1)+westY
-   const sign=horiz?(g.dx>0?1:-1):(g.dy>0?1:-1)
-   const rx=horiz?sx:g.x0+westX-12,ry=horiz?g.y0+westY-12:sy,rw=horiz?g.L:24,rh=horiz?24:g.L
-   const sh=sign>0?bShift:(beltStep-bShift)%beltStep,ash=sign>0?aShift:(arrowStep-aShift)%arrowStep
-   c.save();c.beginPath();c.rect(rx,ry,rw,rh);c.clip()
-   c.fillStyle='#7f929944'
-   if(horiz)for(let u=rx-beltStep+sh;u<rx+rw+beltStep;u+=beltStep)c.fillRect(u,ry,1.5,rh)
-   else for(let v=ry-beltStep+sh;v<ry+rh+beltStep;v+=beltStep)c.fillRect(rx,v,rw,1.5)
-   c.beginPath()
-   if(horiz){
-    const cy=ry+12
-    for(let u=rx-arrowStep+ash;u<rx+rw+arrowStep;u+=arrowStep){c.moveTo(u-3*sign,cy-6);c.lineTo(u+3*sign,cy);c.lineTo(u-3*sign,cy+6)}
-   }else{
-    const cx=rx+12
-    for(let v=ry-arrowStep+ash;v<ry+rh+arrowStep;v+=arrowStep){c.moveTo(cx-6,v-3*sign);c.lineTo(cx,v+3*sign);c.lineTo(cx+6,v-3*sign)}
-   }
-   c.stroke();c.restore()
+  // Moving rubber belt cleats sampled along true centerline + curved 90-degree corners
+  for(let s=bShift;s<b.curveLoop;s+=beltStep){
+   const pt=westCurveAt(b,s)
+   if(Math.abs(pt.x-p.x)>700*view()||Math.abs(pt.y-p.y)>420*view())continue
+   const nx=-pt.uy,ny=pt.ux
+   c.strokeStyle='#7f929944';c.lineWidth=1.5
+   c.beginPath();c.moveTo(pt.x-nx*10.5,pt.y-ny*10.5);c.lineTo(pt.x+nx*10.5,pt.y+ny*10.5);c.stroke()
   }
-  // 3 ambient sorting bags riding each winding belt smoothly
+  c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
+  c.beginPath()
+  for(let s=aShift;s<b.curveLoop;s+=arrowStep){
+   const pt=westCurveAt(b,s)
+   if(Math.abs(pt.x-p.x)>700*view()||Math.abs(pt.y-p.y)>420*view())continue
+   const tx=pt.ux*b.direction,ty=pt.uy*b.direction,nx=-ty,ny=tx
+   c.moveTo(pt.x-tx*3-nx*5.5,pt.y-ty*3-ny*5.5)
+   c.lineTo(pt.x+tx*3.5,pt.y+ty*3.5)
+   c.lineTo(pt.x-tx*3+nx*5.5,pt.y-ty*3+ny*5.5)
+  }
+  c.stroke()
+  // 3 ambient sorting bags riding each winding belt smoothly around straight runs & corners
   for(let k=0;k<3;k++){
-   const q=westTrack(b,westMotor*b.speed*b.direction+k*b.loop/3)
+   const q=westCurveAt(b,westMotor*b.speed*b.direction+k*b.curveLoop/3)
    if(Math.abs(q.x-p.x)>700*view()||Math.abs(q.y-p.y)>420*view())continue
    const rx=Math.round(q.x),ry=Math.round(q.y)
    box(rx-9,ry-7,19,15,'#060e16');box(rx-10,ry-8,19,14,['#4b604e','#864038','#396984'][k])
    box(rx-9,ry-7,17,2,'#ffffff44');box(rx-4,ry-8,2,14,'#18202b')
   }
-  const lx=b.segs[0].x0+westX,ly=b.segs[0].y0+westY
-  box(lx-10,ly-5,20,10,'#101a21');box(lx-7,ly-2,14,4,bank.power?'#64d298':'#623534')
  }
  // Animated suitcases smoothly travelling along Check-In & Baggage->Security feeder chutes.
  for(const cb of westChuteBags){
@@ -619,42 +656,50 @@ function westFreight(){
  }
 }
 function westBelt(pts,i){
- // Winding multi-turn Baggage conveyor carved cleanly underneath overhead Catwalk Bridges.
+ // Winding multi-turn Baggage conveyor with continuous rounded corners & steel crossover clearance.
  const track=westBuildTrack(pts)
- const belt={...track,direction:i%2?1:-1,speed:21+2*i,label:pts[0],minX:Math.min(...pts.map(p=>p[0]))-24,maxX:Math.max(...pts.map(p=>p[0]))+24,minY:Math.min(...pts.map(p=>p[1]))-24,maxY:Math.max(...pts.map(p=>p[1]))+24}
+ const belt={...track,direction:i%2?1:-1,speed:21+2*i,label:pts[0],minX:Math.min(...pts.map(p=>p[0]))-26,maxX:Math.max(...pts.map(p=>p[0]))+26,minY:Math.min(...pts.map(p=>p[1]))-26,maxY:Math.max(...pts.map(p=>p[1]))+26}
  westBelts.push(belt)
- const ox=ctx.getTransform().e?0:0 // helper notes westPlace already translated ctx
- // Draw continuous industrial steel housing, curved corner hubs & rubber bed
+ const trace=()=>{
+  ctx.beginPath()
+  for(let k=0;k<belt.curve.length;k++){
+   const s=belt.curve[k]
+   if(s.kind==='line'){
+    if(k===0)ctx.moveTo(s.x0,s.y0);else ctx.lineTo(s.x0,s.y0)
+    ctx.lineTo(s.x1,s.y1)
+   }else{
+    ctx.arc(s.cx,s.cy,s.r,s.ang0,s.ang0+s.sweep,s.sweep<0)
+   }
+  }
+  ctx.closePath()
+ }
+ ctx.save();ctx.lineCap='butt';ctx.lineJoin='round'
+ ctx.translate(2,3);trace();ctx.strokeStyle='#080f187a';ctx.lineWidth=38;ctx.stroke();ctx.translate(-2,-3)
+ trace();ctx.strokeStyle='#131d25';ctx.lineWidth=34;ctx.stroke()
+ trace();ctx.strokeStyle='#6f7a85';ctx.lineWidth=28;ctx.stroke()
+ trace();ctx.strokeStyle='#19232c';ctx.lineWidth=24;ctx.stroke()
+ trace();ctx.strokeStyle='#222d37';ctx.lineWidth=22;ctx.stroke()
+ ctx.restore()
+ // Solid conveyor collision ONLY outside overhead Gridmetal Stair-Bridge crossover spans.
  for(const g of belt.segs){
   const horiz=Math.abs(g.dx)>Math.abs(g.dy),sx=Math.min(g.x0,g.x1),sy=Math.min(g.y0,g.y1)
-  const rx=horiz?sx-18:g.x0-18,ry=horiz?g.y0-18:sy-18,rw=horiz?g.L+36:36,rh=horiz?36:g.L+36
-  box(rx-3,ry-3,rw+6,rh+6,'#080f1880');box(rx,ry,rw,rh,'#131d25');box(rx+3,ry+3,rw-6,rh-6,'#78818a');box(rx+6,ry+6,rw-12,rh-12,'#19232c')
-  // Add solid collision ONLY outside Overhead Catwalk spans (letting players walk OVER conveyors on bridges!)
   if(horiz){
    const cuts=westCatwalks.filter(cw=>cw.v&&g.y0+18>cw.y&&g.y0-18<cw.y+cw.h&&cw.x<sx+g.L&&cw.x+cw.w>sx).sort((a,b)=>a.x-b.x)
    let cur=sx-16
    for(const cw of cuts){
-    if(cw.x-8>cur)furnitureRect(cur,g.y0-17,(cw.x-8)-cur,34)
-    cur=Math.max(cur,cw.x+cw.w+8)
+    if(cw.x-2>cur)furnitureRect(cur,g.y0-16,(cw.x-2)-cur,32)
+    cur=Math.max(cur,cw.x+cw.w+2)
    }
-   if(sx+g.L+16>cur)furnitureRect(cur,g.y0-17,(sx+g.L+16)-cur,34)
+   if(sx+g.L+16>cur)furnitureRect(cur,g.y0-16,(sx+g.L+16)-cur,32)
   }else{
    const cuts=westCatwalks.filter(cw=>!cw.v&&g.x0+18>cw.x&&g.x0-18<cw.x+cw.w&&cw.y<sy+g.L&&cw.y+cw.h>sy).sort((a,b)=>a.y-b.y)
    let cur=sy-16
    for(const cw of cuts){
-    if(cw.y-8>cur)furnitureRect(g.x0-17,cur,34,(cw.y-8)-cur)
-    cur=Math.max(cur,cw.y+cw.h+8)
+    if(cw.y-2>cur)furnitureRect(g.x0-16,cur,32,(cw.y-2)-cur)
+    cur=Math.max(cur,cw.y+cw.h+2)
    }
-   if(sy+g.L+16>cur)furnitureRect(g.x0-17,cur,34,(sy+g.L+16)-cur)
+   if(sy+g.L+16>cur)furnitureRect(g.x0-16,cur,32,(sy+g.L+16)-cur)
   }
- }
- for(const [vx,vy] of pts){
-  dot(vx,vy,17,'#131d25');dot(vx,vy,14,'#6b7680');dot(vx,vy,11,'#1c2630');dot(vx,vy,4,'#8fa0aa')
- }
- for(const g of belt.segs){
-  const horiz=Math.abs(g.dx)>Math.abs(g.dy),sx=Math.min(g.x0,g.x1),sy=Math.min(g.y0,g.y1)
-  if(horiz)box(sx,g.y0-12,g.L,24,'#222c35')
-  else box(g.x0-12,sy,24,g.L,'#222c35')
  }
 }
 function westSecurity(){
@@ -821,8 +866,9 @@ function westCarry(q,dt){
   else pushBody(q,delta*tx,delta*ty)
   return
  }
- // Carry player, zombies, and loot along Check-In / Baggage feeder conveyors & luggage belts.
+ // Carry player, zombies, and loot along Check-In / Baggage feeder conveyors & luggage belts (unless elevated on stair-bridge).
  const rx=q.x-westX,ry=q.y-westY
+ if(westCatwalks.some(cw=>rx>=cw.x&&rx<=cw.x+cw.w&&ry>=cw.y&&ry<=cw.y+cw.h))return
  for(const ch of westChutes){
   if(rx>=ch.x&&rx<=ch.x+ch.w&&ry>=ch.y&&ry<=ch.y+ch.h){
    const sp=46*dt
@@ -1510,12 +1556,20 @@ function westLamp(x,y,col,radius,kind='troffer',ang=0){
  lamp(x,y,col,radius);const l=lights.at(-1);l.kind=kind;l.ang=ang;l.bank=true;return l
 }
 function westConveyorRun(x,y,w,h,dir){
- // Walkable conveyor styled like Baggage carousels (moving player, zombies & loot smoothly).
- pixPanel(x,y,w,h,'#131d25',{mat:'metal',cut:2})
- box(x+2,y+2,w-4,h-4,'#5d6973');box(x+3,y+3,w-6,h-6,'#18222b');box(x+4,y+4,w-8,h-8,'#26323c')
- if(w>h){box(x+3,y+4,w-6,1,'#9aa5ac');box(x+3,y+h-5,w-6,1,'#0b1116')}
- else{box(x+4,y+3,1,h-6,'#9aa5ac');box(x+w-5,y+3,1,h-6,'#0b1116')}
  westChutes.push({x,y,w,h,dir})
+}
+function westFlushChutes(){
+ // Pass 1: Continuous dark casing & brushed steel outer side rails across all connected Check-In & Transfer chutes.
+ for(const ch of westChutes){
+  box(ch.x-1,ch.y-1,ch.w+2,ch.h+2,'#070d1488')
+  box(ch.x,ch.y,ch.w,ch.h,'#131d25')
+  box(ch.x+2,ch.y+2,ch.w-4,ch.h-4,'#6b7680')
+ }
+ // Pass 2: Seamless rubber belt beds on top so junctions & corners connect cleanly without crossing side-rails.
+ for(const ch of westChutes){
+  box(ch.x+4,ch.y+4,ch.w-8,ch.h-8,'#18222b')
+  box(ch.x+5,ch.y+5,ch.w-10,ch.h-10,'#24303a')
+ }
 }
 function westCheckInBay(x,y,num){
  // Dedicated floor lane runner + baggage drop belt + sculpted counter + swivel chair.
@@ -1857,6 +1911,7 @@ function westOpenHalls(){
  // East Baggage -> Security X-Ray Check Transfer Conveyors passing right through x=6900 wall portals (y=1995 & y=2245)!
  westConveyorRun(6776,1981,182,28,'E')
  westConveyorRun(6776,2231,182,28,'E')
+ westFlushChutes()
 
  // Animated suitcases riding Check-In -> Baggage -> Security Transfer portals
  westChuteBags.push(
@@ -1996,11 +2051,17 @@ function westDecor(){
   })
   westSatellite()
  })
- // Elevated steel & safety-yellow catwalks crossing OVER winding baggage conveyors + Backup Power hazard apron
+ // Frequent short perforated gridmetal stair-bridges crossing ONE conveyor belt at a time.
  westCatwalks.push(
-  {x:4865,y:2070,w:580,h:48,v:false},
-  {x:5930,y:1840,w:48,h:825,v:true},
-  {x:6125,y:2035,w:725,h:48,v:false}
+  {x:4885,y:2050,w:80,h:46,v:false},{x:4885,y:2250,w:80,h:46,v:false},
+  {x:5085,y:2140,w:80,h:46,v:false},
+  {x:5035,y:2540,w:46,h:80,v:true},{x:5235,y:2540,w:46,h:80,v:true},
+  {x:5495,y:1895,w:80,h:46,v:false},{x:5495,y:2120,w:80,h:46,v:false},
+  {x:5760,y:1990,w:46,h:80,v:true},
+  {x:6045,y:1910,w:80,h:46,v:false},{x:6045,y:2135,w:80,h:46,v:false},
+  {x:5940,y:2435,w:46,h:80,v:true},{x:5975,y:2605,w:46,h:80,v:true},
+  {x:6150,y:2065,w:80,h:46,v:false},{x:6370,y:2158,w:46,h:80,v:true},{x:6620,y:1912,w:46,h:80,v:true},
+  {x:6240,y:2440,w:80,h:46,v:false},{x:6415,y:2585,w:46,h:80,v:true}
  )
  westBelt([[4925,1945],[4925,2580],[5360,2580],[5360,2310],[5125,2310],[5125,2000],[5360,2000],[5360,1945]],0)
  westBelt([[5535,1775],[5535,2265],[6085,2265],[6085,1775],[5885,1775],[5885,2030],[5685,2030],[5685,1775]],1)
@@ -2106,7 +2167,7 @@ function westLighting(){
   const cold=/Bridge|777|Tower|ATC|Cargo|Engineering|Screening|Staff|Passport/.test(b.name)
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
    let u=Math.round(x+(i+.5)*w/n),v=Math.round(y+(j+.5)*h/m)
-   const hit=(a,d)=>westSigns.some(s=>Math.abs(a-s.x)<s.w/2+12&&Math.abs(d-s.y)<28)||walls.some(r=>a>=r.x-18&&a<=r.x+r.w+18&&d>=r.y-15&&d<=r.y+r.h+15)
+   const hit=(a,d)=>westSigns.some(s=>Math.abs(a-s.x)<s.w/2+12&&Math.abs(d-s.y)<28)||walls.some(r=>a>=r.x-18&&a<=r.x+r.w+18&&d>=r.y-15&&d<=r.y+r.h+15)||westCatwalks.some(cw=>a>=cw.x-26&&a<=cw.x+cw.w+26&&d>=cw.y-16&&d<=cw.y+cw.h+16)
    const offset=[[0,0],[0,-42],[0,42],[-48,0],[48,0]].find(([a,d])=>!hit(u+a,v+d))
    if(!offset)continue
    u+=offset[0];v+=offset[1]
@@ -2126,20 +2187,32 @@ function westDetails(t){
   c.restore()
  }
  westRadar(t);westBeltArt();westTravelators(true)
- // Render elevated grated steel + safety-yellow handrails ON TOP of moving Baggage belts & suitcases!
+ // Render short industrial gridmetal stair-bridges ON TOP of single conveyor runs & passing luggage!
  for(const cw of westCatwalks){
   const cx=westX+cw.x,cy=westY+cw.y
   if(cx+cw.w<p.x-720*view()||cx>p.x+720*view()||cy+cw.h<p.y-420*view()||cy>p.y+420*view())continue
-  box(cx+2,cy+4,cw.w,cw.h,'#060b1077')
-  box(cx,cy,cw.w,cw.h,'#25303a')
-  for(let u=cx+6;u<cx+cw.w-4;u+=12)box(u,cy+3,2,cw.h-6,'#182028')
-  for(let v=cy+6;v<cy+cw.h-4;v+=12)box(cx+3,v,cw.w-6,2,'#182028')
+  box(cx+2,cy+3,cw.w,cw.h,'#050a1080')
   if(!cw.v){
-   for(const ry of [cy,cy+cw.h-4]){box(cx,ry,cw.w,4,'#222a30');box(cx+2,ry+1,cw.w-4,2,'#d4a438')}
-   for(const sx of [cx,cx+cw.w-4])box(sx,cy+4,4,cw.h-8,'#e0b44a')
+   // Left & right ascending gridmetal stairs (22px each) + central elevated mesh deck
+   box(cx,cy,cw.w,cw.h,'#182129');box(cx+2,cy+3,cw.w-4,cw.h-6,'#2b3742')
+   for(let i=0;i<4;i++){
+    const sxL=cx+2+i*5,sxR=cx+cw.w-6-i*5,shade=['#2f3c47','#3a4854','#455562','#526370'][i]
+    box(sxL,cy+4,4,cw.h-8,shade);box(sxL+3,cy+4,1,cw.h-8,'#8596a3')
+    box(sxR,cy+4,4,cw.h-8,shade);box(sxR,cy+4,1,cw.h-8,'#8596a3')
+   }
+   box(cx+22,cy+3,cw.w-44,cw.h-6,'#32404c')
+   for(let u=cx+24;u<cx+cw.w-23;u+=5)for(let v=cy+5;v<cy+cw.h-5;v+=5)box(u,v,3,3,'#1a232b')
+   for(const ry of [cy,cy+cw.h-3]){box(cx,ry,cw.w,3,'#141b22');box(cx+1,ry+1,cw.w-2,1,'#7a8a96')}
   }else{
-   for(const rx of [cx,cx+cw.w-4]){box(rx,cy,4,cw.h,'#222a30');box(rx+1,cy+2,2,cw.h-4,'#d4a438')}
-   for(const sy of [cy,cy+cw.h-4])box(cx+4,sy,cw.w-8,4,'#e0b44a')
+   box(cx,cy,cw.w,cw.h,'#182129');box(cx+3,cy+2,cw.w-6,cw.h-4,'#2b3742')
+   for(let i=0;i<4;i++){
+    const syT=cy+2+i*5,syB=cy+cw.h-6-i*5,shade=['#2f3c47','#3a4854','#455562','#526370'][i]
+    box(cx+4,syT,cw.w-8,4,shade);box(cx+4,syT+3,cw.w-8,1,'#8596a3')
+    box(cx+4,syB,cw.w-8,4,shade);box(cx+4,syB,cw.w-8,1,'#8596a3')
+   }
+   box(cx+3,cy+22,cw.w-6,cw.h-44,'#32404c')
+   for(let u=cx+5;u<cx+cw.w-5;u+=5)for(let v=cy+24;v<cy+cw.h-23;v+=5)box(u,v,3,3,'#1a232b')
+   for(const rx of [cx,cx+cw.w-3]){box(rx,cy,3,cw.h,'#141b22');box(rx+1,cy+1,1,cw.h-2,'#7a8a96')}
   }
  }
  for(const d of westDetectors){
