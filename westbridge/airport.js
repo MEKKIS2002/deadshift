@@ -1598,73 +1598,76 @@ function westWeatherRoad(x,y,len,w,vertical=false,R=seeded(x+y),taxiway=false){
  })
 }
 function westGSELift(x,y,ang=0,open=false){
- // Detailed Airport Scissor-Lift Catering / Cargo Hi-Lift Truck matching Blackwater vehicle fidelity.
+ // Full-size Airport Scissor-Lift Cargo / Catering Hi-Lift Truck (~144x54) in muted Blackwater tones.
  rot(x,y,ang,()=>{
-  oval(2,4,52,22,'#04080f99',0,ctx)
-  for(const d of [-1,1])for(const wx of [-32,24]){
-   box(wx-10,d*17-4,20,8,'#090e12');box(wx-8,d*17-3,16,6,'#1e252b')
-   for(let t=-7;t<8;t+=4)box(wx+t,d*17-3,2,6,'#0a0f14')
+  oval(3,5,78,32,'#04080f9e',0,ctx)
+  for(const d of [-1,1])for(const wx of [-48,-24,38]){
+   box(wx-11,d*26-5,22,10,'#090e12');box(wx-9,d*26-4,18,8,'#1c2228')
+   for(let t=-7;t<9;t+=4)box(wx+t,d*26-4,2,8,'#0a0f14')
   }
-  // Chassis + low-profile industrial cab with beveled glass, mirrors, grille & headlights
-  poly([[-46,-14],[-42,-16],[40,-16],[46,-11],[46,11],[40,16],[-42,16],[-46,14]],'#354049','#0b1018',1.5)
-  poly([[12,-14],[38,-14],[44,-9],[44,9],[38,14],[12,14]],'#d49c34','#141c24',1.5)
-  poly([[26,-11],[34,-12],[40,-8],[40,8],[34,12],[26,11]],'#12212d')
-  poly([[28,-10],[33,-11],[39,6],[39,10],[36,10]],'#84a8b858')
+  // Heavy chassis + low-profile cab with contoured tinted windshield, mirrors & grilles
+  poly([[-72,-23],[-65,-26],[62,-26],[72,-18],[72,18],[62,26],[-65,26],[-72,23]],'#2f3840','#0b1016',2)
+  poly([[20,-23],[60,-23],[70,-16],[70,16],[60,23],[20,23]],'#75694c','#141b22',1.5)
+  poly([[41,-18],[54,-19],[63,-12],[63,12],[54,19],[41,18]],'#13212c')
+  poly([[44,-16],[52,-17],[61,9],[61,15],[57,15]],'#7b9aa848')
   for(const d of [-1,1]){
-   box(28,d*15-2,5,4,'#d49c34');box(43,d*10-3,3,6,'#efe2a6');box(-46,d*10-3,3,6,'#b83d30')
+   box(44,d*25-3,6,5,'#645b42');box(67,d*16-4,4,8,'#c8be96');box(-72,d*16-4,3,8,'#783630')
   }
-  dot(20,0,2.5,'#ff9b38')
-  // Hydraulic pantograph scissor rails + insulated ribbed cargo van body
-  for(const sy of [-12,9])box(-38,sy,46,3,'#1e262c')
-  stroke(-34,-9,-4,9,2,'#82909a',ctx);stroke(-34,9,-4,-9,2,'#82909a',ctx)
-  pixPanel(-43,-13,54,26,'#c8d2d9',{mat:'metal',cut:2,shadow:false})
-  for(let u=-37;u<=4;u+=7)box(u,-12,1,24,'#93a1ab')
-  box(-41,-12,50,2,'#f2efe444');box(-41,-2,48,4,'#345678')
+  dot(32,0,3,'#9e733a')
+  // Heavy hydraulic pantograph scissor truss + weathered aluminum cargo container
+  for(const sy of [-20,16])box(-60,sy,72,4,'#1b2329')
+  stroke(-56,-16,-6,16,3,'#5c6872',ctx);stroke(-56,16,-6,-16,3,'#5c6872',ctx)
+  pixPanel(-68,-21,84,42,'#707a82',{mat:'metal',cut:3,shadow:false})
+  for(let u=-58;u<=8;u+=10)box(u,-20,2,40,'#505a62')
+  box(-65,-19,78,3,'#b6bec233');box(-65,-3,76,6,'#3a4650')
+  for(let j=0;j<18;j++)box((j*37)%74-64,(j*19)%34-17,2,1,'#141c2255')
   if(open){
-   pixPanel(10,-11,22,22,'#5e6c76',{mat:'metal',cut:1,shadow:false})
-   for(let gy=-8;gy<=8;gy+=4)box(12,gy,18,1,'#29343c')
-   box(12,-11,18,2,'#d4a644');box(12,9,18,2,'#d4a644')
+   pixPanel(16,-18,32,36,'#4d5760',{mat:'metal',cut:2,shadow:false})
+   for(let gy=-14;gy<=14;gy+=5)box(19,gy,26,1,'#242e36')
+   box(19,-18,26,3,'#887852');box(19,15,26,3,'#887852')
   }
  })
 }
 function westFuelTruck(x,y,ang=0){
- // Detailed Jet-A1 Aviation Fuel Bowser Tanker matching Blackwater truck fidelity.
+ // Full-size Jet-A1 Aviation Fuel Bowser Tanker (~154x56) matching heavy truck scale & muted Blackwater palette.
  rot(x,y,ang,()=>{
-  oval(2,4,58,23,'#04080f99',0,ctx)
-  for(const d of [-1,1])for(const wx of [-38,-16,30]){
-   box(wx-9,d*18-4,18,8,'#090e12');box(wx-7,d*18-3,14,6,'#1f262b')
-   for(let t=-6;t<7;t+=4)box(wx+t,d*18-3,2,6,'#0a0f14')
+  oval(3,5,83,33,'#04080f9e',0,ctx)
+  for(const d of [-1,1])for(const wx of [-56,-26,44]){
+   box(wx-11,d*27-5,22,10,'#090e12');box(wx-9,d*27-4,18,8,'#1c2228')
+   for(let t=-7;t<9;t+=4)box(wx+t,d*27-4,2,8,'#0a0f14')
   }
-  // Tractor cab with contoured glass, wing mirrors, grille & chrome bumper
-  poly([[16,-14],[44,-14],[50,-9],[50,9],[44,14],[16,14]],'#b23b30','#0c1218',1.5)
-  poly([[31,-11],[39,-12],[45,-8],[45,8],[39,12],[31,11]],'#13222e')
-  poly([[33,-10],[38,-11],[44,6],[44,10],[41,10]],'#8ab0c05a')
-  box(49,-9,3,18,'#9aa6ae')
-  for(const d of [-1,1]){box(33,d*15-2,5,4,'#b23b30');box(48,d*10-3,3,6,'#eee0a4')}
-  // Ribbed pressurized stainless tank + top specular crown + pump cabinet + JET-A1 placard
-  pixPanel(-50,-15,64,30,'#8d9ba4',{mat:'metal',cut:6,shadow:false})
-  box(-47,-8,58,6,'#ced8de38');box(-47,6,58,5,'#19232b44')
-  for(const sx of [-38,-22,-6,8]){
-   box(sx,-14,3,28,'#25323b');dot(sx-6,0,3.2,'#46545e')
+  // Muted oxide-slate cab with beveled windshield, mirrors, radiator grille & steel bumper
+  poly([[24,-23],[64,-23],[74,-15],[74,15],[64,23],[24,23]],'#593e3c','#0c1218',2)
+  poly([[47,-18],[59,-19],[68,-12],[68,12],[59,19],[47,18]],'#13222e')
+  poly([[49,-16],[57,-17],[66,9],[66,15],[62,15]],'#82a2b24a')
+  box(73,-15,4,30,'#6e7880')
+  for(let g=0;g<5;g++)box(67,-11+g*5,4,3,'#1a2228')
+  for(const d of [-1,1]){box(49,d*25-3,6,5,'#593e3c');box(71,d*16-4,4,8,'#c6bc94')}
+  // Weathered steel pressurized fuel tank + ribbed bulkheads + pump bay + muted JET-A1 stencil
+  pixPanel(-76,-25,96,50,'#5d6770',{mat:'metal',cut:8,shadow:false})
+  box(-72,-15,88,10,'#98a4ac2c');box(-72,10,88,9,'#18212948')
+  for(const sx of [-58,-34,-10,12]){
+   box(sx,-24,4,48,'#27313a');dot(sx-10,0,5,'#3d4852');dot(sx-10,0,2.5,'#1d252c')
   }
-  box(-45,-5,54,10,'#d4a442');box(-30,-3,26,6,'#a83228')
-  label('JET-A1',-17,2.2,6,'#f6f1e4','center')
-  box(-51,-11,4,22,'#2a353e');box(-52,-9,3,5,'#be4032');box(-52,4,3,5,'#be4032')
+  for(let j=0;j<24;j++)box((j*43)%86-70,(j*23)%42-21,2,1,'#10171d55')
+  box(-70,-8,82,16,'#7d6e47');box(-48,-5,42,10,'#6c3935')
+  label('JET-A1',-27,3,8.5,'#d4d0c4','center')
+  box(-77,-19,5,38,'#242e36');box(-78,-15,3,8,'#7d3832');box(-78,7,3,8,'#7d3832')
  })
 }
 function westFollowMe(x,y,ang=0){
- // Full-size Airport Follow-Me Utility Wagon (Blackwater motorPaint chassis + amber/black ops checker + strobe rack).
+ // Full-size Airport Follow-Me Utility Wagon (Blackwater motorPaint chassis in muted mustard-ochre + ops checker + lightbar).
  rot(x,y,ang,()=>{
-  motorPaint({model:2,color:'#d29e32',wreck:false,hp:640,looted:false,ox:Math.round(x),oy:Math.round(y)},true)
-  // Checkered airport ops hood & roof markings
+  motorPaint({model:2,color:'#7e6e40',wreck:false,hp:640,looted:false,ox:Math.round(x),oy:Math.round(y)},true)
+  // Muted checkered airport ops hood & roof markings
   for(let r=0;r<3;r++)for(let c0=0;c0<4;c0++){
-   box(27+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#f0d664')
+   box(27+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#a69760')
   }
   for(let r=0;r<4;r++)for(let c0=0;c0<4;c0++){
-   box(-30+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#f0d664')
+   box(-30+r*6,-10+c0*5,6,5,(r+c0)&1?'#182028':'#a69760')
   }
-  // Aluminum roof strobe lightbar
-  box(-5,-14,6,28,'#1b242c');box(-4,-12,4,9,'#ff9b38');box(-4,3,4,9,'#56caff');box(-4,-3,4,6,'#e8f4f8')
+  // Low-glare roof strobe bar
+  box(-5,-14,6,28,'#1b242c');box(-4,-12,4,9,'#ad7738');box(-4,3,4,9,'#4b8ea8');box(-4,-3,4,6,'#aebcc2')
  })
 }
 function westApron(occupied=true,military=false){
@@ -1682,8 +1685,7 @@ function westApron(occupied=true,military=false){
   box(x-3,60,6,1200,'#c69e4666')
   for(const [vy,t] of [[104,'NARROW'],[142,'777'],[176,'HEAVY']])box(x-36,vy,72,3,'#c69e4688')
   for(let d of [-1,1]){
-   for(let j=0;j<11;j++)box(x+d*554,84+j*110,4,55,'#a6a89555')
-   for(let j=0;j<9;j++)westOil(x+d*(207+R()*460),80+R()*1180,22+R()*95,R)
+   for(let j=0;j<11;j++)box(x+d*554,84+j*110,4,55,'#8a8d8244')
    if(military){
     // Tactical airlift stand ground equipment: olive munitions dollies, cargo hi-lift & fuel bowser
     for(let j=0;j<3;j++){
@@ -1702,22 +1704,22 @@ function westApron(occupied=true,military=false){
     for(let j=0;j<5;j++){
      const u=x+d*(264+j*69),v=196+j*4
      rot(u,v,.14,()=>{
-      box(-26,-18,57,41,'#070c13');counter(-24,-17,48,34,'#566874')
+      box(-26,-18,57,41,'#070c13');counter(-24,-17,48,34,'#4d5a63')
       for(let a of [-21,16])for(let b of [-20,15])box(a,b,8,6,'#0d131b')
-      for(let k=0;k<3;k++)counter(-19+k*13,-12,12,24,['#6a4139','#274454','#977041'][k])
-      box(24,-2,20,4,'#65757d')
+      for(let k=0;k<3;k++)counter(-19+k*13,-12,12,24,['#543d38','#31424d','#6e5c42'][k])
+      box(24,-2,20,4,'#5c6970')
      })
     }
     if(occupied){
-     if(d<0){westGSELift(x-255,275,-pi/2+.12,true);westFuelTruck(x-420,975,.28)}
-     else westGSELift(x+255,965,pi/2-.14,true)
+     if(d<0){westGSELift(x-260,285,-pi/2+.12,true);westFuelTruck(x-425,975,.28)}
+     else westGSELift(x+265,965,pi/2-.14,true)
     }
     for(let i=0;i<4;i++)trafficCone(x+d*(251+i*30),825+i*8)
     if(occupied){
      rot(x+d*292,884,d*.38,()=>{
-      box(-79,-32,164,73,'#090e18aa');counter(-80,-31,160,62,'#53606b')
-      for(let k=-75;k<74;k+=8){box(k,-24,6,48,'#879198');box(k,-24,2,48,'#252e3a')}
-      for(let s of [-1,1])box(-79,s*27,158,3,'#dbab57')
+      box(-79,-32,164,73,'#090e18aa');counter(-80,-31,160,62,'#4c565e')
+      for(let k=-75;k<74;k+=8){box(k,-24,6,48,'#788288');box(k,-24,2,48,'#252e3a')}
+      for(let s of [-1,1])box(-79,s*27,158,3,'#8e7848')
      })
     }
    }
@@ -3096,7 +3098,7 @@ function westDecor(){
    box(u,v,94,94,['#232d36','#26313a','#202a32','#28333d'][Math.floor(h0*4)])
    box(u,v+94,96,2,'#141c23');box(u+94,v,2,96,'#141c23')
    box(u+3,v+3,2,2,'#36445055');box(u+89,v+89,2,2,'#0d141a88')
-   if(h0<.2)westOil(u+42,v+46,18+wallHash(u+11,v+29)*44,R)
+   if(h0<.14)stroke(u+14,v+22,u+42+h0*60,v+34+h0*80,1,'#0d141a66',ctx)
   }
  }
  // Faint micro-aggregate grit across the apron slabs so textures match interior concrete fidelity
@@ -3107,37 +3109,37 @@ function westDecor(){
  // Weathered South Taxiway Alpha (y=5310..5570) & West Airside Taxilane Bravo (x=360..620)
  westWeatherRoad(160,5310,X-260,260,false,R,true)
  westWeatherRoad(360,1800,3770,260,true,R,true)
- box(160,5312,X-260,3,'#c5a04b');box(160,5565,X-260,3,'#c5a04b')
- box(362,1800,3,3515,'#c5a04b');box(615,1800,3,3768,'#c5a04b')
+ box(160,5312,X-260,3,'#998146');box(160,5565,X-260,3,'#998146')
+ box(362,1800,3,3515,'#998146');box(615,1800,3,3768,'#998146')
  for(let u=220;u<X-120;u+=68){
-  if(wallHash(u,5438)<.86)box(u,5438,38,4,'#d9ae4d')
-  if(u%136===16){box(u+16,5438,5,4,'#4ad8a0');glow(u+18,5440,18,'#4ad8a044')}
+  if(wallHash(u,5438)<.86)box(u,5438,38,4,'#a48b4b')
+  if(u%136===16){box(u+16,5438,5,4,'#3e9c78');glow(u+18,5440,16,'#3e9c7826')}
   if(u%204===16){
-   box(u,5300,6,6,'#18222a');dot(u+3,5303,2,'#5ebaff');glow(u+3,5303,14,'#5ebaff38')
-   box(u,5574,6,6,'#18222a');dot(u+3,5577,2,'#5ebaff');glow(u+3,5577,14,'#5ebaff38')
+   box(u,5300,6,6,'#18222a');dot(u+3,5303,2,'#5392b4');glow(u+3,5303,13,'#5392b424')
+   box(u,5574,6,6,'#18222a');dot(u+3,5577,2,'#5392b4');glow(u+3,5577,13,'#5392b424')
   }
  }
  for(let v=1840;v<5320;v+=68){
-  if(wallHash(488,v)<.86)box(488,v,4,38,'#d9ae4d')
-  if(v%136===4){box(488,v+16,4,5,'#4ad8a0');glow(490,v+18,18,'#4ad8a044')}
+  if(wallHash(488,v)<.86)box(488,v,4,38,'#a48b4b')
+  if(v%136===4){box(488,v+16,4,5,'#3e9c78');glow(490,v+18,16,'#3e9c7826')}
   if(v%204===4){
-   box(350,v,6,6,'#18222a');dot(353,v+3,2,'#5ebaff');glow(353,v+3,14,'#5ebaff38')
-   box(624,v,6,6,'#18222a');dot(627,v+3,2,'#5ebaff');glow(627,v+3,14,'#5ebaff38')
+   box(350,v,6,6,'#18222a');dot(353,v+3,2,'#5392b4');glow(353,v+3,13,'#5392b424')
+   box(624,v,6,6,'#18222a');dot(627,v+3,2,'#5392b4');glow(627,v+3,13,'#5392b424')
   }
  }
  // Swept amber lead-in lines from Taxiway Alpha up into Gate Stands A1-A5 & West Taxilane into B1-B3
  for(const sx of westStands){
   ctx.beginPath();ctx.moveTo(sx-120,5438);ctx.quadraticCurveTo(sx,5438,sx,5240)
-  ctx.strokeStyle='#d4a644';ctx.lineWidth=4;ctx.stroke()
-  box(sx-2,4940,4,310,'#c59d45')
-  box(sx-32,5306,64,4,'#d9ae4d');box(sx-32,5312,64,2,'#161e26')
+  ctx.strokeStyle='#9b8045';ctx.lineWidth=4;ctx.stroke()
+  box(sx-2,4940,4,310,'#977d44')
+  box(sx-32,5306,64,4,'#a48b4b');box(sx-32,5312,64,2,'#161e26')
  }
  ctx.beginPath();ctx.moveTo(1630,3620);ctx.lineTo(1630,2240);ctx.quadraticCurveTo(1630,2100,1480,2100);ctx.lineTo(490,2100)
- ctx.strokeStyle='#d4a644';ctx.lineWidth=4;ctx.stroke()
+ ctx.strokeStyle='#9b8045';ctx.lineWidth=4;ctx.stroke()
  // Vacant West Gate Bridge B2/B3 lead-in lines meeting Taxilane Bravo cleanly
  for(const vy of [4340,4840]){
   ctx.beginPath();ctx.moveTo(490,vy);ctx.lineTo(295,vy)
-  ctx.strokeStyle='#c59d4599';ctx.lineWidth=3;ctx.stroke()
+  ctx.strokeStyle='#947d4888';ctx.lineWidth=3;ctx.stroke()
  }
  // Weathered Continuous East-West Head-of-Stand Service Road (x=620..10450, y=3500..3700)
  // plus North-South Apron Link Road (x=2690..2860, y=3500..4760) beside Rotunda & Private Jet ramp
@@ -3145,22 +3147,22 @@ function westDecor(){
  westWeatherRoad(2690,3500,1260,170,true,R,false)
  for(let x=620;x<10450;x+=96){
   const wear=wallHash(x,3597)
-  if(wear>.18)box(x,3597,wear>.7?40:50,3,'#a9b2b0')
-  for(const y of [3514,3682])if(wallHash(x,y)>.12)box(x,y,88,3,'#988a5d')
-  box(x,3500,96,2,'#626d75');box(x,3698,96,2,'#626d75')
+  if(wear>.18)box(x,3597,wear>.7?40:50,3,'#88908e')
+  for(const y of [3514,3682])if(wallHash(x,y)>.12)box(x,y,88,3,'#7e7454')
+  box(x,3500,96,2,'#555f66');box(x,3698,96,2,'#555f66')
  }
- box(620,3514,6,170,'#b5bebc')
- for(let y=3716;y<4740;y+=72)if(wallHash(2773,y)>.15)box(2773,y,4,38,'#a9b2b0')
- box(2692,3700,3,1060,'#988a5d');box(2855,3700,3,1060,'#988a5d')
- // Pedestrian zebra crosswalks & yellow GSE staging boxes east/underneath Satellite Link (zero overlap with diagonal skybridge!)
- for(let cy=3516;cy<3684;cy+=16)box(2915,cy,44,8,'#b5bebc88')
- for(const bx of [3300,3465]){
-  ctx.strokeStyle='#969d8e88';ctx.lineWidth=2;ctx.strokeRect(bx,3735,148,118)
-  box(bx+10,3745,128,98,'#1b242c88')
+ box(620,3514,6,170,'#919896')
+ for(let y=3716;y<4740;y+=72)if(wallHash(2773,y)>.15)box(2773,y,4,38,'#88908e')
+ box(2692,3700,3,1060,'#7e7454');box(2855,3700,3,1060,'#7e7454')
+ // Pedestrian zebra crosswalks & muted GSE staging bays east/underneath Satellite Link (wider stalls for full-size trucks)
+ for(let cy=3516;cy<3684;cy+=16)box(2915,cy,44,8,'#91989677')
+ for(const bx of [3280,3462]){
+  ctx.strokeStyle='#7a827877';ctx.lineWidth=2;ctx.strokeRect(bx,3732,168,122)
+  box(bx+10,3742,148,102,'#19222a88')
  }
- for(const bx of [3135,3300,3465]){
-  ctx.strokeStyle='#969d8e88';ctx.lineWidth=2;ctx.strokeRect(bx,3880,148,118)
-  box(bx+10,3890,128,98,'#1b242c88')
+ for(const bx of [3125,3300,3475]){
+  ctx.strokeStyle='#7a827877';ctx.lineWidth=2;ctx.strokeRect(bx,3880,152,118)
+  box(bx+10,3890,132,98,'#19222a88')
  }
  // Paint outside Airport Tarmacs & plane aprons directly onto the continuous slab grid
  for(const b of westRooms)if(b.outside)westTarmac(b,seeded(b.x))
@@ -3169,42 +3171,42 @@ function westDecor(){
  },d)
  // Empty stands share the same markings and service bays without square outer seams
  for(const x of westStands)if(!westPlanes.some(b=>b.x===x))westPlace(x,3700,()=>westApron(false))
- // GSE Staging & Varied Vehicles along Head-of-Stand Service Road (A1-A5)
+ // GSE Staging & Muted Full-Scale Vehicles along Head-of-Stand Service Road (A1-A5)
  for(const [i,x] of westStands.entries()){
   for(let u=x-545;u<x-278;u+=48){
-   cargoCrate(u,3620,41,38,'#726148');box(u+18,3620,5,38,'#262923')
+   cargoCrate(u,3620,41,38,'#685944');box(u+18,3620,5,38,'#262923')
   }
-  if(i===0){westFuelTruck(x+220,3555,0);westFollowMe(x-195,3552,.06)}
-  else if(i===1){westGSELift(x+215,3555,pi,false);westCivilianCar(x-220,3554,-.04,'#4f6070')}
-  else if(i===2){westPatrolTruck(x+208,3556,pi,false);westFuelTruck(x-180,3556,0)}
+  if(i===0){westFuelTruck(x+220,3554,0);westFollowMe(x-195,3552,.06)}
+  else if(i===1){westGSELift(x+215,3554,pi,false);westCivilianCar(x-220,3554,-.04,'#4d5964')}
+  else if(i===2){westPatrolTruck(x+208,3556,pi,false);westFuelTruck(x-185,3554,0)}
   else if(i===3){westMilitaryVehicle(x+225,3555,pi,'truck',false);westPatrolTruck(x-190,3556,0,false)}
-  else{westFollowMe(x+210,3554,pi);westCivilianCar(x-210,3554,.05,'#c49438')}
+  else{westFollowMe(x+210,3554,pi);westCivilianCar(x-210,3554,.05,'#676050')}
   for(let k=0;k<4;k++)trafficCone(x-153+k*34,3655)
   westPuddle(x-380+((i*97)%160),3585+((i*43)%75),.95+(i%3)*.15,i*.35)
   westPuddle(x+340-((i*83)%140),5180+((i*61)%90),1.05+(i%2)*.2,-i*.25)
  }
- // Vehicles, Cargo Dollies, Hi-Lifts, Cars & Puddles clearly staged east of Satellite Link shadow
- westFuelTruck(3374,3794,.04)
- westGSELift(3539,3794,pi-.05,true)
- westCivilianCar(3209,3940,-.04,'#7a8792')
- westCivilianCar(3374,3940,pi+.03,'#4a5a68')
- westPatrolTruck(3539,3940,0,false)
+ // Vehicles, Cargo Dollies, Full-Size Fuel/Hi-Lift Trucks, Cars & Puddles east of Satellite Link
+ westFuelTruck(3364,3793,.03)
+ westGSELift(3546,3793,pi-.04,true)
+ westCivilianCar(3201,3939,-.04,'#606a72')
+ westCivilianCar(3376,3939,pi+.03,'#46525c')
+ westPatrolTruck(3551,3939,0,false)
  westFollowMe(2980,3625,-.12)
  for(const ux of [2460,2560,2660])for(let j=0;j<2;j++){
-  box(ux+j*46,3560,3,86,'#93937a88');cargoCrate(ux+5+j*46,3574,38,44,'#7e7156')
+  box(ux+j*46,3560,3,86,'#81837288');cargoCrate(ux+5+j*46,3574,38,44,'#6e644e')
  }
  westPuddle(2920,3360,1.0,.25);westPuddle(2760,3625,1.1,-.18)
  westPuddle(2770,4460,.95,.42);westPuddle(3180,4240,1.15,-.3)
  westPuddle(3380,4460,1.0,.15)
- // West Terminal Ramp & Rotunda Airfield (B1, Vacant B2-B6, Taxiway Bravo) — cars, lifts, fuel & puddles
+ // West Terminal Ramp & Rotunda Airfield (B1, Vacant B2-B6, Taxiway Bravo) — muted cars, lifts, fuel & puddles
  westPuddle(1180,2620,1.15,.22);westPuddle(2180,2880,1.05,-.35)
  westPuddle(760,3280,.95,.12);westPuddle(810,4520,1.1,.38)
  westPuddle(1180,5450,1.2,-.14);westPuddle(1770,5480,1.1,.18);westPuddle(2420,5420,1.25,-.22)
  westGSELift(2240,3260,-pi/2+.08,true)
  westFuelTruck(1080,3180,1.42)
  westFollowMe(820,3555,0)
- westCivilianCar(2340,2820,.2,'#d4a03a')
- westCivilianCar(740,4110,pi/2-.12,'#506270')
+ westCivilianCar(2340,2820,.2,'#5d646b')
+ westCivilianCar(740,4110,pi/2-.12,'#495661')
  westGSELift(1760,5410,0,false)
  westFuelTruck(2380,5430,pi)
  for(const bx of [2240,2420])cargoCrate(bx,3390,42,40,'#6e6248')
@@ -4200,9 +4202,9 @@ function westTarmac(b,R){
   }
   westFollowMe(2825,4515,.08)
   westFuelTruck(3545,4770,-pi/2+.12)
-  westCivilianCar(2955,5225,-.05,'#2c3844')
-  westCivilianCar(3335,5225,.04,'#8d98a2')
-  westGSELift(3565,4980,pi,false)
+  westCivilianCar(2955,5225,-.05,'#4b545c')
+  westCivilianCar(3335,5225,.04,'#6d747a')
+  westGSELift(3535,4980,pi,false)
   for(const u of [2820,3140,3500]){
    lamp(u,4590,'#b7cde6',200);lamp(u,5150,'#dcb681',180)
    cargoCrate(u+36,5125,54,49,'#776749');ctx.drawImage(hescoSprite(2),u-47,5128)
@@ -4222,58 +4224,61 @@ function westTarmac(b,R){
  ctx.restore()
  box(x,y,w,h,'#222a31')
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
- // Global 96px concrete apron slab alignment across Curbside, ATC Apron & Runway 09R.
+ // Global 96px concrete apron slab alignment across Curbside, ATC Apron & Runway 09R (no outdated westOil blotches!).
  for(let u=Math.floor(x/96)*96;u<x+w;u+=96)for(let v=Math.floor(y/96)*96;v<y+h;v+=96){
   const h0=wallHash(u,v)
-  box(u,v,94,94,['#323a3f','#384047','#353d43','#313b41'][Math.floor(h0*4)])
-  if(h0<.28)westOil(u+40,v+48,28+wallHash(u+17,v+31)*60,R)
+  box(u,v,94,94,['#30373c','#343c42','#31393f','#2e363c'][Math.floor(h0*4)])
+  if(h0<.14)stroke(u+18,v+26,u+44+h0*55,v+38+h0*70,1,'#141c2366',ctx)
  }
  if(b.name==='Curbside'){
   // Eastbound checkpoint road (y = 397..644) turns a sharp 90° hard left NORTH at x = 7693..7940 with weathered asphalt & Blackwater puddles!
   const turnX=7693,roadW=247
   westWeatherRoad(x,397,turnX+roadW-x,roadW,false,R,false)
   westWeatherRoad(turnX,y,644-y,roadW,true,R,false)
-  // Yellow perimeter road curbs following the 90° left turn
-  box(x,397,turnX-x+2,5,'#acb1a4');box(x,404,turnX-x,2,'#76715d')
-  box(x,638,turnX+roadW-x,5,'#acb1a4');box(x,645,turnX+roadW-x,2,'#76715d')
-  box(turnX,y,5,397-y+5,'#acb1a4');box(turnX-2,y,2,397-y,'#76715d')
-  box(turnX+roadW-5,y,5,643-y,'#acb1a4');box(turnX+roadW,y,2,645-y,'#76715d')
+  // Muted perimeter road curbs following the 90° left turn
+  box(x,397,turnX-x+2,5,'#8d9288');box(x,404,turnX-x,2,'#5e5b4e')
+  box(x,638,turnX+roadW-x,5,'#8d9288');box(x,645,turnX+roadW-x,2,'#5e5b4e')
+  box(turnX,y,5,397-y+5,'#8d9288');box(turnX-2,y,2,397-y,'#5e5b4e')
+  box(turnX+roadW-5,y,5,643-y,'#8d9288');box(turnX+roadW,y,2,645-y,'#5e5b4e')
   for(let v of [444,571])for(let j=0;j<5;j++)box(x,v+j*5,turnX-x+140,2,'#111b2250')
-  for(let u=b.x+45;u<turnX-40;u+=161)box(u,650,3,98,'#9fa497')
-  for(let u=x+12;u<turnX-30;u+=128)box(u,358,96,5,'#c5a04e')
-  for(let u=x+12;u<turnX+110;u+=96)if(wallHash(u,530)>.15)box(u,530,57,6,'#ada996')
-  for(let vy=y+16;vy<505;vy+=96)if(wallHash(turnX,vy)>.15)box(turnX+120,vy,6,57,'#ada996')
-  // Abandoned cars west of checkpoint & realistic northern Blackwater puddles along Curbside
+  for(let u=b.x+45;u<turnX-40;u+=161)box(u,650,3,98,'#858b80')
+  for(let u=x+12;u<turnX-30;u+=128)box(u,358,96,5,'#9c844a')
+  for(let u=x+12;u<turnX+110;u+=96)if(wallHash(u,530)>.15)box(u,530,57,6,'#8c897a')
+  for(let vy=y+16;vy<505;vy+=96)if(wallHash(turnX,vy)>.15)box(turnX+120,vy,6,57,'#8c897a')
+  // Abandoned cars west of checkpoint & realistic Blackwater puddles along north concrete shoulder & roadway
   westCivilianCar(4860,468,.12,'#505a66')
-  westCivilianCar(5180,582,pi-.08,'#8f7438')
-  westPuddle(5020,515,1.05,.22);westPuddle(5560,490,.95,-.18);westPuddle(6120,560,1.0,.14)
-  westPuddle(6920,475,.95,-.25);westPuddle(7480,590,1.0,.12);westPuddle(7810,275,.95,pi/2-.15)
+  westCivilianCar(5180,582,pi-.08,'#6a5f42')
+  westPuddle(5020,515,1.05,.22);westPuddle(5740,465,.95,-.18);westPuddle(6120,560,1.0,.14)
+  westPuddle(6920,475,.95,-.25);westPuddle(7240,565,1.0,.12);westPuddle(7810,275,.95,pi/2-.15)
+  westPuddle(4620,270,1.05,.18);westPuddle(5160,295,1.0,-.24);westPuddle(5710,305,.9,.16)
+  westPuddle(6320,290,.95,-.2);westPuddle(6690,295,.95,.28);westPuddle(7310,285,1.0,-.14)
   for(let u=x+30;u<turnX-40;u+=215){
    if(u>b.x-90&&u<b.x+b.w+90)continue
-   trafficCone(u+56,367);lamp(u+54,345,'#c6deef',189)
+   trafficCone(u+56,367);lamp(u+54,345,'#a8c4d4',175)
   }
-  for(let u=6370;u<=6600;u+=32)box(u,415,16,207,'#b6b9a877')
+  for(let u=6370;u<=6600;u+=32)box(u,415,16,207,'#8e918666')
  }else if(b.name==='ATC Apron'){
   // ATC Radar Tower sits purely on weathered concrete tarmac (NO road running through the tower!).
-  for(let v=240;v<=880;v+=160)box(8160,v,880,2,'#92885855')
-  for(let u=8240;u<=9040;u+=200)box(u,180,2,740,'#92885844')
-  // Yellow hold-short runway threshold warning bars on the east edge separating ATC tarmac from Runway 09R
-  for(const hx of [9084,9090])box(hx,160,3,800,'#c8a24a')
-  for(let hy=170;hy<950;hy+=24)box(9095,hy,3,12,'#c8a24a')
+  for(let v=240;v<=880;v+=160)box(8160,v,880,2,'#7c755044')
+  for(let u=8240;u<=9040;u+=200)box(u,180,2,740,'#7c755038')
+  // Muted yellow hold-short runway threshold warning bars on the east edge separating ATC tarmac from Runway 09R
+  for(const hx of [9084,9090])box(hx,160,3,800,'#9c844a')
+  for(let hy=170;hy<950;hy+=24)box(9095,hy,3,12,'#9c844a')
   westPuddle(8215,340,1.0,.28);westPuddle(8945,420,1.05,-.22);westPuddle(8420,860,.95,.15)
+  westPuddle(8230,680,.95,-.18);westPuddle(8880,790,1.0,.32)
  }else{
   const mid=y+h/2
   westWeatherRoad(x,mid-104,w,208,false,R,true)
   for(const d of [-1,1]){
-   box(x,mid+d*101,w,4,'#9b9e94')
+   box(x,mid+d*101,w,4,'#83867e')
    for(let u=x+45;u<x+w;u+=94){
     box(u,mid+d*115,10,7,'#101a20')
-    box(u+2,mid+d*115+1,6,4,'#97dcef')
-    glow(u+5,mid+d*115,23,'#77caff68')
-    if(u>b.x&&(u-x-45)%282===0)lamp(u+5,mid+d*115,'#77bfff',119)
+    box(u+2,mid+d*115+1,6,4,'#78aebc')
+    glow(u+5,mid+d*115,20,'#5d9db844')
+    if(u>b.x&&(u-x-45)%282===0)lamp(u+5,mid+d*115,'#649ec2',110)
    }
   }
-  for(let u=x;u<x+w;u+=126)box(u,mid,72,4,'#d0ac5c')
+  for(let u=x;u<x+w;u+=126)box(u,mid,72,4,'#9e864c')
   for(let j=0;j<24;j++){
    let u=x+R()*w,v=mid+R()*130-65
    box(u,v,70+R()*175,2+R()*4,'#0d151c50')
@@ -4283,6 +4288,7 @@ function westTarmac(b,R){
    trafficCone(u+25,b.y+b.h-45)
   }
   westPuddle(9320,310,1.1,.18);westPuddle(9740,620,1.15,-.14);westPuddle(10180,460,1.05,.24)
+  westPuddle(9260,820,1.0,-.2);westPuddle(9890,260,1.05,.12)
  }
  // Ground equipment and lights above the north shoulder (skip ATC/Runway where perimeter barricade stands, or keep behind y=85).
  for(let u=b.x+80;u<b.x+b.w;u+=323){
