@@ -5,9 +5,9 @@ const cityExits=extractSites.slice()
 const westExits=[
  {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Quiet evac truck on east road · −50% XP and coins'},
  {...cityExits[1],name:'Private Jet',x:westX+3090,y:westY+4870},
- {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,x:westX+9690,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
+ {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9690,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
 ]
-const westSigns=[],westRooms=[],westScreens=[],westDrawers=[],westDetectors=[]
+const westSigns=[],westRooms=[],westScreens=[],westDrawers=[],westDetectors=[],westAlarmBeacons=[]
 function deployWestbridge(){
  if(maps.westbridge)return start('westbridge')
  const boot=document.createElement('div')
@@ -1601,7 +1601,7 @@ function westATCShell(){
  westAngledWall(9960,1000,10100,1140,18,false,[1,0],[0,1])
  // East fence down to (10100,1140) sealing the outdoor tarmac yard perimeter cleanly
  westFence(10100,1000,140,true,{x:9100})
- // Octagonal freestanding ATC Radar Tower (8365..8795, y = 315..745): South keycard door + 3 observation windows + 4 steel chamfer corners
+ // Octagonal freestanding ATC Radar Tower (8365..8795, y = 315..745): panoramic N/W/E + NW/NE slanted windows, S keycard entrance & armored SW/SE bulkheads
  westPartition(8491,745,178,false,89,true)
  Object.assign(doors.at(-1),{cell:true,metal:true,code:'STAFF',staffDoor:true,wood:false,leaf:0,h:1})
  for(const [x,y,v] of [[8365,530,true],[8580,315,false],[8795,530,true]]){
@@ -1610,8 +1610,8 @@ function westATCShell(){
   else{wall(a,y-9,c0-48-a,18);wall(c0+48,y-9,b-c0-48,18)}
   westWindowSlot(x,y,v,true)
  }
- westAngledWall(8365,441,8491,315,18,false,[0,-1],[1,0])
- westAngledWall(8669,315,8795,441,18,false,[1,0],[0,1])
+ westAngledWall(8365,441,8491,315,18,true,[0,-1],[1,0])
+ westAngledWall(8669,315,8795,441,18,true,[1,0],[0,1])
  westAngledWall(8795,619,8669,745,18,false,[0,1],[-1,0])
  westAngledWall(8365,619,8491,745,18,false,[0,1],[1,0])
 }
@@ -2579,19 +2579,123 @@ function westDecor(){
   })
  }
  for(const [x,y,t] of [[8580,1075,'↑ ATC TOWER (OUTSIDE)'],[9650,1075,'OPERATIONS'],[9790,1510,'ARMORY']])westSign(x,y,t,158)
- // Compact octagonal ATC Radar Tower interior (center 8580,530) + outdoor apron props & Runway 09R markings
- westSign(8580,415,'09R  ·  EVAC BEACON',152)
- drawServerRack(8548,358,64,44);furnitureRect(8548,358,64,44)
- searchable(8548,358,64,44,'ATC beacon','#435865');furnitureLoot.at(-1).kind='beacon'
- for(const cx of [8475,8685])furnitureRect(cx-34,420-34,68,68) // compact radar scope pedestals
- for(const [dx,lbl] of [[8395,'RADAR W'],[8649,'RADAR E']]){
-  counter(dx,520,116,38,'#526068');furnitureRect(dx,520,116,38)
-  stampProp(monitorSprite(true,true),dx+28,530);stampProp(keyboardSprite(),dx+28,546);register(dx+92,535)
-  searchable(dx,520,116,38,'Desk','#526068');westDrawers.push(furnitureLoot.at(-1))
-  rot(dx+56,568,0,()=>stampProp(chairSprite('#34404a','office'),-9,-9))
+ // Redesigned octagonal ATC Radar Control Cab (8365..8795, y = 315..745): raised cab flooring, cable raceways & angled workstations flush against slanted walls
+ {
+  const cx=8580,cy=530
+  // Raised anti-static steel control floor grid & cable trench ring
+  ctx.save()
+  ctx.beginPath()
+  const oct=[[126,0],[304,0],[430,126],[430,304],[304,430],[126,430],[0,304],[0,126]]
+  oct.forEach(([ox,oy],i)=>i?ctx.lineTo(8365+ox,315+oy):ctx.moveTo(8365+ox,315+oy))
+  ctx.closePath();ctx.clip()
+  for(let u=8365;u<8795;u+=32)for(let v=315;v<745;v+=32){
+   box(u,v,31,31,((u+v)>>5)%2?'#27313b':'#2c3742')
+   dot(u+3,v+3,1,'#4a5b69');dot(u+28,v+28,1,'#182028')
+  }
+  // Sub-floor avionics cable raceways leading to North, NW, NE, SW & SE stations
+  for(const [rx,ry,ang] of [[cx,350,pi/2],[8448,400,-pi/4],[8712,400,pi/4],[8448,660,pi/4],[8712,660,-pi/4]]){
+   stroke(cx,cy,rx,ry,16,'#182027',ctx);stroke(cx,cy,rx,ry,10,'#222c35',ctx)
+   stroke(cx,cy,rx,ry,2,'#c89c4266',ctx)
+  }
+  // Center compass emblem & Runway 09R tactical floor inlay (completely walkable)
+  dot(cx,cy,44,'#1a232b');dot(cx,cy,41,'#293844');dot(cx,cy,32,'#1e2831')
+  box(cx-28,cy-1,56,2,'#62839966');box(cx-1,cy-28,2,56,'#62839966')
+  label('ATC · 09R',cx,cy+4,11,'#c9b478aa','center')
+  // Entry hazard bar inside South keycard door
+  box(8538,722,84,8,'#1b2126')
+  for(let hx=8542;hx<8618;hx+=12)box(hx,724,6,4,'#c99a3e')
+  ctx.restore()
+
+  const angledBox=(ax,ay,len,thick,ang)=>{
+   const n=Math.max(2,Math.ceil(len/20)),tx=Math.cos(ang),ty=Math.sin(ang),hs=Math.max(14,thick-4)
+   for(let i=0;i<n;i++){
+    const o=(i/(n-1)-.5)*(len-hs)
+    furnitureRect(ax+tx*o-hs/2,ay+ty*o-hs/2,hs,hs)
+   }
+  }
+  // 1. North Master Transponder & 09R Beacon Desk (under North panoramic window)
+  pixPanel(8534,334,92,36,'#323f4a',{mat:'metal',cut:3,shadow:true})
+  box(8540,338,80,24,'#1d262e');box(8544,340,28,12,'#111e26');box(8546,342,24,8,'#42889c')
+  box(8576,340,18,12,'#28323a');dot(8585,346,3.5,'#b83a32') // Emergency beacon switch
+  box(8598,340,18,12,'#1b242b');box(8600,342,14,3,'#e0b44e');box(8600,347,10,2,'#5ee89b')
+  box(8542,356,76,4,'#4e5d68')
+  furnitureRect(8534,334,92,36)
+  searchable(8534,334,92,36,'ATC beacon','#3a4a58');furnitureLoot.at(-1).kind='beacon'
+  westSign(8580,384,'09R BEACON',106)
+  lamp(8580,368,'#b0e4f5',145)
+
+  // 2. NW 45° Angled Primary Radar Workstation (-pi/4 flush against NW slanted windows)
+  rot(8448,400,-pi/4,()=>{
+   pixPanel(-50,-16,100,32,'#3c4954',{mat:'metal',cut:3,shadow:true})
+   box(-46,-12,92,24,'#222c34')
+   box(-42,-9,22,15,'#15222a');box(-40,-7,18,11,'#497d8e')
+   box(18,-9,24,15,'#2d3840');box(20,-7,10,4,'#f0be58');box(20,-1,18,3,'#78a0b2')
+  })
+  angledBox(8448,400,98,30,-pi/4)
+  searchable(8448-26,400-26,52,52,'Desk','#445360')
+  Object.assign(furnitureLoot.at(-1),{drawAng:-pi/4,w:92,h:30});westDrawers.push(furnitureLoot.at(-1))
+  rot(8472,424,-pi/4+pi,()=>stampProp(chairSprite('#34404a','office'),-9,-9))
+  lamp(8448,402,'#ffda98',120)
+
+  // 3. NE 45° Angled Flight-Comms & Approach Radar Workstation (+pi/4 flush against NE slanted windows)
+  rot(8712,400,pi/4,()=>{
+   pixPanel(-50,-16,100,32,'#3c4954',{mat:'metal',cut:3,shadow:true})
+   box(-46,-12,92,24,'#222c34')
+   box(-42,-9,24,15,'#28323c');box(-40,-7,9,5,'#72c9b8');box(-28,-7,8,5,'#d4a652')
+   box(18,-9,22,15,'#15222a');box(20,-7,18,11,'#4d8898')
+  })
+  angledBox(8712,400,98,30,pi/4)
+  searchable(8712-26,400-26,52,52,'Desk','#445360')
+  Object.assign(furnitureLoot.at(-1),{drawAng:pi/4,w:92,h:30});westDrawers.push(furnitureLoot.at(-1))
+  rot(8688,424,pi/4+pi,()=>stampProp(chairSprite('#34404a','office'),-9,-9))
+  lamp(8712,402,'#a4e6de',120)
+
+  // 4. Compact Telemetry Instrument Sills under West & East observation windows
+  for(const [sx,ang] of [[8386,pi/2],[8774,-pi/2]]){
+   rot(sx,530,ang,()=>{
+    pixPanel(-38,-11,76,22,'#384550',{mat:'metal',cut:2,shadow:true})
+    box(-32,-7,22,14,'#1c252d');box(-30,-5,18,4,'#d9ceb4');box(6,-7,24,14,'#24313b')
+    box(9,-4,10,8,'#4f8498');dot(25,0,2.5,'#72ee9c')
+   })
+   furnitureRect(sx-11,530-38,22,76)
+  }
+
+  // 5. SW 45° Angled Crew Steel Lockers (+pi/4 flush against SW bulkhead)
+  rot(8446,662,pi/4,()=>{
+   pixPanel(-44,-14,88,28,'#465660',{mat:'metal',cut:2,shadow:true})
+   for(let lx=-40;lx<38;lx+=22){
+    box(lx,-10,20,20,'#2c3840');box(lx+2,-8,16,3,'#627480');box(lx+2,-2,16,2,'#192026');box(lx+15,4,3,4,'#cfd8dc')
+   }
+  })
+  angledBox(8446,662,88,28,pi/4)
+  searchable(8446-24,662-24,48,48,'Lockers','#465660')
+  furnitureLoot.at(-1).drawAng=pi/4
+
+  // 6. SE 45° Angled Avionics Server & Breaker Cabinet (-pi/4 flush against SE bulkhead)
+  rot(8714,662,-pi/4,()=>{
+   pixPanel(-44,-14,88,28,'#2c363e',{mat:'metal',cut:2,shadow:true})
+   for(let sx=-38;sx<36;sx+=26){
+    box(sx,-10,22,20,'#171e24');box(sx+2,-8,18,5,'#32424e')
+    dot(sx+6,-5,1.5,'#5cf29c');dot(sx+12,-5,1.5,'#f2b33d')
+    for(let gy=-1;gy<=6;gy+=3)box(sx+3,gy,16,1.5,'#2a353e')
+   }
+  })
+  angledBox(8714,662,88,28,-pi/4)
+  searchable(8714-24,662-24,48,48,'Cabinet','#2c363e')
+  furnitureLoot.at(-1).drawAng=-pi/4
+
+  // Distributed map-wide airport emergency alarm strobe fixtures (activate when 09R beacon is triggered!)
+  const beaconPts=[
+   [8580,342],[8210,530],[9020,530],[9690,500],[9300,260],[9920,500],
+   [6500,322],[5720,520],[7280,520],[6500,820],[5040,1080],[6150,1220],[7500,1150],
+   [5850,2150],[4600,2350],[7450,2150],[8780,1450],[8780,2250],[9780,1500],[9780,2150],
+   [4100,3100],[5620,3100],[7480,3100],[9730,3100],[1800,4550],[3100,3750]
+  ]
+  beaconPts.forEach(([bx,by],i)=>{
+   westAlarmBeacons.push({x:bx,y:by,phase:(i%4)*.45})
+   box(bx-4,by-4,8,8,'#1b2128');dot(bx,by,2.5,'#5e1a1a')
+  })
  }
- drawLockerRow(8452,632,2,28,30,'#4f6066');furnitureRect(8452,632,56,30);searchable(8452,632,56,30,'Lockers','#4f6066')
- drawServerRack(8652,624,48,44);furnitureRect(8652,624,48,44)
  // Outdoor tarmac apron details around the tower (keeping 360° walkway wide open)
  for(const [cx,cy] of [[8210,235],[8210,835],[8945,235],[8945,835]]){
   cargoCrate(cx,cy,44,38,'#6a5840');furnitureRect(cx,cy,44,38);searchable(cx,cy,44,38,'Box','#6a5840')
@@ -2826,7 +2930,7 @@ function westInitCatwalks(){
   for(const b of westRooms)if(!b.outside)decay(b)
   westLighting()
  }finally{ctx=c}
- for(const q of [...westRooms,...walls,...doors,...lights,...furnitureLoot,...westScreens,...cars,...buses,...buses.flatMap(b=>b.panes)]){
+ for(const q of [...westRooms,...walls,...doors,...lights,...furnitureLoot,...westScreens,...cars,...buses,...buses.flatMap(b=>b.panes),...westAlarmBeacons]){
   q.x+=westX;q.y+=westY
  }
  for(const q of cars){q.ox=q.x;q.oy=q.y}
@@ -2884,7 +2988,7 @@ function resetWestbridge(){
  Object.assign(p,{x:westX+6500,y:westY+465})
  unlit.length=0
  changeSets();resetSupply();resetRooms()
- p.westC4=false;westFuse=0;p.staffKeyUses=0;p.hasMasterKey=false
+ p.westC4=false;p.beacon=false;westFuse=0;p.staffKeyUses=0;p.hasMasterKey=false
  bank.vault=null;bank.official=null
  Object.assign(westHatch,{wood:false,h:1,leaf:0,changed:-1})
  for(const g of doors){
@@ -2919,8 +3023,15 @@ function westCustoms(){
 function westBeacon(){
  if(!bank.power)return say('Restore power in west baggage')
  if(p.beacon)return say('09R beacon active')
+ if(wave<10)return say('Beacon unlocks at wave 10')
  p.beacon=true;playFX('staticBurst',.5);reportNoise(p,1000,true)
- say('Beacon active · 09R opens wave 13')
+ // Permanently double wave zombie spawns (including doubling remaining spawns if activated mid-wave).
+ if(!rest&&wavePlan&&wave>0){
+  left*=2
+  wavePlan.regular*=2;wavePlan.total*=2;wavePlan.interval/=1.5;wavePlan.limit=Math.min(320,Math.round(wavePlan.limit*1.8))
+  hordeQueue.push(...hordeQueue.map(h=>({...h,after:Math.max(0,h.after+4)})))
+ }
+ say('BEACON ACTIVE · 09R EXTRACTION OPEN · 2× HORDE')
 }
 function westCrate(q,initial){
  // Pursuit costs intentionally stop at 2,600 units. Use the connected airport
@@ -2941,16 +3052,21 @@ function westLocked(q){
 }
 function westRadar(t){
  if(!bank.power)return
- for(const x of [westX+8475,westX+8685]){
-  const y=westY+420
-  if(Math.hypot(x-p.x,y-p.y)>760)continue
-  rot(x,y,0,()=>{
-   dot(0,0,34,'#141e27');dot(0,0,31,'#405962');dot(0,0,28,'#0a2324')
-   for(let i=1;i<=3;i++){c.beginPath();c.arc(0,0,9*i,0,pi*2);c.strokeStyle='#377568';c.lineWidth=1;c.stroke()}
-   box(-27,0,54,1,'#458377');box(0,-27,1,54,'#458377')
-   for(let i=0;i<14;i++)rot(0,0,t*.95-i*.03,()=>box(0,0,27,1.5,'rgba(82,232,170,'+(.72-i*.048)+')'))
-   for(const [u,v] of [[8,-15],[-10,6],[19,9]])box(u,v,2.5,2.5,'#b6ffaf')
+ for(const [rx,ry,ang] of [[westX+8446,westY+398,-pi/4],[westX+8714,westY+398,pi/4]]){
+  if(Math.hypot(rx-p.x,ry-p.y)>760)continue
+  rot(rx,ry,ang,()=>{
+   dot(0,0,17,'#121b22');dot(0,0,15,'#3d5860');dot(0,0,13,'#0a2324')
+   for(let i=1;i<=2;i++){c.beginPath();c.arc(0,0,5.5*i,0,pi*2);c.strokeStyle='#377568';c.lineWidth=1;c.stroke()}
+   box(-12,0,24,1,'#458377');box(0,-12,1,24,'#458377')
+   for(let i=0;i<10;i++)rot(0,0,t*.95-i*.04,()=>box(0,0,12,1.2,'rgba(82,232,170,'+(.74-i*.065)+')'))
+   for(const [u,v] of [[4,-6],[-5,3],[7,4]])box(u,v,2,2,'#b6ffaf')
   })
+ }
+ if(p?.beacon){
+  const pulse=Math.max(0,Math.sin(t*6.2))**2,bx=westX+8585,by=westY+346
+  if(Math.hypot(bx-p.x,by-p.y)<760&&pulse>.05){
+   rot(bx,by,0,()=>{glow(0,0,16*pulse,'#ff2e24aa');dot(0,0,2.5,'#ff8c78')})
+  }
  }
 }
 

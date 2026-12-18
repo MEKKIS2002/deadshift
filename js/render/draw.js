@@ -95,6 +95,12 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   c.restore()
  }
  c.restore();c.save();drawVignette()
+ if(!title&&mapName==='westbridge'&&p?.beacon){
+  const bp=Math.max(0,Math.sin(t*6.2))**2
+  if(bp>.02){
+   c.save();c.globalCompositeOperation='screen';box(0,0,960,540,'rgba(255,24,18,'+(0.19*bp).toFixed(3)+')');c.restore()
+  }
+ }
  rain(t)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}

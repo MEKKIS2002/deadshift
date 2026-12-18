@@ -137,6 +137,14 @@ function muzzleOrigin(i,a){
  for(let s=3;s<=d;s+=3){
   let nx=ox+cx*s,ny=oy+sy*s
   if(highBlocked(nx,ny))return last
+  for(let g of doors){
+   if(!(g.h||g.glass)||Math.abs(nx-g.x)>(g.span||48)+12||Math.abs(ny-g.y)>(g.span||48)+12)continue
+   let [pa]=gateLocal(g,last.x,last.y),[na]=gateLocal(g,nx,ny)
+   if(pa*na>0||pa===na)continue
+   let tt=Math.abs(pa)/(Math.abs(pa)+Math.abs(na)||1),mx=last.x+(nx-last.x)*tt,my=last.y+(ny-last.y)*tt
+   let off=gateLocal(g,mx,my)[1]*48/(g.span||48)
+   if(Math.abs(off)<=48&&(!g.h||!openSlit(g,off)))return last
+  }
   if(movers.some(q=>q.breakable&&!q.broken&&containsBody(frameOf(q),nx,ny,1)))return last
   if(z.some(m=>m.h>0&&!m.hidden&&Math.hypot(nx-m.x,ny-m.y)<(m.heavy?22:11)))return last
   last={x:nx,y:ny}

@@ -73,8 +73,24 @@ function atmosphere(t,title){
   g.addColorStop(0,'#04102660');g.addColorStop(1,'#02061096');tint=g
  }
  box(p.x-lhw,p.y-lhh,lhw*2,lhh*2,tint)
+ if(!title&&mapName==='westbridge'&&p?.beacon){
+  const pulse=Math.max(0,Math.sin(t*6.2))**2
+  if(pulse>.02)box(p.x-lhw,p.y-lhh,lhw*2,lhh*2,'rgba(220,24,20,'+(0.13*pulse).toFixed(3)+')')
+ }
  c.globalCompositeOperation='lighter'
  let _v=view(),_lx=500*_v,_ly=285*_v
+ if(!title&&mapName==='westbridge'&&p?.beacon&&typeof westAlarmBeacons!=='undefined'){
+  for(const b of westAlarmBeacons){
+   if(Math.abs(b.x-p.x)>_lx+220||Math.abs(b.y-p.y)>_ly+220)continue
+   if(!clearSight(b))continue
+   const bp=Math.max(0,Math.sin(t*6.2+(b.phase||0)))**2
+   if(bp<.05)continue
+   c.globalAlpha=bp*.95
+   glow(b.x,b.y,260,'#ff1e166e');glow(b.x,b.y,75,'#ff4a38cc')
+   dot(b.x,b.y,4.5,'#ff9a88')
+  }
+  c.globalAlpha=1
+ }
  for(let l of lights){
   let r=(l.radius||95)*(l.kind?1.35:1.52)
   if(Math.abs(l.x-p.x)>_lx+r||Math.abs(l.y-p.y)>_ly+r)continue
