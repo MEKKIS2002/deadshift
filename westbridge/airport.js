@@ -1527,23 +1527,63 @@ function westWindowSlot(x,y,v,outer=true){
   for(const j of [-49,45])box(j,-9,4,18,'#262e34')
  })
 }
-function westAngledWall(x1,y1,x2,y2,thick=18,glazed=false){
- const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,nx=-uy*thick/2,ny=ux*thick/2
- roofs.push([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]])
- rot(x1,y1,Math.atan2(y2-y1,x2-x1),()=>{
-  box(0,-thick/2,len,thick,'#141c24')
-  box(0,-thick/2+2,len,thick-4,glazed?'#2e4656':'#37434d')
-  for(let u=8;u<len-18;u+=48){
-   if(glazed){
-    box(u,-thick/2+4,38,thick-8,'#4f8398');box(u+2,-thick/2+5,34,2,'#96c8d866')
+function westAngledWall(x1,y1,x2,y2,thick=18,glazed=false,join1=null,join2=null){
+ const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,nx=-uy,ny=ux,half=thick/2
+ const j1=join1||[ux,uy],j2=join2||[ux,uy]
+ function miterPts(vx,vy,ax,ay,bx,by,h=half){
+  const na=[-ay,ax],nb=[-by,bx],mx=na[0]+nb[0],my=na[1]+nb[1],ml=Math.hypot(mx,my)||1
+  const tx=mx/ml,ty=my/ml,denom=tx*na[0]+ty*na[1],s=Math.abs(denom)>.25?clamp(h/denom,-h*2.4,h*2.4):h
+  return [[vx+tx*s,vy+ty*s],[vx-tx*s,vy-ty*s]]
+ }
+ const [o1,i1]=miterPts(x1,y1,j1[0],j1[1],ux,uy,half)
+ const [o2,i2]=miterPts(x2,y2,ux,uy,j2[0],j2[1],half)
+ function concQuad(p1,p2,m1,m2,pushRoof=true){
+  const [oa,ia]=m1,[ob,ib]=m2
+  if(pushRoof)roofs.push([oa,ob,ib,ia])
+  const d1=Math.hypot(oa[0]-ia[0],oa[1]-ia[1])||thick,d2=Math.hypot(ob[0]-ib[0],ob[1]-ib[1])||thick
+  const lerp2=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]
+  const sh=[[oa[0]+3,oa[1]+4],[ob[0]+3,ob[1]+4],[ib[0]+3,ib[1]+4],[ia[0]+3,ia[1]+4]]
+  poly(sh,'#0209137a')
+  poly([oa,ob,ib,ia],'#090f15')
+  poly([lerp2(oa,ia,2/d1),lerp2(ob,ib,2/d2),lerp2(ib,ob,2/d2),lerp2(ia,oa,2/d1)],'#434950')
+  poly([lerp2(oa,ia,2/d1),lerp2(ob,ib,2/d2),lerp2(ob,ib,4/d2),lerp2(oa,ia,4/d1)],'#68717a')
+  poly([lerp2(ia,oa,4/d1),lerp2(ib,ob,4/d2),lerp2(ib,ob,2/d2),lerp2(ia,oa,2/d1)],'#262b31')
+ }
+ if(!glazed){
+  concQuad([x1,y1],[x2,y2],[o1,i1],[o2,i2],true)
+  // Fill corner cap core cleanly into adjacent horizontal/vertical wall bodies so there is no notch or black seam
+  dot(x1,y1,half-2.5,'#434950');dot(x2,y2,half-2.5,'#434950')
+  return
+ }
+ // Slanted architectural curtain-wall window: mitered concrete corner piers + intermediate structural columns + real see-through glass panes!
+ const endPad=Math.min(12,Math.floor(len*.12)),innerLen=len-endPad*2
+ if(innerLen<32){concQuad([x1,y1],[x2,y2],[o1,i1],[o2,i2],true);return}
+ const bays=len>240?Math.max(2,Math.round(innerLen/135)):1,colW=bays>1?12:0
+ const bayLen=(innerLen-colW*(bays-1))/bays
+ const pt=d=>[x1+ux*d,y1+uy*d]
+ const band=(d,h=half)=>[[pt(d)[0]+nx*h,pt(d)[1]+ny*h],[pt(d)[0]-nx*h,pt(d)[1]-ny*h]]
+ // Corner concrete piers fused cleanly with horizontal/vertical walls
+ concQuad([x1,y1],pt(endPad),[o1,i1],band(endPad),true)
+ concQuad(pt(len-endPad),[x2,y2],band(len-endPad),[o2,i2],true)
+ dot(x1,y1,half-2.5,'#434950');dot(x2,y2,half-2.5,'#434950')
+ for(let b=0;b<bays;b++){
+  const d0=endPad+b*(bayLen+colW),d1=d0+bayLen
+  const [g0o,g0i]=band(d0,7),[g1o,g1i]=band(d1,7)
+  angledSills.push([g0o,g1o,g1i,g0i])
+  rot(pt(d0)[0],pt(d0)[1],Math.atan2(uy,ux),()=>{
+   box(0,-7.5,bayLen,15,'#090e13')
+   box(0,-6.5,bayLen,13,'#2c3842');box(0,-6.5,bayLen,1.5,'#647886');box(0,5,bayLen,1.5,'#141c22')
+   box(0,-3.5,bayLen,7,'#152a34');box(0,-3.5,bayLen,1,'#497c91');box(0,2.5,bayLen,1,'#09141a')
+   for(let gx=8;gx<bayLen-16;gx+=42){
+    poly([[gx+2,3.5],[gx+12,-3.5],[gx+19,-3.5],[gx+9,3.5]],'#9ee0f230')
+    if(gx+36<bayLen){box(gx+34,-6.5,3,13,'#2d3b46');box(gx+34,-6.5,1,13,'#697e8c')}
    }
-   box(u-2,-thick/2,4,thick,'#222c34')
-  }
-  box(0,-thick/2+1,len,1,'#7d8c96');box(0,thick/2-2,len,1,'#182028')
- })
+  })
+  if(b<bays-1)concQuad(pt(d1),pt(d1+colW),band(d1),band(d1+colW),true)
+ }
 }
 function westArrivalsNorthShell(){
- // NW wing wall (5500..5800 at y=800) + protruding slated canopy bay (y=700, 5940..7060) + slanted NE terminal facade (7500,800)->(8100,1000).
+ // NW wing wall (5500..5800 at y=800) + protruding slanted vestibule bay (y=700, 5940..7060) + slanted NE terminal facade (7500,800)->(8100,1000).
  for(const [a,b,y] of [[5500,5576,800],[5672,5800,800],[5940,5992,700],[6088,6132,700],[6228,6332,700],[6428,6572,700],[6668,6772,700],[6868,6912,700],[7008,7060,700],[7200,7328,800],[7424,7500,800]]){
   wall(a,y-9,b-a,18)
  }
@@ -1552,16 +1592,16 @@ function westArrivalsNorthShell(){
   doors.push({x:dx,y:700,a:0,v:false,outer:true,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
   westSteelJambs(dx,700,0)
  }
- westAngledWall(5800,800,5940,700,18,true)
- westAngledWall(7060,700,7200,800,18,true)
- westAngledWall(7500,800,8100,1000,18,true)
+ westAngledWall(5800,800,5940,700,18,true,[1,0],[1,0])
+ westAngledWall(7060,700,7200,800,18,true,[1,0],[1,0])
+ westAngledWall(7500,800,8100,1000,18,true,[1,0],[0,1])
 }
 function westATCShell(){
  // Staff Passage north wall with unlocked stairwell door at (8580,1000) & 45° NE terminal chamfer (9960,1000)->(10100,1140)
  westPartition(8245,1000,1715,false,8580-8245,true)
  const stepDoor=doors.at(-1)
  Object.assign(stepDoor,{outer:true,metal:true,wood:true,leaf:gateMax(stepDoor),h:gateMax(stepDoor),cell:false,staffDoor:false})
- westAngledWall(9960,1000,10100,1140,18,false)
+ westAngledWall(9960,1000,10100,1140,18,false,[1,0],[0,1])
  // East fence down to (10100,1140) sealing the outdoor tarmac yard perimeter cleanly
  westFence(10100,1000,140,true,{x:9100})
  // Octagonal freestanding ATC Radar Tower (8365..8795, y = 315..745): South keycard door + 3 observation windows + 4 steel chamfer corners
@@ -1573,9 +1613,10 @@ function westATCShell(){
   else{wall(a,y-9,c0-48-a,18);wall(c0+48,y-9,b-c0-48,18)}
   westWindowSlot(x,y,v,true)
  }
- for(const [x1,y1,x2,y2] of [[8365,441,8491,315],[8669,315,8795,441],[8795,619,8669,745],[8365,619,8491,745]]){
-  westAngledWall(x1,y1,x2,y2,18,false)
- }
+ westAngledWall(8365,441,8491,315,18,false,[0,-1],[1,0])
+ westAngledWall(8669,315,8795,441,18,false,[1,0],[0,1])
+ westAngledWall(8795,619,8669,745,18,false,[0,1],[-1,0])
+ westAngledWall(8365,619,8491,745,18,false,[0,1],[1,0])
 }
 function westBaggageSecurityWall(){
  // Baggage <-> Unified Security dividing wall (x = 6900, y = 1620..2720) with 2 keycard steel doors & 2 Conveyor Transfer Portals.
@@ -2571,6 +2612,7 @@ function westDecor(){
   }
  })
  westCheckpoint()
+ westAirfieldBlockade()
  westPlace(2250,-4580,()=>{
   bus(4510,5110,false,'#936332')
   for(let x of [3500,3790,4830,5030])car(x,5270,false,'#586377')
@@ -2790,7 +2832,7 @@ function westInitCatwalks(){
   q.x+=westX;q.y+=westY
  }
  for(const q of cars){q.ox=q.x;q.oy=q.y}
- for(const pts of roofs)for(const pt of pts){pt[0]+=westX;pt[1]+=westY}
+ for(const pts of [...roofs,...angledSills])for(const pt of pts){pt[0]+=westX;pt[1]+=westY}
  Object.assign(broker,{x:westX+1800,y:westY+5129})
  extractSites.splice(0,extractSites.length,...westExits)
  solids=collision(0);pads=collision(10);mask.width=1;westFenceMasks()
@@ -3345,6 +3387,9 @@ function westTarmac(b,R){
   for(let u=x+25;u<x+w;u+=158){
    westStripe(u,b.y+35,78)
    trafficCone(u+25,b.y+b.h-45)
+   // Never stamp background tarmac hescos/trucks inside Curbside/Arrivals entrance or across the ATC Apron & Runway 09R yard
+   const inRunwayZone=b.name==='ATC Apron'||b.name==='Runway 09R'
+   if(inRunwayZone&&(u<8090||u<=10140))continue
    if(u>b.x+b.w+22||u<b.x-155){
     if(u%(158*5)===25)westMilitaryVehicle(u,mid-198,pi,'humvee',false)
     for(let k=0;k<3;k++)ctx.drawImage(hescoSprite(k),u+k*32,mid+155)
@@ -3444,6 +3489,51 @@ function westCheckpoint(){
  // Curbside overhang sconces along terminal facade piers
  for(const [px,py] of [[5712,782],[6274,684],[6726,684],[7288,782]])westLamp(px,py,'#dceef5',170,'sconce')
  westSign(6500,322,'MILITARY CHECKPOINT',222)
+}
+function westAirfieldBlockade(){
+ // Seal the outdoor ATC Radar Tower apron & Runway 09R extraction perimeter cleanly with solid sandbags, HESCO bastions, barriers & military vehicles.
+ const placeHesco=(hx,hy,v)=>{furnitureRect(hx,hy,32,32);ctx.drawImage(hescoSprite(v),hx,hy)}
+ // West Perimeter (x = 8104..8180, y = 126..988): continuous barricade well west of ATC tower & corner crates
+ for(const hy of [130,164,198,232,266,580,614,820,854,888,922,956])placeHesco(8106,hy,(hy>>5)%5)
+ sandbags(8124,296,24,180,31);westConcreteBarrier(8124,484,92,true)
+ sandbags(8124,650,24,166,32)
+ westMilitaryVehicle(8148,386,pi/2-.16,'humvee',true)
+ westPatrolTruck(8148,735,pi/2+.14,true)
+ westConcertinaWire(8104,296,178,true);furnitureRect(8100,296,12,178)
+
+ // North Perimeter (y = 124..186, x = 8140..10080): alternating sandbags, HESCOs, barriers & tactical vehicles above ATC & 09R
+ sandbags(8150,128,225,24,33);westConcreteBarrier(8380,128,54,false)
+ westMilitaryVehicle(8490,152,.1,'humvee',true)
+ sandbags(8554,128,200,24,34)
+ for(const hx of [8760,8794])placeHesco(hx,124,hx%5)
+ westMilitaryVehicle(8908,154,pi-.08,'truck',true)
+ sandbags(8992,128,240,24,35);westConcreteBarrier(9236,128,68,false)
+ westPatrolTruck(9374,152,-.1,true)
+ sandbags(9448,128,240,24,36)
+ for(const hx of [9694,9728])placeHesco(hx,124,hx%5)
+ westMilitaryVehicle(9826,154,pi+.1,'humvee',true)
+ sandbags(9890,128,175,24,37)
+
+ // East Runway 09R Perimeter (x = 10008..10096, y = 130..988): sealed east behind Runway 09R extraction pad (9690,500)
+ for(const hy of [154,188,222,520,554,845,879,913,947])placeHesco(10064,hy,(hy>>5)%5)
+ sandbags(10038,256,24,132,38);westConcreteBarrier(10042,394,116,true)
+ westMilitaryVehicle(10018,412,pi/2+.16,'truck',true)
+ sandbags(10038,590,24,162,39)
+ westMilitaryVehicle(10024,752,-pi/2-.18,'humvee',true)
+ sandbags(10038,760,24,90,40)
+
+ // South Apron shoulder along Staff Passage north wall (leaving 8526..8634 stairs & [8210,835]/[8945,835] crates completely clear)
+ sandbags(8205,968,265,22,41);for(const hx of [8170,8474])placeHesco(hx,962,hx%5)
+ sandbags(8705,968,215,22,42);westConcreteBarrier(8926,968,86,false)
+ sandbags(9020,968,260,22,43)
+ westPatrolTruck(9450,956,.06,true)
+ sandbags(9540,968,420,22,44);for(const hx of [9966,10000])placeHesco(hx,962,hx%5)
+
+ // Perimeter tactical flares & floodlights around the outdoor ATC & 09R zone
+ for(const [fx,fy] of [[8190,530],[9945,355],[9945,645]]){
+  box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');westLamp(fx,fy,'#ff7348',95,'flare')
+ }
+ for(const [lx,ly] of [[8490,192],[8910,192],[9375,192],[9825,192],[9965,500]])westLamp(lx,ly,'#b8d8eb',195,'pole')
 }
 // The road continues past both checkpoints; rough grass and a service lane
 // occupy the verge behind the northern cordon, including beyond map bounds.

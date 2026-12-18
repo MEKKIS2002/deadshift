@@ -10,6 +10,7 @@ function collision(r){
  for(let b of walls)if(r||!b.low)box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
  ctx.lineJoin='round'
  for(let pts of roofs)poly(pts,'#fff',r?'#fff':null,2*r)
+ for(let pts of angledSills)poly(pts,r?'#fff':'#000',r?'#fff':null,2*r)
  let a=new Uint8Array(X*Y)
  for(let j=0;j<Y;j+=160){let data=ctx.getImageData(0,j,X,Math.min(160,Y-j)).data;for(let i=0;i<data.length/4;i++)a[j*X+i]=data[i*4+3]>128?(r||data[i*4]>127?1:4):0}
  ctx=c;return a
