@@ -155,7 +155,19 @@ function westShell(){
    if(!pair.length)continue
    const x=v?axis:lo,y=v?lo:axis
    if(pair.length===1&&pair[0].b.outside){
+    if(pair[0].b.name==='Curbside'){
+     if(!v){
+      // Fortified north perimeter: wing fences flank the center military gatehouse.
+      westFence(lo,y,580,false,pair[0].b)
+      westFence(hi-580,y,580,false,pair[0].b)
+     }
+     continue
+    }
     westFence(x,y,len,v,pair[0].b)
+    continue
+   }
+   if(!v&&axis===800&&pair.some(r=>r.b.name==='Arrivals')&&pair.some(r=>r.b.name==='Curbside')){
+    westArrivalsCurtainWall()
     continue
    }
    if(pair.length===2&&pair.every(r=>/^(Dock|Bridge) /.test(r.b.name)))continue
@@ -478,7 +490,7 @@ function westFreight(){
   rack(x,3050,235,55)
   if(x!==7470)cage(x+100,3130,16,190)
  }
- for(let x of [5170,5800,6820,7350])rack(x,1275,183,40)
+ // Removed stray freight racks from Arrivals check-in queues; replaced with check-in kiosks & stanchions.
  for(const x of [7600,7750,7900])cage(x,2320,16,250)
 }
 function westBelt(x,y,i){
@@ -926,24 +938,53 @@ function westLoadRamp(){
  }
  olive.fillStyle='#c8c9a5';olive.font='bold 28px monospace';olive.fillText('W-04',-34,80)
 }
-// World coordinates are shared by the facade art and sight apertures.
+// Integrated Check-In curtain-wall window bays + structural concrete piers (y = 791..809).
+const westArrivalsBays=[[5556,5676],[5700,5866],[5890,5932],[6068,6228],[6252,6404],[6428,6580],[6604,6756],[6780,6932],[7068,7110],[7134,7300],[7324,7444]]
 const westGlazing=[
- ['Arrivals',5560,812,5930,812],['Arrivals',6070,812,6930,812],['Arrivals',7070,812,7440,812],
+ ...westArrivalsBays.map(([a,b])=>['Arrivals',a,800,b,800]),
  ['ATC',9088,215,9088,285],['ATC',9088,415,9088,585],['ATC',9088,715,9088,785],
  ['Rotunda',2638,4700,2638,4800]
 ]
+function westArrivalsCurtainWall(){
+ const piers=[[5500,5556],[5676,5700],[5866,5890],[5932,5952],[6048,6068],[6228,6252],[6404,6428],[6580,6604],[6756,6780],[6932,6952],[7048,7068],[7110,7134],[7300,7324],[7444,7500]]
+ for(const [a,b] of piers)wall(a,791,b-a,18)
+ for(const dx of [6000,7000]){
+  doors.push({x:dx,y:800,a:0,v:false,outer:true})
+  rot(dx,800,0,()=>{for(const s of [-1,1]){box(s*52-5,-11,10,22,'#14100d');box(s*52-4,-10,8,20,'#3a2e25');box(s*52-4,-10,8,1,'#5a4a3c');box(s*52-4,9,8,1,'#0d0a08')}})
+ }
+ for(const [a,b] of westArrivalsBays){
+  box(a,788,b-a,24,'#03091145')
+  walls.push({x:a,y:791,w:b-a,h:18,low:true})
+ }
+}
 function westFacade(){
- for(const [,a,b,u,v] of westGlazing)rot(a,b,Math.atan2(v-b,u-a),()=>{
-  const len=Math.hypot(u-a,v-b),n=Math.ceil(len/45),step=len/n
-  box(0,-3,len,21,'#132633')
-  for(let j=0;j<n;j++){
-   const s=j*step
-   box(s+2,0,step-4,15,'#365b6f')
-   poly([[s+3,14],[s+16,0],[s+23,0],[s+10,14]],'#7da6ae')
-   box(s,-3,2,21,'#8599a3')
+ for(const [room,a,b,u,v] of westGlazing){
+  if(room==='Arrivals'){
+   const len=u-a,n=Math.max(1,Math.round(len/46)),step=len/n
+   box(a,791,len,18,'#0d1720')
+   box(a,792,len,2,'#6e7f89');box(a,806,len,2,'#50606b')
+   for(let j=0;j<n;j++){
+    const s=a+j*step
+    box(s+2,794,step-4,12,'#183142');box(s+3,795,step-6,10,'#346076')
+    box(s+4,796,step-8,2,'#7fc5d466')
+    poly([[s+5,805],[s+15,795],[s+22,795],[s+12,805]],'#8ec9d648')
+    if(j>0){box(s-1,791,3,18,'#151f28');box(s,792,1,16,'#627480')}
+   }
+   box(a,791,2,18,'#26323c');box(u-2,791,2,18,'#26323c')
+   continue
   }
-  box(0,16,len,2,'#a8b9bd')
- })
+  rot(a,b,Math.atan2(v-b,u-a),()=>{
+   const len=Math.hypot(u-a,v-b),n=Math.ceil(len/45),step=len/n
+   box(0,-3,len,21,'#132633')
+   for(let j=0;j<n;j++){
+    const s=j*step
+    box(s+2,0,step-4,15,'#365b6f')
+    poly([[s+3,14],[s+16,0],[s+23,0],[s+10,14]],'#7da6ae')
+    box(s,-3,2,21,'#8599a3')
+   }
+   box(0,16,len,2,'#a8b9bd')
+  })
+ }
 }
 const westGlass=document.createElement('canvas')
 westGlass.width=1040;westGlass.height=620
@@ -1131,6 +1172,173 @@ function westBoard(x,y){
  furnitureRect(x-160,y-58,320,116);counter(x-160,y-58,320,116,'#303742')
  box(x-155,y-53,310,106,'#09121b');westScreens.push({x,y})
 }
+ function westLootAction(name,fn){
+ return q=>{
+  const f=q.target
+  if(f.looted)return
+  f.travel=null;f.looted=true;f.openedAt=time
+  f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi)
+  playFX('rack',.45,f,/Ammo|footlocker|trauma/i.test(name)?1.12:.84)
+  fn(q,f)
+ }
+}
+function westMilitaryLoot(x,y,kind){
+ if(kind==='ammo'){
+  furnitureRect(x,y,42,30)
+  pixPanel(x,y,42,30,'#4c5b39',{mat:'metal',cut:3,seed:x+y})
+  for(const u of [x+8,x+31])box(u,y+2,3,26,'#1f2818')
+  box(x+14,y+10,14,10,'#2a3520');box(x+16,y+12,10,2,'#d4a644');box(x+16,y+16,10,2,'#b89038')
+  searchable(x,y,42,30,'Ammo crate','#4c5b39')
+  furnitureLoot.at(-1).onSearch=westLootAction('Ammo crate',(q)=>{
+   spill(q,'ammo',18+Math.floor(rnd(12)),0);spill(q,'ammo',20+Math.floor(rnd(14)),1)
+   if(rnd(1)<.22)spill(q,'scrap',2)
+  })
+ }else if(kind==='med'){
+  furnitureRect(x,y,38,28)
+  pixPanel(x,y,38,28,'#586d64',{mat:'metal',cut:3,seed:x+y})
+  box(x+11,y+6,16,16,'#d8dfd6');box(x+17,y+8,4,12,'#b83a32');box(x+13,y+12,12,4,'#b83a32')
+  searchable(x,y,38,28,'Field trauma kit','#586d64')
+  furnitureLoot.at(-1).onSearch=westLootAction('Field trauma kit',(q)=>{
+   spill(q,'hp',18+Math.floor(rnd(10)))
+   if(rnd(1)<.45)spill(q,'hp',8+Math.floor(rnd(6)))
+   spill(q,'cash',3+Math.floor(rnd(4)))
+  })
+ }else{
+  furnitureRect(x,y,54,32)
+  pixPanel(x,y,54,32,'#3e4a3b',{mat:'metal',cut:4,seed:x+y})
+  for(const u of [x+10,x+40])box(u,y,4,32,'#192017')
+  box(x+19,y+11,16,10,'#262e23');box(x+23,y+14,8,4,'#8f9b78')
+  searchable(x,y,54,32,'Military footlocker','#3e4a3b')
+  Object.assign(furnitureLoot.at(-1),{police:true})
+ }
+}
+function westCheckInBay(x,y,num){
+ // Dedicated floor lane runner + baggage drop belt + sculpted counter + swivel chair.
+ box(x-12,y-58,196,120,'#1a222b');box(x-12,y-58,196,3,'#9e844e');box(x-12,y+59,196,2,'#283440')
+ // Swivel desk chair tucked behind the counter
+ rot(x+56,y+62,.22,()=>{
+  box(-11,-11,22,22,'#0c121880');pixPanel(-10,-9,20,18,'#263340',{mat:'fabric',cut:4,shadow:false})
+  box(-8,-9,16,4,'#485d70');box(-11,-5,2,10,'#63717d');box(9,-5,2,10,'#63717d')
+ })
+ // Integrated stainless luggage scale + motorized induction conveyor behind counter
+ const bx=x+148
+ pixPanel(bx,y-2,36,46,'#5b6872',{mat:'metal',cut:2})
+ box(bx+4,y+2,28,14,'#222c34');box(bx+7,y+4,12,2,'#70dabd')
+ for(let v=y+19;v<y+41;v+=4)box(bx+4,v,28,2,'#192026')
+ pixPanel(bx+3,y+44,30,34,'#2b343c',{mat:'metal'})
+ for(let v=y+48;v<y+75;v+=5)box(bx+6,v,24,2,'#151b20')
+ // Counter shell + frosted glass sneeze guard + monitors + papers + coffee
+ counter(x,y,148,44,'#6e5640');furnitureRect(x,y,184,44)
+ searchable(x,y,148,44,'Desk','#6e5640');westDrawers.push(furnitureLoot.at(-1))
+ box(x+2,y+1,144,4,'#87b8c688');box(x+2,y+1,144,1,'#bce7f0aa')
+ stampProp(monitorSprite(num%4!==0,true),x+28,y+15);stampProp(keyboardSprite(),x+28,y+32)
+ stampProp(monitorSprite(num%3!==0,false),x+68,y+15);register(x+124,y+19)
+ for(let k=0;k<3;k++)box(x+86+k*4,y+10+k*3,13,9,k%2?'#c7c3b2':'#7e8c92')
+ dot(x+107,y+31,3,'#382112');dot(x+107,y+31,1.5,'#b89c78')
+ box(x+2,y+40,144,3,'#c5984e')
+ westSign(x+84,y-22,'CHECK-IN   '+num,142)
+}
+function westQueueMaze(x,y,w,h){
+ // Retractable burgundy & chrome airport stanchion belts (low cover maze lanes).
+ const posts=[[x-w/2,y-h/2],[x+w/2,y-h/2],[x-w/2,y],[x+w/2-55,y],[x-w/2+55,y+h/2],[x+w/2,y+h/2]]
+ box(x-w/2-8,y-h/2-6,w+16,h+12,'#262e3628')
+ const segs=[[posts[0],posts[1]],[posts[2],posts[3]],[posts[4],posts[5]]]
+ for(const [a,b] of segs){
+  const u=Math.min(a[0],b[0]),v=Math.min(a[1],b[1]),len=Math.hypot(b[0]-a[0],b[1]-a[1])
+  box(u,v-3,len,6,'#0b111688');box(u,v-2,len,4,'#8d322c');box(u,v-1,len,1,'#c66858')
+  furnitureRect(u,v-4,len,8)
+ }
+ for(const [px,py] of [...posts,[x-w/2,y+h/2],[x+w/2,y]]){
+  dot(px,py+2,6,'#090f1588');dot(px,py,5,'#232d35');dot(px,py,3,'#b6c2c8')
+ }
+}
+function westKioskBank(x,y,count){
+ // Brushed charcoal self check-in kiosk island (new furniture + lootable Ticket kiosk).
+ const w=count*38+16
+ box(x-8,y-6,w+16,50,'#171e2678')
+ pixPanel(x,y,w,38,'#2e3740',{mat:'metal',cut:4})
+ box(x+4,y+17,w-8,4,'#141b22')
+ furnitureRect(x,y,w,38);searchable(x,y,w,38,'Ticket kiosk','#32424e')
+ furnitureLoot.at(-1).onSearch=westLootAction('Ticket kiosk',(q)=>{
+  spill(q,'cash',3+Math.floor(rnd(5)))
+  if(rnd(1)<.45)spill(q,'scrap',1)
+  if(rnd(1)<.3)spill(q,'ammo',6+Math.floor(rnd(6)),0)
+ })
+ for(let i=0;i<count;i++){
+  const kx=x+10+i*38,cracked=i===1
+  for(const ky of [y+4,y+23]){
+   box(kx,ky,26,11,'#101820')
+   box(kx+2,ky+1,18,9,cracked?'#1b2a33':'#2e7d8c')
+   if(cracked){box(kx+5,ky+2,6,2,'#8ee6f5');box(kx+9,ky+4,4,4,'#101820')}
+   else{box(kx+3,ky+2,11,2,'#8ef0e2');box(kx+3,ky+6,15,2,'#e8b85a')}
+   box(kx+21,ky+3,4,5,'#828e96')
+  }
+ }
+ westSign(x+w/2,y-14,'SELF CHECK-IN',132)
+}
+function westPlanterBench(x,y,w){
+ // Architectural slate planter trough with indoor palms + wrap-around padded bench.
+ const pw=w-36
+ box(x-w/2-2,y-22,w+6,54,'#090f1588')
+ furnitureRect(x-w/2,y-22,w,48)
+ for(const dy of [-22,12]){
+  pixPanel(x-w/2,y+dy,w,14,'#375974',{mat:'fabric',cut:2,shadow:false})
+  for(let i=8;i<w-12;i+=24)box(x-w/2+i,y+dy+2,20,10,'#497394')
+ }
+ pixPanel(x-pw/2,y-12,pw,26,'#3a424a',{mat:'stone',cut:3,shadow:false})
+ box(x-pw/2+4,y-8,pw-8,18,'#26201a')
+ for(let px0=x-pw/2+16;px0<x+pw/2-8;px0+=28)plant(px0,y+1,px0%56===0)
+}
+function westLuggageTrolley(x,y,seed,lootable=false){
+ // Chrome flatbed airport luggage push-cart loaded with strapped suitcases.
+ box(x+2,y+4,44,30,'#060b1077');pixPanel(x,y,42,28,'#4f5b64',{mat:'metal',cut:2,shadow:false})
+ for(let u=x+6;u<x+36;u+=6)box(u,y+3,2,22,'#7c8a94')
+ box(x-3,y+5,4,18,'#b6c2c8')
+ westBag(x+4,y+4,seed);westBag(x+14,y+7,seed+2)
+ furnitureRect(x,y,42,28)
+ if(lootable){
+  furnitureLoot.pop()
+  searchable(x,y,42,28,'Luggage cart','#745042')
+ }
+}
+function westCafeStand(x,y){
+ // Espresso & pastry kiosk with glass vitrine, espresso deck & bistro seating.
+ box(x-12,y-12,248,266,'#1f1c2099')
+ box(x-12,y-12,248,3,'#917445');box(x-12,y+251,248,3,'#917445')
+ pixPanel(x,y,66,220,'#5d402c',{mat:'wood',cut:4})
+ box(x+4,y+18,58,64,'#223c48');box(x+8,y+24,48,52,'#366876') // chilled pastry display
+ for(let py=y+28;py<y+72;py+=14)for(let px0=x+12;px0<x+52;px0+=12)box(px0,py,8,7,px0%24?'#d4a65a':'#8e543c')
+ pixPanel(x+8,y+96,46,42,'#444e56',{mat:'metal'}) // espresso machine
+ dot(x+22,y+112,5,'#b8c4cc');dot(x+38,y+112,5,'#b8c4cc');box(x+14,y+128,32,4,'#8f9ca4')
+ dot(x+48,y+162,7,'#382112aa');box(x+18,y+178,24,18,'#cfc7b4')
+ furnitureRect(x,y,66,220);searchable(x,y,66,220,'Serving counter','#714b32')
+ furnitureLoot.at(-1).onSearch=westLootAction('Serving counter',(q)=>{
+  spill(q,'hp',14+Math.floor(rnd(8)))
+  spill(q,'cash',4+Math.floor(rnd(6)))
+ })
+ westSign(x+96,y-14,'SKYBREW   CAFÉ',152)
+ for(const ty of [y+58,y+168]){
+  const tx=x+148
+  dot(tx+3,ty+4,18,'#060b1077');dot(tx,ty,16,'#6a4a33');dot(tx,ty,13,'#886145')
+  box(tx-4,ty-3,6,5,'#d4ceb8');dot(tx+4,ty+3,2,'#3a2315')
+  for(const d of [-1,1]){box(tx+d*21-6,ty-7,12,14,'#2d3842');box(tx+d*21-4,ty-5,8,10,'#546b7c')}
+  furnitureRect(tx-26,ty-16,52,32)
+ }
+}
+function westATMBank(x,y){
+ // Brushed steel airport ATM bank with lit LCD bays & cash dispensers.
+ box(x-4,y-4,44,124,'#0a111888');pixPanel(x,y,38,116,'#3a4650',{mat:'metal',cut:3})
+ furnitureRect(x,y,38,116);searchable(x,y,38,116,'ATM','#3a4650')
+ furnitureLoot.at(-1).onSearch=westLootAction('ATM',(q)=>{
+  spill(q,'cash',9+Math.floor(rnd(10)))
+  if(rnd(1)<.3)spill(q,'scrap',1)
+ })
+ for(let ay=y+10;ay<=y+78;ay+=36){
+  box(x+5,ay,28,28,'#1c262e');box(x+7,ay+3,18,12,'#5ad8e6');box(x+8,ay+5,11,2,'#cff8fc')
+  box(x+7,ay+18,16,6,'#8d98a2');box(x+26,ay+5,4,14,'#222c34')
+ }
+ westSign(x+19,y-14,'ATM / FX',108)
+}
 function westOpenHalls(){
  for(const [i,x] of westStands.entries()){
   const code='A'+(i+1),occupied=westPlanes.some(b=>b.gate===code)
@@ -1170,15 +1378,26 @@ function westOpenHalls(){
    for(let k=0;k<4;k++)plant(u+k*32,3260,k===3)
   }
  }
- for(let x of [5450,6510,7590]){
-  for(let y of [1110,1205])westGateSeats(x-126,y,9)
-  for(let j=0;j<3;j++)westDesk(x-289+207*j,1410,'CHECK-IN   '+(1+j+3*[5450,6510,7590].indexOf(x)))
+ for(const [gIdx,x] of [5450,6510,7590].entries()){
+  // Redesigned Check-In counter bays, zig-zag stanchion queue & luggage carts.
+  for(let j=0;j<3;j++)westCheckInBay(x-289+207*j,1405,1+j+3*gIdx)
+  westQueueMaze(x-12,1300,480,58)
+  westPlanterBench(x-10,1095,290)
+  westLuggageTrolley(x+176,1085,gIdx*3+1,gIdx!==1)
+  westLuggageTrolley(x-225,1115,gIdx*3+2,gIdx===1)
  }
- for(let x of [4930,7890])for(let y of [947,1175,1403]){
+ westCafeStand(4870,1045)
+ westKioskBank(5945,1145,3)
+ westKioskBank(6995,1145,3)
+ westATMBank(8045,980)
+ for(const [x,y] of [[4845,1425],[7955,1285]]){
   drawLockerRow(x,y,4,28,34,'#5e706e');furnitureRect(x,y,112,34);searchable(x,y,112,34,'Locker','#5e706e')
  }
- westBoard(6510,955);westBoard(6850,2910);westBoard(9610,2920)
- for(const [x,y,t] of [[5240,985,'←   BAGGAGE'],[7580,995,'CHECK-IN   /   A1 – A6'],[7140,2650,'SECURITY'],[7720,2270,'FAST TRACK'],[3940,3000,'←   B GATES   /   TAX FREE'],[5460,2960,'↑   BAGGAGE  /  CUSTOMS'],[8280,3010,'↑   ARRIVALS'],[9800,3010,'↑   AIRPORT POLICE']])westSign(x,y,t,250)
+ for(const [bx,by,seed] of [[5780,910,0],[6290,930,1],[6760,930,2],[7420,915,3],[5200,1515,4],[7300,1525,5]]){
+  westBag(bx,by,seed);furnitureRect(bx,by,26,18)
+ }
+ westBoard(6510,945);westBoard(6850,2910);westBoard(9610,2920)
+ for(const [x,y,t] of [[5395,955,'←   BAGGAGE'],[7580,955,'CHECK-IN   /   A1 – A6'],[7140,2650,'SECURITY'],[7720,2270,'FAST TRACK'],[3940,3000,'←   B GATES   /   TAX FREE'],[5460,2960,'↑   BAGGAGE  /  CUSTOMS'],[8280,3010,'↑   ARRIVALS'],[9800,3010,'↑   AIRPORT POLICE']])westSign(x,y,t,250)
  for(let x of [7500,7720,7910]){
   counter(x,1740,97,170,'#67757d');furnitureRect(x,1740,97,170)
   stampProp(monitorSprite(true,true),x+47,1753);searchable(x,1740,97,170,'Desk','#67757d')
@@ -1772,7 +1991,7 @@ function westServiceArt(){
   furnitureRect(x,1165,93,38);searchable(x,1165,93,38,'Staff locker','#506670')
  }
  for(const [x,y,t,w] of [
-  [5080,1020,'↑ SHUTTLE    /    BAGGAGE ↓',235],[6540,1290,'← CUSTOMS    /    SECURITY →',252],
+  [5165,895,'↑ SHUTTLE    /    BAGGAGE ↓',225],[6510,1212,'← CUSTOMS    /    SECURITY →',252],
   [7800,1500,'EAST CONCOURSE →',202],[8225,1110,'STAFF ONLY →',182],[8990,1100,'← ATC    /    CARGO ↓',208],
   [9365,2335,'↓ GATES    /    POLICE →',190],[9740,2390,'↑ EVIDENCE',162],[9690,2110,'↑ SEIZED ITEMS',176],
   [9760,2510,'↑ POLICE   /   EVIDENCE',230],[9100,2650,'← A4    /    EVIDENCE →',225],
@@ -1820,6 +2039,118 @@ function westFenceMasks(){
    for(let n=-4;n<6;n++)solids[i+n*step]=20
   }
  }
+ // Seal integrated Check-In curtain-wall window bays against vaulting while keeping glass transparent.
+ for(const [a,b] of westArrivalsBays){
+  for(let x=a;x<b;x++)for(let y=795;y<=805;y++)solids[y*X+x]=20
+ }
+}
+function westMilitaryVehicle(x,y,heading,variant='humvee',solid=true){
+ rot(x,y,heading,()=>{
+  if(variant==='truck'){
+   box(-78,-33,156,66,'#070e15aa')
+   for(const d of [-1,1])for(const u of [-58,-28,44]){
+    box(u-12,d*29-6,24,12,'#090f12')
+    for(let i=-10;i<12;i+=4)box(u+i,d*29-5,2,10,'#212925')
+   }
+   pixPanel(-74,-29,148,58,'#455135',{mat:'metal',cut:5})
+   // Heavy ribbed olive canvas troop/cargo canopy + crates peeking out rear
+   pixPanel(-70,-24,96,48,'#6c6a4d',{mat:'fabric',cut:3})
+   for(let rx=-56;rx<=16;rx+=14)box(rx,-23,3,46,'#333a28')
+   cargoCrate(-68,-14,18,22,'#7c6642')
+   // Armored cab hood, split windshield & brush guard
+   box(28,-22,38,44,'#38442c');box(64,-24,10,48,'#1b2318')
+   for(let i=0;i<6;i++)box(38,-14+5*i,22,2,'#161e16')
+   for(const d of [-1,1]){
+    box(28,d*11-8,10,16,'#11212a');box(30,d*11-7,3,12,'#4b6b7a')
+    box(70,d*18-4,4,8,'#ebd696');box(-74,d*18-3,3,6,'#be4c2f')
+   }
+   for(const u of [-66,24,62])for(const v of [-25,25])westRivet(u,v)
+   return
+  }
+  // Matte olive armored Humvee (HMMWV) with slanted hood, turret cupola & spare wheel.
+  box(-58,-28,118,58,'#070e15aa')
+  for(const d of [-1,1])for(const u of [-36,28]){
+   box(u-11,d*25-5,22,11,'#090f12')
+   for(let i=-9;i<11;i+=4)box(u+i,d*25-4,2,9,'#1f2723')
+  }
+  pixPanel(-54,-25,108,50,'#4c563a',{mat:'metal',cut:5})
+  box(16,-19,32,38,'#3a442d')
+  for(let i=0;i<5;i++)box(24,-12+5*i,19,2,'#172017')
+  pixPanel(-44,-20,58,40,'#5d6646',{mat:'fabric',cut:3,shadow:false})
+  for(const d of [-1,1]){
+   box(10,d*10-8,9,15,'#11212a');box(12,d*10-7,3,12,'#4c6c7c')
+   box(50,d*16-3,4,6,'#ebd696');box(-54,d*15-3,3,6,'#be4c2f')
+  }
+  // Rear mounted spare tire & roof turret ring
+  box(-58,-10,8,20,'#111815');box(-57,-8,5,16,'#2d362c')
+  dot(-10,0,14,'#1c261d');dot(-10,0,11,'#6b7352');dot(-10,0,7,'#38422d')
+  box(-20,-2,18,4,'#878b68');box(-12,-10,4,20,'#878b68')
+ })
+ if(solid){
+  const ang=Math.abs(Math.sin(heading))>.5
+  const rw=variant==='truck'?(ang?62:148):(ang?54:108)
+  const rh=variant==='truck'?(ang?148:62):(ang?108:54)
+  furnitureRect(x-rw/2,y-rh/2,rw,rh)
+ }
+}
+function westCivilianCar(x,y,heading,col='#5b646f'){
+ rot(x,y,heading,()=>{
+  box(-45,-21,92,44,'#070e1599')
+  for(const d of [-1,1])for(const u of [-26,22])box(u-8,d*19-3,16,6,'#090f13')
+  pixPanel(-42,-18,84,36,col,{mat:'metal',cut:6})
+  pixPanel(-18,-15,38,30,shadeHex(col,.12),{mat:'metal',cut:3,shadow:false})
+  box(14,-14,10,28,'#13222d');box(16,-12,3,24,'#4d6b7c')
+  box(-26,-13,8,26,'#14212a')
+  box(38,-14,3,6,'#e2ce88');box(38,8,3,6,'#e2ce88')
+  box(-42,-14,3,6,'#a83c2c');box(-42,8,3,6,'#a83c2c')
+ })
+}
+function westConcreteBarrier(x,y,len,vertical=false){
+ const w=vertical?22:len,h=vertical?len:22
+ furnitureRect(x,y,w,h)
+ box(x+2,y+3,w+2,h+2,'#070e1588')
+ pixPanel(x,y,w,h,'#62696d',{mat:'stone',cut:2,shadow:false})
+ if(vertical){
+  box(x+6,y+2,10,h-4,'#838b8f')
+  for(let v=y+8;v<y+h-12;v+=26){
+   box(x+2,v,18,12,'#22282d');box(x+3,v+2,16,8,'#c8963c');box(x+5,v+4,12,4,'#22282d')
+  }
+ }else{
+  box(x+2,y+6,w-4,10,'#838b8f')
+  for(let u=x+8;u<x+w-12;u+=26){
+   box(u,y+2,12,18,'#22282d');box(u+2,y+3,8,16,'#c8963c');box(u+4,y+5,4,12,'#22282d')
+  }
+ }
+}
+function westBoomGate(x,y,dir=1){
+ // Motorized checkpoint drop-arm pedestal & red/white striped barrier arm.
+ furnitureRect(x-10,y-10,20,20)
+ pixPanel(x-10,y-10,20,20,'#b88832',{mat:'metal',cut:2})
+ box(x-5,y-5,10,10,'#222a30');dot(x,y,2,'#f25642')
+ const len=108,ax=dir>0?x+8:x-len-8
+ box(ax,y-2,len,8,'#090f1566');box(ax,y-3,len,6,'#d8d8cc')
+ for(let i=0;i<len-6;i+=16)box(ax+i,y-3,8,6,'#b33c32')
+ furnitureRect(ax,y-4,len,8)
+}
+function westConcertinaWire(x,y,len,vertical=false){
+ rot(x,y,vertical?pi/2:0,()=>{
+  box(0,-6,len,12,'#080d1277')
+  for(let u=4;u<len-4;u+=10){
+   ctx.strokeStyle='#7a888e';ctx.lineWidth=1.4
+   ctx.beginPath();ctx.arc(u,0,6,0,pi*2);ctx.stroke()
+   box(u-2,-6,1,2,'#b8c6cc');box(u+3,5,1,2,'#505e64')
+  }
+ })
+}
+function westCheckpointBooth(x,y){
+ // Sandbag-reinforced olive military gatehouse shelter.
+ furnitureRect(x,y,110,48)
+ box(x+3,y+4,112,50,'#060b1099')
+ pixPanel(x,y,110,48,'#424e35',{mat:'metal',cut:3})
+ pixPanel(x+8,y+6,94,36,'#596144',{mat:'fabric',cut:2,shadow:false})
+ box(x+14,y+12,82,24,'#2d3625')
+ box(x+20,y+16,28,14,'#5d4a36');box(x+24,y+19,10,6,'#5de2c8');box(x+38,y+19,8,6,'#dfad4d')
+ box(x+2,y+44,106,4,'#8c9170');lamp(x+55,y+28,'#ffd89c',170)
 }
 function westPatrolTruck(x,y,heading,solid){
  rot(x,y,heading,()=>{
@@ -1866,11 +2197,13 @@ function westTarmac(b,R){
   for(let u=b.x+45;u<x+w;u+=161)box(u,650,3,98,'#9fa497')
   for(let u=x+12;u<x+w;u+=128)box(u,358,96,5,'#c5a04e')
   for(let u=x+12;u<x+w;u+=96)box(u,530,57,6,'#ada996')
-  for(const u of [4840,5160,5360,7690,7860])westPatrolTruck(u,u%3?461:585,u<6000?0:pi,false)
+  // Sparse abandoned civilian vehicles further outside the roadblocks (no APC spam).
+  westCivilianCar(4860,468,.12,'#505a66')
+  westCivilianCar(5180,582,pi-.08,'#8f7438')
+  westCivilianCar(7860,470,pi+.1,'#584c4a')
+  westCivilianCar(8140,578,-.14,'#4d5a60')
   for(let u=x+30;u<x+w;u+=215){
    if((u>b.x-90&&u<b.x+b.w+90)||u>7980)continue
-   ctx.drawImage(sandbagSprite(115,21,3),u,260)
-   for(let j=0;j<3;j++)ctx.drawImage(hescoSprite(j),u+32*j,700)
    trafficCone(u+56,367);lamp(u+54,345,'#c6deef',189)
   }
   for(let u=6370;u<=6600;u+=32)box(u,415,16,207,'#b6b9a877')
@@ -1895,7 +2228,7 @@ function westTarmac(b,R){
    westStripe(u,b.y+35,78)
    trafficCone(u+25,b.y+b.h-45)
    if(u>b.x+b.w+22||u<b.x-155){
-    westPatrolTruck(u,mid-198,pi,false)
+    if(u%(158*5)===25)westMilitaryVehicle(u,mid-198,pi,'humvee',false)
     for(let k=0;k<3;k++)ctx.drawImage(hescoSprite(k),u+k*32,mid+155)
    }
   }
@@ -1904,7 +2237,7 @@ function westTarmac(b,R){
  for(let u=b.x+80;u<b.x+b.w;u+=323){
   const v=b.y-87
   if(b.name==='Taxiway'&&Math.abs(u-3290)<158)continue
-  if(R()<.42)westPatrolTruck(u,v+14,pi,false)
+  if(R()<.22)westMilitaryVehicle(u,v+14,pi,'truck',false)
   else{
    for(let i=0;i<3;i++)cargoCrate(u-50+i*34,v,32,35,i===1?'#655a40':'#7a7055')
    ctx.drawImage(sandbagSprite(92,19,4),u-47,v+40)
@@ -1927,26 +2260,66 @@ function westTarmac(b,R){
  }
 }
 function westCheckpoint(){
- for(const x of [5550,7320]){
-  for(const y of [255,683])sandbags(x,y,112,25)
-  sandbags(x+42,308,24,102);sandbags(x+42,551,24,102)
-  for(let j=0;j<4;j++)trafficCone(x+93,432+j*38,j===2)
+ const placeHesco=(hx,hy,v)=>{
+  furnitureRect(hx,hy,32,32)
+  ctx.drawImage(hescoSprite(v),hx,hy)
  }
- for(const x of [5770,6100,6850,7200]){
-  westPatrolTruck(x,292,x<6500?0:pi,true)
-  sandbags(x-74,217,148,25)
+ // Left roadblock border (x ≈ 5500): HESCOs, curved sandbags, Jersey barriers & angled Humvee.
+ for(let k=0;k<4;k++)placeHesco(5488,214+k*34,k)
+ sandbags(5524,220,24,158,1)
+ westConcertinaWire(5486,220,155,true)
+ westConcreteBarrier(5564,376,94,true)
+ westMilitaryVehicle(5546,496,-.32,'humvee',true)
+ sandbags(5588,468,26,102,2);sandbags(5542,566,76,26,3)
+ for(let k=0;k<4;k++)placeHesco(5490,618+k*34,k+2)
+ sandbags(5526,626,24,146,4)
+ westConcertinaWire(5510,598,110,true)
+
+ // Right roadblock border (x ≈ 7500): HESCOs, sandbags, Jersey barriers & 6x6 Military Cargo Truck.
+ for(let k=0;k<4;k++)placeHesco(7480,214+k*34,k+1)
+ sandbags(7452,220,24,158,5)
+ westConcertinaWire(7506,220,155,true)
+ westConcreteBarrier(7402,374,94,true)
+ westMilitaryVehicle(7448,504,pi-.28,'truck',true)
+ sandbags(7382,468,26,102,6);sandbags(7382,566,76,26,7)
+ for(let k=0;k<4;k++)placeHesco(7478,618+k*34,k)
+ sandbags(7450,626,24,146,8)
+ westConcertinaWire(7486,598,110,true)
+
+ // Fortified North checkpoint gatehouse (x = 6080..6920) flanked by wing fences.
+ westConcreteBarrier(6084,205,112,false);westConcreteBarrier(6804,205,112,false)
+ for(const hx of [6204,6238,6730,6764])placeHesco(hx,204,hx%5)
+ sandbags(6274,210,126,24,9);sandbags(6600,210,126,24,10)
+ westCheckpointBooth(6445,202)
+ westBoomGate(6316,252,1);westBoomGate(6684,252,-1)
+ for(let sx=6336;sx<6664;sx+=14){
+  box(sx,266,10,5,'#192026');box(sx+2,265,2,7,'#a8b2b6');box(sx+7,265,2,7,'#a8b2b6')
  }
- for(const x of [5630,7370])westPatrolTruck(x,487,x<6500?0:pi,true)
- for(const x of [6280,6610])sandbags(x,301,116,24)
- for(const x of [5750,6100,6460,6850,7200]){
-  box(x,212,20,20,'#182427');box(x+3,215,14,14,'#62685b')
-  box(x-7,224,34,6,'#b5c1b5');lamp(x+10,242,'#f7d79f',185)
+
+ // Two inner screening lane barricades + 2 distinct tactical vehicles (Humvee + Patrol APC).
+ westMilitaryVehicle(6085,320,.16,'humvee',true)
+ sandbags(6005,360,150,24,11);westConcreteBarrier(6164,360,72,false)
+ westPatrolTruck(6915,324,pi-.16,true)
+ sandbags(6845,360,150,24,12);westConcreteBarrier(6764,360,72,false)
+
+ // NW Medical Triage Sandbag Nest (new lootable Field trauma kit).
+ sandbags(5824,274,126,22,13);sandbags(5824,296,22,68,14)
+ westMilitaryLoot(5862,304,'med')
+ dot(5898,342,9,'#581116aa');dot(5910,336,4,'#7a181f88')
+
+ // NE Munitions & Tactical Bunker (new lootables Ammo crate + Military footlocker).
+ sandbags(7050,274,126,22,15);sandbags(7154,296,22,68,16)
+ westMilitaryLoot(7064,304,'ammo')
+ westMilitaryLoot(7112,302,'locker')
+
+ // Traffic cones, road flares, shell casings & checkpoint lighting (keeping 6500,510 & 5750,690 clear).
+ for(let j=0;j<4;j++){trafficCone(5650,432+j*38,j===2);trafficCone(7340,432+j*38,j===1)}
+ for(const [fx,fy] of [[5624,598],[6326,374],[6674,374],[7372,598]]){
+  box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');lamp(fx,fy,'#ff7348',92)
  }
- for(const x of [5610,7390]){
-  lamp(x,435,'#c6deef',211)
-  lamp(x,661,'#f7cb89',164)
- }
- westSign(6500,365,'MILITARY CHECKPOINT',222)
+ for(const x of [5880,6180,6500,6820,7120])lamp(x,262,'#f7d79f',185)
+ for(const x of [5625,7375]){lamp(x,438,'#c6deef',205);lamp(x,645,'#f7cb89',168)}
+ westSign(6500,322,'MILITARY CHECKPOINT',222)
 }
 // The road continues past both checkpoints; rough grass and a service lane
 // occupy the verge behind the northern cordon, including beyond map bounds.
@@ -1966,11 +2339,9 @@ function westLandscape(){
    box(0,v,1952,131,'#262f37')
    for(let j of [4,124])box(0,v+j,1952,3,'#909890')
    for(let u=8;u<1952;u+=61)box(u,v+64,30,3,'#acb2ac')
-   for(let u=138;u<1952;u+=480){
-    westPatrolTruck(u,v+34,0,false)
-    ctx.drawImage(sandbagSprite(98,20,2),u+120,v+153)
-    ctx.drawImage(hescoSprite(1),u+88,v+146)
-    trafficCone(u+244,v+145)
+   for(let u=280;u<1952;u+=960){
+    westCivilianCar(u,v+38,.12,'#505a65')
+    trafficCone(u+110,v+142)
    }
    for(let u=0;u<1952;u+=4)for(const d of [-1,1]){
     const h=R()*29
