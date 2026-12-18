@@ -48,7 +48,7 @@ const westPlanes=[
  {x:1630,y:3580,d:-1,offset:290,reach:310,gate:'B1'}
 ]
 const westEmptyStands=westStands.map((x,i)=>({x,y:3800,d:1,offset:427,reach:300,gate:'A'+(i+1)})).filter(b=>['A2','A5'].includes(b.gate))
-const westHall=[[2650,4200],[3550,3080],[3550,3380],[2650,4500]]
+const westHall=[[2650,4155],[3550,3035],[3550,3425],[2650,4545]]
 function westMask(){
  box(-OX,-OY,X,Y,'#fff')
  // Non-playable terrain stops feet but transmits light, like the mesh itself.
@@ -109,44 +109,34 @@ function westLayout(){
   room('Bridge '+gate,x+d*offset-70,d>0?y-reach:y-165,140,reach+165,'#364850')
   room('Dock '+gate,d>0?x+190:x-offset-70,d>0?y+165:y-305,offset-120,140,'#364850')
  }
- blocks.push({name:'Satellite link',x:westX+2650,y:westY+3080,w:900,h:1420,kind:2,shape:westHall.map(([x,y])=>[x-2650,y-3080])})
+ blocks.push({name:'Satellite link',x:westX+2650,y:westY+3035,w:900,h:1510,kind:2,shape:westHall.map(([x,y])=>[x-2650,y-3035])})
 }
 function westLink(){
+ // Wide glazed skybridge connecting Rotunda (2650) <-> Departures (3550) with escalators (NW) + walking strip (SE).
+ ctx.save()
  poly(westHall,'#374852')
+ ctx.clip()
  const length=Math.hypot(900,1120)
  rot(2650,4350,Math.atan2(-1120,900),()=>{
-  ctx.beginPath();ctx.rect(0,-88,length,176);ctx.clip()
-  for(let j=0;j<length;j+=32){
-   box(j,-90,1,180,'#141f28')
-   for(let d of [-1,1]){
-    box(j,d*75-10,30,21,'#537888')
-    box(j+2,d*75-7,24,4,'#91b5bd')
-    box(j,d*60,32,2,'#c7a468')
-    box(j,d*50,12,2,'#86b1bf')
+  // Background deck plating: NW dark steel escalator deck (-114..0) & SE lighter terrazzo pedestrian walkway (+2..+114)
+  box(-180,-125,length+360,127,'#2c3b46')
+  box(-180,2,length+360,125,'#3d4f5b')
+  for(let j=-160;j<length+160;j+=32){
+   box(j,-125,1,250,'#16222c66')
+   if(j>190&&j<length-190){
+    box(j+6,54,18,3,'#cbb68255')
+    if(j%96===0)poly([[j+28,51],[j+34,55.5],[j+28,60]],'#8cc3cf55')
    }
   }
-  for(const d of [-1,1])for(let j=0;j<length;j+=96){
-   const v=74*d
-   box(j,v-11,96,22,'#203946')
-   for(let k=0;k<3;k++){
-    const u=j+k*32
-    box(u+2,v-9,29,18,'#46748a')
-    stroke(u+3,v+8,u+30,v-8,2,'#86aebf',ctx)
-    stroke(u+3,v-8,u+30,v+8,2,'#aec8ca',ctx)
-   }
-   box(j,v-12,6,24,'#9eaeb5');box(j+7,v-11,84,2,'#abdbef')
-   box(j,v-d*16,96,2,'#8fa4a9')
-  }
+  // Golden brass & slate dividing curb separating the moving walkways (-98..-2) from the pedestrian walking strip (+4..+114)
+  box(-160,1,length+320,5,'#19232b');box(-160,2,length+320,2,'#d4a64a')
+  box(-160,-98,length+320,4,'#19232b');box(-160,-97,length+320,2,'#d4a64a')
+  box(-160,104,length+320,3,'#6f8490')
  })
- for(let d of [0,300]){
-  const a=4200+d,b=3080+d
-  const strip=[[2650,a-13],[3550,b-13],[3550,b+13],[2650,a+13]]
-  roofs.push(strip);poly(strip,'#243340','#11202a',3)
-  stroke(2650,a,3550,b,4,'#799396',ctx)
- }
+ ctx.restore()
  for(let k=0;k<=10;k++){
   const x=2650+k*90,y=4350-k*112
-  if(k%2===1)lamp(x,y,'#b0d4df',146)
+  if(k%2===1)lamp(x,y,'#b0d4df',175)
  }
 }
 function westSteelJambs(x,y,a){
@@ -250,8 +240,17 @@ function westShell(){
    }
    const portal=v&&((axis===2650&&lo===3890)||(axis===3550&&lo===2720))
    if(portal){
-    westPartition(x,y,len,true,(axis===2650?4350:3230)-lo)
-    Object.assign(doors.at(-1),{auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+    // Wide realistic connector portal: flush structural piers + twin auto glass doors aligned to escalators & walking strip
+    const y0=axis===2650?4155:3035,y1=y0+390,d1=y0+118,d2=y0+281
+    if(y0>y)wall(x-9,y,18,y0-y)
+    wall(x-9,y0,18,d1-48-y0)
+    wall(x-9,d1+48,18,(d2-48)-(d1+48))
+    wall(x-9,d2+48,18,y1-(d2+48))
+    if(y+len>y1)wall(x-9,y1,18,y+len-y1)
+    for(const dy of [d1,d2]){
+     doors.push({x,y:dy,a:pi/2,v:true,outer:false,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+     westSteelJambs(x,dy,pi/2)
+    }
     continue
    }
    if(pair.some(r=>/^(777|C-17) • /.test(r.b.name))&&!(pair.length===2&&pair.some(r=>r.b.name.startsWith('Dock '))))continue
@@ -325,6 +324,9 @@ function westShell(){
  joinWalls()
  westArrivalsNorthShell()
  westATCShell()
+ // Glazed Satellite Link Skybridge side walls (glass mounted natively inside structural angled walls)
+ westAngledWall(2650,4155,3550,3035,18,true,[0,-1],[0,-1])
+ westAngledWall(2650,4545,3550,3425,18,true,[0,-1],[0,-1])
  // 2-Room Cargo Freight Office walls, glass observation window & interior doors inside Cargo (8245..8605, y=2175..2570)
  westPartition(8245,2175,195,false,105)
  Object.assign(doors.at(-1),{wood:true,metal:false,cell:false})
@@ -1252,7 +1254,7 @@ function westSecurity(){
 }
 // Each pair shares a local frame for its treads, painted arrows and motion.
 const westWalks=[
- [2650,4350,3550,3230,130],
+ [2611,4319,3511,3199,200],
  [4790,2860,6560,2860,32],[7120,2860,7810,2860,32],
  [8190,2860,9350,2860,32]
 ].map(([x,y,u,v,end])=>{
@@ -1813,7 +1815,7 @@ function westAngledWall(x1,y1,x2,y2,thick=18,glazed=false,join1=null,join2=null)
  // Slanted architectural curtain-wall window: mitered concrete corner piers + intermediate columns + real breakable/vaultable windows!
  const endPad=Math.min(12,Math.floor(len*.12)),innerLen=len-endPad*2
  if(innerLen<32){concQuad([x1,y1],[x2,y2],[o1,i1],[o2,i2],true);return}
- const bays=len>240?5:2,colW=10
+ const bays=len>900?Math.round(innerLen/106):len>240?5:2,colW=10
  const bayLen=(innerLen-colW*(bays-1))/bays
  const pt=d=>[x1+ux*d,y1+uy*d]
  const band=(d,h=half)=>[[pt(d)[0]+nx*h,pt(d)[1]+ny*h],[pt(d)[0]-nx*h,pt(d)[1]-ny*h]]
@@ -2041,12 +2043,16 @@ function westWindowView(x,y,v,skipEmpty=false){
   }
  }
  for(const [name,...edge] of westGlazing)if(name===home.name)pane(...edge)
- for(const g of doors)if(g.window&&!g.angled){
+ for(const g of doors)if(g.window){
   const gx=g.x-westX,gy=g.y-westY
   if(Math.abs(gx-x)>760*v||Math.abs(gy-y)>480*v)continue
-  pane(gx-(g.v?0:g.span),gy-(g.v?g.span:0),gx+(g.v?0:g.span),gy+(g.v?g.span:0))
+  if(g.angled){
+   const tx=Math.cos(g.a)*g.span,ty=Math.sin(g.a)*g.span
+   pane(gx-tx,gy-ty,gx+tx,gy+ty)
+  }else{
+   pane(gx-(g.v?0:g.span),gy-(g.v?g.span:0),gx+(g.v?0:g.span),gy+(g.v?g.span:0))
+  }
  }
- if(home.name==='Satellite link')for(const offset of [4230,4470])pane(2650,offset,3550,offset-1120)
  if(/^(777|C-17) • /.test(home.name)){
   const plane=westPlanes.find(b=>home.name.endsWith(b.gate))
   const {x:a,y:b,d}=plane
@@ -2084,8 +2090,8 @@ function westExterior(t){
   c.clip('evenodd')
  }
  c.beginPath();c.rect(-5000,-5000,X+10000,Y+10000)
- c.moveTo(2642,4190)
- for(const [u,a] of [[3558,3050],[3558,3390],[2642,4530]])c.lineTo(u,a)
+ c.moveTo(2642,4148)
+ for(const [u,a] of [[3558,3028],[3558,3432],[2642,4552]])c.lineTo(u,a)
  c.closePath();c.clip('evenodd')
 
  c.clip(windows)
@@ -3182,7 +3188,10 @@ function westInitCatwalks(){
  for(const {x,y,d,offset} of westPlanes){
   for(const u of [80,165,226,offset])point(westX+x+d*u,westY+y+235*d)
  }
- for(let k=0;k<=10;k++)point(westX+2650+k*90,westY+4350-k*112)
+ for(let k=0;k<=10;k++){
+  point(westX+2611+k*90,westY+4319-k*112)
+  point(westX+2692+k*90,westY+4384-k*112)
+ }
  // Build an indoor patrol network from clear aisle samples. The city uses streets.
  roadGraph=[]
  for(let x=60;x<X;x+=117)for(let y=60;y<Y;y+=117){
