@@ -197,7 +197,7 @@ function clearSight(q){
 
 
 
- for(let g of doors)if(g.h>0){
+ for(let g of doors)if(g.h>0&&!g.seeThrough){
  let a=g.v?p.x-g.x:p.y-g.y,b=g.v?q.x-g.x:q.y-g.y
  if(a*b>=0)continue
  let t=a/(a-b),u=g.v?p.y+(q.y-p.y)*t-g.y:p.x+(q.x-p.x)*t-g.x

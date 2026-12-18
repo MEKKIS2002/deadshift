@@ -224,7 +224,7 @@ function westShell(){
    const portal=v&&((axis===2650&&lo===3890)||(axis===3550&&lo===2720))
    if(portal){
     westPartition(x,y,len,true,(axis===2650?4350:3230)-lo)
-    Object.assign(doors.at(-1),{auto:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+    Object.assign(doors.at(-1),{auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
     continue
    }
    if(pair.length===1||len<130||pair.some(r=>r.b.name==='Armory')&&v){
@@ -245,7 +245,7 @@ function westShell(){
     }else if(names.some(n=>staffSet.has(n))){
      Object.assign(door,{cell:true,metal:true,code:'STAFF',staffDoor:true,wood:false,leaf:0,h:1})
     }else if(joins('Departures','Sky lounge')||names.some(n=>/^(Dock|Bridge|Vacant|777 •) /.test(n))){
-     Object.assign(door,{auto:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+     Object.assign(door,{auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
     }
    }
   }
@@ -874,8 +874,8 @@ function westSecurityDrop(m){
 function westAutoDoors(dt){
  for(const g of doors){
   if(!g.auto)continue
-  const nearP=!spectating()&&p.h>0&&Math.hypot(p.x-g.x,p.y-g.y)<104
-  const nearZ=z.some(m=>m.h>0&&!m.hidden&&Math.hypot(m.x-g.x,m.y-g.y)<94)
+  const nearP=!spectating()&&p.h>0&&Math.hypot(p.x-g.x,p.y-g.y)<108
+  const nearZ=z.some(m=>m.h>0&&!m.hidden&&Math.hypot(m.x-g.x,m.y-g.y)<104)
   const hold=overlapsGate(g,p.x,p.y)||z.some(m=>m.h>0&&overlapsGate(g,m.x,m.y))
   if(nearP||nearZ||hold)g.autoHold=.75
   else g.autoHold=Math.max(0,(g.autoHold||0)-dt)
@@ -1306,7 +1306,7 @@ function westArrivalsCurtainWall(){
  for(const [a,b] of piers)wall(a,791,b-a,18)
  for(const wx of westArrivalsWins)westWindowSlot(wx,800,false,true)
  for(const dx of [6000,7000]){
-  doors.push({x:dx,y:800,a:0,v:false,outer:true,auto:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
+  doors.push({x:dx,y:800,a:0,v:false,outer:true,auto:true,seeThrough:true,metal:true,wood:false,h:1,slide:0,autoHold:0})
   westSteelJambs(dx,800,0)
  }
 }
@@ -1344,13 +1344,15 @@ function westArrivalsBaggageWall(){
 }
 const westChutes=[]
 function westCafeWalls(){
- // Enclosed West Arrivals Skybrew Café (x = 4800..5260, y = 800..1420) with real storefront window + 2 metal entrances.
+ // Enclosed West Arrivals Skybrew Café (x = 4800..5260, y = 800..1420) with real storefront window + 2 see-through glass entrances.
  wall(5251,809,18,133)
  westWindowSlot(5260,990,true,false) // Smashable/vaultable/barricadable Café storefront window
  wall(5251,1038,18,107)
- westPartition(5260,1145,200,true,100) // East storefront door at (5260, 1245)
+ westPartition(5260,1145,200,true,100) // East storefront glass door at (5260, 1245)
+ Object.assign(doors.at(-1),{glassDoor:true,seeThrough:true})
  wall(5251,1345,18,84)
- westPartition(4809,1420,442,false,310) // South café door at (5119, 1420)
+ westPartition(4809,1420,442,false,310) // South café glass door at (5119, 1420)
+ Object.assign(doors.at(-1),{glassDoor:true,seeThrough:true})
 }
 function westEastArrivalShopWalls(){
  // Replaced Check-In 7-9 with walled Bureaux Exchange (real window) & Travel Mart.

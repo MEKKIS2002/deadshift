@@ -66,6 +66,17 @@ function doorLeaf(g,L,len){
   for(let j=3;j<len-3;j+=7){box(j,-5,3,10,'#11171c');box(j,-5,1,9,'#7d8a88')}
   box(len-7,-3,5,6,'#8f7a4c');box(len-6,-2,2,2,'#2a2214');return
  }
+ if(g.glassDoor){
+  box(0,-4,len,8,'#1b262f');box(1,-3,len-2,6,'#526470')
+  // Translucent storefront tempered glass pane + crisp diagonal glare + aluminum pull handle
+  const pw=Math.max(4,len-10)
+  box(5,-3,pw,6,'#09141d22')
+  box(5,-2,pw,4,'#4d90ad66')
+  box(6,-2,pw-2,1,'#cceef977')
+  box(len-11,-3,7,6,'#6f808c');box(len-15,-4,4,8,'#26333d');box(len-14,-4,2,8,'#a3b2bc')
+  box(1,-3,4,6,'#6d7e8a')
+  return
+ }
  if(g.metal||mapName==='westbridge'){
   box(0,-4,len,10,'#03050899')
   box(0,-4,len,8,'#12181e')
@@ -175,11 +186,11 @@ function drawAutoDoor(g){
  // Bi-parting tempered glass sliding leaves
  for(let d of [-1,1]){
   let x0=d<0?-46-42*s:42*s
-  box(x0,-3,46,6,'#1a232b')
-  box(x0+1,-2,44,4,'#3c6c82cc')
-  box(x0+2,-2,42,1,'#a6e2f788')
-  box(x0+(d<0?42:1),-3,3,6,'#677985')
-  box(x0+12,0,22,1,'#dceef566')
+  box(x0,-3,46,6,'#202c36')
+  box(x0+2,-2,42,4,'#4b90ad5c')
+  box(x0+3,-2,40,1,'#bfeef96e')
+  box(x0+(d<0?43:0),-3,3,6,'#6c7e8b');box(x0+(d<0?0:43),-3,3,6,'#34424d')
+  box(x0+12,0,22,1,'#e2f4fa55')
  }
  // Overhead sensor header housing across piers
  box(-50,-9,100,4,'#141c23');box(-49,-8,98,2,'#627582')

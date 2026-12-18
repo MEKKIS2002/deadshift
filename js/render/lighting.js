@@ -21,7 +21,7 @@ let lampRevision=0
 function lightShape(l,r,x=l.x,y=l.y){
  let id=lampRevision+':'+x+':'+y+':'+r
  if(l.lightKey===id)return l.shadowPath
- let gates=doors.filter(g=>g.h&&Math.abs(g.x-x)<r+50&&Math.abs(g.y-y)<r+50)
+ let gates=doors.filter(g=>g.h&&!g.seeThrough&&Math.abs(g.x-x)<r+50&&Math.abs(g.y-y)<r+50)
  let path=new Path2D()
  for(let i=0;i<176;i++){
  let a=i*pi/88,u=Math.cos(a),v=Math.sin(a),limit=r
@@ -135,7 +135,7 @@ function prepareView(){
  obs.push([x-p.x,y-p.y,x+w-p.x,y+h-p.y])
  }
 
- for(let g of doors)if(g.h>0){
+ for(let g of doors)if(g.h>0&&!g.seeThrough){
  if(Math.abs(g.x-p.x)>910||Math.abs(g.y-p.y)>530)continue
  if(g.v&&Math.abs(p.x-g.x)<2||!g.v&&Math.abs(p.y-g.y)<2)continue
  for(let [a,b] of slits(g)){a*=(g.span||48)/48;b*=(g.span||48)/48;

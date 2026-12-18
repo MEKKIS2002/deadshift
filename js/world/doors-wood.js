@@ -31,7 +31,7 @@ function timber(g){
  for(let [a,b] of solid){if(a>-48)edges.push([a,1]);if(b<48)edges.push([b,-1])}
  return g.timber={key,solid,edges,d}
 }
-function slits(g){return g.steel?[[-48,48]]:timber(g).solid}
+function slits(g){return (g.steel||g.cell)?[[-48,48]]:timber(g).solid}
 function opening(g,u){
  let prev=-48
  for(let [a,b] of slits(g)){

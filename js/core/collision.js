@@ -30,7 +30,7 @@ citySteps.push(()=>{
  }
 })
 // Collision bits: structure 1, car 2, furniture 4. Walking checks all three.
-const eyeLevel=1|2|8
+const eyeLevel=1|2
 function highBlocked(x,y){
  return x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids&&solids.length>=X*Y&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&eyeLevel))
 }
