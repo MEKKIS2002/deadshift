@@ -10,7 +10,6 @@ function collision(r){
  for(let b of walls)if(r||!b.low)box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
  ctx.lineJoin='round'
  for(let pts of roofs)poly(pts,'#fff',r?'#fff':null,2*r)
- for(let pts of angledSills)poly(pts,r?'#fff':'#000',r?'#fff':null,2*r)
  let a=new Uint8Array(X*Y)
  for(let j=0;j<Y;j+=160){let data=ctx.getImageData(0,j,X,Math.min(160,Y-j)).data;for(let i=0;i<data.length/4;i++)a[j*X+i]=data[i*4+3]>128?(r||data[i*4]>127?1:4):0}
  ctx=c;return a
@@ -36,8 +35,24 @@ function highBlocked(x,y){
  return x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids&&solids.length>=X*Y&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&eyeLevel))
 }
 function blocked(x,y,r){let m=r?pads:solids;return x<r-OX||x>=X-OX-r||y<r-OY||y>=Y-OY-r||(r&&typeof bank!=='undefined'&&bank.gen&&bank.gen.kind==='generator'&&Math.abs(x-bank.gen.x)<27+r&&Math.abs(y-bank.gen.y)<20+r)||(m&&m.length>=X*Y?(15&m[(Math.floor(y)+OY)*X+Math.floor(x)+OX]):0)}
+function gateAxis(g){
+ if(!g.angled)return g.v?[0,1,1,0]:[1,0,0,1]
+ let tx=Math.cos(g.a),ty=Math.sin(g.a);return [tx,ty,-ty,tx]
+}
+function gateLocal(g,x,y){
+ let dx=x-g.x,dy=y-g.y
+ if(!g.angled)return g.v?[dx,dy]:[dy,dx]
+ let tx=Math.cos(g.a),ty=Math.sin(g.a)
+ return [dy*tx-dx*ty,dx*tx+dy*ty]
+}
+function gateStep(g,perp,along){
+ if(!g.angled)return g.v?{x:g.x+perp,y:g.y+along}:{x:g.x+along,y:g.y+perp}
+ let tx=Math.cos(g.a),ty=Math.sin(g.a)
+ return {x:g.x+tx*along-ty*perp,y:g.y+ty*along+tx*perp}
+}
 function overlapsGate(g,x,y){
- return Math.abs(x-g.x)<(g.v?17:(g.span||48)+1)&&Math.abs(y-g.y)<(g.v?(g.span||48)+1:17)
+ let [a,b]=gateLocal(g,x,y)
+ return Math.abs(a)<17&&Math.abs(b)<(g.span||48)+1
 }
 function playerBlocked(x,y){
  return blocked(x,y,10)||doors.some(g=>(g.window||g.h>0)&&overlapsGate(g,x,y))

@@ -77,9 +77,9 @@ if(a.bearing!=null&&streets.length){
 }
 // Window haze adds to the individual recognition time.
 function windowDelay(g,m,d){
- let a=g.v?p.x-g.x:p.y-g.y,b=g.v?m.x-g.x:m.y-g.y
+ let [a]=gateLocal(g,p.x,p.y),[b]=gateLocal(g,m.x,m.y)
  if(a*b>=0)return 0
- let t=a/(a-b),u=g.v?p.y+(m.y-p.y)*t-g.y:p.x+(m.x-p.x)*t-g.x
+ let t=a/(a-b),u=gateLocal(g,p.x+(m.x-p.x)*t,p.y+(m.y-p.y)*t)[1]
  if(Math.abs(u)>g.span)return 0
  let depth=d*t,close=g.glass?58:74
  if(depth<=close)return 0
@@ -97,9 +97,9 @@ function throughOpenings(m){
  let x0=Math.min(p.x,m.x)-50,x1=Math.max(p.x,m.x)+50,y0=Math.min(p.y,m.y)-50,y1=Math.max(p.y,m.y)+50
  for(let g of doors){
   if(!g.window&&!g.h||g.x<x0||g.x>x1||g.y<y0||g.y>y1)continue
-  let a=g.v?p.x-g.x:p.y-g.y,b=g.v?m.x-g.x:m.y-g.y
+  let [a]=gateLocal(g,p.x,p.y),[b]=gateLocal(g,m.x,m.y)
   if(a*b>=0)continue
-  let t=a/(a-b),u=g.v?p.y+(m.y-p.y)*t-g.y:p.x+(m.x-p.x)*t-g.x
+  let t=a/(a-b),u=gateLocal(g,p.x+(m.x-p.x)*t,p.y+(m.y-p.y)*t)[1]
   if(Math.abs(u)>(g.span||48))continue
   if(g.h>0)return false
   if(dist(p,g)>70||dist(m,g)>115)return false

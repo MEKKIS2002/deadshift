@@ -85,11 +85,11 @@ function unwedge(m){
  if(near.length>1&&near!==doors)near=near.slice().sort((a,b)=>doors.indexOf(a)-doors.indexOf(b))
  for(let g of near){
   if(!g.h||g.window||Math.abs(m.x-g.x)>60||Math.abs(m.y-g.y)>60)continue
-  let a=g.v?m.x-g.x:m.y-g.y,b=g.v?m.y-g.y:m.x-g.x
+  let [a,b]=gateLocal(g,m.x,m.y)
   if(Math.abs(a)>=11||Math.abs(b)>(g.span||48))continue
-  let ref=m.goal||m.source||p,side=Math.sign(a)||Math.sign(g.v?ref.x-g.x:ref.y-g.y)||1
+  let ref=m.goal||m.source||p,side=Math.sign(a)||Math.sign(gateLocal(g,ref.x,ref.y)[0])||1
   for(let s of [side,-side]){
-   let q=g.v?{x:g.x+s*22,y:m.y}:{x:m.x,y:g.y+s*22}
+   let q=gateStep(g,s*22,b)
    if(!blocked(q.x,q.y,10)&&!touchesPlayer(m,q.x,q.y)){m.x=q.x;m.y=q.y;m.goal=null;m.rethink=0;return}
   }
   return freeZombie(m)

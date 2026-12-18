@@ -92,7 +92,7 @@ function drawChips(){
  if(Math.abs(q.x-p.x)>505*view()||Math.abs(q.y-p.y)>292*view()||!lit(q)||!clearSight(q))continue
  c.globalAlpha=.89*clamp((f.life-time+f.start)/6,0,1)
  c.save();c.translate(f.u+dx,f.v+dy);if(f.car)c.rotate(f.car.turn-f.turn)
- if(f.g?.v)c.rotate(pi/2)
+ if(f.g?.v||f.g?.angled)c.rotate(f.g.angled?f.g.a:pi/2)
  c.drawImage(f.art,-10,-10,20,20);c.restore()
  }
  c.restore()
@@ -143,17 +143,17 @@ function wallSplatter(fx,fy,hx,hy,intensity=1,gate=null){
  let g=gate
  if(!g){
   for(let d of doors){
-   if(!(d.h||d.glass)||Math.abs(hx-d.x)>54||Math.abs(hy-d.y)>54)continue
-   let a=d.v?fx-d.x:fy-d.y,end=d.v?hx-d.x:hy-d.y
+   if(!(d.h||d.glass)||Math.abs(hx-d.x)>(d.span||48)+12||Math.abs(hy-d.y)>(d.span||48)+12)continue
+   let [a]=gateLocal(d,fx,fy),[end]=gateLocal(d,hx,hy)
    if(a*end<=0&&a!==end){
-    let tt=a/(a-end),off=(d.v?fy+(hy-fy)*tt-d.y:fx+(hx-fx)*tt-d.x)*48/(d.span||48)
-    if(Math.abs(off)<=48&&d.h&&!openSlit(d,off)){g=d;hx=fx+(hx-fx)*tt;hy=fy+(hy-fy)*tt;break}
+    let tt=a/(a-end),ix=fx+(hx-fx)*tt,iy=fy+(hy-fy)*tt,off=gateLocal(d,ix,iy)[1]*48/(d.span||48)
+    if(Math.abs(off)<=48&&d.h&&!openSlit(d,off)){g=d;hx=ix;hy=iy;break}
    }
   }
  }
  let car=cars.find(q=>containsBody(frameOf(q),hx,hy,2))
  let u=hx,v=hy,high=!!(g||car)
- if(g){if(g.v)u=g.x;else v=g.y}
+ if(g){let pt=gateStep(g,0,gateLocal(g,hx,hy)[1]);u=pt.x;v=pt.y}
  else if(!car){
   let l=0,r=1
   for(let j=0;j<5;j++){let mid=(l+r)*.5;if(blocked(fx+(hx-fx)*mid,fy+(hy-fy)*mid,0))r=mid;else l=mid}
@@ -190,7 +190,7 @@ function drawWallBlood(){
  if(!wallBlood.length)return
  c.save()
  for(let f of wallBlood){
-  if(f.g&&(!f.g.h||f.wasDoor!==f.g.wood||f.g.changed!==f.changed||openSlit(f.g,(f.g.v?f.v-f.g.y:f.u-f.g.x)*48/(f.g.span||48))))continue
+  if(f.g&&(!f.g.h||f.wasDoor!==f.g.wood||f.g.changed!==f.changed||openSlit(f.g,gateLocal(f.g,f.u,f.v)[1]*48/(f.g.span||48))))continue
   let dx=f.car?f.car.x-f.cx:0,dy=f.car?f.car.y-f.cy:0
   if(f.car){let at=worldPoint(frameOf(f.car,f.car.x,f.car.y,f.car.turn-f.turn),f.u-f.cx,f.v-f.cy);dx=at.x-f.u;dy=at.y-f.v}
   let q={x:f.x+dx,y:f.y+dy}
@@ -199,7 +199,7 @@ function drawWallBlood(){
   c.globalAlpha=.76*clamp((f.life-age)/12,0,1)
   c.save();c.translate(f.u+dx,f.v+dy)
   if(f.car)c.rotate(f.car.turn-f.turn)
-  else if(f.g?.v)c.rotate(pi/2)
+  else if(f.g?.v||f.g?.angled)c.rotate(f.g.angled?f.g.a:pi/2)
   else c.rotate(f.a)
   let hs=f.size/2
   c.drawImage(f.art,-hs,-hs,f.size,f.size)
@@ -235,11 +235,11 @@ function busGlass(){
 }
 function hitTimber(b,x,y){
  for(let g of doors){
- if(!(g.h||g.glass)||Math.abs(x-g.x)>52||Math.abs(y-g.y)>52)continue
- let a=g.v?b.x-g.x:b.y-g.y,end=g.v?x-g.x:y-g.y
+ if(!(g.h||g.glass)||Math.abs(x-g.x)>(g.span||48)+12||Math.abs(y-g.y)>(g.span||48)+12)continue
+ let [a]=gateLocal(g,b.x,b.y),[end]=gateLocal(g,x,y)
  if(a*end>0||a===end||!a)continue
  let t=a/(a-end),u=b.x+(x-b.x)*t,v=b.y+(y-b.y)*t
- let offset=(g.v?v-g.y:u-g.x)*48/(g.span||48)
+ let offset=gateLocal(g,u,v)[1]*48/(g.span||48)
  if(Math.abs(offset)>48)continue
  if(!g.h||openSlit(g,offset)){if(g.glass)return shootPane(g,b);continue}
  if(g.cell){playFX('clang',.32,g);return true}contactFX(b,u,v,g)

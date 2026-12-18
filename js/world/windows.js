@@ -93,8 +93,8 @@ reportNoise(g,440)
  if(dist(g,p)>720*view())return
  playFX('pane',.82,g,.91+rnd(.16))
  for(let i=0;i<28;i++){
- let t=(rnd(2)-1)*(g.span-2)
- splinters.push({glass:true,x:g.x+(g.v?0:t),y:g.y+(g.v?t:0),vx:rnd(235)-118,vy:rnd(235)-118,a:rnd(pi),spin:rnd(40)-20,z:42+rnd(94),len:1+rnd(5),w:.6+rnd(2),tint:'#a0d3e0bb',start:time,life:1.3+rnd(2)})
+ let t=(rnd(2)-1)*(g.span-2),pt=gateStep(g,0,t)
+ splinters.push({glass:true,x:pt.x,y:pt.y,vx:rnd(235)-118,vy:rnd(235)-118,a:rnd(pi),spin:rnd(40)-20,z:42+rnd(94),len:1+rnd(5),w:.6+rnd(2),tint:'#a0d3e0bb',start:time,life:1.3+rnd(2)})
  }
 }
 function openSill(g){return g?.window&&!g.glass&&!g.h}
@@ -125,9 +125,9 @@ function clearSillCrowd(v){
 }
 function vaultWindow(g){
  if(!openSill(g)||tearing||p.vaulting||p.h<=0)return
- let side=Math.sign(g.v?g.x-p.x:g.y-p.y)
- if(!side||dist(g,p)>68)return say('Move closer to the window')
- let v={g,from:{x:p.x,y:p.y},x:g.x+(g.v?side*22:0),y:g.y+(g.v?0:side*22),t:0}
+ let side=Math.sign(-gateLocal(g,p.x,p.y)[0])
+ if(!side||dist(g,p)>(g.span||48)+20)return say('Move closer to the window')
+ let to=gateStep(g,side*22,0),v={g,from:{x:p.x,y:p.y},x:to.x,y:to.y,t:0}
  if(!vaultClear(v))return say('Window blocked')
  p.vaulting=v;p.hit=Math.max(p.hit,.31);fire=false;playFX('step',.42,p,.87)
 }
@@ -149,9 +149,9 @@ function vaultSpot(a=vaultDirection()){
   if(!line(p,q,0,1|2|8|16))return null
   for(let g of doors){
    if(!g.h&&!g.window)continue
-   let u=g.v?p.x-g.x:p.y-g.y,w=g.v?x-g.x:y-g.y
+   let [u]=gateLocal(g,p.x,p.y),[w]=gateLocal(g,x,y)
    if(u*w>0||u===w)continue
-   let cross=g.v?p.y+u/(u-w)*(y-p.y)-g.y:p.x+u/(u-w)*(x-p.x)-g.x
+   let tt=u/(u-w),cross=gateLocal(g,p.x+tt*(x-p.x),p.y+tt*(y-p.y))[1]
    if(Math.abs(cross)>=(g.span||48)+2)continue
    if(g.window||g.wood||g.cell)return null
    gate=g
@@ -202,8 +202,8 @@ function climbFrame(m,dt){
  return true
 }
 function paneCrowd(m,g){
- let side=g.v?m.x-g.x:m.y-g.y,count=0
- for(let n of z)if(n.h>0&&!n.rise&&(g.v?n.x-g.x:n.y-g.y)*side>0&&dist(n,g)<105&&line(n,g,10,15)&&++count>=5)return true
+ let [side]=gateLocal(g,m.x,m.y),count=0
+ for(let n of z)if(n.h>0&&!n.rise&&gateLocal(g,n.x,n.y)[0]*side>0&&dist(n,g)<105&&line(n,g,10,15)&&++count>=5)return true
  return false
 }
 // Count every arrival, including horde members. Special enemies keep their own AI.
@@ -221,12 +221,12 @@ function assignWindowRole(m){
 }
 // A zombie breach gives listeners an exact entry point in addition to the area noise.
 function rallyBreach(g,source){
- let side=Math.sign(g.v?source.x-g.x:source.y-g.y)
- let approach={x:g.x+(g.v?side*27:0),y:g.y+(g.v?0:side*27)}
- let origin=inside(approach.x,approach.y),exit=g.window?null:{x:g.x-(g.v?side*26:0),y:g.y-(g.v?0:side*26)}
+ let side=Math.sign(gateLocal(g,source.x,source.y)[0])
+ let approach=gateStep(g,side*27,0)
+ let origin=inside(approach.x,approach.y),exit=g.window?null:gateStep(g,-side*26,0)
  for(let m of z){
   if((m===source&&g.window&&!g.glass)||m.h<=0||m.heavy||m.stalker||m.climb||m.windowCooldown>time||dist(m,g)>440||time-(m.usedSills?.get(g)??-99)<90)continue
-  if(side*(g.v?m.x-g.x:m.y-g.y)<=0||g.window&&inside(m.x,m.y)!==origin)continue
+  if(side*gateLocal(g,m.x,m.y)[0]<=0||g.window&&inside(m.x,m.y)!==origin)continue
   if(m.breachPlan?.approach&&dist(m,m.breachPlan.g)<dist(m,g))continue
   // Infected with fresh news of you only follow a breach that leads to where you are.
   let a=m.party,fresh=m.tracking||m.mustReach||time-(a?.heardPlayer??-99)<30||time-(a?.lastSeen?.seenAt??-99)<30
@@ -285,10 +285,9 @@ function seekBreach(m,last){
  if(!g.window||g.protectedUntil>time||dist(m,g)>520||dist(t,g)>(sweep?200:650))continue
  // Never go straight back through a window just used: that was the in-and-out loop.
  if(time-(m.usedSills?.get(g)??-99)<90)continue
- let side=Math.sign(g.v?m.x-g.x:m.y-g.y)
- if(!side||!sweep&&side*(g.v?t.x-g.x:t.y-g.y)>=0)continue
- let dx=g.v?side*27:0,dy=g.v?0:side*27
- let near={x:g.x+dx,y:g.y+dy},far={x:g.x-dx,y:g.y-dy}
+ let side=Math.sign(gateLocal(g,m.x,m.y)[0])
+ if(!side||!sweep&&side*gateLocal(g,t.x,t.y)[0]>=0)continue
+ let near=gateStep(g,side*27,0),far=gateStep(g,-side*27,0)
  if(blocked(near.x,near.y,10)||blocked(far.x,far.y,10)||!line(near,far,10,15))continue
  let destination=inside(far.x,far.y)
  if(inside(near.x,near.y)!==here||(sweep?!destination:destination!==home))continue
@@ -314,8 +313,8 @@ function seekBreach(m,last){
 
 function breachTarget(m,t=p){
  if(time<(m.windowCooldown||0)||line(m,t))return
- for(let g of doors)if(g.window&&Math.abs(g.x-m.x)<110&&Math.abs(g.y-m.y)<110){
- let a=g.v?g.x-m.x:g.y-m.y,b=g.v?t.x-g.x:t.y-g.y
+ for(let g of doors)if(g.window&&Math.abs(g.x-m.x)<125&&Math.abs(g.y-m.y)<125){
+ let a=-gateLocal(g,m.x,m.y)[0],b=gateLocal(g,t.x,t.y)[0]
  if(a*b<=0||dist(m,g)>104||!line(m,g,10,15)||!line(g,t,10,15)||time-(m.usedSills?.get(g)??-99)<90)continue
  if(!g.glass||m.breaker||paneCrowd(m,g))return g
  }
@@ -330,7 +329,7 @@ function enterSash(m,g,a,dt){if(p.vaulting?.g===g)return
  return
  }
  if(m.recovery>0)return
- let side=Math.sign(a),tx=g.x+(g.v?side*19:0),ty=g.y+(g.v?0:side*19)
+ let side=Math.sign(a),{x:tx,y:ty}=gateStep(g,side*19,0)
  if(!line(m,{x:tx,y:ty},10,15)||blocked(tx,ty,10)){m.rethink=0;return}
  m.climb={g,x:m.x,y:m.y,tx,ty,t:0,duration:(m.k===2?1.06:.72)+rnd(.16)}
  m.a=Math.atan2(ty-m.y,tx-m.x)

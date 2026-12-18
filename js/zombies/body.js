@@ -379,19 +379,19 @@ function doorsNear(x0,y0,x1,y1){
 }
 function clearRoute(a,b,ignore=null){
  for(let g of doorsNear(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)))if(g!==ignore&&(g.h||g.window)){
- let x=g.v?a.x-g.x:a.y-g.y,y=g.v?b.x-g.x:b.y-g.y
+ let [x]=gateLocal(g,a.x,a.y),[y]=gateLocal(g,b.x,b.y)
  if(x*y>0||x===y)continue
- let u=x/(x-y)
- if(Math.abs(g.v?a.y+u*(b.y-a.y)-g.y:a.x+u*(b.x-a.x)-g.x)<(g.span||48)+2)return false
+ let u=x/(x-y),cx=a.x+u*(b.x-a.x),cy=a.y+u*(b.y-a.y)
+ if(Math.abs(gateLocal(g,cx,cy)[1])<(g.span||48)+2)return false
  }
  return true
 }
 function cellClear(a,b){
  for(let g of doorsNear(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)))if(g.cell&&g.h>0){
- let x=g.v?a.x-g.x:a.y-g.y,y=g.v?b.x-g.x:b.y-g.y
+ let [x]=gateLocal(g,a.x,a.y),[y]=gateLocal(g,b.x,b.y)
  if(x*y>0||x===0&&y===0)continue
- let u=x===y?0:x/(x-y)
- if(Math.abs(g.v?a.y+u*(b.y-a.y)-g.y:a.x+u*(b.x-a.x)-g.x)<(g.span||48)+4)return false
+ let u=x===y?0:x/(x-y),cx=a.x+u*(b.x-a.x),cy=a.y+u*(b.y-a.y)
+ if(Math.abs(gateLocal(g,cx,cy)[1])<(g.span||48)+4)return false
  }
  return true
 }

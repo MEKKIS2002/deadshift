@@ -4,8 +4,10 @@ function baseGraph(){
  indexCover()
  nodes.length=0;graphRevision++
  // Keep solo pathfinding on the doors. Nearby groups can deliberately target a sill.
- for(let g of doors)if(g.window)for(let j=-g.span;j<=g.span;j++)for(let k=-2;k<=2;k++)
- pads[(Math.floor(g.y+(g.v?j:k))+OY)*X+Math.floor(g.x+(g.v?k:j))+OX]|=16
+ for(let g of doors)if(g.window)for(let j=-g.span;j<=g.span;j++)for(let k=-2;k<=2;k++){
+ let pt=gateStep(g,k,j)
+ pads[(Math.floor(pt.y)+OY)*X+Math.floor(pt.x)+OX]|=16
+ }
  for(let q of cars){
  carMask(q,true)
  for(let s of [-1,1])for(let t of [-1,1])point(q.x+s*(q.rx+16),q.y+t*(q.ry+16))

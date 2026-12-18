@@ -11,9 +11,10 @@ function ramTimber(from,to,smash=false){
  let found=false
  for(let g of doors){
  if(!g.h)continue
- let a=g.v?g.x-from.x:g.y-from.y,b=g.v?to.x-from.x:to.y-from.y
+ let [a0]=gateLocal(g,from.x,from.y),[b0]=gateLocal(g,to.x,to.y)
+ let a=-a0,b=b0-a0
  if(!b||a/b<0||a/b>1)continue
- let offset=g.v?from.y+(to.y-from.y)*a/b-g.y:from.x+(to.x-from.x)*a/b-g.x
+ let t=a/b,offset=gateLocal(g,from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t)[1]
  if(Math.abs(offset)>(g.span||48)+1)continue
  if(g.cell||(!g.wood&&g.protectedUntil>time)||!smash)return true
  let stage=wearStage(g),steel=g.reinforced

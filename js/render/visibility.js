@@ -16,7 +16,7 @@ function faded(q,a,fn){if(a<=0)return;c.save();c.globalAlpha*=a;fn();c.restore()
 function doorSeen(g){
  if(clearSight(g))return true
  let s=(g.span||48)*.8
- for(let k of [-1,-.5,.5,1]){let o=g.v?{x:g.x,y:g.y+k*s}:{x:g.x+k*s,y:g.y};if(clearSight(o))return true}
+ for(let k of [-1,-.5,.5,1])if(clearSight(gateStep(g,0,k*s)))return true
  return false
 }
 function inSight(q){
@@ -42,6 +42,10 @@ function aimDistance(q){
  let gate=q.span||q.wood!=null,machine=machineLocations[q.type]
  let w=gate?(q.v?8:q.span||48):machine?24:q.type==='crate'?25:q.type==='ammo'?21:q.type==='wall'?(q.w||46)/2:q.type==='dropped'?22:(t.w||20)/2,h=gate?(q.v?q.span||48:8):machine?35:q.type==='wall'?(q.h||20)/2:(t.h||20)/2
  let {x:ax,y:ay}=aimWorld()
+ if(gate&&q.angled){
+  let [a,b]=gateLocal(q,ax,ay)
+  return Math.hypot(Math.max(0,Math.abs(a)-8),Math.max(0,Math.abs(b)-(q.span||48)))
+ }
  return Math.hypot(Math.max(0,Math.abs(ax-t.x)-w),Math.max(0,Math.abs(ay-t.y)-h))
 }
 // Generous aim assist: the cursor only has to be in the general area of the object.

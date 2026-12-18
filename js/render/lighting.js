@@ -26,8 +26,15 @@ function lightShape(l,r,x=l.x,y=l.y){
  for(let i=0;i<176;i++){
  let a=i*pi/88,u=Math.cos(a),v=Math.sin(a),limit=r
  for(let g of gates){
- let s=(g.v?g.x-x:g.y-y)/(g.v?u:v)
- if(s>0&&s<limit&&Math.abs(g.v?y+s*v-g.y:x+s*u-g.x)<(g.span||48))limit=s
+  if(g.angled){
+   let [tx,ty,nx,ny]=gateAxis(g),den=u*nx+v*ny
+   if(Math.abs(den)<1e-6)continue
+   let s=((g.x-x)*nx+(g.y-y)*ny)/den
+   if(s>0&&s<limit&&Math.abs((x+s*u-g.x)*tx+(y+s*v-g.y)*ty)<(g.span||48))limit=s
+   continue
+  }
+  let s=(g.v?g.x-x:g.y-y)/(g.v?u:v)
+  if(s>0&&s<limit&&Math.abs(g.v?y+s*v-g.y:x+s*u-g.x)<(g.span||48))limit=s
  }
  for(let d=3;d<limit;d+=3)if(highBlocked(x+u*d,y+v*d)){limit=d;break}
  path.lineTo(x+u*limit,y+v*limit)
@@ -132,7 +139,7 @@ function prepareView(){
  let id=view()+','+Math.round(p.x)+','+Math.round(p.y)+','+doors.map(gateState).join(',')+','+(shelter(p)?.x||0)
  if(id!==lastShadow){
  lastShadow=id
- let here=shelter(p),obs=[]
+ let here=shelter(p),obs=[],segs=[]
  function obstacle(x,y,w,h){
  if(x>p.x+905||x+w<p.x-905||y>p.y+525||y+h<p.y-525)return
  obs.push([x-p.x,y-p.y,x+w-p.x,y+h-p.y])
@@ -140,6 +147,15 @@ function prepareView(){
 
  for(let g of doors)if(g.h>0&&!g.seeThrough){
  if(Math.abs(g.x-p.x)>910||Math.abs(g.y-p.y)>530)continue
+ if(g.angled){
+  if(Math.abs(gateLocal(g,p.x,p.y)[0])<2)continue
+  for(let [a,b] of slits(g)){
+   a*=(g.span||48)/48;b*=(g.span||48)/48
+   let p0=gateStep(g,0,a),p1=gateStep(g,0,b)
+   segs.push([p0.x-p.x,p0.y-p.y,p1.x-p.x,p1.y-p.y])
+  }
+  continue
+ }
  if(g.v&&Math.abs(p.x-g.x)<2||!g.v&&Math.abs(p.y-g.y)<2)continue
  for(let [a,b] of slits(g)){a*=(g.span||48)/48;b*=(g.span||48)/48;
  if(g.v)obstacle(g.x-.16,g.y+a,.32,b-a)
@@ -157,6 +173,12 @@ function prepareView(){
  if(start>=0&&start<d&&start<=Math.min(Math.max(x1,x2),Math.max(y1,y2))){
  d=Math.min(d,start)
  }
+ }
+ for(let s of segs){
+ let sx=s[2]-s[0],sy=s[3]-s[1],den=u*sy-v*sx
+ if(Math.abs(den)<1e-6)continue
+ let t=(s[0]*sy-s[1]*sx)/den,q=(s[0]*v-s[1]*u)/den
+ if(t>=0&&t<d&&q>=0&&q<=1)d=t
  }
  for(let l=1;l<d;l+=2){
  let x=Math.floor(p.x+u*l),y=Math.floor(p.y+v*l)

@@ -164,9 +164,9 @@ let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))ret
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}
-for(let g of doors)if(!g.auto&&!g.cell&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<52&&Math.abs(g.y-m.y)<52){
- let a=g.v?g.x-m.x:g.y-m.y,b=g.v?g.y-m.y:g.x-m.x
- if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(g.v?dx:dy)>0||gate===g)){
+for(let g of doors)if(!g.auto&&!g.cell&&(g.h>0||g.window)&&Math.abs(g.x-m.x)<(g.span||48)+12&&Math.abs(g.y-m.y)<(g.span||48)+12){
+ let [ma,b]=gateLocal(g,m.x,m.y),[tx,ty,nx,ny]=gateAxis(g),a=-ma
+ if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(nx*dx+ny*dy)>0||gate===g)){
  if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}
  // Station officers only break doors once they know you are inside the building.
  if(m.precinctHome&&!g.window&&!precinctAware(m)){m.bashing=null;m.goal=null;m.rethink=0;m.precinctIdle=true;m.wander=true;m.home=null;return}
@@ -198,9 +198,9 @@ function clearSight(q){
 
 
  for(let g of doors)if(g.h>0&&!g.seeThrough){
- let a=g.v?p.x-g.x:p.y-g.y,b=g.v?q.x-g.x:q.y-g.y
+ let [a]=gateLocal(g,p.x,p.y),[b]=gateLocal(g,q.x,q.y)
  if(a*b>=0)continue
- let t=a/(a-b),u=g.v?p.y+(q.y-p.y)*t-g.y:p.x+(q.x-p.x)*t-g.x
+ let t=a/(a-b),u=gateLocal(g,p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t)[1]
  if(Math.abs(u)<(g.span||48)&&!openSlit(g,u*48/(g.span||48)))return false
  }
  return true

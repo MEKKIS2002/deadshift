@@ -97,14 +97,14 @@ const splinters=[]
 function woodHit(g,m,previous){
  let broken=!g.h,stage=wearStage(g),chunk=previous!==stage
  if(dist(g,p)>620*view()||(!broken&&!chunk&&g.thud>0))return
- let span=g.span||48,hit=clamp(g.v?m.y-g.y:m.x-g.x,-span+5,span-5)
- let side=Math.sign(g.v?g.x-m.x:g.y-m.y)||1
+ let span=g.span||48,[ma,mb]=gateLocal(g,m.x,m.y),hit=clamp(mb,-span+5,span-5)
+ let [tx,ty,nx,ny]=gateAxis(g),side=Math.sign(-ma)||1
  let count=broken?32:chunk?9:2
  for(let i=0;i<count;i++){
  let u=broken?rnd(span*2)-span:hit+rnd(8)-4
  let along=rnd(128)-64,across=side*(rnd(1)<.7?1:-1)*(38+rnd(136))
- let large=broken||chunk&&i<3
- splinters.push({x:g.x+(g.v?0:u),y:g.y+(g.v?u:0),vx:g.v?across:along,vy:g.v?along:across,
+ let large=broken||chunk&&i<3,pt=gateStep(g,0,u)
+ splinters.push({x:pt.x,y:pt.y,vx:tx*along+nx*across,vy:ty*along+ny*across,
  a:rnd(pi),spin:rnd(28)-14,z:32+rnd(86),len:large?4+rnd(broken?12:6):1+rnd(3),w:large?1+rnd(1.5):.7,
  tint:['#815033','#bb895b','#966641','#d1a46c'][i%4],start:time,life:1.1+rnd(1.4)})
  }
