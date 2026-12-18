@@ -234,7 +234,7 @@ function openDrawer(q,t,w,h,tone,ink,hi,lo){
   }else if(name==='ATM'){
    for(let sx of [l+4,l+Math.floor(a/2)+1])box(sx,y+1,Math.floor((a-10)/2),depth-3,'#26343c')
    box(l+5,y+2,5,Math.max(2,depth-5),'#568568')
-  }else if(name==='Teller drawer'){
+  }else if(name==='Teller drawer'||name==='Cash register'){
    for(let cx=l+3;cx<l+a-5;cx+=6)box(cx,y+1,5,depth-3,'#1b1714')
    box(l+4,y+2,4,Math.max(2,depth-5),'#cfc8b0')
   }else{
@@ -268,7 +268,7 @@ function openedFurniture(){
   }
   let side=q.side%2!==0,w=side?q.h:q.w,h=side?q.w:q.h
   rot(q.x,q.y,q.side*pi/2,()=>{
-   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#7a6b58','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
+   let raw=q.tone||({Lockers:'#5d6870',Desk:'#7a5c46',Drawers:'#805844',Parcel:'#967a5c','Prize case':'#431c40',Cupboard:'#8a8d89',Toolbox:'#923e3a',Shelf:'#5a5f55','Archive shelf':'#5a5f55','Equipment shelf':'#5a5f55',Box:'#996c40',Cabinet:'#596166','Medicine cabinet':'#92a6a1','Pantry cupboard':'#7a6b58','Kitchen cabinet':'#7a6b58','Kitchen counter':'#7a6b58','Serving counter':'#7a6b58','Cash register':'#454f56','Teller drawer':'#58636b','Gun locker':'#4a5943',Fridge:'#9aa4a4','Vending machine':'#7a2e2e','Server rack':'#252c33','Office safe':'#3a4147',ATM:'#3a4650','Ticket kiosk':'#32424e','Ammo crate':'#4c5b39','Field trauma kit':'#586d64','Military footlocker':'#3e4a3b','Lost luggage':'#7d4338','Luggage cart':'#745042',Generator:'#5a6634',Wardrobe:'#6a4d3b',Bin:'#364d42',Cooler:'#6d8284','Deposit boxes':'#4a3c2c'})[q.name]||'#7a5e48'
    let tone=raw,ink=shadeHex(tone,-.74),hi=shadeHex(tone,.26),lo=shadeHex(tone,-.32)
    if(['Box','Parcel','Ammo crate','Field trauma kit','Military footlocker','Lost luggage','Luggage cart'].includes(q.name))return openChest(t,w,h,tone,ink,hi,lo)
    if(q.name==='Vase')return openVase(t,w,raw)
