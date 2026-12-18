@@ -177,6 +177,10 @@ function westShell(){
     const start=Math.floor(j*len/count),end=Math.floor((j+1)*len/count)
     partition(x+(v?0:start),y+(v?start:0),end-start,v,Math.floor((end-start)/2),outer)
     const door=doors.at(-1)
+    if(names.includes('Dock A4')&&names.includes('777 • A4')){
+     westHatch=Object.assign(door,{cell:true,steel:true,onUse:westBreach,
+      usePrompt:()=>p.westC4?'Breach A4 · C4 · Horde alert':'Locked · C4 in police evidence'})
+    }
     if(names.includes('Customs vault'))bank.vault=Object.assign(door,{cell:true,steel:true,vault:true,span:48})
     if(names.includes('Armory'))Object.assign(door,{cell:true,code:'ARMORY'})
    }
@@ -194,7 +198,13 @@ function westShell(){
   furnitureRect(x+w-145,y+24,112,25);searchable(x+w-145,y+24,112,25,'Locker','#566268')
  }
  westPlace(1400,-1060,()=>{shop(1860,2700,440,240,'CUSTOMS');shop(2690,2700,480,240,'FIRST AID')})
- shop(9560,1810,420,240,'DISPATCH')
+ shop(9560,1810,420,240,'EVIDENCE ROOM')
+ pixPanel(9770,1940,86,50,'#635533',{cut:4,mat:'metal'})
+ for(let u of [9779,9840])box(u,1940,8,50,'#1b2225')
+ box(9792,1951,42,28,'#292517');label('C4',9813,1972,21,'#ffcb62','center')
+ furnitureRect(9770,1940,86,50);searchable(9770,1940,86,50,'Confiscated C4','#655333')
+ westCharge=Object.assign(furnitureLoot.at(-1),{onSearch:westTakeCharge})
+ westSign(9812,1920,'SEIZED   /   C4',145)
  shop(4980,1640,440,240,'LOST PROPERTY')
 
  for(const {x,y,d} of westPlanes)partition(x-190,y+155*d,380,false,190)
@@ -814,7 +824,7 @@ function westFlightDeck(x,y){
  }
  furnitureRect(x-13,y+68,26,48)
 }
-function westPlane(x,y){
+function westPlane(x,y,military){
  const R=seeded(x)
  westFlightDeck(x,y)
  for(let d of [-1,1]){
@@ -865,6 +875,7 @@ function westPlane(x,y){
   drawLockerRow(rear+3,y+1031,3,26,36,'#717f85')
   searchable(rear,y+1028,85,44,'Crew locker','#717f85')
  }
+ if(military)return westTransport(x,y)
  for(let j=0;j<12;j++){
   const v=y+420+j*48
   if(j===5){
@@ -972,6 +983,24 @@ function westLoadRamp(){
  westHull.width=1370;westHull.height=1750
  ctx=westHull.getContext('2d')
  try{ctx.translate(685,0);westHullArt()}finally{ctx=previous}
+ westOlive.width=westHull.width;westOlive.height=westHull.height
+ const olive=westOlive.getContext('2d')
+ olive.drawImage(westHull,0,0)
+ olive.globalCompositeOperation='source-atop'
+ olive.fillStyle='#46562bc0';olive.fillRect(0,0,1370,1750)
+ olive.translate(685,0)
+ const R=seeded(404)
+ for(let j=0;j<240;j++){
+  const u=R()*1370-685,v=R()*1700
+  olive.fillStyle=j%2?'#263c2640':'#89925835'
+  for(let k=0;k<5;k++)olive.fillRect(u+Math.floor(R()*6)*6,v+k*7,36+Math.floor(R()*7)*6,7)
+ }
+ for(const d of [-1,1]){
+  olive.fillStyle='#d0d3af';olive.fillRect(d*449-44,651,88,9)
+  olive.beginPath();olive.arc(d*449,655,23,0,2*pi);olive.fill()
+  olive.fillStyle='#344730';olive.beginPath();olive.arc(d*449,655,17,0,2*pi);olive.fill()
+ }
+ olive.fillStyle='#c8c9a5';olive.font='bold 28px monospace';olive.fillText('W-04',-34,80)
 }
 // Project only visible portions of the glass into the apron. Trace to the
 // inner face so the solid outer wall still stops bullets and navigation.
@@ -1057,7 +1086,7 @@ function westExterior(t){
  for(const {x:u,y:a,d} of westPlanes){
   if(Math.abs(cx-u)>w+685||Math.abs(cy-a-750*d)>h+900)continue
   c.save();c.translate(u,a-100*d);c.scale(d,d)
-  c.drawImage(westHull,-685,0)
+  c.drawImage(u===westAirlift.x?westOlive:westHull,-685,0)
   for(let side of [-1,1]){
    const col=side>0?'#69ffaa':'#ff4d37'
    if(Math.sin(4*t+u)>.42)glow(side*674,774,33,col+'64')
@@ -1185,7 +1214,8 @@ function westDecor(){
  }
  westLink()
  for(const {x,y,d,offset,reach} of westPlanes)westPlace(x,y-100*d,()=>{
-  westPlane(0,100);westBridge(offset,reach)
+  if(x===westAirlift.x)ctx.drawImage(westOlive,-685,0)
+  westPlane(0,100,x===westAirlift.x);westBridge(offset,reach)
  },d)
  westOpenHalls()
  westPlace(2650,260,westLounge)
@@ -1324,6 +1354,12 @@ function westLighting(){
 }
 function westDetails(t){
  westRadar(t);westBeltArt();westTravelators(true)
+ if(westCharge&&!westCharge.looted&&dist(p,westCharge)<520&&clearSight(westCharge))
+  glow(westCharge.x,westCharge.y,54,'#ffa82465')
+ if(westHatch?.h&&dist(p,westHatch)<380&&clearSight(westHatch)){
+  const col=p.westC4?'#aaff95':'#ff7955'
+  for(const d of [-1,1])glow(westHatch.x+14,westHatch.y+39*d,26,col+'90')
+ }
  for(const l of lights){
   if(Math.abs(l.x-p.x)>720||Math.abs(l.y-p.y)>430||!clearSight(l))continue
   const {x,y,col}=l
@@ -1372,7 +1408,7 @@ function buildWestbridge(){
  mapName='westbridge';OX=-westX;OY=-westY;X=11960;Y=5760
  floor.width=X;floor.height=Y;ctx=floor.getContext('2d')
  try{
-  westLoadRamp();westLayout();westDecor();westShell();westCustoms();westFreight();westTravelators(false);westSkin()
+  westLoadRamp();westLayout();westDecor();westShell();westCustoms();westFreight();westTravelators(false);westSkin();westServiceArt()
   for(const b of westRooms)decay(b)
   westLighting()
  }finally{ctx=c}
@@ -1419,6 +1455,9 @@ function resetWestbridge(){
  Object.assign(p,{x:westX+6510,y:westY+2990})
  unlit.length=0
  changeSets();resetSupply();resetRooms()
+ p.westC4=false
+ Object.assign(westHatch,{wood:false,h:1,leaf:0,changed:-1})
+ guide=streetGrid=null;lastShadow=''
  for(const f of westDrawers)f.key=null
  westDrawers[Math.floor(rnd(westDrawers.length))].key='ARMORY'
  for(const g of doors)if(g.cell&&!g.steel){g.wood=true;g.h=g.leaf=gateMax(g)}
@@ -1431,7 +1470,7 @@ function resetWestbridge(){
 }
 function westAtlas(s){
  for(const b of westRooms)if(b.outside)box(b.x*s,b.y*s,b.w*s,b.h*s,'#54616a')
- for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'POLICE'],[8630,630,'ATC'],[6150,1220,'CHECK-IN']]){
+ for(const [x,y,t] of [[7500,3340,'A1 – A6'],[1800,4540,'TAX FREE'],[1800,5100,'EXCHANGE'],[6000,2300,'BAGGAGE'],[8780,1800,'CARGO'],[9770,2110,'EVIDENCE'],[8360,4000,'A4 MILITARY'],[8630,630,'ATC'],[6150,1220,'CHECK-IN']]){
   label(t,(x+westX)*s,(y+westY)*s,12,'#e6e3cb','center')
  }
 }
@@ -1464,7 +1503,7 @@ function westCrate(q,initial){
 }
 function westLocked(q){
  const name=inside(q.x,q.y)?.name
- return name==='Armory'||name==='Customs vault'
+ return name==='777 • A4'||name==='Armory'||name==='Customs vault'
 }
 function westRadar(t){
  if(!bank.power)return
@@ -1514,10 +1553,126 @@ function westSkin(){
     for(let k=0;k<8;k++)westRivet(k*20,1092)
     box(0,-7,96,11,'#879da8')
    })
+   if(x===westAirlift.x){
+    for(const side of [-1,1])box(side*180-16,310,32,697,'#64794588')
+    westSign(0,193,'MILITARY   /   04',172)
+   }
    box(99,187,100,96,'#374954')
    for(const v of [187,280])box(99,v,99,3,'#dcb55c')
    for(let j=0;j<10;j++)box(177,191+j*9,19,4,'#9aaeb6')
    for(const v of [181,289]){box(162,v-6,35,12,'#162b34');box(165,v-3,21,5,'#85f7c0')}
   })
  }
+}
+// A4 is a sealed airlift. Neither a blackout nor an armory key opens it.
+const westAirlift=westPlanes.find(b=>b.gate==='A4')
+const westOlive=document.createElement('canvas')
+let westHatch,westCharge
+function westTakeCharge({target}){
+ if(target.looted||!westHatch.h)return
+ target.looted=true;p.westC4=true
+ playFX('rack',.55,target)
+ say('C4 collected · Breach the transport at A4')
+}
+function westBreach(g){
+ if(!g.h)return
+ if(!p.westC4)return say('C4 required · Police evidence room, east corridor')
+ p.westC4=false
+ g.h=0;g.changed=time;guide=streetGrid=null
+ explode(g,140,180)
+ // Three separate approaches avoid dropping a pack directly onto the player.
+ const sites=entrySites.filter(q=>q.y<westY+3210&&inside(q.x,q.y)?.name==='Departures')
+ for(const x of [7900,8780,9570]){
+  const goal={x:westX+x,y:westY+2990}
+  const origin=sites.reduce((best,q)=>dist(q,goal)<dist(best,goal)?q:best)
+  spawnHorde(20,{x:origin.x,y:origin.y,street:true},0)
+ }
+ reportNoise(g,3800,true)
+ say('A4 breached · Horde incoming!')
+}
+function westSupply({target}){
+ if(target.looted||westHatch.h)return
+ target.looted=true
+ const tier=rarities.findIndex(r=>r.name==='Epic')
+ const ids=rarities[tier].ids,i=ids[Math.floor(rnd(ids.length))]
+ const item=target.issue==='weapon'?{type:'dropped',i,loaded:cap(i),reserve:packs[i]}:wearable(target.issue,tier)
+ putOnFloor({...dropSpot(),...item,angle:-.24})
+ putOnFloor({...dropSpot(),...treasure(4+Math.floor(rnd(2)))})
+ playFX('rack',.7,target)
+ say('Epic issue · '+(item.name||guns[i][0]))
+}
+function westTransport(x,y){
+ box(x-161,y+402,322,594,'#383f34')
+ for(let i=0;i<23;i++){
+  const v=y+408+i*26
+  box(x-160,v,320,2,'#222c26')
+  for(let d of [-1,1]){
+   box(x+d*51,v,4,25,'#acaa76')
+   for(let k=0;k<3;k++)westRivet(x+d*(67+k*35),v+9)
+  }
+ }
+ for(const [j,issue] of ['weapon','helmet','weapon','boots'].entries()){
+  const u=x+(j%2?66:-152),v=y+455+Math.floor(j/2)*266
+  pixPanel(u,v,86,86,'#58613e',{mat:'metal',cut:6})
+  for(let k=0;k<5;k++)box(u+6,v+9+k*15,74,8,'#343e29')
+  for(let a of [12,65]){
+   box(u+a,v,9,86,'#1b2923');box(u+a+2,v+3,2,81,'#74806a')
+   box(u+a-1,v+34,11,14,'#9c9f83')
+  }
+  box(u+25,v+28,37,28,'#202826')
+  label('A4',u+43,v+48,18,'#dad9b2','center')
+  box(u+30,v+60,26,3,'#cb94ff')
+  furnitureRect(u,v,86,86);searchable(u,v,86,86,'Epic military case','#536041')
+  Object.assign(furnitureLoot.at(-1),{issue,onSearch:westSupply})
+ }
+ westSign(x,y+630,'AIRLIFT   /   04',154)
+ for(let d of [-1,1])for(let j=0;j<3;j++){
+  const u=x+d*127,v=y+899+j*29
+  westFlightSeat(u,v,'#525939',false);furnitureRect(u-13,v-12,26,26)
+  box(x+d*92,v,3,18,'#a0a27d')
+ }
+}
+function westServiceArt(){
+ // Leave the centre lane and the door swings clear.
+ function pipes(x,y,length,angle){
+  rot(x,y,angle,()=>{
+   for(const [v,tone,hi] of [[0,'#8f5138','#db9160'],[11,'#456573','#84a8ac'],[20,'#585e64','#a0a29a']]){
+    box(0,v,length,10,'#111c24');box(0,v+1,length,6,tone);box(0,v+2,length,2,hi)
+    for(let u=11;u<length-8;u+=53){
+     box(u,v-1,7,11,'#1c2a30');box(u+1,v,4,8,'#939998');box(u+1,v+2,4,2,'#cbd1bd')
+    }
+   }
+   for(let u=35;u<length;u+=185){
+    dot(u,13,11,'#421f1d');dot(u,13,9,'#ae4931');dot(u,13,6,'#25353a')
+    box(u-7,12,15,2,'#ce7051');box(u-1,6,2,15,'#ce7051');westRivet(u,13)
+   }
+  })
+ }
+ for(const [x,l] of [[8390,88],[8620,220],[8990,1080]])pipes(x,1012,l,0)
+ for(const [y,l] of [[1240,210],[1610,460],[2230,210]])pipes(9301,y,l,pi/2)
+ for(const [x,y] of [[9135,1163],[9475,1163],[9870,1163],[9408,1330],[9408,1620],[9408,2210]]){
+  pixPanel(x,y,45,40,'#57646a',{mat:'metal'})
+  box(x+4,y+4,37,13,'#15202a')
+  for(let i=0;i<7;i++)box(x+7+i*4,y+7,2,7,i===3?'#f4aa4d':'#87c4a1')
+  for(let i=0;i<4;i++)box(x+6,y+22+i*3,16,1,'#222d33')
+  poly([[x+32,y+20],[x+24,y+33],[x+40,y+33]],'#efb947')
+  box(x+31,y+24,2,6,'#342d24')
+  furnitureRect(x,y,45,40)
+ }
+ for(const x of [8660,9590,9970]){
+  drawLockerRow(x,1165,3,31,38,'#506670')
+  furnitureRect(x,1165,93,38);searchable(x,1165,93,38,'Staff locker','#506670')
+ }
+ for(const [x,y,t,w] of [
+  [5080,1020,'↑ SHUTTLE    /    BAGGAGE ↓',235],[6540,1290,'← CUSTOMS    /    SECURITY →',252],
+  [7800,1500,'EAST CONCOURSE →',202],[8225,1110,'STAFF ONLY →',182],[8990,1100,'← ATC    /    CARGO ↓',208],
+  [9365,2335,'↓ GATES    /    POLICE →',190],[9740,2390,'↑ EVIDENCE',162],[9690,2110,'↑ SEIZED ITEMS',176],
+  [9760,2510,'↑ POLICE   /   EVIDENCE',230],[9100,2650,'← A4    /    EVIDENCE →',225],
+  [8520,2650,'↓ A4   /   POLICE →',194],[8720,2980,'↓ A4   /   EVIDENCE ↗',218],
+  [8390,3330,'A4   /   MILITARY',186],[8787,3660,'RESTRICTED',132],
+  [6540,3040,'← B GATES    /    A4 →',232],[4610,3000,'← SKYBRIDGE    /    A1 ↓',232],
+  [5880,2650,'↑ BAGGAGE    /    GATES ↓',222],[4980,2180,'← POWER',124],
+  [1800,4330,'← B2–3    /    A GATES →',236],[2340,4600,'PRIVATE JET ↘',172],
+  [1810,5010,'↓ B4–5    /    EXCHANGE',213],[1510,3970,'↑ B1   /   DUTY FREE ↓',214]
+ ])westSign(x,y,t,w)
 }

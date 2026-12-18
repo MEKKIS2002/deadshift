@@ -74,6 +74,7 @@ async function test(){
    shatter(pane);check(!pane.glass,'Unbreakable pane')
    rummage({target:bank.gen});check(!bank.power&&unlit.length,'Power stayed on')
    westBaggageTick(5);check(westBags[0].s===stopped,'Unpowered belt moved')
+   check(westHatch.h,'Blackout bypassed C4 lock')
    const rider={x:5100+westX,y:2885+westY,h:100},cash={x:5200+westX,y:2835+westY},gun={x:5500+westX,y:2885+westY}
    z.push(rider);drops.push(cash);floorGuns.push(gun)
    const xs=()=>[rider.x,cash.x,gun.x,p.x,westMotor]
@@ -93,6 +94,36 @@ async function test(){
    const ammo=p.ammo[p.gun]
    fire=true;tick(.033);fire=false
    check(p.ammo[p.gun]<ammo,'Weapon did not fire')
+   function face(q,dx,dy){
+    p.x=q.x+dx;p.y=q.y+dy
+    check(!playerBlocked(p.x,p.y),'Blocked interaction '+q.name)
+    mouse.x=480-lookX-dx/view();mouse.y=270-lookY-dy/view()
+    prepareView()
+   }
+   face(westHatch,44,0)
+   check(interactable()===westHatch&&playerBlocked(westHatch.x,westHatch.y),'A4 hatch missing')
+   interact();check(westHatch.h&&!p.westC4,'Unlocked without C4')
+   face(westCharge,0,49)
+   check(interactable(true)?.target===westCharge,'C4 unreachable')
+   interact(true);check(p.westC4&&westCharge.looted,'Failed to take C4')
+   face(westHatch,44,0)
+   const crowd=z.length
+   interact()
+   check(!westHatch.h&&!playerBlocked(westHatch.x,westHatch.y)&&!p.westC4,'Breach failed')
+   check(z.length===crowd+60&&z.slice(crowd).some(m=>m.alertUntil>time),'Horde missing or unaware')
+   westBreach(westHatch);check(z.length===crowd+60,'Duplicate horde')
+   const cases=furnitureLoot.filter(q=>q.issue)
+   check(cases.length===4,'Airlift cases missing')
+   for(const q of cases){
+    face(q,q.x>westX+8360?-65:65,0)
+    const start=floorGuns.length
+    interact(true)
+    check(q.looted&&floorGuns.length===start+2,'Failed to loot '+q.issue)
+    const item=floorGuns[start]
+    check((item.type==='wear'?rarities[item.tier]:rarity(item.i)).name==='Epic','Reward below Epic')
+   }
+   for(let j=0;j<30;j++)tick(.033)
+   Object.assign(p,origin);Object.assign(mouse,cursor)
    for(const exit of extractSites){
     check(!blocked(exit.x,exit.y,10),'Blocked extraction')
     wave=exit.wave-1;check(!siteOpen(exit),'Early extraction')
@@ -110,6 +141,7 @@ async function test(){
    p.x=q.x;p.y=q.y;extractTick(q.time)
    check(mode==='results'&&!profile.activeRun&&profile.history[0].site===q.name,'Results missing')
    enterBase();deploy('westbridge')
+   check(!p.westC4&&westHatch.h&&!westCharge.looted&&cases.every(q=>!q.looted),'Military raid did not reset')
    check(!p.beacon&&wave===1&&bank.power&&!bank.vaultOpen,'Stale raid state')
    end();enterBase();deploy('city')
   })

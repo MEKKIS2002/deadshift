@@ -7,7 +7,7 @@ const supplyPrices=[12,8,6,25],supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
  {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
- {id:'westbridge',name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',text:'Search moving bags at baggage claim, board the four A-gate aircraft or cross the skybridge to duty-free and gate B1.',open:true},
+ {id:'westbridge',name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',text:'Find C4 in police evidence to breach the military transport at A4. Expect a horde. Cross the skybridge for duty-free and B1.',open:true},
  {id:'isle',name:'Harbor Isle',sub:'Container port',text:'Cranes, ships and a fog that never lifts.',open:false},
  {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',text:'Three floors, one generator and a lot of dark stores.',open:false}
 ]
@@ -140,7 +140,7 @@ function truckPage(){
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small></button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  hubFrame('Deployment','NORTHLINE TRUCK',`<div class="deploy"><nav class="maplist">${list}</nav>
- <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=5':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
+ <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=6':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
  <aside class="detail"><div class="dHead"><small>EXTRACTION POINTS</small><b>Ways out</b></div><div class="exits">${exits||'<p class="dNote">Unknown.</p>'}</div>
  <div class="dHead"><small>LOADOUT</small><b>Going with you</b></div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
  <p class="dNote">If you die, everything from the raid is lost.</p>

@@ -1,4 +1,5 @@
 function promptFor(q){
+ if(q.usePrompt)return q.usePrompt()
 if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' · '+q.price+' coins';if(q.type==='packed')return items[q.slot][0]
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
@@ -22,6 +23,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 function interact(looting=false){
  let q=interactable(looting)
  if(q)p.actAt=time
+ if(q?.onUse)return q.onUse(q)
  if(!q&&looting)return
  if(!q)return say('Aim at a nearby object')
 if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){if(q.type==='treasure')p.valuables.push(q);else if(carried()<bagSize())p.bag[q.slot]++;else return say('Pouch full');floorGuns.splice(floorGuns.indexOf(q),1);playFX('coin',.4);return}
