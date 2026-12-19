@@ -133,7 +133,7 @@ function truckPage(){
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  screen('hub',`<section class="hub dispatch">
  <div class="crt">
- <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong><span>VAN 04 &nbsp; // &nbsp; DAY 47</span><button onclick="play()">ESC · EXIT</button></header>
+ <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong><button onclick="radioPage()">${dispatchCall(m.id)}</button><button onclick="facilityPage(0)">LOADOUT</button><button onclick="play()">ESC · EXIT</button></header>
  <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div>
@@ -211,5 +211,6 @@ function applyProfile(){
  kit.bag.forEach((n,j)=>p.bag[j]+=Math.min(n,Math.max(0,bagSize()-carried())))
  let eq=profile.crew.equipped
  if(eq!=null&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
+ contractStart()
  profile.kit={main:null,side:null,armor:{},bag:[0,0,0,0]};profile.activeRun=true;saveProfile()
 }

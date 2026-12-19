@@ -26,7 +26,7 @@ async function test(){
     }
    }
    for(let s of baseSpots)if(!seen[(s.y-BY)*SW+s.x-BX])throw Error('Unreachable '+s.label)
-   for(let [x,y] of [[660,645],[990,510],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1248,905],[1320,612]]){
+   for(let [x,y] of [[660,645],[990,510],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1248,905],[1320,612],[1098,905],[1085,420]]){
     if(!seen[y*SW+x])throw Error('Blocked door '+x+','+y)
    }
    if(seen[1123*SW+796]||walkers.length!==1)throw Error('Perimeter')

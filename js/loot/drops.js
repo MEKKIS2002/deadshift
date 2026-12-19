@@ -34,7 +34,7 @@ function grab(q){
  p.receipts[q.kind]={t:time,n:q.n+(last&&time-last.t<.36?last.n:0)}
  }
  if(q.kind==='hp'){q.n=Math.min(Math.round(q.n*(p.medic||1)),p.max-p.h);p.h+=q.n}
- else if(q.kind==='cash'){q.n=Math.round(q.n*(p.cashSkill||1));p.cash+=q.n;p.looted=(p.looted||0)+q.n}
+ else if(q.kind==='cash'){if(q.vaultCash)p.vaultCash=true;q.n=Math.round(q.n*(p.cashSkill||1));p.cash+=q.n;p.looted=(p.looted||0)+q.n}
  else if(q.kind==='scrap'){q.n=Math.round(q.n*(p.scrapSkill||1));p.scrap+=q.n;p.looted=(p.looted||0)+q.n*4}
  else if(q.slot&&p.main==null)p.bank+=q.n
  else if(!q.slot&&p.side==null)p.sideBank+=q.n

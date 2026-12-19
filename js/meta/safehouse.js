@@ -137,8 +137,12 @@ function baseSpotList(){return [
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1085,y:BY+456,r:56,label:'Radio room · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
- {x:BX+1098,y:BY+872,r:56,label:'Infirmary · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
+ {x:BX+1105,y:BY+281,r:60,label:'Radio · contracts and distress calls',use:()=>radioPage()},
+ {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
+ {x:BX+388,y:BY+518,r:60,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
+ {x:BX+564,y:BY+518,r:58,label:'Workshop · craft and fit parts',use:()=>facilityPage(1)},
+ {x:BX+553,y:BY+791,r:58,label:'Generator · upgrade power',use:()=>facilityPage(3)},
+ {x:BX+752,y:BY+942,r:50,label:'Living quarters · rest and decor',use:()=>facilityPage(4)},
  {x:BX+1385,y:BY+908,r:64,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
 ]}
 
@@ -316,10 +320,10 @@ function paintBase(){
  // Front Stoop porch outside Living South entry
  area(790,1084,104,48,'#56534d',16);box(790,1128,104,4,'#181c20')
 
- // 2e. Kitchen / Mess Hall + Locked Infirmary + Bathroom/WC (distinct tiles)
+ // 2e. Kitchen / Mess Hall + Infirmary + Bathroom/WC (distinct tiles)
  area(1020,700,300,205,'#555c58',18) // Kitchen linoleum tile
  for(let tx=1020;tx<1320;tx+=36)for(let ty=700;ty<905;ty+=36)box(tx,ty,18,18,'#434946')
- area(1020,905,155,145,'#5e6765',20) // Locked Infirmary floor
+ area(1020,905,155,145,'#5e6765',20) // Infirmary floor
  area(1175,905,145,145,'#516063',11) // Bath micro-tile
 
  // 2f. Kennel Bay & Firing Range
@@ -351,15 +355,6 @@ function paintBase(){
   let gx=vert?x+w/2:doorAt,gy=vert?doorAt:y+h/2
   rot(gx,gy,vert?pi/2:0,()=>{box(-s,-5,s*2,10,'#1a1512c0');box(-s,-3,s*2,6,'#4a3c30');box(-s-2,-6,4,12,'#3a2c22');box(s-2,-6,4,12,'#3a2c22')})
  }
- const lockedDoor=(gx,gy,vert,lbl)=>{
-  rot(gx,gy,vert?pi/2:0,()=>{
-   box(-34,-7,68,14,'#12161b');box(-32,-5,64,10,'#3b464e');box(-32,-5,64,2,'#6a7b86')
-   for(let x of [-24,-8,8,24])box(x,-4,3,8,'#263038')
-   box(-9,-8,18,16,'#111820');box(-7,-6,14,12,'#26323a');box(-5,-4,10,5,'#e39a42')
-   box(-24,8,48,14,'#0d1216');box(-23,9,46,12,'#1e272e');label(lbl,0,18,7,'#d9a84e','center')
-  })
- }
-
  // Outer perimeter stepped walls (brick & steel/concrete with boarded windows!)
  extH(270,430,660,450,false,3) // Garage N (boarded window)
  extH(270,910,660,450,false,3) // Garage S (boarded window)
@@ -391,14 +386,14 @@ function paintBase(){
  // Interior walls & doorways
  intW(654,430,12,270,645,true);intW(654,700,12,210,null,true) // x=660 Garage/Armory/Hall/Living
  intW(984,190,12,400,510,true) // x=990 Armory / Comms+Vestibule
- intW(990,414,190,12,null,false);lockedDoor(1085,420,false,'RADIO') // Locked Radio Room
+ intW(990,414,190,12,1085,false)
  intW(1174,280,12,240,470,true) // Vestibule -> Kennel door
  intW(1174,520,12,180,645,true) // Hallway -> Range Prep door
  intW(1180,514,400,12,null,false) // Kennel / Range wall
  intW(660,584,382,12,760,false);dw(1128,584,52,12);rot(1085,590,0,()=>{box(-42,-5,84,10,'#1a1512c0');box(-40,-3,80,6,'#524234')}) // Hallway N
  intW(660,694,360,12,760,false);intW(1020,694,300,12,1100,false) // Hallway S (Living door 760, Kitchen door 1100)
  intW(1014,700,12,390,805,true) // Living / Kitchen arch
- intW(1020,899,300,12,1248,false);lockedDoor(1098,905,false,'MED') // Infirmary (locked) + WC door (1248)
+ intW(1020,899,155,12,1098,false);intW(1175,899,145,12,1248,false)
  intW(1169,905,12,145,null,true) // Infirmary / WC divider
  intW(1314,520,12,180,612,true);intW(1314,700,12,330,null,true) // Range Prep / Range acoustic wall
  joinWalls(walls.slice(w0))
@@ -442,9 +437,16 @@ function paintBase(){
  for(let [x,y] of [[684,606],[1146,606]])box(x,y,8,14,'#8f2424') // wall extinguishers
  box(910,694,40,6,'#5a4a38')
 
- // NE Vestibule & Locked Radio Room (using prop instead of wood-desk furnishing)
+ // NE Vestibule & Radio Room (using prop instead of wood-desk furnishing)
  drawServerRack(1008,208,34,74);drawServerRack(1008,292,34,74)
  prop(1062,216,96,34,'desk','S')
+ pixPanel(1070,218,78,27,'#414c49',{mat:'metal'})
+ box(1075,221,40,18,'#0a211d')
+ for(let k=0;k<18;k++){let h=2+Math.round(5*Math.abs(Math.sin(k*4)*Math.cos(k*.3)));box(1077+k*2,230-h,1,h*2,'#80e6b3')}
+ for(let u of [1123,1138]){dot(u,230,6,'#111920');dot(u,230,4,'#85948b');box(u,226,1,5,'#fff4cd')}
+ for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[384,502,'STORAGE'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
+  box(x-36,y-10,72,14,'#0f171b');box(x-36,y-10,2,14,'#e4a54a');label(name,x,y,10,'#f1d7a1','center')
+ }
  prop(1014,442,56,22,'halltable','S');plant(1152,556,false)
 
  // 5d. Living Lounge (Real Deadshift residence furniture!)
@@ -462,7 +464,7 @@ function paintBase(){
  prop(682,970,96,50,'bed','E');prop(682,1028,34,32,'sidetable','S')
  pixText(g,'DAY 47 · EVAC ROUTE',688,710,8,'#e2d8bca0')
 
- // 5e. Kitchen / Mess Hall + WC + Locked Infirmary
+ // 5e. Kitchen / Mess Hall + WC + Infirmary
  drawFridge(1032,714,30,36,'#9aa4a4')
  prop(1144,714,80,30,'counter','S')
  stampProp(coolerSprite(),1220,766,0)
@@ -470,8 +472,8 @@ function paintBase(){
  // Stocked kitchen pantry shelving (crates + dry goods tins)
  pixPanel(1248,722,46,88,'#4e3c2a',{shadow:true,mat:'wood',seed:1248})
  for(let y of [728,756,784])cargoCrate(1254,y,34,20,['#7c6244','#4c5a3e','#6a5846'][(y>>4)%3])
- // Infirmary interior behind locked door
- prop(1036,928,76,38,'bed','E');prop(1118,988,42,38,'drawer','N')
+ // Infirmary
+ prop(1036,950,38,76,'bed','S');prop(1118,988,42,38,'drawer','N')
  // WC / Bathroom
  prop(1276,942,30,34,'shower','S');prop(1268,1004,32,32,'toilet','N');prop(1192,1008,42,24,'sink','N')
 
@@ -529,6 +531,7 @@ const baseLights=[
  [805,285,190,.96,'#ffc87728'],[820,445,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
  [944,742,116,.9,'#ffd07722','desk'],[845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
  [696,947,140,.95,'#ffa94a46','floor'],[1120,775,190,.95,'#ffd89a22'],
+ [1100,315,150,.92,'#74dfd530'],[1100,977,122,.85,'#bfe6ff24'],
  [1360,410,200,.9,'#ffb35a1e'],[1248,590,140,.85,'#bfe6ff14'],
  ...[597,728,851,975].map(y=>[1550,y,220,.94,'#bfe6ff21']),
  ...[[450,365],[410,970],[570,288],[842,125],[590,985],[884,1152],[1390,209],[1520,1102]].map(([x,y])=>[x,y,185,.96,'#ffc27732','street'])
@@ -559,10 +562,12 @@ function enterBase(){
  if(interruptedRun){interruptedRun=false;notice='LAST RAID WAS INTERRUPTED · ITEMS LOST';ttl=5}
 }
 function spawnDummies(){
+ p.rangeHits=0;p.rangeBest=0;p.rangeDamage=0
  dummyPops=[]
  z=[660,785,910].map(y=>({x:BX+1685,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,total:0}))
 }
 function targetDamage(m,d){
+ p.rangeHits++;p.rangeBest=Math.max(p.rangeBest,d);p.rangeDamage+=d
  m.total+=d;m.flash=time+.1
  let last=dummyPops.find(q=>q.m===m&&time-q.t<.065)
  if(last)last.n+=d
@@ -609,6 +614,14 @@ function drawBase(t){
  const visible=baseView()
  c.save();c.clip(visible)
  c.drawImage(baseArt,BX,BY)
+ if(outpost().paint){
+  c.save()
+  // Leave the sofa, table, TV and cot in their original colors.
+  const rug=new Path2D();rug.rect(BX+690,BY+785,296,210)
+  for(const r of baseRects)if(r.low&&r.x<986&&r.y<995&&r.x+r.w>690&&r.y+r.h>785)rug.rect(BX+r.x,BY+r.y,r.w,r.h)
+  c.clip(rug,'evenodd');c.globalCompositeOperation='color'
+  box(BX+690,BY+785,296,210,outpost().paint===1?'#306548':'#284580');c.restore()
+ }
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
  for(let m of walkers)actor(m,false,t)
@@ -652,6 +665,10 @@ function drawBase(t){
  let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
  box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE STORAGE · DAY 47',26,52,9,'#9fb0aa')
  box(686,14,260,46,'#0a1014cc');label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
+ if(p.x>BX+1315&&p.y>BY+520){
+  box(288,14,384,40,'#0a1014df')
+  label('HITS '+p.rangeHits+'     DMG '+Math.round(p.rangeDamage)+'     BEST '+Math.round(p.rangeBest)+'     AVG '+Math.round(p.rangeDamage/Math.max(1,p.rangeHits)),480,39,15,'#a0e3c4','center')
+ }else if(outpost().active!=null)label(outpost().ready?'RADIO · CLAIM REWARD':contracts[outpost().active][0].toUpperCase(),480,39,16,'#f1c06a','center')
  label(guns[p.gun][0].toUpperCase(),942,506,11,'#cbd5e0','right')
  label(p.ammo[p.gun]+' / '+(p.ammo[p.gun]===Infinity?'∞':p.reserve[p.gun]),942,526,15,'#f2b33d','right')
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}

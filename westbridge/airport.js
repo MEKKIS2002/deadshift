@@ -3906,6 +3906,7 @@ function westCountdown(dt){
   return
  }
  const g=westHatch
+ p.breachedA4=true
  g.h=0;g.changed=time;guide=streetGrid=null
  explode(g,180,180)
  // Three separate approaches avoid dropping a pack directly onto the player.

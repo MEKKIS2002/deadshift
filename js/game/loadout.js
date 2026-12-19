@@ -145,7 +145,9 @@ function hurt(m,d,passive=false,shot=null){
  }
  if(d<=0)return
  m.hMax??=m.h;m.h-=d;if(p.execute&&m.h>0&&m.h<m.hMax*p.execute&&!m.dummy)m.h=0;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
- if(m.h<=0){if(m.official)bankThumb(m);if(m.security&&typeof westSecurityDrop==='function')westSecurityDrop(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
+ if(m.h<=0){
+ if(p.contract===4&&m.officer&&p.tags<3)p.badges.push({x:m.x,y:m.y})
+ if(m.official)bankThumb(m);if(m.security&&typeof westSecurityDrop==='function')westSecurityDrop(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
 if(shot?.i!=null){
  let i=sidearm(shot.i)?p.main:p.side
  if(i!=null){

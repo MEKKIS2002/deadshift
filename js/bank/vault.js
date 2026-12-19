@@ -149,7 +149,7 @@ function takeNote(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i
 function takeThumb(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.thumb=true;playFX('flesh',.45);say(mapName==='westbridge'?"Customs official's thumb":"Bank official's thumb")}
 function vaultLoot(q){
  p.vaultCrates=(p.vaultCrates||0)+1
- let f=q.target,keep=()=>{let d=drops.at(-1);if(d){d.life=1e9;d.since=1e9}}
+ let f=q.target,keep=()=>{let d=drops.at(-1);if(d){d.life=1e9;d.since=1e9;d.vaultCash=true}}
  let gem=i=>floorGuns.push({...dropSpot(),...treasure(i)})
  // The whole vault holds $1500-2500 in cash, shared out between its containers.
  bank.cash??=1500+Math.floor(rnd(1001))

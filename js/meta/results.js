@@ -42,6 +42,7 @@ function extracted(site=extractSites[2]){
  profile.kit.armor??={}
  for(let s of armorSlots)if(p.kit[s]?.bought){profile.kit.armor[s]=p.kit[s].tier+1;r.kept.push(rarities[p.kit[s].tier].name+' '+s)}
  // Rewards are always banked; test runs (admin panel used) only skip the records.
+ bankFacilities(r)
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
@@ -54,12 +55,12 @@ function extracted(site=extractSites[2]){
 }
 function showResults(r){
  screen('results',`<section class="results">
- <div class="rTop"><div><div class="k">RAID SUMMARY · BLACKWATER · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
+ <div class="rTop"><div><div class="k">RAID SUMMARY · ${mapName==='city'?'BLACKWATER':'WESTBRIDGE'} · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
  <div class="rLeft"><div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
  <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><div class="grade" id="grade"></div></div>
  <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP and coins</div>
- <div class="kept">${r.kept.length?'Back to the stash: '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
+ <div class="kept">${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
  <div class="rewards"><div class="reward" id="rExp"><small>XP</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)
