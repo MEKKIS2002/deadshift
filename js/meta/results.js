@@ -35,12 +35,8 @@ function extracted(site=extractSites[2]){
  let r=runScore()
  // The extraction point scales what you take home (boat −50%, west −20%, evac pad +15%).
  r.site=site;r.mult=site.mult;r.exp=Math.round(r.exp*site.mult);r.coins=Math.round(r.coins*site.mult)
- // Bought weapons and armor you still carry go back to the stash (armor fully repaired).
- // Attachments, found weapons and found gear are left behind.
  r.kept=[]
- for(let s of ['main','side'])if(p.bought?.[s]!=null&&p[s]===p.bought[s]){profile.kit[s]=p[s];r.kept.push(guns[p[s]][0])}
- profile.kit.armor??={}
- for(let s of armorSlots)if(p.kit[s]?.bought){profile.kit.armor[s]=p.kit[s].tier+1;r.kept.push(rarities[p.kit[s].tier].name+' '+s)}
+ recoverRaidGear(r)
  // Rewards are always banked; test runs (admin panel used) only skip the records.
  bankFacilities(r)
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++

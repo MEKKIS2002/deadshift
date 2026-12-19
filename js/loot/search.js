@@ -41,6 +41,7 @@ function rummage(q){
  if(f.key){let s=dropSpot();floorGuns.push({type:'key',code:f.key,x:s.x,y:s.y,angle:-.4,w:30,h:19});f.key=null;playFX('coin',.3)}
  if(f.vaultLoot)return vaultLoot(q)
  if(f.empty&&cars.includes(f)){say('Empty');return}
+ findComponent(f)
  let n=rnd(1)
  if(f.police){spill(q,'ammo',15+Math.floor(rnd(11)),0);spill(q,'ammo',19+Math.floor(rnd(13)),1)
   if(rnd(1)<(cars.includes(f)?.04:.02))putOnFloor({...dropSpot(),...nightVisionHelmet(),angle:rnd(.6)-.3})}

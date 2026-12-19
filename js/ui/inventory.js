@@ -136,6 +136,7 @@ function benchIcon(i,mods){
  return {src:equippedIcon(i),key}
 }
 function packIcon(q){
+ if(q.type==='component')return componentIcon(q.index)
  if(q.type==='wear')return gearIcon(q).toDataURL()
  if(q.type==='packed')return productArt(q.art??q.slot).toDataURL()
  if(q.type==='dropped')return equippedIcon(q.i)
@@ -192,6 +193,10 @@ function inventory(trade=false,focus=null){
  [...p.cellKeys].map(code=>cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
+ const materials=(p.components||[]).map((n,j)=>{
+  const a=components[j]
+  return n?cell('Material',{type:'component',index:j},a.name,a.use+' Extract to store it at the safehouse.',0,null,a.color,'×'+n):''
+ }).join('')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
@@ -200,13 +205,13 @@ function inventory(trade=false,focus=null){
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
  <div class="rack"><div><h5>01 &nbsp; EQUIPPED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
- <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
+ <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
- function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.valuables,[...p.cellKeys]])}
+ function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.valuables,[...p.cellKeys]])}
  let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
  if(!trade)refreshPanel=()=>{
   let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+p.coins]

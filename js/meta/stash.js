@@ -1,0 +1,140 @@
+// Weapon slots retain the original numeric IDs. Armor also needs its rolled perks.
+function stores(){
+ const s=outpost()
+ s.armor??={};s.gear??={};s.supplies??=[0,0,0,0];s.materials??=[0,0,0]
+ return s
+}
+const rackSize=()=>4+outpost().grid*2
+const packLimit=()=>3+(skillLevel('l_pouch')?1:0)
+const packedCount=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
+function armorRefund(level){return Math.floor((armorPrices[level-1]??armorPrices.at(-1))/2)}
+function savedArmor(g){
+ // Exclude floor position, toss and rendering state from the save.
+ const copy={}
+ for(const k of ['type','slot','tier','max','art','guard','basic','extra','tread','speed','grip','save','sight','model','name','perk','nv','repairs'])
+  if(g[k]!=null)copy[k]=g[k]
+ copy.life=g.max
+ return copy
+}
+function recoverRaidGear(r){
+ const s=stores(),kit=profile.kit
+ kit.armor??={};kit.gear??={}
+ let packed=0,safe=0
+ for(const key of ['main','side']){
+  const n=p[key]
+  if(n==null||n===0)continue
+  if(n!==p.bought?.[key]&&s.stock.length<rackSize()){s.stock.push(n);safe++}
+  else{kit[key]=n;packed++}
+ }
+ for(const slot of armorSlots){
+  const g=p.kit[slot]
+  if(!g||g.life<=0)continue
+  if(g.bought||s.armor[slot]){
+   kit.armor[slot]=g.tier+1;kit.gear[slot]=savedArmor(g);packed++
+  }else{s.armor[slot]=g.tier+1;s.gear[slot]=savedArmor(g);safe++}
+ }
+ p.bag.forEach((n,j)=>{s.supplies[j]+=n;safe+=n})
+ if(safe)r.kept.push(safe+' stored')
+ if(packed)r.kept.push(packed+' packed for next raid')
+ for(const [j,n] of (p.components||[]).entries())if(n){
+  s.materials[j]+=n;r.kept.push(n+' × '+components[j].name)
+ }
+}
+const components=[
+ {name:'Car battery',color:'#edb347',source:'Check trunks and toolboxes.',use:'Strip the cells for 4 salvage.'},
+ {name:'Circuit board',color:'#7ddab5',source:'Search desks, electronics and police lockers.',use:'Use the timer and wiring to make a pipe bomb.'},
+ {name:'Medical gauze',color:'#f49482',source:'Check cabinets, drawers and medical supplies.',use:'Pack a trauma dressing for your next raid.'}
+]
+function findComponent(f){
+ const name=f.name||''
+ const j=cars.includes(f)||/toolbox|motor|trunk/i.test(name)?0:
+  /medical|medicin|cabinet|drawer|first aid|bathroom/i.test(name)?2:
+  f.police||/server|desk|computer|locker|electr/i.test(name)?1:-1
+ if(j<0||rnd(1)>(mapName==='westbridge'?.21:.16))return
+ p.components??=[0,0,0]
+ p.components[j]++
+ say('+1 '+components[j].name+' · Extract to keep')
+}
+function useComponent(j){
+ const s=stores()
+ if(!s.materials[j])return
+ if(j===0)s.parts+=4
+ if(j===1){if(profile.kit.bag[3]>=supplyMax||packedCount()>=packLimit())return;profile.kit.bag[3]++}
+ if(j===2){if(s.patch)return;s.patch=true}
+ s.materials[j]--;saveProfile();stashPage('Materials','m'+j)
+}
+function moveSupply(j,pack){
+ const bag=profile.kit.bag,stock=stores().supplies
+ if(pack?(!stock[j]||packedCount()>=packLimit()||bag[j]>=supplyMax):!bag[j])return
+ bag[j]+=pack?1:-1;stock[j]+=pack?-1:1
+ saveProfile();stashPage('Supplies','s'+j)
+}
+const componentArt=[]
+function componentIcon(j){
+ if(componentArt[j])return componentArt[j]
+ const k=document.createElement('canvas');k.width=40;k.height=32
+ const g=k.getContext('2d'),rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ const ink='#0b1218',silver='#a8b7b5'
+ rect(5,26,31,2,'#05090d99')
+ if(!j){
+  for(const x of [8,27]){rect(x,4,5,5,ink);rect(x+1,4,3,4,x===8?'#c84f32':silver)}
+  rect(4,8,32,18,ink);rect(6,11,28,13,'#4c5759');rect(4,8,32,2,'#96a1a1')
+  rect(7,13,26,8,'#d59d42');rect(8,14,10,6,'#302d28')
+  rect(10,16,5,1,silver);rect(12,14,1,5,silver)
+  for(let x=20;x<32;x+=3)rect(x,15,2,4,'#755335')
+ }else if(j===1){
+  rect(4,5,32,22,ink);rect(5,6,30,19,'#28775c');rect(6,6,28,1,'#61be8d')
+  for(let x=8;x<33;x+=3){rect(x,22,2,5,'#dda94f');rect(x,9,1,11,'#94bb79')}
+  for(const x of [8,21]){rect(x,11,10,8,ink);rect(x+1,12,8,2,'#47575e');rect(x,8,4,2,silver)}
+ }else{
+  rect(6,5,28,22,ink);rect(7,6,26,19,'#a4a391');rect(8,6,24,16,'#ede4ce')
+  for(let y=8;y<22;y+=3)rect(9,y,21,1,'#c9c5b7')
+  rect(17,8,5,13,'#b95045');rect(13,12,13,5,'#b95045')
+ }
+ return componentArt[j]=k.toDataURL()
+}
+function stashPage(filter='All',selected=''){
+ const s=stores(),kit=profile.kit,rows=[],packed=[]
+ const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const img=src=>`<img src="${src}">`
+ const gun=(n,key,action,disabled=false)=>({
+  key,category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n)}>`,
+  tag:sidearm(n)?'Sidearm':'Primary',note:gunDesc(n)||'Available for your next raid.',
+  action,disabled,button:key.startsWith('p')?disabled?'Rack full':'Store weapon':kit[slotOf(n)]==null?'Equip weapon':'Swap weapon'
+ })
+ for(const slot of ['main','side'])if(kit[slot]!=null)packed.push(gun(kit[slot],'p'+slot,`storeGun('${slot}')`,s.stock.length>=rackSize()))
+ s.stock.forEach((n,i)=>rows.push(gun(n,'w'+i,`storeGun(${i})`)))
+ for(const slot of armorSlots)for(const [source,list] of [[kit,packed],[s,rows]]){
+  const tier=source.armor?.[slot]
+  if(!tier)continue
+  const g=source.gear?.[slot]||armorPiece(slot,tier-1)
+  list.push({key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
+   note:plain(g.guard+'% guard · '+g.max+' durability '+(g.perk||'')),action:`swapArmor('${slot}')`,
+   button:kit.armor?.[slot]&&s.armor[slot]?'Swap armor':source===kit?'Store armor':'Equip armor'})
+ }
+ items.forEach(([name,,,tone],j)=>{
+  for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
+   const load=list===rows,full=load&&(packedCount()>=packLimit()||kit.bag[j]>=supplyMax)
+   list.push({key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(productArt(j).toDataURL()),note:items[j][2],
+    action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
+  }
+ })
+ components.forEach(({name,color,source,use},j)=>{
+  const full=j===1&&(packedCount()>=packLimit()||kit.bag[3]>=supplyMax)||j===2&&s.patch
+  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'× '+s.materials[j],art:img(componentIcon(j)),note:source+' '+use,
+   action:`useComponent(${j})`,button:!s.materials[j]?'Not in stock':full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:full||!s.materials[j]})
+ })
+ const visible=rows.filter(a=>filter==='All'||a.category===filter)
+ const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
+ const tile=a=>`<button class="stkItem ${a===pick?'chosen':''}" style="--tone:${a.tone}" onclick="stashPage('${filter}','${a.key}')"><small>${a.tag}</small>${a.art}<b>${a.name}</b></button>`
+ const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t,`stashPage('${t}')`)).join('')
+ const nav=tabBtn(false,'Facilities','facilityPage(1)')+tabBtn(false,'Shop','quartermaster(0)')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame('Storage','EQUIPMENT DEPOT',`<div class="stk">
+ <div class="stkPack"><h3>Next raid</h3><small>AT RISK · BAG ${packedCount()} / ${packLimit()}</small>
+ ${packed.map(tile).join('')||'<p>Standard P1911 issued on departure. Select stored gear to equip it.</p>'}</div>
+ <div class="stkShelf"><h3>Reserve <small>SAFE ON DEATH</small></h3><nav class="hTabs">${tabs}</nav>
+ <div class="stkGrid">${visible.map(tile).join('')||'<p>No equipment stored here yet.</p>'}</div>
+ <div class="stkFoot">GUN RACK &nbsp; ${s.stock.length} / ${rackSize()} &nbsp; · &nbsp; ${s.parts} SALVAGE</div></div>
+ <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<small>${packed.includes(pick)?'PACKED':'RESERVE'} / ${pick.category}</small><div class="stkHero">${pick.art}</div><h3>${pick.name}</h3><p>${pick.note}</p>
+ <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`:'<p>Extract with weapons, armor and supplies to fill your reserve.</p>'}</div></div>`,nav)
+}

@@ -92,24 +92,9 @@ function facilityPage(i){
  const row=(title,text,call,action,disabled=false)=>`<div class="recipe"><div><b>${title}</b><p>${text}</p></div><button ${disabled?'disabled':''} onclick="${call}">${action}</button></div>`
  const build=(title,text,key,cost,locked=false)=>row(title,text,`craftBase('${key}')`,locked?(['clinic','bunk'].includes(key)&&s[key]<2?'Needs grid '+(s[key]+1):key==='patch'?'Packed':'At capacity'):cost+' salvage',locked||s.parts<cost)
  let html=''
- if(i===0){
-  for(const key of ['main','side']){
-   const n=kit[key]
-   html+=row(n==null?'Empty slot':guns[n][0],key==='main'?'Primary':'Sidearm',`storeGun('${key}')`,'Store',n==null||s.stock.length>=4+s.grid*2)
-  }
-  html+='<small>RESERVE &nbsp; '+s.stock.length+' / '+(4+s.grid*2)+' · SAFE ON DEATH</small>'
-  s.stock.forEach((n,j)=>html+=row(guns[n][0],sidearm(n)?'Sidearm':'Primary',`storeGun(${j})`,'Equip / swap'))
-  html+='<small>ARMOR LOCKERS · ONE PER SLOT</small>'
-  for(const slot of armorSlots){
-   const worn=kit.armor?.[slot],stored=s.armor?.[slot]
-   if(!worn&&!stored)continue
-   const tier=n=>n?rarities[n-1].name:'Empty'
-   html+=row(slot.toUpperCase(),'Packed · '+tier(worn)+' / Reserve · '+tier(stored),`swapArmor('${slot}')`,stored?worn?'Swap':'Equip':'Store')
-  }
-  html+=row('Armor and supplies','Review the gear packed for your next raid.','quartermaster(1)','Loadout')
- }
+ if(i===0)return stashPage()
  if(i===1){
-  html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax)
+  html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
   for(const n of [kit.main,kit.side??0])if(n!=null){
    html+='<small>'+guns[n][0]+' · PERMANENT FITTINGS</small>'
    parts.forEach((a,j)=>{
@@ -127,6 +112,8 @@ function facilityPage(i){
 function swapArmor(slot){
  if(!armorSlots.includes(slot))return
  const reserve=outpost().armor??={},kit=profile.kit.armor??={}
+ const worn=profile.kit.gear??={},saved=stores().gear
+ ;[worn[slot],saved[slot]]=[saved[slot],worn[slot]]
  const old=kit[slot]||0
  kit[slot]=reserve[slot]||0;reserve[slot]=old
  saveProfile();facilityPage(0)
@@ -137,7 +124,7 @@ function storeGun(key){
   const n=s.stock[key],slot=sidearm(n)?'side':'main',old=k[slot]
   k[slot]=n
   if(old==null)s.stock.splice(key,1);else s.stock[key]=old
- }else if(k[key]!=null&&s.stock.length<4+s.grid*2){s.stock.push(k[key]);k[key]=null}
+ }else if(k[key]!=null&&s.stock.length<rackSize()){s.stock.push(k[key]);k[key]=null}
  saveProfile();facilityPage(0)
 }
 function fitBase(n,j){
@@ -153,7 +140,7 @@ function craftBase(key){
  const s=outpost(),[cost,page]=({bomb:[3,1],patch:[2,2],clinic:[6,2],grid:[6,3],bunk:[5,4],paint:[0,4]})[key]
  if(s.parts<cost)return
  if(key==='paint')s.paint=(s.paint+1)%3
- else if(key==='bomb'){if(profile.kit.bag[3]>=supplyMax)return;profile.kit.bag[3]++}
+ else if(key==='bomb'){if(profile.kit.bag[3]>=supplyMax||packedCount()>=packLimit())return;profile.kit.bag[3]++}
  else if(key==='patch'){if(s.patch)return;s.patch=true}
  else{if(s[key]>=(key==='grid'?2:s.grid))return;s[key]++}
  s.parts-=cost;saveProfile();facilityPage(page)
