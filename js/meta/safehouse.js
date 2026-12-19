@@ -25,8 +25,113 @@ function baseBarricade(x,y,vertical){
  else bwall(x-48,y-7,96,14)
 }
 
+// The cargo box opens east. The cab stays sealed behind the steel bulkhead.
+const vanBay={x:394,y:578,w:174,h:124}
+let vanRoof
+function insideVan(){
+ const {x,y,w,h}=vanBay
+ return p.x>=BX+x&&p.x<BX+x+w&&p.y>=BY+y&&p.y<BY+y+h
+}
+function paintDispatchVan(){
+ const {x,y,w,h}=vanBay
+ const panel=(u,v,a,b,col)=>pixPanel(u,v,a,b,col,{mat:'metal',shadow:false,seed:u*13+v})
+ const ink='#10161c'
+ // Cab, hood, inset windscreen, mirrors and paired wheel arches.
+ bwall(310,585,84,110)
+ bwall(x,y,w,8);bwall(x,y+h-8,w,8)
+ bwall(x,y+8,7,h-16)
+ box(314,588,258,121,'#060a0f99')
+ for(let side of [-1,1]){
+  for(let axle of [341,527]){
+   let v=640+side*59
+   box(axle-16,v-7,32,14,'#090c10')
+   for(let u=-14;u<=14;u+=4)box(axle+u,v-6,2,12,'#20252a')
+  }
+  let v=640+side*64
+  box(361,v-4,5,10,ink);panel(354,v-4,12,8,'#414c54');box(356,v-3,6,2,'#84969c')
+ }
+ poly([[309,601],[318,589],[355,582],[394,582],[394,698],[355,698],[318,691],[309,679]],'#afb9ba',ink,3)
+ panel(306,603,9,74,'#354049')
+ box(309,618,5,44,ink)
+ for(let v=620;v<662;v+=5)box(309,v,5,2,'#667078')
+ box(306,632,4,16,'#d8d2ba')
+ for(let s of [-1,1]){
+  let v=640+s*34
+  panel(313,v-9,9,18,'#e2dcb7');box(314,v-6,3,11,'#fff6ce');box(316,v+s*6,6,3,'#e19c44')
+  box(325,640+s*33,23,2,'#7d898f');box(325,641+s*33,22,1,'#e6e8df')
+  poly([[351,640+s*48],[363,640+s*55],[386,640+s*55],[386,640+s*49]],'#20313b',ink,1)
+ }
+ panel(325,615,19,50,'#b9c2c3')
+ for(let v of [620,650])for(let u=0;u<4;u++)box(338-u*3,v,1,10,'#56636b')
+ poly([[349,598],[373,591],[378,597],[378,683],[373,689],[349,682],[345,669],[345,611]],'#101b24',ink,2)
+ poly([[351,600],[373,595],[374,685],[351,680],[348,667],[348,613]],'#2b434e')
+ poly([[349,625],[373,602],[373,615],[349,638]],'#829da646')
+ for(let v of [606,646])stroke(349,v,354,v+29,2,'#101920',ctx)
+ panel(380,588,14,104,'#aebabb')
+ // Rear step, hazard stripe and open paired doors.
+ panel(564,595,23,90,'#414b51')
+ for(let v=599;v<683;v+=5)box(571,v,13,2,'#798288')
+ for(let v=596;v<682;v+=12)box(565,v,4,6,'#efb642')
+ // Painted arrows point into the walkable rear bay.
+ for(let u of [594,605])poly([[u,640],[u+7,631],[u+11,631],[u+4,640],[u+11,649],[u+7,649]],'#c49c50')
+ for(let v of [578,694]){
+  bwall(568,v,49,8)
+  panel(568,v,49,8,'#bac4c5');box(575,v+2,33,4,'#313d43')
+  box(609,v+1,4,6,'#af3928');box(570,v,4,8,'#505a5e')
+ }
+ // Ribbed deck and insulated side walls.
+ panel(x,y,w,h,'#a8b3b7')
+ box(401,586,167,108,'#242b30')
+ for(let u=403;u<568;u+=8){box(u,588,2,104,'#384047');box(u+2,588,1,104,'#151c21')}
+ for(let v of [581,697]){
+  box(401,v,160,2,'#47545c')
+  for(let u=410;u<560;u+=32)box(u,v-1,3,4,'#1f292e')
+  for(let u of [422,513])box(u,v,28,2,'#ddfaff')
+ }
+ // Dispatch station with route monitor, keyboard, radio and equipment rack.
+ bfurn(404,587,92,32);bfurn(501,587,36,25)
+ panel(404,587,92,32,'#685440')
+ panel(415,588,50,19,ink);box(418,590,44,14,'#164449')
+ for(let u=421;u<462;u+=6)box(u,590,1,14,'#22575a')
+ for(let v=592;v<604;v+=4)box(418,v,44,1,'#22575a')
+ for(let [u,v] of [[421,601],[429,598],[437,598],[445,595],[453,592]])box(u,v,8,2,'#89dfbf')
+ dot(454,593,2,'#ffd078')
+ panel(423,608,32,9,'#212a30')
+ for(let u=425;u<453;u+=4)for(let v=610;v<616;v+=3)box(u,v,3,2,'#829196')
+ box(460,610,5,6,'#bdc5c3')
+ panel(471,590,21,24,'#293137')
+ for(let v=594;v<=602;v+=3)box(474,v,15,1,'#0c1116')
+ dot(477,609,2,'#e79b42');dot(485,609,2,'#96bd95')
+ panel(501,587,36,25,'#36434a')
+ for(let v of [590,597,604]){box(504,v,30,5,ink);box(507,v+1,3,2,'#81dfac');box(516,v+1,14,1,'#51686c')}
+ bfurn(405,667,68,25);bfurn(496,668,47,23)
+ for(let u of [405,439])cargoCrate(u,667,33,25,'#505d44')
+ panel(496,668,47,23,'#864232');box(515,671,7,17,'#dbd7bf');box(510,676,17,7,'#dbd7bf')
+ // Cache the closed roof separately so crossing the threshold never rebuilds the room.
+ vanRoof=document.createElement('canvas');vanRoof.width=w;vanRoof.height=h
+ const old=ctx;ctx=vanRoof.getContext('2d')
+ panel(0,0,w,h,'#abb6b9')
+ panel(4,5,w-9,h-10,'#bdc6c6')
+ for(let u=14;u<w-9;u+=11){
+  box(u,14,5,h-28,'#929fa5');box(u,14,2,h-29,'#dce1dc');box(u+2,17,2,h-34,'#b5c0c1')
+ }
+ for(let v of [8,111]){
+  box(5,v,w-11,5,'#68777c');box(5,v,w-11,2,'#e1e6df')
+  for(let u=10;u<w-8;u+=23)box(u,v+2,3,2,'#364048')
+ }
+ for(let v of [16,102]){box(w-5,v,5,9,'#702d24');box(w-4,v+1,2,5,'#ed6042')}
+ panel(19,39,41,46,'#8d989c')
+ dot(39,62,16,ink);dot(39,62,13,'#56656a')
+ for(let i=0;i<8;i++)rot(39,62,i*pi/4,()=>box(3,-2,10,4,'#293439'))
+ for(let v=50;v<76;v+=4)box(25,v,28,1,'#99a5aa')
+ panel(75,44,77,36,'#244150');box(78,72,71,3,'#d8993e')
+ label('NORTHLINE',113,59,12,'#e2e7da','center');label('DISPATCH  04',113,69,8,'#bacacb','center')
+ for(let i=0;i<90;i++)box((i*83)%170,(i*i*17)%121,2,1,'#39444945')
+ ctx=old
+}
+
 function baseSpotList(){return [
- {x:BX+526,y:BY+634,r:72,label:'Deployment · board the van',use:()=>truckPage()},
+ {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · choose map',available:insideVan,use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
@@ -100,7 +205,7 @@ function paintBase(){
  // 2a. Garage & Van Bay (grime-stained poured concrete slabs + yellow hazard apron)
  area(270,430,390,480,'#2d353c',64)
  for(let i=0;i<20;i++)O(295+r(340),455+r(430),6+r(18),4+r(10),'#161a1d44',r(3))
- box(276,558,284,148,'#262d34');g.strokeStyle='#b4933488';g.lineWidth=2;g.strokeRect(278,560,280,144)
+ box(276,558,319,164,'#262d34');g.strokeStyle='#b4933488';g.lineWidth=2;g.strokeRect(278,560,315,160)
  for(let s of [-1,1])for(let x=284;x<560;x+=12)box(x,634+s*22,7,5,'#15191c55') // damp tire tracks behind van
 
  // 2b. North-West Armory & Radio Wing (Industrial stone slab tile)
@@ -216,47 +321,8 @@ function paintBase(){
  intW(1314,520,12,180,612,true);intW(1314,700,12,330,null,true) // Range Prep / Range acoustic wall
  joinWalls(walls.slice(w0))
 
-  // Smooth clean cargo van using Deadshift pixel bevels & weathered enamel (scaled 164×62)
-  {
-   const vx=402,vy=634
-   rot(vx,vy,pi,()=>{ // Facing west (-X) toward roll-up bay door; open rear doors point east (+X)
-    O(2,4,90,37,'#0307109c')
-    for(let d of [-1,1])for(let u of [-56,45]){
-     box(u-10,d*30-4,20,8,'#090d11');box(u-8,d*30-3,16,6,'#1e242a')
-     for(let t=-6;t<=6;t+=4)box(u+t,d*30-3,2,6,'#0b1014')
-    }
-    poly([[-82,-27],[34,-27],[52,-24],[77,-19],[82,-12],[83,0],[82,12],[77,19],[52,24],[34,27],[-82,27]],'#bfc6ca','#0b1018',2)
-    for(let s of [-1,1]){
-     box(-78,s*25-1,114,2,s<0?'#fff7e066':'#1c172277')
-     box(45,s*32-3,6,6,'#242a30');box(47,s*32-2,2,4,'#7a8e99')
-     box(76,s*19-4,5,8,'#eee2ab');box(-83,s*20-4,3,8,'#a3372d')
-     box(-8,s*26-1,38,1,'#2b323899')
-    }
-    // Stamped steel roof ribbing + sleek side rack rails + low-profile roof vents
-    box(-76,-22,108,44,'#b4bbc0')
-    for(let x=-72;x<26;x+=8){box(x,-20,2,40,'#323a4242');box(x+2,-20,1,40,'#eef4f658')}
-    for(let s of [-1,1])box(-72,s*20-1,96,2,'#343c44')
-    pixPanel(-66,-14,28,28,'#8c959b',{shadow:true,cut:1,mat:'metal',seed:402})
-    box(-60,-8,16,16,'#2f3b44');dot(-52,0,4,'#60727c') // flush van AC vent pod
-    // Cab hood bevels, grille slats & Deadshift multi-layered specular cab glass
-    poly([[52,-20],[74,-14],[79,0],[74,14],[52,20]],'#c8cfd2')
-    box(62,-12,15,24,'#bdc4c8');for(let i=-8;i<=8;i+=4)box(79,i-1,3,2,'#192026')
-    poly([[32,-21],[47,-22],[60,-16],[60,16],[47,22],[32,21]],'#101b25','#0b1016',1.5)
-    poly([[38,-18],[47,-19],[57,-13],[57,13],[47,19],[38,18]],'#2f4859')
-    poly([[40,-16],[44,-17],[54,11],[54,15],[50,15]],'#9cc2cc5c')
-    for(let j=0;j<28;j++)box((j*37)%150-76,(j*13)%44-22,2,1,'#14191f44')
-   })
-   label('NORTHLINE',vx+4,vy-4,8,'#264058aa','center');label('04',vx+4,vy+5,7,'#3a526699','center')
-   // Open rear doors swung east (x=484) + diamond-plate cargo threshold & interior crates
-   box(482,607,5,54,'#8d969c')
-   rot(486,608,-1.18,()=>box(0,-2,34,4,'#bfc6ca'));rot(486,660,1.18,()=>box(0,-2,34,4,'#bfc6ca'))
-   box(486,616,32,36,'#363d42');for(let x=489;x<516;x+=5)box(x,618,2,32,'#5d6770')
-   box(466,610,18,48,'#4f3c2a');cargoCrate(468,614,14,16,'#4b5a3c');cargoCrate(468,636,14,16,'#765c3e')
-  }
+ paintDispatchVan()
 
- // ---- 5. Room Furniture & Props Using Real Deadshift Helpers
- // Freestanding sprites use their painted footprints. Rugs and the loading plate are walkable.
- bfurn(320,603,164,62)
  for(let x of [304,358,412]){bfurn(x,454,48,34);bfurn(x,844,44,34)}
  bfurn(524,454,96,34);bfurn(616,496,26,58);bfurn(296,789,24,29)
  bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
@@ -374,6 +440,7 @@ function paintBase(){
  d.globalCompositeOperation='destination-out'
  for(let [x,y,rad,a] of baseLights){let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.fillRect(x-rad,y-rad,rad*2,rad*2)}
  g.drawImage(dark,0,0)
+ vanRoof.getContext('2d').drawImage(dark,-vanBay.x,-vanBay.y)
  g.globalCompositeOperation='lighter'
  for(let [x,y,rad,a,col] of baseLights)if(col){let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
  g.globalCompositeOperation='source-over'
@@ -431,9 +498,9 @@ function targetDamage(m,d){
 function baseTick(dt){
  dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
- for(let s of baseSpots){let d=dist(s,p);if(d<s.r&&d<best){best=d;basePrompt=s}}
+ for(let s of baseSpots){let d=dist(s,p);if(d<s.r&&d<best&&(!s.available||s.available())){best=d;basePrompt=s}}
 }
-function baseUse(){if(basePrompt){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
+function baseUse(){if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
 // Cast through each slit from the player's current position. Use the inner
 // wall face for occlusion so the sealed window never blocks its own view.
 function baseView(){
@@ -468,6 +535,8 @@ function drawBase(t){
  const visible=baseView()
  c.save();c.clip(visible)
  c.drawImage(baseArt,BX,BY)
+ if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
+ else glow(BX+440,BY+599,47,'#69f5e138')
  for(let m of walkers)actor(m,false,t)
  // Rain clipped strictly outside the stepped compound polygon!
  c.save();let out=new Path2D();out.rect(BX,BY,SW,SH)
