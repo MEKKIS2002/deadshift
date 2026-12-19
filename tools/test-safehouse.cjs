@@ -30,6 +30,17 @@ async function test(){
     if(!seen[y*SW+x])throw Error('Blocked door '+x+','+y)
    }
    if(seen[1123*SW+796]||walkers.length!==1)throw Error('Perimeter')
+   // Face a garage window and project each cut and solid plank onto the street.
+   Object.assign(p,{x:BX+450,y:BY+850})
+   mouse.x=480;mouse.y=510
+   const windowGate=baseWindows.find(w=>w.x===450&&w.y===910).gate
+   const mask=baseView(),boards=timber(windowGate).solid
+   const visible=u=>c.isPointInPath(mask,BX+450+2*u,BY+970)
+   for(let i=0;i<boards.length;i++){
+    let [a,b]=boards[i]
+    if(visible((a+b)/2))throw Error('View through solid timber')
+    if(i&& !visible((boards[i-1][1]+a)/2))throw Error('Blocked plank gap')
+   }
    Object.assign(p,{x:BX+796,y:BY+1056})
    for(let y of [510,30]){
     mouse.x=480;mouse.y=y

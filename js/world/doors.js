@@ -196,7 +196,7 @@ function drawAutoDoor(g){
  box(-50,-9,100,4,'#141c23');box(-49,-8,98,2,'#627582')
  box(-7,-9,14,3,'#0e151c');box(-4,-8,8,1,s>.05?'#58ee9e':'#8fa6b4')
 }
-function barricade(g){
+function barricade(g,showHealth=true){
  if(g.auto)return drawAutoDoor(g)
  if(g.steel)return steelArt(g)
  if(g.window){sashArt(g);if(!g.h)return}
@@ -219,7 +219,7 @@ function barricade(g){
  if(g.reinforced){plank(2,0,.015,90,'#56646a',true);plank(-24,0,-.21*sign,40,'#5c7376',true)}
  for(let x of [-34,29])rot(x,0,-.1,()=>{for(let i=0;i<3;i++)box(i*2,-6,1,13,'#242b2d')})
  })
- if(g.hot>0||dist(p,g)<87){
+ if(showHealth&&(g.hot>0||dist(p,g)<87)){
  box(-23,-16,46,4,'#0a131c');box(-22,-15,44*ratio,2,g.hot>0?'#ff8060':g.reinforced?cyan:'#dac19c')
  }
  c.restore()

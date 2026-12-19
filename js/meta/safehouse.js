@@ -10,19 +10,19 @@ function bfurn(x,y,w,h){baseRects.push({x,y,w,h,low:true})}
 
 // Window coordinates are shared by the boards, collision and sight mask.
 const baseWindows=[]
-function barricade(x,y,vertical){
- baseWindows.push({x,y,vertical})
+function baseBarricade(x,y,vertical){
+ const gate={x:BX+x,y:BY+y,window:true,v:vertical,a:vertical?pi/2:0,h:p.wall,hot:0}
+ // Convert the actual gaps between plank segments into sight cones.
+ // The tangent points left on south walls and up on west walls.
+ const sign=vertical||y>500?-1:1
+ const boards=timber(gate).solid
+ const slits=boards.slice(1).map(([right],i)=>{
+  const left=boards[i][1]
+  return [sign*(left+right)/2,(right-left)/2]
+ })
+ baseWindows.push({x,y,vertical,gate,slits})
  if(vertical)bwall(x-7,y-48,14,96)
  else bwall(x-48,y-7,96,14)
- rot(x,y,vertical?pi/2:0,()=>{
-  box(-48,-7,96,14,'#10171d')
-  for(let u of [-48,-10,28]){
-   box(u,-7,20,14,'#4b3324');box(u+1,-6,18,11,'#896444')
-   box(u+1,-5,18,1,'#bc9164');box(u+3,2,12,1,'#674833')
-   for(let v of [-4,4])dot(u+10,v,1.4,'#29241f')
-  }
-  for(let u of [-28,10]){box(u,-7,18,14,'#425767');box(u,-4,18,2,'#7594a5')}
- })
 }
 
 function baseSpotList(){return [
@@ -149,12 +149,12 @@ function paintBase(){
  const extH=(x0,y,x1,winX,home=false,seed=1)=>{
   if(winX==null)return dw(x0,y-7,x1-x0,14,home,seed)
   let s=48;dw(x0,y-7,(winX-s)-x0,14,home,seed);dw(winX+s,y-7,x1-(winX+s),14,home,seed)
-  barricade(winX,y,false)
+  baseBarricade(winX,y,false)
  }
  const extV=(x,y0,y1,winY,home=false,seed=1)=>{
   if(winY==null)return dw(x-7,y0,14,y1-y0,home,seed)
   let s=48;dw(x-7,y0,14,(winY-s)-y0,home,seed);dw(x-7,winY+s,14,y1-(winY+s),home,seed)
-  barricade(x,winY,true)
+  baseBarricade(x,winY,true)
  }
  const intW=(x,y,w,h,doorAt,vert)=>{
   if(doorAt==null)return dw(x,y,w,h,true,7)
@@ -196,7 +196,7 @@ function paintBase(){
  dw(660,1083,100,14,true,1)
  rot(796,1090,0,()=>{box(-36,-7,72,14,'#14110f');box(-34,-5,68,10,'#3b4248');box(-34,-5,68,2,'#6e7b84');box(-32,-1,64,2,'#1d2328');box(16,-7,8,14,'#1c2228');box(18,-4,4,8,'#c9a23f')})
  // Narrow slot between the steel door braces.
- baseWindows.push({x:796,y:1090,vertical:false,slits:[0]})
+ baseWindows.push({x:796,y:1090,vertical:false,slits:[[0,9]]})
  box(784,1083,24,14,'#13191c');box(787,1085,18,10,'#577382');box(787,1086,18,2,'#8fadb8')
  extH(832,1090,1020,930,true,1)
  extV(660,910,1090,995,true,1) // Living W boarded window at 995
@@ -446,14 +446,14 @@ function baseView(){
   let nx=vertical?-1:0,ny=vertical?0:y<500?-1:1
   let d=(BX+x-p.x)*nx+(BY+y-p.y)*ny
   if(d<8||d>390)continue
-  for(let offset of slits||[-19,19]){
+  for(let [offset,radius] of slits){
    let x0=BX+x-ny*offset,y0=BY+y+nx*offset,dx=x0-p.x,dy=y0-p.y
    if(Math.cos(Math.atan2(dy,dx)-a)<.48||!line(p,{x:x0-nx*9,y:y0-ny*9},0,1))continue
    let k=1+520/d
-   path.moveTo(x0+ny*9,y0-nx*9)
-   path.lineTo(p.x+(dx+ny*9)*k,p.y+(dy-nx*9)*k)
-   path.lineTo(p.x+(dx-ny*9)*k,p.y+(dy+nx*9)*k)
-   path.lineTo(x0-ny*9,y0+nx*9);path.closePath()
+   path.moveTo(x0+ny*radius,y0-nx*radius)
+   path.lineTo(p.x+(dx+ny*radius)*k,p.y+(dy-nx*radius)*k)
+   path.lineTo(p.x+(dx-ny*radius)*k,p.y+(dy+nx*radius)*k)
+   path.lineTo(x0-ny*radius,y0+nx*radius);path.closePath()
   }
  }
  return path
@@ -465,7 +465,8 @@ function drawBase(t){
  c.save()
  c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round(cameraY))
  box(0,0,960,540,'#05080b');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(cz,cz);c.translate(-Math.round(cx),-Math.round(cy))
- c.clip(baseView())
+ const visible=baseView()
+ c.save();c.clip(visible)
  c.drawImage(baseArt,BX,BY)
  for(let m of walkers)actor(m,false,t)
  // Rain clipped strictly outside the stepped compound polygon!
@@ -475,6 +476,12 @@ function drawBase(t){
  c.strokeStyle='#9fc4e655';c.lineWidth=1;c.beginPath()
  for(let i=0;i<260;i++){let a=rainSeeds[i],x=BX+((a[0]*SW+t*40*a[2])%SW),y=BY+((a[1]*SH+t*(500+300*a[2]))%SH);c.moveTo(x,y);c.lineTo(x-3,y+10+a[2]*8)}
  c.stroke();c.restore()
+ c.restore()
+ for(let {gate} of baseWindows)if(gate){
+  gate.h=p.wall
+  rot(gate.x,gate.y,gate.a,()=>barricade(gate,false))
+ }
+ c.clip(visible)
  // Fireplace / hearth glow & warm lamp flickers
  c.save();c.globalCompositeOperation='lighter'
  let fire=.7+.3*Math.sin(t*17)*Math.sin(t*5.3)
