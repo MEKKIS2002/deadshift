@@ -122,18 +122,7 @@ function skillPage(note=''){
 function skPick(id){skSel=id;playFX('snap',.2,null,1.4);skillPage()}
 function learnSkill(id){if(buySkill(id)){playFX('rack',.4,null,1.2);playFX('coin',.35,null,1.4);skillPage(skillById.get(id).name+' improved.')}}
 // ------------------------------------------------------------------ truck / map select
-let mapSel='city',mapThumb=null
-function cityThumb(){
- if(!cityLoaded)return 'img/blackwater.png'
- if(mapThumb)return mapThumb
- // Drawn at roughly one pixel per screen pixel of the game, then shown with hard pixel edges.
- let c0=maps.city||{OX:400,OY:2560,X:12000,Y:5820},w=640,h=Math.round(w*c0.Y/c0.X),k=document.createElement('canvas');k.width=w;k.height=h
- let g=k.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(floor,0,0,c0.X,c0.Y,0,0,w,h);g.fillStyle='#05080b55';g.fillRect(0,0,w,h)
- for(let q of extractSites){let x=Math.round((q.x+c0.OX)/c0.X*w),y=Math.round((q.y+c0.OY)/c0.Y*h)
-  g.fillStyle='#000';g.fillRect(x-5,y-5,10,10);g.fillStyle=q.risk;g.fillRect(x-4,y-4,8,8);g.fillStyle='#000';g.fillRect(x-1,y-1,2,2)
-  let t=q.name.toUpperCase(),tw=textSprite(t,9,'#fff').w,tx=x+8+tw>w-4?x-10-tw:x+8,ty=y>h-70?y-14:y;g.fillStyle='#000c';g.fillRect(tx-2,ty-9,tw+5,13);pixText(g,t,tx,ty+2,9,'#fff')}
- return mapThumb=k.toDataURL()
-}
+let mapSel='city'
 function raidMeter(name,value,tone){
  return `<span class="raidMeter" style="--meter:${tone}">${name}<span aria-label="${value} out of 5">${Array.from({length:5},(_,i)=>`<i class="${i<value?'filled':''}"></i>`).join('')}</span></span>`
 }
@@ -148,7 +137,7 @@ function truckPage(){
  <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div>
- <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=8':cityThumb()}">`:'<div class="locked">NO SIGNAL</div>'}</div>
+ <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>
  <aside class="detail"><div class="termHead">02 &nbsp; EXTRACTION POINTS</div><div class="exits">${exits||'<p class="dNote">No routes available.</p>'}</div>

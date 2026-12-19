@@ -11,7 +11,7 @@ function ensureCity(){
  floor.width=X;floor.height=Y
  ctx=floor.getContext('2d');ctx.setTransform(1,0,0,1,OX,OY)
  try{for(let step of citySteps)step()}finally{ctx=c}
- cityLoaded=true;mapThumb=null
+ cityLoaded=true
  maps.city={OX,OY,X,Y,solids,pads}
  if(prev&&prev!=='city'&&maps[prev]){({OX,OY,X,Y,solids,pads}=maps[prev]);mapName=prev}
  else mapName='city'

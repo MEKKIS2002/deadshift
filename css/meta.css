@@ -247,7 +247,7 @@ p.lost{color:#ff9f8a}
 .dispatch .mapCap b{font-size:2.35cqw;line-height:1;margin-bottom:.55cqw}
 .dispatch .mapCap span{font-size:1.29cqw;line-height:1.12}
 .mapScan{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#0c3025}
-.mapScan img{position:absolute;inset:0;filter:grayscale(1) brightness(1.55) contrast(1.1);mix-blend-mode:luminosity}
+.mapScan img{position:absolute;inset:0;image-rendering:auto;filter:grayscale(1) brightness(1.23) contrast(1.05);mix-blend-mode:luminosity}
 .mapScan:after{content:"";position:absolute;inset:0;background:linear-gradient(#90ffaf14 1px,transparent 1px),linear-gradient(90deg,#90ffaf14 1px,transparent 1px);background-size:3cqw 3cqw}
 .feed{font-size:1.02cqw;padding:.45cqw 1cqw;color:var(--d)}
 .dispatch .detail{padding:0;gap:.55cqw}
