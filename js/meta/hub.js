@@ -6,8 +6,8 @@ const armorPrices=[60,130,240],armorSlots=['helmet','vest','gloves','boots']
 const supplyPrices=[12,8,6,25],supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
- {id:'city',name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
- {id:'westbridge',name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',text:'Find C4 in police evidence to breach the military transport at A4. Expect a horde. Cross the skybridge for duty-free and B1.',open:true},
+ {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
+ {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',text:'Find C4 in police evidence to breach the military transport at A4. Expect a horde. Cross the skybridge for duty-free and B1.',open:true},
  {id:'isle',name:'Harbor Isle',sub:'Container port',text:'Cranes, ships and a fog that never lifts.',open:false},
  {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',text:'Three floors, one generator and a lot of dark stores.',open:false}
 ]
@@ -134,10 +134,13 @@ function cityThumb(){
   let t=q.name.toUpperCase(),tw=textSprite(t,9,'#fff').w,tx=x+8+tw>w-4?x-10-tw:x+8,ty=y>h-70?y-14:y;g.fillStyle='#000c';g.fillRect(tx-2,ty-9,tw+5,13);pixText(g,t,tx,ty+2,9,'#fff')}
  return mapThumb=k.toDataURL()
 }
+function raidMeter(name,value,tone){
+ return `<span class="raidMeter" style="--meter:${tone}">${name}<span aria-label="${value} out of 5">${Array.from({length:5},(_,i)=>`<i class="${i<value?'filled':''}"></i>`).join('')}</span></span>`
+}
 function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
  let loadout=[kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
- let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small></button>`).join('')
+ let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  hubFrame('Deployment','NORTHLINE TRUCK',`<div class="deploy"><nav class="maplist">${list}</nav>
  <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=8':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
@@ -168,15 +171,29 @@ function deploy(id){
 // ------------------------------------------------------------------ range locker
 function rangeLocker(){hubFrame('Range locker','WEAPON RANGE',armoryHTML(),'')}
 // ------------------------------------------------------------------ notice board
+const fieldNotes=[
+ ['Day 47 · To whoever finds this place','The truck still runs. Fuel is in the red cans. Leave a little for the next crew.','Mara and Evie went for the bank vault on day 39. Jonas and Tor never came back from the precinct. I still set out four cups every morning.','S.'],
+ ['Day 32 · Night watch','I could hear Jonas crossing the hall from the garage. So could the one outside the front door.','Hold Shift and take it slow. Watch how your light dips. If one gets past you, turn and hit it from behind with V. Save the round.','Tor'],
+ ['Day 38 · Blackwater Savings','Evie found a yellow slip in a filing cabinet. Four digits. She went back for a second look and somebody had already moved it. Check every drawer.','The keypad lit up green, then the fingerprint reader came on. Find the bank official before you go down there. You’ll need his thumb.','Mara'],
+ ['Day 41 · Lost property','A blue suitcase came round the Westbridge belt while I was tying my boot. The tag was still on it. Oslo, one way.','I took what I needed. Another bag turned up later. If the belt looks empty, check again on the way back. Keep an eye on both ends of the hall.','E.'],
+ ['Day 43 · Gate A4','That green transport is still sealed. The police logged a brick of C4 into evidence off the east corridor. The manifest lists weapons and armour.','Five seconds from the moment you arm it. Clear the bridge. Have a way out before you open those crates. The whole terminal will hear you.','Mara'],
+ ['Day 46 · Last boat','I watched the fishing boat come in off Blackwater on the second wave. I could have left then. I stayed for one more locker.','By the time I got back, I had a full bag and half a magazine. Check the hold time in the van before you leave. Getting to the pickup is only half the job.','S.']
+]
+function showFieldNote(index){
+ let [title,first,second,author]=fieldNotes[index],n=fieldNotes.length
+ layer.querySelector('.paper').innerHTML=`<b>${title}</b><p>${first}</p><p>${second}</p><i>— ${author}</i>
+ <nav class="noteNav"><button onclick="showFieldNote(${(index+n-1)%n})">‹ Prev</button><span>${index+1} / ${n}</span><button onclick="showFieldNote(${(index+1)%n})">Next ›</button></nav>`
+}
 function noticeBoard(){
  let h=profile.history
- hubFrame('Notice board','DAY 47',`<div class="boardWrap"><div class="note paper"><b>To whoever finds this place</b><p>The truck still runs. Fuel is in the red cans. Do not start the engine with the roller door open: they hear engines from blocks away.<br><br>Mara and Evie went for the bank vault on day 39. Jonas and Tor did not come back from the precinct.<br><br>If you make it to a landing zone, light a flare and hold. The pilot waits thirty seconds, no more.</p><i>— S.</i></div>
+ hubFrame('Notice board','DAY 47',`<div class="boardWrap"><div class="note paper" aria-live="polite"></div>
  <div class="panel"><div class="dHead"><small>SERVICE RECORD</small><b>Your raids</b></div>
  <div class="recs"><div><small>RAIDS</small><b>${profile.runs}</b></div><div><small>EXTRACTED</small><b>${profile.extractions}</b></div><div><small>BEST SCORE</small><b>${money(profile.bestScore)}</b></div><div><small>BEST GRADE</small><b style="color:${profile.bestGrade?gradeColor(profile.bestGrade):'var(--t)'}">${profile.bestGrade||'—'}</b></div></div>
  ${h.length?'<table><tr><th>GRADE</th><th>SCORE</th><th>WAVE</th><th>KILLS</th><th>EXIT</th></tr>'+h.map(r=>`<tr><td style="color:${gradeColor(r.grade)}">${r.grade}</td><td>${money(r.score)}</td><td>${r.wave}</td><td>${r.kills}</td><td>${r.site||'—'}</td></tr>`).join('')+'</table>':'<p class="dNote">No extractions yet.</p>'}</div>
  <div class="panel saveBox"><div class="dHead"><small>SAVE DATA</small><b>Transfer progress</b></div><p class="dNote">Progress is saved in this browser automatically. To move it to another browser or device, copy the save code and load it there.</p>
  <textarea id="saveCode" spellcheck="false" placeholder="Paste a save code here"></textarea>
  <div class="row"><button onclick="saveCodeOut()">Copy save code</button><button onclick="saveCodeIn()">Load save code</button><em id="saveMsg"></em></div></div></div>`)
+ showFieldNote(0)
 }
 function saveCodeOut(){let t=layer.querySelector('#saveCode'),code=exportSave();t.value=code;t.select();try{navigator.clipboard?.writeText(code)}catch{}layer.querySelector('#saveMsg').textContent='Copied'}
 function saveCodeIn(){let ok=importSave(layer.querySelector('#saveCode').value);if(ok){noticeBoard();layer.querySelector('#saveMsg').textContent='Save loaded'}else layer.querySelector('#saveMsg').textContent='That code did not work'}

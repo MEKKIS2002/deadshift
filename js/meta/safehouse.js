@@ -8,93 +8,34 @@ const baseRects=[]
 function bwall(x,y,w,h){baseRects.push({x,y,w,h})}
 function bfurn(x,y,w,h){baseRects.push({x,y,w,h,low:true})}
 
-// Build collision rects matching walls, doors, van, range & room furnishings.
-function shBuildCollision(){
- baseRects.length=0
- // Exterior compound bounds & fence
- bwall(0,0,SW,54);bwall(0,SH-54,SW,54);bwall(0,54,54,SH-108);bwall(SW-54,54,54,SH-108)
- // Outer stepped shell walls (with door/shutter seals & boarded windows solid)
- bwall(264,424,396,14) // Garage North wall (window at 450 boarded)
- bwall(264,438,16,472) // Garage West bay + sealed roll-up shutter
- bwall(264,904,396,14) // Garage South wall (window at 450 boarded)
- bwall(654,184,14,246) // Armory West wall
- bwall(654,184,532,14) // Armory + Radio North wall
- bwall(1174,184,14,102) // Radio East step to Kennel
- bwall(1174,274,412,14) // Kennel North wall
- bwall(1574,274,14,252) // Kennel East wall
- bwall(1574,514,212,14) // Range NE step wall
- bwall(1774,514,14,522) // Firing Range East wall
- bwall(1314,1024,472,14) // Range South wall
- bwall(1314,1024,14,32) // Range/WC south step
- bwall(1014,1044,312,14) // Kitchen/WC South wall
- bwall(1014,1044,14,52) // Kitchen/Living south step
- bwall(654,1084,372,14) // Living South wall (with sealed entry door)
- bwall(654,904,14,192) // Living SW exterior wall
- // Interior partitions with crisp doorways (span 34..42px)
- // x=660 separating Garage from Armory (430..590), Hallway door (645), Living (700..910)
- bwall(654,430,12,160);bwall(654,590,12,24);bwall(654,676,12,24);bwall(654,700,12,210)
- // x=990 Armory / Comms & Vestibule (door at y=510)
- bwall(984,190,12,290);bwall(984,540,12,50)
- // y=420 Comms locked room (locked steel door at x=1085)
- bwall(990,414,190,12)
- // x=1180 NE Vestibule -> Kennel (door y=470), Hall -> Range Prep (door y=645), Prep N (520..590)
- bwall(1174,280,12,160);bwall(1174,500,12,115);bwall(1174,675,12,25)
- // y=520 Kennel / Range divider
- bwall(1180,514,400,12)
- // y=590 North Hallway wall (Armory door x=760, Vestibule arch x=1085)
- bwall(660,584,68,12);bwall(792,584,250,12);bwall(1128,584,52,12)
- // y=700 South Hallway wall (Living door x=760, Kitchen door x=1100)
- bwall(660,694,68,12);bwall(792,694,276,12);bwall(1132,694,188,12)
- // x=1020 Living / Kitchen (archway y=805)
- bwall(1014,700,12,72);bwall(1014,838,12,252)
- // y=905 Infirmary (locked door x=1098) & WC (door x=1248)
- bwall(1020,899,160,12);bwall(1180,899,36,12);bwall(1280,899,40,12)
- // x=1175 Infirmary / WC divider
- bwall(1169,905,12,145)
- // x=1320 Kitchen/WC / Firing Range solid barrier + Range Prep archway (y=615)
- bwall(1314,520,12,56);bwall(1314,660,12,370)
- // Firing Range chest-high bench (bfurn = low cover so bullets pass cleanly over to all 3 targets!)
- bfurn(1446,560,16,440)
- bwall(1720,565,30,435) // backstop sandbags
- // Large White Van chassis in Garage (x=312..498, y=588..712 + open ramp space)
- bfurn(314,598,176,72)
- // Garage racks, workbenches & generator
- bfurn(304,458,150,36);bfurn(304,846,130,36);bfurn(530,456,88,36);bfurn(520,830,80,52)
- // Armory counter, lockers & gun benches
- bfurn(715,244,230,28);bfurn(710,330,175,26);bfurn(680,210,32,90);bfurn(936,210,32,90)
- // Living Lounge furniture (sofa, coffee table, ops desk, cot, fireplace, bookcase, TV)
- bfurn(684,920,110,38);bfurn(705,868,66,30);bfurn(888,734,88,34);bfurn(686,982,92,42);bfurn(915,1030,68,26);bfurn(930,900,32,88)
- // Kitchen appliances & dining table + WC fixtures
- bfurn(1038,714,42,36);bfurn(1088,714,92,28);bfurn(1254,724,42,84);bfurn(1148,795,74,48)
- bfurn(1260,922,42,42);bfurn(1264,1010,28,22);bfurn(1192,1008,42,24)
- // Range prep locker & shooting bench + kennel beds
- bfurn(1214,536,68,28);bfurn(1348,935,74,34);bfurn(1285,305,72,50);bfurn(1418,305,72,50);bfurn(1510,415,52,72)
+// Window coordinates are shared by the boards, collision and sight mask.
+const baseWindows=[]
+function barricade(x,y,vertical){
+ baseWindows.push({x,y,vertical})
+ if(vertical)bwall(x-7,y-48,14,96)
+ else bwall(x-48,y-7,96,14)
+ rot(x,y,vertical?pi/2:0,()=>{
+  box(-48,-7,96,14,'#10171d')
+  for(let u of [-48,-10,28]){
+   box(u,-7,20,14,'#4b3324');box(u+1,-6,18,11,'#896444')
+   box(u+1,-5,18,1,'#bc9164');box(u+3,2,12,1,'#674833')
+   for(let v of [-4,4])dot(u+10,v,1.4,'#29241f')
+  }
+  for(let u of [-28,10]){box(u,-7,18,14,'#425767');box(u,-4,18,2,'#7594a5')}
+ })
 }
-shBuildCollision()
 
 function baseSpotList(){return [
  {x:BX+526,y:BY+634,r:72,label:'Deployment · board the van',use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>quartermaster(0)},
- {x:BX+936,y:BY+786,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
+ {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
- {x:BX+726,y:BY+756,r:62,label:'Notice board · raid history',use:()=>noticeBoard()},
+ {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
  {x:BX+1085,y:BY+456,r:56,label:'Radio room · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
  {x:BX+1098,y:BY+872,r:56,label:'Infirmary · locked (coming soon)',use:()=>say('LOCKED · COMING SOON')},
  {x:BX+1385,y:BY+908,r:64,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
 ]}
-
-// Dedicated zombies visibly clawing and pounding right outside boarded windows + fence patrol
-const windowScratchers=[
- {x:450,y:398,a:pi/2,k:0},
- {x:450,y:942,a:-pi/2,k:1},
- {x:626,y:310,a:0,k:0},
- {x:835,y:156,a:pi/2,k:0},
- {x:626,y:995,a:0,k:1},
- {x:930,y:1122,a:-pi/2,k:0},
- {x:1385,y:246,a:pi/2,k:0},
- {x:1520,y:1064,a:-pi/2,k:1}
-]
 
 // ------------------------------------------------------------------ paint once
 function paintBase(){
@@ -107,11 +48,37 @@ function paintBase(){
 
  // ---- 1. Exterior Yard: Blackwater Asphalt Avenue, Concrete Loading Apron, Puddles & Fence
  area(0,0,SW,SH,'#1b232b',96)
- // Concrete driveway outside Garage bay & West alley
- area(0,415,270,515,'#2b343d',64)
- area(0,1135,SW,245,'#191f26',64) // Blackwater asphalt street along south perimeter
- box(0,1132,SW,5,'#575e64');box(0,1132,SW,2,'#7c848a') // Concrete road curb
- for(let x=40;x<SW-60;x+=78)box(x,1255,40,4,'#c2ba9855') // Dashed center road line
+ // Wet service roads, patched asphalt, gutter drains and worn crossing paint.
+ function street(x,y,length,angle){
+  rot(x,y,angle,()=>{
+   box(0,-105,length,210,'#404950')
+   box(0,-76,length,152,'#222a32')
+   for(let side of [-1,1]){
+    for(let i=0;i<length;i+=32){
+     box(i,side*90-13,31,26,'#505860')
+     box(i,side*76-2,31,4,'#7e8584')
+    }
+    box(0,side*66,length,2,'#aba887')
+    for(let i=56;i<length;i+=196){
+     box(i,side*71-4,23,8,'#111820')
+     for(let j=1;j<23;j+=3)box(i+j,side*71-3,1,6,'#687076')
+    }
+    for(let v of [22,49])box(0,side*v,length,6,'#0a101525')
+   }
+   for(let i=8;i<length;i+=60)box(i,0,32,3,'#c2ad77')
+   for(let y=-61;y<61;y+=14)box(303,y,45,8,'#a6aca5')
+   for(let i=0;i<length*3;i++)box(r(length),r(148)-74,1+r(5),1,R()<.5?'#11192277':'#7b858629')
+   for(let i=0;i<length;i+=116){
+    let u=i,v=r(80)-40
+    for(let j=0;j<16;j++){let a=u+r(7),b=v+r(8)-4;stroke(u,v,a,b,1,'#0f151a',g);u=a;v=b}
+   }
+  })
+ }
+ street(0,1202,SW,0);street(0,85,SW,0)
+ street(543,190,895,pi/2);street(0,317,425,0);street(0,1016,425,0)
+ for(let [x,y,a] of [[968,1168,.05],[777,100,-.1],[539,349,1.5],[396,984,.12],[1460,1240,3.1]]){
+  rot(x,y,a,()=>motorPaint({model:1,color:'#53646b',wreck:true,hp:100,looted:false,ox:x,oy:y},true))
+ }
  // Multi-lobed reflective rainwater puddles outside
  for(let [px,py,rx,ry,ang] of [[155,345,42,24,.3],[195,975,48,27,-.2],[560,1200,52,26,.1],[1190,1215,46,24,-.18],[1660,1170,40,22,.4],[1695,380,44,25,.25],[870,92,38,20,-.3]]){
   O(px,py,rx+4,ry+3,'#101d2877',ang);O(px,py,rx,ry,'#0a1723cc',ang)
@@ -174,20 +141,20 @@ function paintBase(){
  area(1180,520,140,180,'#333a40',24) // Range Prep vestibule
  area(1320,520,460,510,'#272d32',48) // Firing Range concrete
  for(let x=1470;x<1725;x+=60){box(x,536,2,478,'#494f5255');label(Math.round((x-1410)/22)+'M',x+4,548,8,'#c9c0a088')}
- box(1450,550,8,450,'#766042');box(1505,728,200,5,'#c9a23f');box(1505,848,200,5,'#c9a23f') // shooting lanes
+ box(1450,550,3,450,'#d0ac56');box(1505,728,200,5,'#c9a23f');box(1505,848,200,5,'#c9a23f') // shooting lanes
 
  // ---- 3. Stepped Brick & Concrete Outer Walls, Interior Walls & Boarded-Up Windows
- const dw=(x,y,w,h,home=true,seed=0)=>{walls.push({x,y,w,h,painted:true,home,seed});wallBody(x,y,w,h,home,true,seed)}
+ const dw=(x,y,w,h,home=true,seed=0)=>{bwall(x,y,w,h);walls.push({x,y,w,h,painted:true,home,seed});wallBody(x,y,w,h,home,true,seed)}
  // Helper: horizontal/vertical exterior wall segment with optional boarded-up window opening
  const extH=(x0,y,x1,winX,home=false,seed=1)=>{
   if(winX==null)return dw(x0,y-7,x1-x0,14,home,seed)
   let s=48;dw(x0,y-7,(winX-s)-x0,14,home,seed);dw(winX+s,y-7,x1-(winX+s),14,home,seed)
-  rot(winX,y,0,()=>{sashArt({x:winX,y,v:false,a:0,glass:false,paneHP:120});plank(0,-3,.04,96,'#5a4230');plank(0,2,-.06,96,'#674d38');plank(-18,0,.22,60,'#4e3829');plank(22,0,-.19,52,'#644a37')})
+  barricade(winX,y,false)
  }
  const extV=(x,y0,y1,winY,home=false,seed=1)=>{
   if(winY==null)return dw(x-7,y0,14,y1-y0,home,seed)
   let s=48;dw(x-7,y0,14,(winY-s)-y0,home,seed);dw(x-7,winY+s,14,y1-(winY+s),home,seed)
-  rot(x,winY,pi/2,()=>{sashArt({x,y:winY,v:true,a:pi/2,glass:false,paneHP:120});plank(0,-3,-.04,96,'#5a4230');plank(0,2,.06,96,'#674d38');plank(-18,0,-.22,60,'#4e3829');plank(22,0,.19,52,'#644a37')})
+  barricade(x,winY,true)
  }
  const intW=(x,y,w,h,doorAt,vert)=>{
   if(doorAt==null)return dw(x,y,w,h,true,7)
@@ -211,11 +178,11 @@ function paintBase(){
  extH(270,910,660,450,false,3) // Garage S (boarded window)
  // Garage West bay + steel roll-up shutter
  dw(263,430,14,142,false,3);dw(263,768,14,142,false,3)
+ bwall(262,570,16,200)
  box(262,570,16,200,'#1e2428');for(let y=574;y<768;y+=10)box(264,y,12,6,'#485258')
  box(258,664,22,12,'#283036');box(259,666,20,3,'#9aa4aa')
  extV(660,190,430,310,true,1) // Armory W (boarded window)
  extH(660,190,1180,835,true,1) // Armory/Comms N (boarded window)
- // Secondary North boarded window at x=1085 (Radio room)
  extV(1180,190,280,null,false,3)
  extH(1180,280,1580,1385,false,3) // Kennel N (boarded window)
  extV(1580,280,520,null,false,3) // Kennel E
@@ -225,10 +192,13 @@ function paintBase(){
  extV(1320,1030,1050,null,true,2)
  extH(1020,1050,1320,null,true,2) // Kitchen/WC S
  extV(1020,1050,1090,null,true,1)
- // Living S with reinforced entry door (x=842? wait: put boarded window at 835, reinforced door at 732 or 948? Let's put boarded window 835 & entry door 725 -> actually door at 842 and boarded window at 945 or 835!)
+ bwall(760,1083,72,14)
  dw(660,1083,100,14,true,1)
  rot(796,1090,0,()=>{box(-36,-7,72,14,'#14110f');box(-34,-5,68,10,'#3b4248');box(-34,-5,68,2,'#6e7b84');box(-32,-1,64,2,'#1d2328');box(16,-7,8,14,'#1c2228');box(18,-4,4,8,'#c9a23f')})
- extH(832,1090,1020,930,true,1) // Living S boarded window right at 930
+ // Narrow slot between the steel door braces.
+ baseWindows.push({x:796,y:1090,vertical:false,slits:[0]})
+ box(784,1083,24,14,'#13191c');box(787,1085,18,10,'#577382');box(787,1086,18,2,'#8fadb8')
+ extH(832,1090,1020,930,true,1)
  extV(660,910,1090,995,true,1) // Living W boarded window at 995
 
  // Interior walls & doorways
@@ -238,8 +208,7 @@ function paintBase(){
  intW(1174,280,12,240,470,true) // Vestibule -> Kennel door
  intW(1174,520,12,180,645,true) // Hallway -> Range Prep door
  intW(1180,514,400,12,null,false) // Kennel / Range wall
- intW(660,584,520,12,760,false);rot(1085,590,0,()=>{box(-42,-5,84,10,'#1a1512c0');box(-40,-3,80,6,'#524234')}) // Hallway N
- // Cut clean vestibule open arch in N Hallway wall (redraw exact gap x=1043..1127 clear)
+ intW(660,584,382,12,760,false);dw(1128,584,52,12);rot(1085,590,0,()=>{box(-42,-5,84,10,'#1a1512c0');box(-40,-3,80,6,'#524234')}) // Hallway N
  intW(660,694,360,12,760,false);intW(1020,694,300,12,1100,false) // Hallway S (Living door 760, Kitchen door 1100)
  intW(1014,700,12,390,805,true) // Living / Kitchen arch
  intW(1020,899,300,12,1248,false);lockedDoor(1098,905,false,'MED') // Infirmary (locked) + WC door (1248)
@@ -286,13 +255,31 @@ function paintBase(){
   }
 
  // ---- 5. Room Furniture & Props Using Real Deadshift Helpers
+ // Freestanding sprites use their painted footprints. Rugs and the loading plate are walkable.
+ bfurn(320,603,164,62)
+ for(let x of [304,358,412]){bfurn(x,454,48,34);bfurn(x,844,44,34)}
+ bfurn(524,454,96,34);bfurn(616,496,26,58);bfurn(296,789,24,29)
+ bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
+ bfurn(680,210,32,88);bfurn(936,210,32,88);bfurn(728,224,194,28)
+ bfurn(712,330,176,26);bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
+ bfurn(1008,208,34,74);bfurn(1008,292,34,74);bfurn(1142,546,20,20)
+ bfurn(924,760,24,24);bfurn(684,716,40,48)
+ bfurn(1032,714,30,36);bfurn(1211,757,18,18);bfurn(1248,722,46,88)
+ bfurn(1285,305,72,50);bfurn(1418,305,72,50);bfurn(1510,415,52,72)
+ bfurn(1214,536,66,28);bfurn(1348,935,74,34);bwall(1720,565,30,435)
+ for(let y of [660,785,910]){
+  bfurn(1666,y-21,38,42)
+  bfurn(1446,y-46,16,92)
+  pixPanel(1446,y-46,16,92,'#78583e',{mat:'wood',shadow:true,seed:y})
+  for(let v of [-39,35])box(1447,y+v,14,4,'#30383d')
+ }
  // 5a. Garage racks, workbench, tool chest, stacked tires, drums & 5KW Generator
  for(let bx of [304,358,412]){cargoCrate(bx,454,48,34,'#6b553b');cargoCrate(bx,844,44,34,'#4d5c40')}
  pixPanel(524,454,96,34,'#5d4632',{shadow:true,mat:'wood',seed:524})
  for(let j=0;j<5;j++)pixPanel(532+j*17,462,12,7,['#889094','#9e4234','#626b70'][j%3],{shadow:false,mat:'metal'})
  drawFilingCabinet(616,496,'W','#88362e') // red rolling tool cabinet
  for(let j=0;j<4;j++)stampProp(tireSprite(),308,808-j*3)
- stampProp(drumSprite('#315268'),585,848);stampProp(drumSprite('#6e3434'),612,860)
+ stampProp(drumSprite('#315268'),604,824);stampProp(drumSprite('#6e3434'),630,860)
  drawGeneratorProp(522,824,68,54)
 
  // 5b. Armory & Quartermaster (stone slate room, North)
@@ -305,7 +292,10 @@ function paintBase(){
  drawSafeProp(914,324,42,42)
  cargoCrate(686,522,42,36,'#536044');cargoCrate(882,520,44,36,'#6d563c')
  // Helper for Deadshift residence props in Safehouse rooms
- const prop=(x,y,w,h,kind,face=null)=>paintResidenceProp(kind,x,y,w,h,0,'#5e4442',0,face)
+ const prop=(x,y,w,h,kind,face=null)=>{
+  if(kind!=='rug')bfurn(x,y,w,h)
+  paintResidenceProp(kind,x,y,w,h,0,'#5e4442',0,face)
+ }
 
  // 5c. Central Hallway details
  prop(692,626,456,36,'rug','E')
@@ -321,21 +311,21 @@ function paintBase(){
  prop(690,785,296,210,'rug','E')
  prop(682,812,38,112,'sofa','E')
  prop(734,846,42,58,'coffee','S')
- prop(728,790,46,24,'tv','S')
+ prop(802,790,46,24,'tv','S')
  prop(790,718,86,28,'bookcase','S')
- prop(886,718,108,36,'desk','S');stampProp(chairSprite('#4a545e','office'),936,766,0) // Skill tree desk
+ prop(886,718,108,36,'desk','S');stampProp(chairSprite('#4a545e','office'),936,772,0) // Skill tree desk
  // Notice board on wall + tally text
  pixPanel(684,716,40,48,'#755638',{shadow:true,mat:'wood',seed:684716})
  box(690,722,28,36,'#d8d0b6');label('OPS',704,744,8,'#6a2a24','center')
  // Warm stone hearth & fireplace + bedside cot corner
- prop(888,1046,84,30,'fireplace','N')
+ prop(910,1046,84,30,'fireplace','N')
  prop(682,970,96,50,'bed','E');prop(682,1028,34,32,'sidetable','S')
  pixText(g,'DAY 47 · EVAC ROUTE',688,710,8,'#e2d8bca0')
 
  // 5e. Kitchen / Mess Hall + WC + Locked Infirmary
- drawFridge(1038,714,42,36,'#9aa4a4')
- prop(1086,714,116,30,'counter','S')
- stampProp(coolerSprite(),1210,728,0)
+ drawFridge(1032,714,30,36,'#9aa4a4')
+ prop(1144,714,80,30,'counter','S')
+ stampProp(coolerSprite(),1220,766,0)
  prop(1152,794,76,48,'table','S')
  // Stocked kitchen pantry shelving (crates + dry goods tins)
  pixPanel(1248,722,46,88,'#4e3c2a',{shadow:true,mat:'wood',seed:1248})
@@ -343,7 +333,7 @@ function paintBase(){
  // Infirmary interior behind locked door
  prop(1036,928,76,38,'bed','E');prop(1118,988,42,38,'drawer','N')
  // WC / Bathroom
- prop(1262,922,44,44,'shower','S');prop(1268,1004,32,32,'toilet','N');prop(1192,1008,42,24,'sink','N')
+ prop(1276,942,30,34,'shower','S');prop(1268,1004,32,32,'toilet','N');prop(1192,1008,42,24,'sink','N')
 
  // 5f. Kennel Bay & Firing Range
  // Companion kennels (SCOUT hound bed, KITE quad-rotor pad, AXLE charging bay + feeding bowls)
@@ -358,10 +348,25 @@ function paintBase(){
  drawLockerRow(1214,536,3,22,28,'#3a4a52','S');label('LOCKER',1248,554,8,'#d8e8f0','center')
  pixPanel(1348,935,74,34,'#5d4736',{shadow:true,mat:'wood',seed:1348});box(1364,944,42,16,'#1e2e24');label('RESET',1385,955,7,'#78e69a','center')
  g.drawImage(sandbagSprite(30,435,77),1720,565)
- // Wall lights fixtures
- for(let [lx,ly,rad,a,col] of baseLights)if(col){O(lx+2,ly+3,11,11,'#00000055');O(lx,ly,9,9,'#2b3236');O(lx,ly,4,4,'#fff3cf')}
-
- // ---- 6. Night Baked Lighting (Warmer indoor lamps + moonlight outside boarded windows so scratchers are visible!)
+ // Pools are baked once. Physical fixtures distinguish warm rooms and strip-lit lanes.
+ for(let [x,y,rad,a,col,type] of baseLights)rot(x,y,0,()=>{
+  if(type==='street'){
+   O(4,21,10,5,'#0008');O(0,19,7,6,'#151e26')
+   box(-3,0,6,20,'#1a2229');box(-2,0,2,19,'#697681')
+   box(-11,-5,22,11,'#11191f');box(-10,-4,20,2,'#87929a');box(-8,-1,16,5,'#ffe9bb')
+   for(let i=0;i<30;i++)box(r(28)-14,r(42)+24,2+r(10),1,'#ffc37833')
+  }else if(type==='floor'){
+   bfurn(x-8,y-8,16,16)
+   O(3,4,11,10,'#0007');O(0,0,10,10,'#442f20');O(0,0,9,9,'#ffb65e')
+   for(let j=0;j<8;j++)rot(0,0,j*pi/4,()=>box(3,0,6,1,'#c78339'))
+   O(0,0,5,5,'#fff2bb')
+  }else{
+   box(-16,-6,32,12,'#151b20');box(-15,-5,30,10,'#65717a')
+   for(let v of [-3,1])box(-13,v,26,3,x>1200?'#cdf3ff':'#fff1c6')
+   for(let u of [-10,9])box(u,-5,1,10,'#343940')
+  }
+ })
+ // Layered ambient occlusion and lamp falloff.
  let dark=document.createElement('canvas');dark.width=SW;dark.height=SH;let d=dark.getContext('2d')
  d.fillStyle='rgba(3,7,16,.68)';d.fillRect(0,0,SW,SH)
  d.save();d.beginPath();SH_OUTER.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y));d.closePath();d.clip()
@@ -379,31 +384,28 @@ function paintBase(){
 }
 const baseLights=[
  // Indoor room warm bulbs & cool range lights
- [440,560,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
- [820,380,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
- [840,860,250,1,'#ffaa522a'],[930,1030,170,.95,'#ff6a2a30'],
- [1160,785,220,.95,'#ffd89a22'],[1360,410,200,.9,'#ffb35a1e'],
- [1530,780,310,1,'#bfe6ff1a'],[1248,590,140,.85,'#bfe6ff14'],
- // Exterior cold moonlight/streetlamp pools illuminating zombies outside boarded windows
- [450,385,115,.65,'#82a8cc16'],[450,955,115,.65,'#82a8cc16'],
- [615,310,110,.65,'#82a8cc16'],[835,145,120,.7,'#82a8cc18'],
- [615,992,120,.72,'#82a8cc18'],[875,1145,150,.75,'#ffbb6818'],
- [1385,235,115,.65,'#82a8cc16'],[1520,1075,120,.65,'#82a8cc16']
+ [440,540,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
+ [820,405,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
+ [845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
+ [696,947,140,.95,'#ffa94a46','floor'],[1120,775,190,.95,'#ffd89a22'],
+ [1360,410,200,.9,'#ffb35a1e'],[1248,590,140,.85,'#bfe6ff14'],
+ ...[597,728,851,975].map(y=>[1550,y,220,.94,'#bfe6ff21']),
+ ...[[450,365],[410,970],[570,288],[842,125],[590,985],[884,1152],[1390,209],[1520,1102]].map(([x,y])=>[x,y,185,.96,'#ffc27732','street'])
 ]
 
 // ------------------------------------------------------------------ enter / leave
 function initBaseScene(){
+ baseArt??=paintBase()
  if(!maps.safehouse)maps.safehouse={OX:-BX,OY:-BY,X:SW,Y:SH,...rasterMap(SW,SH,[...baseRects].sort((a,b)=>!!b.low-!!a.low))}
  useMap('safehouse')
- baseArt??=paintBase()
  baseSpots=baseSpotList()
  Object.assign(p,{x:BX+845,y:BY+875,heading:-pi/2,zoom:1})
  z=[];shots=[];fx=[];wave=0;time=0;rest=0;left=0;hordeQueue=[];queue=[];lab.f5=true;lab.f0=true
  spawnDummies()
- // Patrol horde around fence + dedicated window-pounding zombies outside every boarded window
- const patrol=Array.from({length:8},(_,i)=>{let m={x:0,y:0,h:50,k:i%4===2?1:0,flash:0,slow:0,rise:0,s:.18+rnd(.1),a:0,lap:i/8+rnd(.05),dir:i%3?1:-1,pause:0};let [wx,wy,wa]=walkerPath(m.lap);m.x=BX+wx;m.y=BY+wy;m.a=wa+(m.dir<0?pi:0);design(m);return m})
- const scratch=windowScratchers.map((w,i)=>{let m={x:BX+w.x,y:BY+w.y,h:50,k:w.k,flash:0,slow:0,rise:0,s:.22,a:w.a,pin:w,phase:i*1.7};design(m);return m})
- walkers=[...patrol,...scratch]
+ const guard={x:BX+796,y:BY+1123,h:50,k:0,flash:0,slow:0,rise:0,s:0,a:-pi/2,stepTime:0}
+ const look=design(guard)
+ guard.stepTime=-look.phase/(7.3*look.pace)
+ walkers=[guard]
 }
 function enterBase(){
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
@@ -411,48 +413,51 @@ function enterBase(){
  resetRunState()
  initBaseScene()
  p.h=p.max=100+skill.maxHp();p.speed*=skill.speed()
- screen('play');keys.shift=false
+ screen('play');keys.shift=shiftHeld
  basePrompt=null
  if(interruptedRun){interruptedRun=false;notice='LAST RAID WAS INTERRUPTED · ITEMS LOST';ttl=5}
 }
 function spawnDummies(){
- z=z.filter(m=>!m.dummy)
- for(let y of [660,785,910]){let m={x:BX+1685,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,anchor:{x:BX+1685,y:BY+y}};design(m);z.push(m)}
+ dummyPops=[]
+ z=[660,785,910].map(y=>({x:BX+1685,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,total:0}))
 }
-function walkerPath(u){
- let x0=115,y0=105,x1=SW-115,y1=SH-105,w=x1-x0,h=y1-y0,L=2*(w+h),d=((u%1)+1)%1*L
- if(d<w)return [x0+d,y0,0];d-=w
- if(d<h)return [x1,y0+d,pi/2];d-=h
- if(d<w)return [x1-d,y1,pi];d-=w
- return [x0,y1-d,-pi/2]
+function targetDamage(m,d){
+ m.total+=d;m.flash=time+.1
+ let last=dummyPops.find(q=>q.m===m&&time-q.t<.065)
+ if(last)last.n+=d
+ else dummyPops.push({m,n:d,t:time})
+ playFX('snap',.12,m,1.6)
 }
 function baseTick(dt){
- for(let m of walkers){
-  if(m.pin){
-   // Window-banging infected claw and sway right outside boarded windows
-   let lung=(Math.sin(time*3.2+m.phase)>.72)?5:0
-   m.x=BX+m.pin.x+Math.cos(m.pin.a)*lung
-   m.y=BY+m.pin.y+Math.sin(m.pin.a)*lung
-   m.a=m.pin.a+Math.sin(time*2.1+m.phase)*.22
-   m.stepTime=lung?undefined:time
-   if(lung&&Math.sin((time-dt)*3.2+m.phase)<=.72&&dist(m,p)<520)playFX('claws',.06,m,.8+rnd(.3))
-   continue
-  }
-  if(m.pause>0){m.pause-=dt;m.stepTime=m.stepTime??time;continue}
-  m.lap+=dt*m.s*.012*m.dir;m.stepTime=undefined
-  let [x,y,a]=walkerPath(m.lap);m.x=BX+x+Math.sin(time*.4+m.lap*40)*14;m.y=BY+y+Math.cos(time*.33+m.lap*30)*10;m.a=a+(m.dir<0?pi:0)+Math.sin(time*1.3+m.lap*9)*.15
-  if(rnd(1)<dt*.05){m.pause=1+rnd(3);m.stepTime=time;if(rnd(1)<.5){m.a+=m.dir>0?pi/2:-pi/2;if(dist(m,p)<600)playFX('claws',.08,m,.8+rnd(.3))}}
- }
- for(let m of z)if(m.dummy){
-  let dealt=1e6-m.h
-  if(dealt>0){dummyPops.push({x:m.anchor.x+rnd(16)-8,y:m.anchor.y-22,n:Math.round(dealt),t:time});m.h=1e6}
-  Object.assign(m,{x:m.anchor.x,y:m.anchor.y,trip:null,a:pi+Math.sin(time*1.7+m.anchor.y)*.35,stepTime:time})
- }
- dummyPops=dummyPops.filter(q=>time-q.t<.9)
+ dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
  for(let s of baseSpots){let d=dist(s,p);if(d<s.r&&d<best){best=d;basePrompt=s}}
 }
 function baseUse(){if(basePrompt){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
+// Cast through each slit from the player's current position. Use the inner
+// wall face for occlusion so the sealed window never blocks its own view.
+function baseView(){
+ let path=new Path2D()
+ SH_OUTER.forEach(([x,y],i)=>i?path.lineTo(BX+x,BY+y):path.moveTo(BX+x,BY+y))
+ path.closePath()
+ for(let r of baseRects)if(!r.low)path.rect(BX+r.x,BY+r.y,r.w,r.h)
+ let a=aimAngle()
+ for(let {x,y,vertical,slits} of baseWindows){
+  let nx=vertical?-1:0,ny=vertical?0:y<500?-1:1
+  let d=(BX+x-p.x)*nx+(BY+y-p.y)*ny
+  if(d<8||d>390)continue
+  for(let offset of slits||[-19,19]){
+   let x0=BX+x-ny*offset,y0=BY+y+nx*offset,dx=x0-p.x,dy=y0-p.y
+   if(Math.cos(Math.atan2(dy,dx)-a)<.48||!line(p,{x:x0-nx*9,y:y0-ny*9},0,1))continue
+   let k=1+520/d
+   path.moveTo(x0+ny*9,y0-nx*9)
+   path.lineTo(p.x+(dx+ny*9)*k,p.y+(dy-nx*9)*k)
+   path.lineTo(p.x+(dx-ny*9)*k,p.y+(dy+nx*9)*k)
+   path.lineTo(x0-ny*9,y0+nx*9);path.closePath()
+  }
+ }
+ return path
+}
 function drawBase(t){
  let title=mode==='home'
  let spec=typeof spectating==='function'&&spectating()
@@ -460,15 +465,9 @@ function drawBase(t){
  c.save()
  c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round(cameraY))
  box(0,0,960,540,'#05080b');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(cz,cz);c.translate(-Math.round(cx),-Math.round(cy))
+ c.clip(baseView())
  c.drawImage(baseArt,BX,BY)
- // Outside: infected clawing at boarded-up windows & patrolling perimeter fence
- for(let m of walkers){
-  if(title){
-   if(m.pin){m.x=BX+m.pin.x;m.y=BY+m.pin.y;m.a=m.pin.a+Math.sin(t*2.1+m.phase)*.22}
-   else{let [wx,wy,wa]=walkerPath(m.lap+t*m.s*.012*m.dir);m.x=BX+wx+Math.sin(t*.4+m.lap*40)*14;m.y=BY+wy+Math.cos(t*.33+m.lap*30)*10;m.a=wa+(m.dir<0?pi:0)+Math.sin(t*1.3+m.lap*9)*.15}
-  }
-  if(Math.abs(m.x-cx)<950/cz&&Math.abs(m.y-cy)<650/cz){c.save();c.globalAlpha=.92;actor(m,false,t);c.restore()}
- }
+ for(let m of walkers)actor(m,false,t)
  // Rain clipped strictly outside the stepped compound polygon!
  c.save();let out=new Path2D();out.rect(BX,BY,SW,SH)
  SH_OUTER.forEach(([x,y],i)=>i?out.lineTo(BX+x,BY+y):out.moveTo(BX+x,BY+y));out.closePath()
@@ -479,23 +478,24 @@ function drawBase(t){
  // Fireplace / hearth glow & warm lamp flickers
  c.save();c.globalCompositeOperation='lighter'
  let fire=.7+.3*Math.sin(t*17)*Math.sin(t*5.3)
- glow(BX+930,BY+1060,55*fire,'#ff7a2a55');glow(BX+930,BY+1056,14,'#ffd08a99')
- for(let [x,y,rad,a,col] of baseLights)if(col&&!(Math.sin(t*(7+x%5)+x*3)>.97)){glow(BX+x,BY+y,18,'#fff0c030');dot(BX+x,BY+y,2,'#fff6dc')}
+ glow(BX+952,BY+1060,55*fire,'#ff7a2a55');glow(BX+952,BY+1056,14,'#ffd08a99')
+ for(let [x,y,,,,type] of baseLights)glow(BX+x,BY+y,type==='street'?42:26,'#fff0c042')
  c.restore()
- // Range dummies & shooter
  for(let m of z)if(m.dummy){
-  c.save();c.strokeStyle='#9aa4aa';c.lineWidth=2;c.beginPath();c.moveTo(m.anchor.x+16,m.anchor.y);c.lineTo(m.x+6,m.y+2);c.stroke();c.restore()
-  actor(m,false,t)
+  let {x,y}=m
+  box(x-20,y-20,42,44,'#091015');box(x-19,y-21,38,42,'#eae9df')
+  for(let r of [16,12,8,4])dot(x,y,r,r===16||r===8?'#101215':'#fff')
+  if(m.flash>time)dot(x,y,5,'#ffb23e')
+  box(x-32,y+25,64,16,'#090e12');label(Math.round(m.total)+' DMG',x,y+37,11,'#e8f0ef','center')
+  let row=0
+  for(let q of dummyPops.slice().reverse())if(q.m===m&&row<3){
+   let v=y-29-row++*16-(time-q.t)*12
+   label('+'+Math.round(q.n),x-5,v,16,'#ffcc64','center')
+  }
  }
- drawChips?.()
  actor(p,true,t)
- for(let s of shots){let a=clamp(1-(t-s.t)*9,0,1);if(a<=0)continue;stroke(s.x0,s.y0,s.x1,s.y1,1.6,'rgba(255,220,145,'+a+')',c)}
- for(let m of z)if(m.dummy){
-  let d=dist(p,m),off=d*Math.sin(m.a-.4),h=d>80?100:clamp((1-Math.abs(off)/26)*100,25,100)
-  for(let q of dummyPops)if(Math.abs(q.y-m.anchor.y)<45){c.save();c.globalAlpha=clamp(1-(time-q.t)*1.1,0,1);label(String(q.n),q.x,q.y-(time-q.t)*18,12,'#ffd166','center');c.restore()}
-  if(!h)continue
- }
- if(!title&&typeof drawChips==='function')drawChips()
+ for(let q of traces)stroke(q.x,q.y,q.u,q.v,1,q.col,c)
+ drawChips()
  c.restore()
  if(title)return
  c.save()
@@ -505,6 +505,9 @@ function drawBase(t){
  label(guns[p.gun][0].toUpperCase(),942,506,11,'#cbd5e0','right')
  label(p.ammo[p.gun]+' / '+(p.ammo[p.gun]===Infinity?'∞':p.reserve[p.gun]),942,526,15,'#f2b33d','right')
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
+ if(p.re>0){box(819,480,123,5,'#17212b');box(819,480,123*clamp(1-p.re/reloadTime(p.gun),0,1),5,'#ffc465')}
+ if(keys.shift)label('SNEAK',26,520,12,'#a8d4bc')
+ if(!spec)drawReticle(p.gun)
  if(basePrompt){
   box(300,456,360,34,'#0a1014e0');label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
  }

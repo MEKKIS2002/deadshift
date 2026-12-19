@@ -73,7 +73,7 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  }}
  if(!b.dead&&b.i===4&&Math.hypot(b.x-b.ox,b.y-b.oy)>=720){explode(b,122,power(b.i));b.dead=true}
  if(b.i===4&&!b.dead&&rnd(1)<.65&&lit(b))mote(b.x,b.y,Math.atan2(-b.u,-b.v)+rnd(.4)-.2,14+rnd(24),4.5+rnd(3),.16+rnd(.14),0)
- if(b.i!==4&&lit(b)&&clearSight(b)&&Math.hypot(sx-b.x,sy-b.y)>5){
+ if(b.i!==4&&(inBase()||lit(b)&&clearSight(b))&&Math.hypot(sx-b.x,sy-b.y)>5){
   let col=b.i===11?'#ff8b33':['#ffd978','#ffbe52','#ffa23e','#ffe596'][Math.floor(rnd(4))]
   traces.push({x:sx,y:sy,u:b.x,v:b.y,col,start:time,life:.042+rnd(.016)})
   if(traces.length>96)traces.shift()

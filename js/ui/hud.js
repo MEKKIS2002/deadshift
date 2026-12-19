@@ -121,6 +121,9 @@ comparison(find||q)
  }
  if(ttl>0)label(notice,480,52,12,'#f7f6e8','center')
  c.restore()
+ drawReticle(i)
+}
+function drawReticle(i){
  for(let j=0;j<4;j++)rot(mouse.x,mouse.y,j*pi/2,()=>{let gap=4+Math.min(37,spread(i)*34)+p.kick*.88;box(gap,-2,8,4,'#111');box(gap+1,-1,6,2,p.ammo[i]?sights[prefs.reticle]:'#ff8066')})
 }
 const guns=[

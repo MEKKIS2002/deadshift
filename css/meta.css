@@ -201,3 +201,11 @@ p.lost{color:#ff9f8a}
 .dArt img.spr{width:auto;height:70%;object-fit:contain}
 .unitArt img.spr{width:auto;height:10.6cqw;image-rendering:pixelated}
 .pArt{object-fit:contain}
+
+.raidMeter{display:flex;align-items:center;justify-content:space-between;width:100%;font:500 .87cqw var(--fb);letter-spacing:0;color:#ced3cf;margin-top:.22cqw}
+.raidMeter span{display:flex;gap:.16cqw}
+.raidMeter i{width:1cqw;height:.58cqw;background:#373d41}
+.raidMeter .filled{background:var(--meter)}
+.noteNav{display:flex;justify-content:space-between;align-items:center;margin-top:1.6cqw;padding-top:1cqw;border-top:1px solid #74674877;font-size:1.1cqw}
+#layer.hub .noteNav button{background:#352f25;color:#fff2d0;padding:.45cqw 1.2cqw}
+#layer.hub .noteNav button:hover{background:#733828}

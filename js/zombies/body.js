@@ -265,6 +265,7 @@ function pose(m,t){
  return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.045*r.lead,cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
 }
 function hitZone(m,b){
+ if(m.dummy)return Math.hypot(b.x-m.x,b.y-m.y)<=16?'torso':null
  if(m.rise>.64)return null
  let q=pose(m,time),dx=b.x-q.x,dy=b.y-q.y,cs=Math.cos(q.angle),sn=Math.sin(q.angle)
  let x=(dx*cs+dy*sn)/q.scale-q.bob,y=(dy*cs-dx*sn)/(q.scale*(m.k===2?.79:1))
@@ -280,7 +281,7 @@ function hitZone(m,b){
 }
 function directHit(m,b,zone){
  if(b.i===11)b.blastBudget??={remaining:3}
- if(lab.f3)m.h=.001
+ if(lab.f3&&!m.dummy)m.h=.001
  let dmg=power(b.i)*(b.i===4?.35:1)*(p.fury&&p.h<p.max*.35?1.25:1)
  // Shotguns: each pellet loses punch with range, but pellets that land together on one
  // target hit far harder. Point blank with the whole pattern is devastating.
@@ -313,7 +314,7 @@ function directHit(m,b,zone){
  m.wounded|=zone
  }
  hurt(m,dmg*backHit(m,b.ox??p.x,b.oy??p.y,3),false,b)
- startTrip(m,true)
+ if(!m.dummy)startTrip(m,true)
 }
 // Only bit 2 of the padded collision map represents movable cover.
 function coverLeap(m,target){

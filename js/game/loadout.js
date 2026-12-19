@@ -101,7 +101,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
  if(mode==='pause'&&k==='escape'||['shop','bench','field','crate','offer'].includes(mode)&&['e','escape'].includes(k))return play()
  if(mode!=='play')return
  if(k==='escape')return pause()
- if(inBase()){if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
+ if(inBase()){if(k==='v')return swingWeapon();if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
  if(p.vaulting)return
  if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
  if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
@@ -135,6 +135,7 @@ cv.onpointerdown=e=>{
 window.onpointerup=()=>fire=false
 function burst(x,y,col,n){for(let i=0;i<n;i++)fx.push({x,y,col,v:rnd(200)-100,u:rnd(200)-100,t:.1+rnd(.25)})}
 function hurt(m,d,passive=false,shot=null){
+ if(m.dummy)return targetDamage(m,d)
  if(m.h<=0||m.rise>1)return
  // The direct hit, splash and any triggered Overload shocks share a projectile budget.
  let budget=shot?.blastBudget

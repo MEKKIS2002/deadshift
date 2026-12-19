@@ -1,0 +1,67 @@
+// Run with Playwright and Chrome installed. Uses an isolated profile.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+
+async function test(){
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+  const page=await browser.newPage({viewport:{width:960,height:540}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+  await page.waitForFunction(()=>typeof lab!=='undefined'&&typeof enterBase==='function')
+  await page.evaluate(()=>enterBase())
+  await page.evaluate(()=>{
+   for(let r of baseRects.filter(r=>r.low))for(let b of baseRects){
+    if(b!==r&&b.x<r.x+r.w&&b.y<r.y+r.h&&b.x+b.w>r.x&&b.y+b.h>r.y)
+     throw Error('Overlapping props '+JSON.stringify([r,b]))
+   }
+   const start=(p.y-BY)*SW+p.x-BX,seen=new Uint8Array(SW*SH),queue=[start]
+   seen[start]=1
+   for(let i=0;i<queue.length;i++){
+    for(let j of [queue[i]+1,queue[i]-1,queue[i]+SW,queue[i]-SW]){
+     if(!pads[j]&&!seen[j]){seen[j]=1;queue.push(j)}
+    }
+   }
+   for(let s of baseSpots)if(!seen[(s.y-BY)*SW+s.x-BX])throw Error('Unreachable '+s.label)
+   for(let [x,y] of [[660,645],[990,510],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1248,905],[1320,612]]){
+    if(!seen[y*SW+x])throw Error('Blocked door '+x+','+y)
+   }
+   if(seen[1123*SW+796]||walkers.length!==1)throw Error('Perimeter')
+   Object.assign(p,{x:BX+796,y:BY+1056})
+   for(let y of [510,30]){
+    mouse.x=480;mouse.y=y
+    if(c.isPointInPath(baseView(),BX+796,BY+1123)!==(y===510))throw Error('Door sight')
+   }
+  })
+  const place=(x,y)=>page.evaluate(([x,y])=>{p.x=BX+x;p.y=BY+y},[x,y])
+  await place(860,645)
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('d')
+  await page.waitForFunction(()=>p.x>BX+866&&p.crouch>.65)
+  await page.keyboard.up('d')
+  await page.keyboard.up('Shift')
+  await page.mouse.move(800,270)
+  for(let i=0;i<3;i++){
+   await place(1400,660+125*i)
+   await page.mouse.down()
+   try{await page.waitForFunction(i=>z[i].total>0,i,{timeout:3000})}finally{await page.mouse.up()}
+  }
+  await page.evaluate(()=>spawnDummies())
+  await place(1648,785)
+  await page.keyboard.press('v')
+  await page.waitForFunction(()=>p.struck&&z[1].total>0,null,{timeout:3000})
+  await page.evaluate(()=>noticeBoard())
+  for(let i=1;i<=6;i++){
+   assert.equal(await page.locator('.noteNav span').innerText(),i+' / 6')
+   await page.locator('.noteNav button').last().click()
+  }
+  await page.evaluate(()=>truckPage())
+  assert.deepEqual(await page.locator('.raidMeter').evaluateAll(a=>a.map(m=>m.querySelectorAll('.filled').length)),[2,3,4,5])
+  assert.deepEqual(errors,[])
+  console.log('Safehouse checks passed')
+ }finally{await browser.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

@@ -72,7 +72,8 @@ p.peace=0
  for(let q of movers){let face=bodyFace(q,p);if(q.breakable&&!q.broken&&dist(p,face)<(gear?.reach||47)+4&&Math.cos(Math.atan2(face.y-p.y,face.x-p.x)-p.arc)>.25&&line(p,face,0,1)){damageBox(q,force*1.45,face.x,face.y);hits++;break}}
  for(let m of z){
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
- if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0)||!clearRoute(p,m))continue
+ if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0,m.dummy?1:15)||!clearRoute(p,m))continue
+ if(m.dummy){hurt(m,force);hits++;continue}
  m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=m.heavy?.065:.27;m.px=x;m.py=y
  hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
  if(m.h>0&&rnd(1)<knockChance())knockDown(m,Math.atan2(y,x))
@@ -102,7 +103,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  start={x:q.x+x*f,y:q.y+y*f}
  }
  // The blast goes through doorways and windows; only masonry stops it.
- return line(start,t,0)
+ return line(start,t,0,t.dummy?1:15)
  }
  // Doors, barricades and glass close to the blast are blown in first.
  for(let g of doors){
@@ -120,7 +121,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
   let hit=damage*(1-.65*r/hurtR)
   hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})
  }
- if(r<pushR&&m.h>0){
+ if(!m.dummy&&r<pushR&&m.h>0){
   let s=1-r/pushR,len=r||1,ux=(m.x-a.x)/len,uy=(m.y-a.y)/len
   if(!m.heavy&&s>.4)knockDown(m,Math.atan2(uy,ux))
   m.shove=m.heavy?.05*s:.1+.32*s;m.px=ux;m.py=uy
