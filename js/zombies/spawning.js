@@ -77,7 +77,7 @@ function emerging(m,t){
 let openVents=[]
 citySteps.push(()=>{
  streetDrains()
- openVents=vents.filter(v=>!blocked(v.x,v.y,10)&&nodes.some(n=>dist(v,n)<780&&line(v,n)))
+ openVents=vents.filter(v=>!blocked(v.x,v.y,10)&&joinsNetwork(v))
 })
 // A door closed or rebuilt on top of an infected must not trap it in the frame.
 function unwedge(m){
@@ -106,10 +106,11 @@ function freeZombie(m){
  let angle=pi/2+i*pi/12
  let q={x:Math.round(m.x+radius*Math.cos(angle)),y:Math.round(m.y+radius*Math.sin(angle))}
  if(blocked(q.x,q.y,10)||shelter(q)!==room||!clearRoute(m,q)||dist(q,p)<32)continue
- if(nodes.some(n=>Number.isFinite(n.cost)&&dist(q,n)<780&&line(q,n))){spot=q;break}
+ if(joinsNetwork(q)){spot=q;break}
  }
  }
- if(!spot)spot=openVents.filter(v=>dist(p,v)>100).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ if(!spot)spot=openVents.filter(v=>dist(p,v)>100&&!blocked(v.x,v.y,10)&&joinsNetwork(v)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ if(!spot){m.goal=null;m.rethink=0;return}
  m.x=spot.x;m.y=spot.y;m.goal=null;m.rethink=m.wind=m.flight=m.lift=0
 }
 // Keep the opening five waves familiar. From wave six increase the number of attackers

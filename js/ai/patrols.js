@@ -306,9 +306,9 @@ for(let i=floorGuns.length-1;i>=0;i--)if(wave-floorGuns[i].since>3)floorGuns.spl
 function sideEntries(){
  for(let a of streets)for(let d=42;d<a.len;d+=74){
  let x=Math.round(a.x+d*a.dx),y=Math.round(a.y+d*a.dy)
- if(!blocked(x,y,10)&&!shelter({x,y}))entrySites.push({x,y})
+ if(!blocked(x,y,10)&&!shelter({x,y})&&joinsNetwork({x,y}))entrySites.push({x,y})
  }
- for(let n of nodes)if(n.y<2500&&!shelter(n)&&n.x%2===0)entrySites.push({x:n.x,y:n.y})
+ for(let n of nodes)if(n.onNetwork&&n.y<2500&&!shelter(n)&&n.x%2===0)entrySites.push({x:n.x,y:n.y})
 }
 function ingress(pack,alarm,chosen){
  let nearby=!pack&&!alarm&&rnd(1)<.018?openVents.filter(v=>dist(p,v)>300&&dist(p,v)<560&&time-v.open>2&&!blocked(v.x,v.y,10)):[]

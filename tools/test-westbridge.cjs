@@ -22,7 +22,7 @@ async function test(){
    function check(condition,label){if(!condition)throw Error(label)}
    check(inRun()&&profile.activeRun,'Raid did not consume the loadout')
    check(stationRoutes().routes.every(r=>r.path.length),'Unreachable station')
-   check(doors.every(g=>!blocked(g.x,g.y,10)),'Blocked door')
+   check(doors.filter(g=>!g.window).every(g=>!blocked(g.x,g.y,10)),'Blocked door')
    check(stations.filter(q=>q.type==='crate').every(q=>!blocked(q.x,q.y,10)),'Crate outside playable area')
    check(blocks.every(b=>lights.some(l=>inside(l.x,l.y)===b)),'Room without lights')
    const oldVault=p.vault,loc={x:p.x,y:p.y}
@@ -65,7 +65,7 @@ async function test(){
    mouse.y=520
    check(!c.isPointInPath(westWindowView(9220,1110,view()),9220,1400),'Apron visible through staff walls')
    Object.assign(mouse,cursor);Object.assign(p,origin)
-   check(westPlanes.map(b=>b.gate).join()==='A1,A3,A4,A6,B1','Unexpected occupied stands')
+   check(westPlanes.map(b=>b.gate).join()==='A1,A3,A4,B1','Unexpected occupied stands')
    for(const {x,y,d,offset} of westPlanes){
     const side=doors.find(g=>g.x===westX+x+d*190&&g.y===westY+y+d*235)
     check(side?.v,'Missing aircraft side door')

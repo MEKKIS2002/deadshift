@@ -81,7 +81,7 @@ for(let [idx,[x,y,w,h]] of [
  // South of The Mews (replaced 39px sliver with 2 alley-split low buildings)
  [5430,1500,190,170],[5685,1585,215,90],[5960,1585,185,90],
  // West of Brass House (replaced 39px toothpick with 2 corner shops & cross-alley)
- [10412,72,128,125],[10412,257,128,132],
+ [10412,72,100,125],[10412,257,100,132],
  // East of Brass House / north of Ivy House
  [10818,460,312,105],
  // Photo 2 mid-square (3 solid + 1 enterable corner Storage cut-through around '+' alley)

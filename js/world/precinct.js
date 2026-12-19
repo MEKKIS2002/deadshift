@@ -431,7 +431,7 @@ function parkFountainSprite(){
 }
 
 citySteps.push(()=>{
-for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8156,274],[8156,423],[8156,597],[8498,2131],[8524,2242],[8442,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6952,1740],[6954,1940],[9335,1975],[10252,1215]])planeTree(x,y)
+for(let [x,y] of [[7099,1200],[7142,1311],[7474,893],[7484,1036],[8184,274],[8156,423],[8156,597],[8498,2131],[8524,2242],[8442,748],[8160,1262],[8160,1435],[8160,1610],[10766,501],[5533,2029],[5520,2201],[6952,1740],[6954,1940],[9335,1975],[10252,1215]])planeTree(x,y)
 for(let [x,y,v] of [[5654,826,0],[6150,678,0],[6540,344,1],[6970,1253,1],[7600,926,1],[7918,640,1],[7979,1197,1],[8700,985,0],[9090,784,0],[9830,449,0],[10291,760,1],[10780,659,0],[11323,427,1],[11204,1256,1],[10991,1929,0],[9960,1540,0],[8772,1977,0],[7260,1441,0],[6460,1764,0],[5600,1730,0],[6055,2450,0],[7840,2387,0],[9060,2353,0],[11048,2415,0]])car(x,y,v,['#984940','#476977','#bec1ad','#927349','#48505d'][cars.length%5])
 bus(6810,576,false,'#967448');bus(8010,1510,true,'#546f83');bus(8550,1937,false,'#983e33');bus(11282,643,true,'#cc9639')
 sealedBus(11250,2370,true,'#a85d47')
@@ -666,13 +666,13 @@ function buildPrecinct(){
  H(300,220,890,[90,290,480,645,810])
  desk(312,18,'S',0);desk(392,18,'S',2);box(X+312,Y+12,158,4,'#6ea5b5')
  for(let k=0;k<4;k++){box(X+316+k*38,Y+60,32,22,'#111a22');box(X+319+k*38,Y+63,26,15,k%2?'#2c5a66':'#3a6a5a')}
- shelf(314,132,72,24,'Tape shelf');cooler(448,18)
+ shelf(314,132,72,24,'Tape shelf');cooler(405,130)
  // Visitors: opposite benches + magazine table + reinforced glass booth counter
- seat(496,18,3,'S','#445869');seat(600,18,3,'S','#3c4e5c');table(552,110,76,30,'#5d4b3c',2);cooler(664,18)
+ seat(496,18,3,'S','#445869');seat(600,18,3,'S','#3c4e5c');table(552,110,76,30,'#5d4b3c',2);cooler(658,67)
  prop(496,174,80,22,'#625444','Visitors counter');box(X+496,Y+170,80,4,'#5e9bb499');chair(536,162,'#343c44',0)
  // Men's & Women's changing rooms: dual opposing lockers + central slatted changing bench + side vanity
- locker(712,18,6,'S','#536875');benchWood(734,114,96,18);locker(712,174,3,'N','#4d626e');prop(832,68,20,70,'#98a2a2','Vanity counter')
- locker(872,18,7,'S','#495e6b');benchWood(900,114,104,18);locker(934,174,4,'N','#495e6b');prop(868,68,20,70,'#98a2a2','Vanity counter')
+ locker(712,18,6,'S','#536875');benchWood(734,114,96,18);locker(712,174,1,'N','#4d626e');prop(832,68,20,70,'#98a2a2','Vanity counter')
+ locker(868,18,7,'S','#495e6b');benchWood(900,114,104,18);locker(990,166,1,'N','#495e6b');prop(868,68,20,70,'#98a2a2','Vanity counter')
  // Equipment storage: generator + tactical racks + gear crates
  generator(1046,24,'w');shelf(1132,20,46,110,'Equipment shelf');shelf(1046,112,26,76,'Tactical gear')
  {let [cu,cv]=at(1148,154);furnitureRect(cu,cv,30,30);cargoCrate(cu,cv,30,30,'#5b684a');searchable(cu,cv,30,30,'Equipment crate','#5b684a');furnitureLoot.at(-1).police=true}
@@ -687,7 +687,7 @@ function buildPrecinct(){
  table(550,382,76,40,'#4b4038',2);box(X+492,Y+312,8,70,'#0d1418');box(X+493,Y+314,6,66,'#5a7a86');board(552,306,96,'S')
  for(let k=0;k<3;k++){furnitureRect(X+715+k*60,Y+314,30,30);stampProp(toiletSprite(),X+730+k*60,Y+329,pi/2)}
  for(let k=0;k<3;k++)box(X+748+k*60,Y+310,3,52,'#2a3036')
- locker(910,315,4,'S');locker(1092,315,4,'S');seat(992,458,3,'N','#445869');benchWood(988,378,108,18);cooler(1152,456)
+ locker(910,315,4,'S');locker(1092,315,4,'S');seat(918,458,3,'N','#445869');benchWood(988,378,108,18);cooler(1152,456)
  // West wing, south: dining, kitchen, document storage and the central office.
  room('Dining',0,600,560,300,'#4a4a44');room('Kitchen',0,900,300,210,'#5b6062',11)
  room('Document storage',300,900,260,210,'#3e4049');room('Central office',640,600,550,510,'#334552')
@@ -702,10 +702,10 @@ function buildPrecinct(){
  shelf(378,940,28,96,'Archive rack');shelf(446,940,28,96,'Archive rack');stencil(430,990,'DOCUMENTS')
  // Central office: perimeter oriented desks + central bullpen island + case board + printer
  desk(670,640,'S',0);desk(760,640,'S',1);desk(990,640,'S',2);desk(1090,640,'S',0)
- desk(670,1046,'N',2);desk(760,1046,'N',1);desk(1100,1046,'N',0)
+ desk(670,1046,'N',2);desk(760,1046,'N',1);desk(1078,1046,'N',0)
  rug(810,775,210,165,'#2c3b46')
  desk(825,795,'N',0);desk(920,795,'N',1);desk(825,840,'S',2);desk(920,840,'S',0)
- evidenceBoard(860,920,110,44);printer(656,790)
+ evidenceBoard(860,920,110,44);printer(656,812)
  cabinet(1150,740,'W');cabinet(1150,940,'W');stencil(915,880,'CENTRAL  OFFICE')
  // ---- East wing, north: evidence, server, machine room and the repository ----
  room('Evidence',1290,0,350,220,'#3e4049');room('Server room',1640,0,200,220,'#23303a',11)
@@ -758,27 +758,27 @@ function buildPrecinct(){
  cabinet(1568,650,'E');cabinet(1720,650,'W');cabinet(1585,808,'N');cabinet(1675,808,'N');table(1622,718,64,36,'#534c44',2)
  rug(1395,868,250,96,'#2c3944');table(1420,884,200,45,'#644a38',2)
  board(1420,1090,140,'N');prop(1655,1054,84,32,'#634b3b','Credenza')
- desk(1860,620,'S',0);desk(1950,620,'S',2);desk(2230,620,'S',1);desk(2316,620,'S',0)
+ desk(1860,620,'S',0);desk(1950,620,'S',2);desk(2230,620,'S',1);desk(2310,620,'S',0)
  evidenceBoard(2020,730,140,48);cabinet(2195,796,'N');box(X+2000,Y+836,160,8,'#a9b3ac')
  // Break room: north-facing couch & coffee table, dining table, kitchenette & dual vending
  seat(1870,1068,4,'N','#465664');couch(1860,866,112,32,'S','#4e3a32');table(1880,916,56,22,'#5d4736',0)
- table(2050,948,110,50,'#5e4a39',1);vendingMachine(2340,874,'W','#7a2e2e');vendingMachine(2340,956,'W','#2e5c78')
+ table(2050,948,110,50,'#5e4a39',1);vendingMachine(2318,874,'W','#7a2e2e');vendingMachine(2318,956,'W','#2e5c78')
   // Extra furnishing, kept against the walls and out of every doorway.
- cabinet(440,126,'W');potted(320,200);potted(462,40)
- potted(498,200);potted(684,200);board(560,10,80,'S')
+ cabinet(440,126,'W');potted(320,200);potted(459,104)
+ potted(500,98);potted(684,200);board(560,10,80,'S')
  seat(300,458,3,'N','#3d4f5c');cabinet(438,420,'W')
  cabinet(662,420,'W')
  for(let k=0;k<2;k++){prop(714+k*24,462,20,26,'#9aa0a0');dot(X+724+k*24,Y+470,5,'#1e262b');dot(X+724+k*24,Y+470,4,'#cad4d6');box(X+723+k*24,Y+464,2,5,'#7a868c')}
- vendingMachine(436,614,'S','#7a2e2e');vendingMachine(488,614,'S','#2e5c78');prop(16,620,30,90,'#7a7f80','Serving counter');cooler(16,840)
+ vendingMachine(436,614,'S','#7a2e2e');vendingMachine(488,614,'S','#2e5c78');prop(16,620,30,52,'#7a7f80','Serving counter');cooler(16,840)
  prop(200,914,84,30,'#7a7f80','Kitchen cabinet')
  cabinet(660,740,'E');potted(668,700);potted(1168,1086);cooler(870,616);board(780,604,110,'S');board(1100,1096,70,'N')
- cabinet(2060,150,'N');potted(2380,200,true)
+ cabinet(2060,150,'N');potted(2331,195,true)
  potted(1310,320);potted(1310,480);potted(1880,320);board(1600,304,140,'S')
- cabinet(2358,330,'W');cooler(2050,470);potted(2380,480)
- cabinet(1302,1050,'N');potted(1740,1090)
+ cabinet(2358,379,'W');cooler(2002,459);potted(2287,481)
+ cabinet(1302,1050,'N');potted(1635,1081)
  cabinet(2358,700,'W');potted(2380,830,true)
- fridge(2284,874,'S','#9aa4a4');prop(2190,1062,100,32,'#7a7f80','Kitchen counter');potted(1816,1082)
- potted(862,1132);potted(1618,1132)
+ fridge(2264,874,'S','#9aa4a4');prop(2190,1062,100,32,'#7a7f80','Kitchen counter');potted(1816,1082)
+ potted(902,1133);potted(1572,1133)
  // ---- Spine, main hall and the public lobby ----
  V(1190,0,500,[260]);V(1290,0,500,[260]);V(1190,600,510,[250])
  H(840,1110,350,[175]);H(1290,1110,350,[175])

@@ -40,7 +40,7 @@ function laneDress(){
  })
  })
  }
- for(let [x,y] of [[530,127],[597,128],[2903,205],[2823,270],[3036,180],[3474,1959],[4082,1946],[4314,1892]]){
+ for(let [x,y] of [[530,127],[597,128],[2903,205],[2823,270],[3036,180],[3474,1982],[4082,1982],[4314,1892]]){
  furnitureRect(x,y,36,22);searchable(x,y,36,22,'Bin','#394d44')
  pixPanel(x,y,36,22,'#364a41',{shadow:true,mat:'metal',seed:x+y})
  // Twin ribbed plastic/steel dumpster lids

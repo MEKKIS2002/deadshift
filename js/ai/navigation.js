@@ -273,7 +273,23 @@ for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
  let a=nodes[i],b=nodes[j];if(Math.abs(a.x-b.x)>780||Math.abs(a.y-b.y)>780)continue;let l=dist(a,b)
  if(l<(a.x>5600&&b.x>5600?450:780)&&line(a,b)){a.links.push([b,l]);b.links.push([a,l])}
 }
+// Small pockets between props can hold a node but have no route to the map.
+let unseen=new Set(nodes),main=[]
+while(unseen.size){
+ let group=[unseen.values().next().value]
+ unseen.delete(group[0])
+ for(let n of group){
+  n.onNetwork=false
+  for(let [next] of n.links)if(unseen.delete(next))group.push(next)
+ }
+ if(group.length>main.length)main=group
+}
+for(let n of main)n.onNetwork=true
 indexSets();graphRevision++;cellRevision++
+}
+function joinsNetwork(q){
+ return nodesIn(q.x-780,q.y-780,q.x+780,q.y+780).some(n=>
+  n.onNetwork&&dist(q,n)<(q.x>5600&&n.x>5600?450:780)&&line(q,n))
 }
 function syncCellLinks(){
  lastCellRevision=cellRevision

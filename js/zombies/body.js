@@ -90,21 +90,21 @@ function steer(m,target,dt,d){
  if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){
   if(!m.slide||time>(m.slideAt||0)){m.slide=rnd(1)<.5?1:-1;m.slideAt=time+.55}
   let base=Math.atan2(uy,ux),look=Math.max(step,10),picked=null,fallback=null
-  for(let ang of [.38,.72,1.08,1.46])for(let sgn of [m.slide,-m.slide]){
+  angles: for(let ang of [.38,.72,1.08,1.46])for(let sgn of [m.slide,-m.slide]){
    let a=base+ang*sgn,q={x:m.x+Math.cos(a)*step,y:m.y+Math.sin(a)*step}
    if(blocked(q.x,q.y,10)||!clearRoute(m,q))continue
    fallback??={q,sgn}
    let far={x:m.x+Math.cos(a)*look,y:m.y+Math.sin(a)*look}
-   if(!blocked(far.x,far.y,10)&&clearRoute(m,far)){picked={q,sgn};break}
+   if(!blocked(far.x,far.y,10)&&clearRoute(m,far)){picked={q,sgn};break angles}
   }
   let win=picked||fallback
   if(win){pos=win.q;m.slide=win.sgn;m.slideAt=time+.55}
-  if(!clearRoute(m,pos))return
+  if(!clearRoute(m,pos)){m.goal=null;m.rethink=0;return}
  }
  if(touchesPlayer(m,pos.x,pos.y))return
 
  if(!blocked(pos.x,pos.y,10)){m.x=pos.x;m.y=pos.y}
- else{if(!blocked(pos.x,m.y,10)&&!touchesPlayer(m,pos.x,m.y))m.x=pos.x;if(!blocked(m.x,pos.y,10)&&!touchesPlayer(m,m.x,pos.y))m.y=pos.y;m.rethink=0}
+ else{if(!blocked(pos.x,m.y,10)&&clearRoute(m,{x:pos.x,y:m.y})&&!touchesPlayer(m,pos.x,m.y))m.x=pos.x;if(!blocked(m.x,pos.y,10)&&clearRoute(m,{x:m.x,y:pos.y})&&!touchesPlayer(m,m.x,pos.y))m.y=pos.y;m.rethink=0}
  m.stepTime=(m.stepTime??time)+Math.min(dt*1.35,step/Math.max(15,m.s))
  // Living infected with severed limbs or heavy wounds drip & spurt blood as they move
  if((m.lost&3)||(m.hMax&&m.h<m.hMax*.45)){

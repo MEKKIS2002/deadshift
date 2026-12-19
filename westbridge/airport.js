@@ -315,7 +315,7 @@ function westShell(){
  westEastArrivalShopWalls()
  westDeparturesShopWalls()
 
- for(const {x,y,d} of westPlanes)westPartition(x-182,y+155*d,364,false,182)
+ for(const {x,y,d} of westPlanes)westPartition(x-182,y+165*d,364,false,182)
  westAirframeWalls()
  for(const sx of [-1,1])for(const sy of [-1,1]){
   const x=1800+sx*850,y=4590+sy*700
@@ -973,7 +973,7 @@ function westFreight(){
 
  // Natural heavy pallet-racking shelves with large crates replacing all interior Cargo walls (zero overlaps, dead ends + loops)
  largeRack(8395,1170,50,190,'Freight shelf')
- largeRack(8262,1488,285,52)
+ largeRack(8262,1488,254,52)
  largeRack(8605,1245,52,200,'Freight shelf')
  largeRack(8765,1170,52,235)
  largeRack(8875,1350,310,52,'Freight shelf')
@@ -1831,17 +1831,17 @@ function westFlightDeck(x,y,military=false){
    box(40,94,29,23,military?'#2c3627':'#38444c');box(40,113,29,9,military?'#5c6852':'#687985')
    for(let u of [32,73])box(u,92,5,25,'#16232a')
   })
-  pixPanel(-13,65,26,51,'#26313a',{mat:'metal'})
+  pixPanel(-13,65,26,42,'#26313a',{mat:'metal'})
   for(let d of [-1,1]){
    box(d*5-2,72,4,20,'#0d151c');box(d*5-4,76,8,7,'#bdc7bf')
-   for(let j=0;j<4;j++)box(d*5-2,95+j*4,4,2,j===1?'#de9847':'#7ea19e')
+   for(let j=0;j<3;j++)box(d*5-2,95+j*4,4,2,j===1?'#de9847':'#7ea19e')
   }
  })
  for(let d of [-1,1]){
   furnitureRect(x+(d<0?-118:0),y+16,118,50)
   furnitureRect(x+d*54-19,y+88,38,38)
  }
- furnitureRect(x-13,y+68,26,48)
+ furnitureRect(x-13,y+66,26,41)
 }
 function westPlane(x,y,military){
  const R=seeded(x)
@@ -3691,7 +3691,11 @@ function westInitCatwalks(){
  // Waypoints for the sharp turn between narrow aisles and the cockpit door.
  for(const {x,y,d} of westPlanes){
   for(const side of [-1,1])for(const offset of [181,323,400,650,1005])point(x+westX+80*side,y+westY+d*offset)
-  for(const side of [-1,1])for(const h of [84,120,134])point(x+westX+138*side,y+westY+d*h)
+  for(const side of [-1,1]){
+   for(const h of [84,120,134])point(x+westX+138*side,y+westY+d*h)
+   // Trace the narrow aisle behind both pilot seats to the cockpit threshold.
+   for(const u of [22,86,113])point(x+westX+u*side,y+westY+d*141)
+  }
   for(const offset of [120,181,329,399,1005])point(x+westX,y+westY+d*offset)
  }
  for(const {x,y,d,offset} of westPlanes){
@@ -3728,9 +3732,11 @@ function westInitCatwalks(){
   const q={x:x+westX,y:y+westY,w,h,kinds:[kind],area:cargo?'alley':'curb',fixedCrate:cargo}
   if(!blocked(q.x,q.y,10))streetSites.push(q)
  }
- for(const q of roadGraph)q.links=roadGraph.filter(r=>r!==q&&dist(q,r)<195&&line(q,r))
  for(const q of stations)if(machineLocations[q.type])point(q.x,q.y+58)
  linkGraph()
+ roadGraph=roadGraph.filter(joinsNetwork)
+ entrySites=entrySites.filter(joinsNetwork)
+ for(const q of roadGraph)q.links=roadGraph.filter(r=>r!==q&&dist(q,r)<195&&line(q,r))
  maps.westbridge={OX,OY,X,Y,solids,pads,drawExterior:westExterior,lookDown:westStandLook,update:westUpdate}
 }
 function resetWestbridge(){
@@ -4204,7 +4210,10 @@ function westPatrolTruck(x,y,heading,solid){
   box(-17,-1,20,3,'#90936c');box(-9,-10,4,20,'#90936c')
   for(let u of [-57,0,50])for(let v of [-25,25])westRivet(u,v)
  })
- if(solid)furnitureRect(x-61,y-32,122,64)
+ if(solid){
+  const vertical=Math.abs(Math.sin(heading))>.7,w=vertical?64:122,h=vertical?122:64
+  furnitureRect(x-w/2,y-h/2,w,h)
+ }
 }
 function westTarmac(b,R){
  const northStrip=b.name==='Curbside'||b.name==='ATC Apron'||b.name==='Runway 09R'
@@ -4343,8 +4352,8 @@ function westCheckpoint(){
  sandbags(5524,220,24,158,1)
  westConcertinaWire(5486,220,155,true);furnitureRect(5486,220,18,160)
  westConcreteBarrier(5564,376,94,true);sandbags(5536,376,26,94,19)
- westMilitaryVehicle(5546,496,-.32,'humvee',true)
- sandbags(5588,468,26,102,2);sandbags(5542,566,76,26,3)
+ westMilitaryVehicle(5530,509,-.1,'humvee',true)
+ sandbags(5592,468,26,96,2);sandbags(5542,566,76,26,3)
  for(let k=0;k<4;k++)placeHesco(5490,618+k*34,k+2)
  sandbags(5526,626,24,146,4)
  westConcertinaWire(5510,598,110,true);furnitureRect(5502,576,20,120)
@@ -4355,8 +4364,8 @@ function westCheckpoint(){
  westConcertinaWire(7506,220,155,true);furnitureRect(7498,220,18,160)
  westConcreteBarrier(7370,382,190,false);westConcreteBarrier(7560,382,135,false)
  // Solid North/South checkpoint side flanks snugged flush against White Extraction Truck (y = 492..548)
- for(const hx of [7560,7594,7628,7662]){placeHesco(hx,404,hx%5);placeHesco(hx,442,(hx+1)%5);placeHesco(hx,556,(hx+2)%5);placeHesco(hx,590,(hx+3)%5)}
- sandbags(7556,472,140,22,20);sandbags(7556,544,140,22,21);westConcreteBarrier(7556,624,140,false)
+ for(const hx of [7560,7594,7628,7662]){placeHesco(hx,404,hx%5);placeHesco(hx,438,(hx+1)%5);placeHesco(hx,572,(hx+2)%5);placeHesco(hx,606,(hx+3)%5)}
+ sandbags(7556,470,140,21,20);sandbags(7556,549,140,22,21);westConcreteBarrier(7556,639,140,false)
  // Solid White Box Truck chassis footprint blocking east exit road behind extraction zone (7530, 520)
  furnitureRect(7554,492,146,56)
  for(let k=0;k<4;k++)placeHesco(7478,642+k*34,k)
@@ -4386,7 +4395,7 @@ function westCheckpoint(){
  dot(5898,342,9,'#581116aa');dot(5910,336,4,'#7a181f88')
 
  // NE Munitions & Tactical Bunker (new lootables Ammo crate + Military footlocker).
- sandbags(7050,274,126,22,15);sandbags(7154,296,22,68,16)
+ sandbags(7050,274,126,22,15);sandbags(7172,296,22,68,16)
  westMilitaryLoot(7064,304,'ammo')
  westMilitaryLoot(7112,302,'locker')
 
@@ -4408,8 +4417,8 @@ function westAirfieldBlockade(){
  for(const hy of [130,164,198,232,266,580,614,820,854,888,922,956])placeHesco(8106,hy,(hy>>5)%5)
  sandbags(8124,296,24,180,31);westConcreteBarrier(8124,484,92,true)
  sandbags(8124,650,24,166,32)
- westMilitaryVehicle(8148,386,pi/2-.16,'humvee',true)
- westPatrolTruck(8148,735,pi/2+.14,true)
+ westMilitaryVehicle(8190,386,pi/2-.16,'humvee',true)
+ westPatrolTruck(8194,735,pi/2+.14,true)
  westConcertinaWire(8104,296,178,true);furnitureRect(8100,296,12,178)
 
  // North Perimeter (y = 124..186, x = 8140..10080): alternating sandbags, HESCOs, barriers & tactical vehicles above ATC & 09R
@@ -4419,22 +4428,22 @@ function westAirfieldBlockade(){
  for(const hx of [8760,8794])placeHesco(hx,124,hx%5)
  westMilitaryVehicle(8908,154,pi-.08,'truck',true)
  sandbags(8992,128,240,24,35);westConcreteBarrier(9236,128,68,false)
- westPatrolTruck(9374,152,-.1,true)
+ westPatrolTruck(9374,164,-.1,true)
  sandbags(9448,128,150,24,36)
  for(const hx of [9604,9638])placeHesco(hx,124,hx%5)
- westMilitaryVehicle(9738,154,pi+.1,'humvee',true)
+ westMilitaryVehicle(9730,162,pi+.1,'humvee',true)
  sandbags(9786,128,42,24,37)
 
  // East Runway 09R Perimeter (x = 9738..9826, y = 130..988): sealed east behind Runway 09R extraction pad (9460,500)
  for(const hy of [154,188,222,520,554,845,879,913,947])placeHesco(9794,hy,(hy>>5)%5)
  sandbags(9768,256,24,132,38);westConcreteBarrier(9772,394,116,true)
- westMilitaryVehicle(9748,412,pi/2+.16,'truck',true)
+ westMilitaryVehicle(9718,412,pi/2+.16,'truck',true)
  sandbags(9768,590,24,162,39)
- westMilitaryVehicle(9754,752,-pi/2-.18,'humvee',true)
+ westMilitaryVehicle(9726,752,-pi/2-.18,'humvee',true)
  sandbags(9768,760,24,90,40)
 
  // South Apron shoulder along Staff Passage north wall (leaving 8526..8634 stairs & [8210,835]/[8945,835] crates completely clear)
- sandbags(8205,968,265,22,41);for(const hx of [8170,8474])placeHesco(hx,962,hx%5)
+ sandbags(8205,968,265,22,41);placeHesco(8474,955,4)
  sandbags(8705,968,215,22,42);westConcreteBarrier(8926,968,86,false)
  sandbags(9020,968,260,22,43)
  westPatrolTruck(9450,956,.06,true)

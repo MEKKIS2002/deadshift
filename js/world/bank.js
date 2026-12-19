@@ -132,7 +132,7 @@ function buildBank(){
  V(1173,0,200,[130]);H(1173,200,227)
  // The vault wing (gym corner on the plan): security door, hall, round vault door.
  H(1027,747,373);V(1027,747,253,[{c:130,span:40,steel:true}]);V(1220,747,253,[{c:125,span:40,vault:true}])
- glass(true,867,0,600,[[85,155],[430,510]])
+ glass(true,867,10,590,[[75,145],[420,500]])
  // Structural columns where the grid falls in open floor.
  for(let [x,y] of [[693,347],[1027,347],[693,600],[1027,600]])pillar(x,y)
  // Manager suite: plush rug, sofa/coffee/armchair conversation corner, bookcase, visitor seating & executive desk.
@@ -144,7 +144,7 @@ function buildBank(){
  // UPS and pantry: generator + breaker panel + microwave counter + fridge + cafe bistro corner.
  genPad(345,40);prop(418,24,34,70,'#424d54','Breaker panel')
  prop(330,154,28,112,'#7a6b58','Pantry cupboard')
- {let [u,v]=at(438,262);drawOriented(u,v,28,34,'W',(ox,oy)=>drawFridge(ox,oy,34,28,'#c9cdc6'));furnitureRect(u,v,28,34);searchable(u,v,28,34,'Fridge','#c9cdc6')}
+ {let [u,v]=at(425,258);drawOriented(u,v,28,34,'W',(ox,oy)=>drawFridge(ox,oy,34,28,'#c9cdc6'));furnitureRect(u,v,28,34);searchable(u,v,28,34,'Fridge','#c9cdc6')}
  area(X+372,Y+202,78,66,'#4a3c30',10);dot(X+410,Y+235,14,'#5d4736');dot(X+410,Y+235,11,'#785e49');furnitureRect(X+396,Y+221,28,28)
  stampProp(chairSprite('#5c3d34','stool'),X+388,Y+235,0);stampProp(chairSprite('#5c3d34','stool'),X+432,Y+235,0)
  // Waiting area: paired armchairs oriented toward the central round rug & table, plus side tables & plants.
@@ -175,9 +175,9 @@ function buildBank(){
  cabinet(334,360,'W')
  // Office B: desk, bookcase, visitor chair, cabinet & cooler.
  desk(385,430,'Desk','S',2);chair(431,412,'#3a424a',pi);cabinet(454,360,'W')
- prop(384,554,84,22,'#5d4635','Bookcase');stampProp(coolerSprite(),X+472,Y+560);furnitureRect(X+460,Y+548,24,24)
+ prop(384,554,70,22,'#5d4635','Bookcase');stampProp(coolerSprite(),X+472,Y+560);furnitureRect(X+460,Y+548,24,24)
  // Server and safe rooms: racks, patch bench, generator & safe.
- for(let k=0;k<3;k++){let [u,v]=at(260+k*38,612);drawServerRack(u,v,32,26);furnitureRect(u,v,32,26);if(!k)searchable(u,v,32,26,'Server rack','#20272c')}
+ for(let k=0;k<3;k++){let [u,v]=at(256+k*30,612);drawServerRack(u,v,27,26);furnitureRect(u,v,27,26);if(!k)searchable(u,v,27,26,'Server rack','#20272c')}
  prop(206,608,46,24,'#374046','Network bench')
  genPad(205,655)
  {let [u,v]=at(440,612);drawSafeProp(u,v,44,40);furnitureRect(u,v,44,40);searchable(u,v,44,40,'Office safe','#3d4246')}
@@ -200,7 +200,7 @@ function buildBank(){
   for(let a of [-.7,-.23,.23,.7]){let u=cx+Math.cos(a)*(r-26),v=cy+Math.sin(a)*(r-26);register(u,v);searchable(u-14,v-12,28,24,'Teller drawer','#5e4632');chair(u-X-Math.cos(a)*22,v-Y-Math.sin(a)*22,'#2e363e',a+pi/2)}
  }
  // Lobby seating facing west + stanchion queue + customer writing counter
- for(let y of [520,600,680])armchair(710,y,'#a88b3a',pi/2)
+ for(let y of [520,600,680])armchair(726,y,'#a88b3a',pi/2)
  prop(746,562,32,84,'#5e4632','Deposit counter');box(X+752,Y+574,18,12,'#cfc5ad');box(X+752,Y+618,18,12,'#cfc5ad')
  for(let y of [550,600,650]){dot(X+662,Y+y,4,'#2b2218');dot(X+662,Y+y,2.8,'#c8a23a')}
  stroke(X+662,Y+550,X+662,Y+650,2,'#9c3232')
@@ -694,7 +694,7 @@ function buildNorthEast(){
  // Enterable Body Shop garage anchoring the North-East maze corner
  tinyBuilding(11260,-2055,246,120,'BODY SHOP',['W','S','E'],(bx,by)=>{
   counter(bx+20,by+14,68,22,'#4b535a');furnitureRect(bx+20,by+14,68,22);searchable(bx+20,by+14,68,22,'Shelf','#4b535a')
-  crate(bx+198,by+14,28,24,'#6e5840');searchable(bx+198,by+14,28,24,'Crate','#6e5840')
+  crate(bx+166,by+14,28,24,'#6e5840');searchable(bx+166,by+14,28,24,'Crate','#6e5840')
   drum(bx+128,by+24,'#5a3b34')
  },'#383d43',true)
 
@@ -747,20 +747,20 @@ function buildNorthEast(){
  for(let x of [9400,9800,10500,10760])planterBush(x,-300,46,22)
  // Natural East border matching the West edge: continuous stepped roof() buildings with recessed alleys, blockaded lanes & enterable shops.
  // North-East maze right edge & capped service road dead-end
- frontage(false,-2568,-1600,11615,[11548,11572,11546,11572,11538,11568,11548],-1)
+ frontage(false,-2568,-1600,11615,[11548,11572,11546,11572,11564,11568,11548],-1)
  frontage(false,-1600,-1460,11615,[11572],-1)
  blockade(11525,-1568,true,2)
  // Car park east flank: continuous stepped West-style frontage outside fence (11468)
  frontage(false,-1460,-465,11615,[11498,11570,11506,11568,11494,11570,11504,11568],-1)
  // Enterable Corner Mart on East Avenue below the Bank car park gate
  tinyBuilding(11395,-410,152,156,'CORNER MART',['W','N','S'],(bx,by)=>{
-  for(let k of [0,1]){let ry=by+24+k*64;furnitureRect(bx+18,ry,28,38);searchable(bx+18,ry,28,38,'Shelf');products(bx+18,ry,28,38,k)}
+  for(let k of [0,1]){let ry=by+15+k*87;furnitureRect(bx+18,ry,28,38);searchable(bx+18,ry,28,38,'Shelf');products(bx+18,ry,28,38,k)}
   furnitureRect(bx+108,by+24,28,68);searchable(bx+108,by+24,28,68,'Cabinet','#766251');counter(bx+108,by+24,28,68,'#766251')
   register(bx+121,by+40)
  },'#3a3f46',true)
  frontage(false,-465,-240,11615,[11572,11572],-1)
  frontage(false,-240,-140,11615,[11488],-1)
- for(let [ax,ay] of [[11542,-2038],[11532,-1280],[11532,-1035],[11532,-785],[11532,-535]]){
+ for(let [ax,ay] of [[11542,-2102],[11532,-1280],[11532,-1035],[11532,-785],[11532,-535]]){
   crate(ax,ay,24,20,'#6d5940');wallLamp(ax+24,ay-10,80)
  }
 }
