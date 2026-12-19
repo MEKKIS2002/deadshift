@@ -143,6 +143,88 @@ function baseSpotList(){return [
 ]}
 
 // ------------------------------------------------------------------ paint once
+// The shop displays use the same weapon artwork as the player's hands.
+function paintQuartermaster(){
+ const panel=(x,y,w,h,col)=>pixPanel(x,y,w,h,col,{mat:'metal',seed:x+y,shadow:true})
+ const gun=(x,y,i,a=0)=>rot(x,y,a,()=>heldGunArt(i,gunLength(i),'#cca45f'))
+ const ammo=(x,y,col)=>{
+  panel(x,y,18,14,col)
+  box(x+2,y+3,14,2,'#171c19');box(x+5,y+7,8,4,'#d0b477')
+  box(x+6,y+8,5,1,'#463924')
+ }
+ for(let [x,face] of [[680,'E'],[936,'W']]){
+  bfurn(x,210,32,88);drawLockerRow(x,210,4,22,32,'#556467',face)
+ }
+ // Long guns on a perforated rack, under a pair of work lights.
+ bfurn(728,216,194,48);panel(728,216,194,48,'#3e4949')
+ for(let u=733;u<919;u+=5)for(let v=220;v<260;v+=5)box(u,v,2,2,'#202623')
+ for(let i=0;i<3;i++){
+  let x=733+i*62
+  for(let j=0;j<2;j++){
+   let y=230+j*18
+   box(x,y+3,58,2,'#111615')
+   gun(x+17,y,[5,2,8,3,1,7][i*2+j])
+   for(let k of [8,39])box(x+k,y+1,3,5,'#af9159')
+  }
+  box(x+23,256,15,4,'#e0c89b');box(x+26,257,7,1,'#635541')
+ }
+ for(let x of [747,854]){box(x,214,47,5,'#192025');box(x+2,216,43,2,'#fff6ca');glow(x+23,222,60,'#ffdc8944')}
+ // Glass display cases flank the register.
+ bfurn(712,325,176,34)
+ pixPanel(712,325,176,34,'#805a3c',{mat:'wood',seed:712,shadow:true})
+ for(let x of [716,825]){
+  panel(x,328,59,27,'#1d3033')
+  if(x===716){gun(732,339,5,-.08);box(721,348,13,3,'#edc674')}
+  else for(let j=0;j<3;j++)ammo(x+2+j*18,333,['#475539','#87372b','#65634e'][j])
+  box(x+1,329,57,24,'#79d1e328')
+  poly([[x+4,353],[x+23,329],[x+31,329],[x+12,353]],'#ccffff28')
+  box(x+2,329,55,1,'#abc8c7')
+ }
+ panel(782,327,33,29,'#262e32')
+ box(785,330,27,11,'#86d192');label('OPEN',798,339,8,'#102820','center')
+ for(let i=0;i<5;i++)for(let j=0;j<2;j++)box(786+i*5,344+j*5,4,3,i===4?'#bd6842':'#828b80')
+ box(754,304,92,16,'#171b18');box(756,305,88,1,'#af8b4b')
+ label('QUARTERMASTER',800,316,11,'#ffd18a','center')
+ // Shelves leave a clear centre aisle from the hall to the register.
+ for(let x of [682,926]){
+  bfurn(x,400,42,77);panel(x,400,42,77,'#48504a')
+  for(let j=0;j<4;j++){
+   let v=403+j*18
+   ammo(x+2,v,['#686845','#83432c','#3f5947','#695b4e'][j])
+   ammo(x+22,v,j%2?'#656341':'#415760')
+   box(x+1,v+15,40,2,'#1b2423')
+  }
+ }
+ for(let x of [736,899])for(let y=373;y<500;y+=23)box(x,y,2,13,'#c9ad5870')
+ drawSafeProp(914,324,42,42)
+ cargoCrate(686,522,42,36,'#536044');cargoCrate(882,520,44,36,'#6d563c')
+}
+
+function paintSkillDesk(){
+ bfurn(886,718,108,36)
+ pixPanel(886,718,108,36,'#67462e',{shadow:true,mat:'wood',seed:886})
+ box(901,704,77,13,'#142021');label('SKILL TREE',939,714,11,'#a7e5d5','center')
+ // Open training manual with inked branches and coloured index tabs.
+ box(915,722,51,29,'#30211c')
+ for(let x of [917,941]){
+  box(x,723,23,25,'#b79c70');box(x,723,22,23,'#e4d1a1')
+  box(x+2,725,17,2,'#985443')
+ }
+ for(let i=0;i<5;i++)box(920,730+i*3,12+(i*7)%6,1,'#807151')
+ box(951,729,1,6,'#4b675c');box(946,734,12,1,'#4b675c')
+ for(let x of [946,952,957]){
+  box(x,735,1,6,'#56675b');box(x-1,739,3,3,'#335b56')
+ }
+ box(950,728,4,4,'#994b32');box(940,739,2,13,'#a23d27')
+ for(let i=0;i<4;i++)box(964,725+6*i,3,4,['#a74b38','#c1a24c','#366d59','#516580'][i])
+ for(let i=0;i<3;i++)box(972,723+i*6,17-i*2,5,['#3d5a4f','#844337','#365060'][i])
+ dot(978,747,5,'#d3c2a2');dot(978,747,3,'#402720')
+ dot(895,727,6,'#212624');stroke(895,727,904,736,3,'#272828',ctx)
+ dot(906,738,7,'#486756');box(902,740,9,3,'#ffdf90')
+ glow(912,740,46,'#ffd36f66')
+ stampProp(chairSprite('#4a545e','office'),936,772,0)
+}
+
 function paintBase(){
  let k=document.createElement('canvas');k.width=SW;k.height=SH;let g=k.getContext('2d')
  let old=ctx;ctx=g
@@ -326,8 +408,7 @@ function paintBase(){
  for(let x of [304,358,412]){bfurn(x,454,48,34);bfurn(x,844,44,34)}
  bfurn(524,454,96,34);bfurn(616,496,26,58);bfurn(296,789,24,29)
  bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
- bfurn(680,210,32,88);bfurn(936,210,32,88);bfurn(728,224,194,28)
- bfurn(712,330,176,26);bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
+ bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
  bfurn(1008,208,34,74);bfurn(1008,292,34,74);bfurn(1142,546,20,20)
  bfurn(924,760,24,24);bfurn(684,716,40,48)
  bfurn(1032,714,30,36);bfurn(1211,757,18,18);bfurn(1248,722,46,88)
@@ -349,14 +430,7 @@ function paintBase(){
  drawGeneratorProp(522,824,68,54)
 
  // 5b. Armory & Quartermaster (stone slate room, North)
- drawLockerRow(680,210,1,32,88,'#4e5b62','E');drawLockerRow(936,210,1,32,88,'#4e5b62','W')
- pixPanel(728,224,194,28,'#4d3b29',{shadow:true,mat:'wood',seed:728})
- for(let j=0;j<10;j++)pixPanel(734+j*18,229,14,18,['#4f5d3a','#913b2c','#b8a06e','#385463','#cfc9b8'][j%5],{shadow:false,mat:'metal'})
- pixPanel(712,330,176,26,'#6a4f36',{shadow:true,mat:'wood',seed:712})
- box(790,335,44,14,'#1c2326');box(792,336,40,12,'#82a66e');label('$',812,346,9,'#12230f','center')
- label('QUARTERMASTER',798,318,10,'#d8eac0bb','center')
- drawSafeProp(914,324,42,42)
- cargoCrate(686,522,42,36,'#536044');cargoCrate(882,520,44,36,'#6d563c')
+ paintQuartermaster()
  // Helper for Deadshift residence props in Safehouse rooms
  const prop=(x,y,w,h,kind,face=null)=>{
   if(kind!=='rug')bfurn(x,y,w,h)
@@ -379,7 +453,7 @@ function paintBase(){
  prop(734,846,42,58,'coffee','S')
  prop(802,790,46,24,'tv','S')
  prop(790,718,86,28,'bookcase','S')
- prop(886,718,108,36,'desk','S');stampProp(chairSprite('#4a545e','office'),936,772,0) // Skill tree desk
+ paintSkillDesk()
  // Notice board on wall + tally text
  pixPanel(684,716,40,48,'#755638',{shadow:true,mat:'wood',seed:684716})
  box(690,722,28,36,'#d8d0b6');label('OPS',704,744,8,'#6a2a24','center')
@@ -415,7 +489,7 @@ function paintBase(){
  pixPanel(1348,935,74,34,'#5d4736',{shadow:true,mat:'wood',seed:1348});box(1364,944,42,16,'#1e2e24');label('RESET',1385,955,7,'#78e69a','center')
  g.drawImage(sandbagSprite(30,435,77),1720,565)
  // Pools are baked once. Physical fixtures distinguish warm rooms and strip-lit lanes.
- for(let [x,y,rad,a,col,type] of baseLights)rot(x,y,0,()=>{
+ for(let [x,y,rad,a,col,type] of baseLights)if(type!=='desk')rot(x,y,0,()=>{
   if(type==='street'){
    O(4,21,10,5,'#0008');O(0,19,7,6,'#151e26')
    box(-3,0,6,20,'#1a2229');box(-2,0,2,19,'#697681')
@@ -452,8 +526,8 @@ function paintBase(){
 const baseLights=[
  // Indoor room warm bulbs & cool range lights
  [440,540,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
- [820,405,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
- [845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
+ [805,285,190,.96,'#ffc87728'],[820,445,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
+ [944,742,116,.9,'#ffd07722','desk'],[845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
  [696,947,140,.95,'#ffa94a46','floor'],[1120,775,190,.95,'#ffd89a22'],
  [1360,410,200,.9,'#ffb35a1e'],[1248,590,140,.85,'#bfe6ff14'],
  ...[597,728,851,975].map(y=>[1550,y,220,.94,'#bfe6ff21']),

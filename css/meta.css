@@ -209,3 +209,85 @@ p.lost{color:#ff9f8a}
 .noteNav{display:flex;justify-content:space-between;align-items:center;margin-top:1.6cqw;padding-top:1cqw;border-top:1px solid #74674877;font-size:1.1cqw}
 #layer.hub .noteNav button{background:#352f25;color:#fff2d0;padding:.45cqw 1.2cqw}
 #layer.hub .noteNav button:hover{background:#733828}
+
+/* Truck-mounted CRT. The molded case surrounds a single phosphor display. */
+#layer.hub .dispatch{
+ --t:#c1ffce;--t2:#9cdab5;--d:#81b69a;--l1:#295a47;--a:#ffc56b;
+ width:94cqw;height:53cqw;padding:1.35cqw 1.6cqw 0;
+ background:#494e49;border:.36cqw solid;border-color:#797d71 #252925 #222623 #6a7067;
+ box-shadow:0 0 0 .35cqw #111614,0 .9cqw 0 #0b0f0e,inset 0 0 0 .2cqw #393e39;
+ color:var(--t);font-family:var(--fh)
+}
+.crt{flex:1;min-height:0;display:flex;flex-direction:column;background:#071b15;position:relative;
+ border:.54cqw solid;border-color:#1a1f1c #636a61 #70766c #252a26;
+ outline:.2cqw solid #343933;text-shadow:0 0 .45cqw #69ff9944}
+.crt:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00150d24 2px 3px);box-shadow:inset 0 0 2cqw #00150c80}
+.sysbar,.command,.feed,.bezel{display:flex;align-items:center;justify-content:space-between;letter-spacing:.1em}
+.sysbar{background:#98dbac;color:#062219;font-size:1.35cqw;padding:.45cqw 1cqw}
+.sysbar strong{font-size:1.75cqw}
+#layer.hub .sysbar button{background:#09291d;border:none;color:#c1ffce;padding:.3cqw .8cqw}
+.command{border-top:.15cqw solid var(--l1);padding:.48cqw 1cqw;color:var(--a);font-size:1.22cqw}
+.command span{color:var(--t)}
+.bezel{height:2.65cqw;color:#c4c6b7;font-size:1.1cqw;text-shadow:0 .15cqw #171a18;letter-spacing:.25em}
+.bezel i{width:12cqw;height:1.15cqw;background:repeating-linear-gradient(90deg,#171b18 0 .28cqw,#666b61 .28cqw .4cqw,transparent .4cqw .72cqw)}
+.bezel span{width:3.5cqw;height:1.1cqw;background:#333a35;border:.18cqw outset #787e72;box-shadow:0 0 0 .16cqw #161c17;margin-left:8.5cqw}
+.bezel span:before{content:"";display:block;width:.65cqw;height:.45cqw;background:#95ff93;box-shadow:0 0 .6cqw #84ff78;margin:.15cqw 0 0 -2cqw}
+.dispatch .deploy{grid-template-columns:18cqw 1fr 23cqw;min-height:0;grid-template-rows:minmax(0,1fr)}
+.dispatch :is(.maplist,.detail,.exit,.lo span,.mapCap){background:transparent}
+.dispatch .maplist{overflow:auto;padding:0}
+.termHead{font-size:1.3cqw;letter-spacing:.09em;background:#143e30;color:#a8e8bb;padding:.55cqw .85cqw}
+#layer.hub .dispatch .mapRow{border-bottom:1px solid var(--l1);padding:.8cqw 1cqw;gap:.32cqw;font-size:1.55cqw;line-height:1.03}
+#layer.hub .dispatch .mapRow b{color:inherit}
+#layer.hub .dispatch .mapRow.on{background:#184932;color:#d5ffd3;border-left-color:var(--a)}
+.dispatch .on b:before{content:'> ';color:var(--a)}
+#layer.hub .dispatch .mapRow small,.dispatch .raidMeter{font:1.07cqw var(--fh);color:var(--t2)}
+.dispatch .raidMeter i:not(.filled){background:#325848}
+.dispatch .mapView{display:flex;flex-direction:column;align-items:stretch;background:#04130f}
+.dispatch .mapCap{position:static;padding:1.2cqw 1.4cqw}
+.dispatch .mapCap b{font-size:2.35cqw;line-height:1;margin-bottom:.55cqw}
+.dispatch .mapCap span{font-size:1.29cqw;line-height:1.12}
+.mapScan{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#0c3025}
+.mapScan img{position:absolute;inset:0;filter:grayscale(1) brightness(1.55) contrast(1.1);mix-blend-mode:luminosity}
+.mapScan:after{content:"";position:absolute;inset:0;background:linear-gradient(#90ffaf14 1px,transparent 1px),linear-gradient(90deg,#90ffaf14 1px,transparent 1px);background-size:3cqw 3cqw}
+.feed{font-size:1.02cqw;padding:.45cqw 1cqw;color:var(--d)}
+.dispatch .detail{padding:0;gap:.55cqw}
+.dispatch :is(.exits,.lo,.dBuy,.dNote){margin-inline:.85cqw}
+.dispatch .exit{border-left-color:var(--tone);padding:.35cqw .55cqw}
+.dispatch .exit b,.dispatch .lo span{font-size:1.18cqw}
+.dispatch .exit span{font-size:1.06cqw}
+#layer.hub .dispatch .dNote{font:1.16cqw var(--fh);color:#ecc080;margin-block:.25cqw}
+.dispatch .dBuy{padding:.55cqw 0 .85cqw}
+#layer.hub .dispatch .dBuy button.go{background:var(--a);padding:.7cqw;clip-path:none}
+#layer.hub .dispatch button:hover:enabled{background:#286b4a;color:white}
+#layer.hub .dispatch .sysbar span{color:#133b2a}
+#layer.hub .dispatch .detail p.dNote{margin:.25cqw .85cqw;color:#ffcb82;font:1.2cqw var(--fh)}
+
+/* Match the counter's perforated steel and the training manual's ruled paper. */
+.market .grid{background:#141b1b;border-top:.32cqw solid #66503a}
+#layer.hub .market .tile,.market .dArt{
+ background:radial-gradient(#101615 17%,transparent 20%) 0 0/.88cqw .88cqw,#26302f;
+ box-shadow:inset 0 .2cqw #414b47,inset 0 -.4cqw #141b19,0 .18cqw #070b09
+}
+#layer.hub .market .tile.on,#layer.hub .market .tile:hover{background-color:#403927;box-shadow:inset 0 0 0 .14cqw var(--a)}
+.market .tName{background:#111a18;padding:.12cqw .4cqw;color:#eee6cc}
+.market .cats{background:#151c1a}
+.market .dArt{border:.35cqw solid #4c554e}
+.market .dArt img{max-height:7.5cqw}
+#layer.hub .market .cats button.on{background:#373326;color:#ffcd78}
+.skills .trees{
+ background:linear-gradient(90deg,transparent 49%,#745f4226 49.7%,#68553b66 50%,#fffae352 50.5%,transparent 51%),
+ repeating-linear-gradient(#0000 0 1.94cqw,#6c76672e 1.94cqw 2cqw),#cbbd98;
+ border:.6cqw solid #65472f;box-shadow:inset 0 0 0 .23cqw #978460,inset 0 0 3cqw #7e62384d
+}
+.skills .tree{align-self:start}
+.skills .tree:before{background:#6e614b;width:.2cqw}
+.skills .tHead{background:#2a302d;border-top-width:.4cqw}
+#layer.hub .skills .node{background:#eee2bc;border-color:#78694e;box-shadow:0 .2cqw #594a344a}
+#layer.hub .skills .node b{color:#282d27;font-size:1.16cqw}
+#layer.hub .skills .node.locked{opacity:1;background:#c9bd9c;border-color:#958669}
+#layer.hub .skills .node.locked b{color:#544d3c}
+#layer.hub .skills .node.on,#layer.hub .skills .node:hover{background:#ffebae;border-color:#913f2b;box-shadow:inset 0 0 0 .12cqw #913f2b}
+.skills .node .pips i{background:#84795e}
+.skills .node .pips i.on{background:#235745}
+#layer.hub .skills .node.ready{border-left:.45cqw solid #246341}
+.skills .ranks p{font-size:1.02cqw!important}

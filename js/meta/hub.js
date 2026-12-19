@@ -142,12 +142,21 @@ function truckPage(){
  let loadout=[kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
- hubFrame('Deployment','NORTHLINE 04 · DISPATCH COMPUTER',`<div class="deploy"><nav class="maplist">${list}</nav>
- <div class="mapView">${m.open?`<img src="${m.id==='westbridge'?'westbridge/preview.png?v=8':cityThumb()}">`:'<div class="locked">COMING SOON</div>'}<div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div></div>
- <aside class="detail"><div class="dHead"><small>EXTRACTION POINTS</small><b>Ways out</b></div><div class="exits">${exits||'<p class="dNote">Unknown.</p>'}</div>
- <div class="dHead"><small>LOADOUT</small><b>Going with you</b></div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
- <p class="dNote">If you die, everything from the raid is lost.</p>
- <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">Deploy ▶</button></div></aside></div>`)
+ screen('hub',`<section class="hub dispatch">
+ <div class="crt">
+ <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong><span>VAN 04 &nbsp; // &nbsp; DAY 47</span><button onclick="play()">ESC · EXIT</button></header>
+ <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
+ <div class="mapView">
+ <div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div>
+ <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=8':cityThumb()}">`:'<div class="locked">NO SIGNAL</div>'}</div>
+ <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
+ </div>
+ <aside class="detail"><div class="termHead">02 &nbsp; EXTRACTION POINTS</div><div class="exits">${exits||'<p class="dNote">No routes available.</p>'}</div>
+ <div class="termHead">03 &nbsp; LOADOUT</div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
+ <p class="dNote">Death means losing everything carried on this raid.</p>
+ <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">${m.open?'DEPLOY ▶':'OFFLINE'}</button></div></aside></div>
+ <div class="command">A:\\OPS&gt; ${m.open?'ROUTE '+(m.id==='city'?'BLACKWATER':'WESTBRIDGE'):'AWAITING ROUTE'} ▮ <span>${amount('coin',profile.coins)} &nbsp; ${amount('xp',profile.exp)}</span></div>
+ </div><div class="bezel"><i></i> NORTHLINE &nbsp; / &nbsp; NT-04 <span></span></div></section>`)
 }
 function deploy(id){
  if(!['city','westbridge'].includes(id))return
