@@ -20,6 +20,12 @@ async function test(){
    p.bag=[1,1,0,0]
    for(const [i,name] of ['Toolbox','Server rack','Medical cabinet'].entries()){
     findComponent({name},0)
+    const q=floorGuns.at(-1),[x,y]=aimScreen()
+    if(p.components?.[i]||q.type!=='component'||q.index!==i)throw Error('Expected ground loot')
+    mouse.x=x+(q.x-p.x)/view();mouse.y=y+(q.y-p.y)/view()
+    interact(true)
+    if(floorGuns.includes(q))throw Error('Pickup failed')
+    takeComponent(q)
     if(p.components?.[i]!==1)throw Error('No material from '+name)
    }
    inventory()

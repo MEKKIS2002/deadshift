@@ -201,7 +201,7 @@ function inventory(trade=false,focus=null){
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
  const materials=(p.components||[]).map((n,j)=>{
   const a=components[j]
-  return n?cell('Material · '+rarities[a.tier].name,{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,null,a.color,'×'+n):''
+  return n?cell('Material · '+rarities[a.tier].name,{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,()=>p.components[j]--,a.color,'×'+n):''
  }).join('')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]

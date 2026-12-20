@@ -117,7 +117,7 @@ function hud(){
  let msg=parts.join('   '),w=Math.min(606,msg.length*7.3+20)
  if(tearing)box(480-w/2,517,w*tearTime,3,lime)
  if(msg.length>78)msg=msg.replace(' barricade','').replace('Dismantle','Remove')
- box(480-w/2,492,w,25,'#061015cc');label(msg,480,509,12,find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
+ box(480-w/2,492,w,25,'#061015cc');label(msg,480,509,12,find?.type==='component'?components[find.index].color:find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
 comparison(find||q)
  }
  if(ttl>0)label(notice,480,52,12,'#f7f6e8','center')

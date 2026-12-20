@@ -1,4 +1,8 @@
 function promptFor(q){
+ if(q.type==='component'){
+  const a=components[q.index]
+  return 'Take '+a.name+' · '+rarities[a.tier].name
+ }
  if(q.usePrompt)return q.usePrompt()
 if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' · '+q.price+' coins';if(q.type==='packed')return items[q.slot][0]
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
@@ -23,6 +27,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 function interact(looting=false){
  let q=interactable(looting)
  if(q)p.actAt=time
+ if(q?.type==='component')return takeComponent(q)
  if(q?.onUse)return q.onUse(q)
  if(!q&&looting)return
  if(!q)return say('Aim at a nearby object')

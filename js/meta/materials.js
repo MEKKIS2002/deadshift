@@ -35,16 +35,22 @@ function materialPool(f){
 }
 function findComponent(f,roll=rnd(1)){
  const pool=materialPool(f)
- const factor=(mapName==='westbridge'?1.25:1)*(/epic military case/i.test(f.name)?3:/medical case|pharmacy|first.?aid|trauma|server|network bench|medicine cabinet|med rack|armorer bench/i.test(f.name)?1.8:1)
+ const factor=.70*(mapName==='westbridge'?1.25:1)*(/epic military case/i.test(f.name)?3:/medical case|pharmacy|first.?aid|trauma|server|network bench|medicine cabinet|med rack|armorer bench/i.test(f.name)?1.8:1)
  for(const j of pool){
   const a=components[j]
   roll-=[.17,.115,.065,.032][a.tier]*factor
   if(roll>=0)continue
-  p.components??=[]
-  p.components[j]=(p.components[j]||0)+1
-  say('+1 '+a.name+' · '+rarities[a.tier].name+' · Extract to keep')
+  putOnFloor({...dropSpot(),type:'component',index:j,angle:rnd(.5)-.25})
   return j
  }
+}
+function takeComponent(q){
+ const i=floorGuns.indexOf(q),j=q.index,a=components[j]
+ if(i<0||!a)return
+ floorGuns.splice(i,1)
+ p.components??=[]
+ p.components[j]=(p.components[j]||0)+1
+ playFX('snap',.4);say('+1 '+a.name+' · Extract to keep')
 }
 function hasMaterials(s,ids){return ids.every(j=>s.materials[j]>0)}
 function spendMaterials(s,ids){for(const j of ids)s.materials[j]--}
@@ -57,7 +63,7 @@ function craftFromStorage(j){
  facilityPage(j>=7&&j<=9?2:1)
 }
 function materialShelf(s){
- return '<section class="matStock">'+components.map((a,j)=>`<button style="--tier:${a.color}" onclick="stashPage('Materials','m${j}')" title="${a.name} · ${rarities[a.tier].name} · ${a.source}"><img src="${componentIcon(j)}"><span>${a.name}</span><strong>${s.materials[j]}</strong></button>`).join('')+'</section>'
+ return '<section class="matStock">'+components.map((a,j)=>!s.materials[j]?'':`<button style="--tier:${a.color}" onclick="stashPage('Materials','m${j}')" title="${a.name} · ${rarities[a.tier].name} · ${a.source}"><img src="${componentIcon(j)}"><span>${a.name}</span><strong>${s.materials[j]}</strong></button>`).join('')+'</section>'
 }
 
 const staticSources=new WeakMap()

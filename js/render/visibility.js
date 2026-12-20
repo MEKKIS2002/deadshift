@@ -72,7 +72,7 @@ function lootEdges(){
  else edge(t,48,68)
  }
  for(const t of deployed)if(t.i===6)edge(t,30,30)
- for(let t of floorGuns)edge(t,t.type==="treasure"?16:46,22,t.angle)
+ for(let t of floorGuns)edge(t,t.type==="component"?24:t.type==="treasure"?16:46,22,t.angle)
 edge(broker,132,24)
  for(let t of drops)if(!t.toss)edge({x:t.x,y:t.y-(t.height||0)},20,13,t.angle)
  c.restore()

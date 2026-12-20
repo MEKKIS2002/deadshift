@@ -100,7 +100,8 @@ function paintSupplyShelves(s){
   if(s.supplies[i+4]){
    for(const id of [i,i+4]){
     const left=x+(id===i?0:29)
-    if(s.supplies[id])ctx.drawImage(utilitySprite(id),left,y,24,19)
+    if(!s.supplies[id])continue
+    ctx.drawImage(utilitySprite(id),left,y,24,19)
     shelfText(s.supplies[id],left+23,y+20,11,items[id][3],'center')
    }
    continue
@@ -110,12 +111,14 @@ function paintSupplyShelves(s){
    box(u+6,y+17,15,3,'#080e13')
    ctx.drawImage(productArt(i),u,y,26,21)
   }
+  if(!num)continue
   box(x+42,y+6,15,11,'#0c1518')
   shelfText(num,x+49,y+15,14,num?items[i][3]:'#596660','center')
  }
  if(s.materials.slice(3).some(Boolean)){
   for(const [j,n] of s.materials.entries())if(n)ctx.drawImage(componentSprite(j),284+j%6*20,833+Math.floor(j/6)*14,18,14)
  }else for(const [j,n] of s.materials.slice(0,3).entries()){
+  if(!n)continue
   const x=286+j*41
   if(n)ctx.drawImage(componentSprite(j),x,837,27,21)
   box(x+25,842,14,11,'#0c1518')
