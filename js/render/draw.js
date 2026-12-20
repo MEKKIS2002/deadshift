@@ -70,10 +70,11 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   if(mapName==='westbridge')rot(broker.x-4800,broker.y-3058,0,()=>drawBroker(t))
   else drawBroker(t)
  }
+ drawWeather(t)
  let elapsed=time-stormTime
  if(elapsed>=0&&elapsed<1.1&&!inDrain(p)&&!shelter(p)){
  c.save();clipView()
- c.globalCompositeOperation='screen';c.globalAlpha=.14*Math.min(1,elapsed*8)*Math.pow(1-elapsed/1.1,2)
+ c.globalCompositeOperation='screen';c.globalAlpha=.39*Math.min(1,elapsed*12)*Math.pow(1-elapsed/1.1,2)
  box(p.x-760,p.y-430,1520,860,'#a6c8fb');c.restore()
  }
  drawFeedback()

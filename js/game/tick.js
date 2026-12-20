@@ -15,6 +15,7 @@ function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
  p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return
+ weatherTick(dt)
  maps[mapName]?.update?.(dt)
  // Edge-of-screen cursor look-ahead: very lowkey subtle pan toward crosshair near outer edges.
  let lx=0,ly=0

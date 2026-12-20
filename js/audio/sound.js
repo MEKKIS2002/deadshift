@@ -264,6 +264,7 @@ function drainAudio(){
 }
 function eastPowered(q){return q.x>=EAST_GRID_X&&!q.bank&&!q.generator&&q.name!=='Blackwater Savings'}
 function current(l){
+ if(gridDown(l.x))return 0
  if(typeof eastGridOut!=='undefined'&&eastGridOut&&eastPowered(l)){
   let dt=time-(eastGridBlackoutAt||0)
   return dt>=0&&dt<.35?(Math.sin(dt*60)>0?.42:0):0

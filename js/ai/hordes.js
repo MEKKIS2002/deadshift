@@ -326,6 +326,10 @@ function gunReport(quiet=false){
   p.fireExposedUntil=Math.max(p.fireExposedUntil||0,time+3)
   exact=true
  }
+ if(p.weather?.exposed&&rainPower(time)>.86){
+  radius=Number.isFinite(radius)?radius*.75:1250
+  noise*=.75
+ }
  precinctNoise(noise)
  const pack=p.events?.[1]
  if(pack)for(const m of pack.members){

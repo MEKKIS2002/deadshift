@@ -111,6 +111,7 @@ function infectedSight(m){
  if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
  m.calledNow=false
  let d=dist(p,m)
+ if(p.weather?.exposed&&p.weather.fog>.25&&d>520-310*p.weather.fog){m.exposure=null;return false}
  // Continuous gunfire briefly reveals your exact position even in darkness.
  if(time<(p.fireExposedUntil||0)&&!(m.rise>0)&&d<(m.roamer?roamingHearing:700)&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
  // Your raised torch gives you away to anything it lands on, even past normal sight,

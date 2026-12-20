@@ -657,8 +657,9 @@ function westArrivalBag(initial=false){
  const q={...westTrack(belt,s),s,belt,w:26,h:20,name:'Checked luggage',tone,travelled:0,onSearch:westSearchBag}
  westBags.push(q);furnitureLoot.push(q)
 }
+function terminalPower(){return bank.power&&!p?.weather?.out}
 function westBaggageTick(dt){
- if(!bank.power)return
+ if(!terminalPower())return
  westMotor+=dt
  for(let i=westBags.length-1;i>=0;i--){
   const q=westBags[i],step=dt*q.belt.speed
@@ -696,7 +697,7 @@ function westBeltArt(){
   }else{
    for(let v=y-beltStep+shift;v<y+ch.h+beltStep;v+=beltStep)c.fillRect(x+4,v+1.6,ch.w-8,1.4)
   }
-  c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
+  c.strokeStyle=terminalPower()?'#e0b65eaa':'#61707788';c.lineWidth=1.8
   c.beginPath()
   if(horiz){
    const cy=y+ch.h/2
@@ -728,7 +729,7 @@ function westBeltArt(){
    c.moveTo(pt.x-nx*9.5,pt.y-ny*9.5);c.lineTo(pt.x+nx*9.5,pt.y+ny*9.5)
   }
   c.stroke()
-  c.strokeStyle=bank.power?'#e0b65eaa':'#61707788';c.lineWidth=1.8
+  c.strokeStyle=terminalPower()?'#e0b65eaa':'#61707788';c.lineWidth=1.8
   c.beginPath()
   for(let s=aShift;s<b.curveLoop;s+=arrowStep){
    const pt=westCurveAt(b,s)
@@ -1344,7 +1345,7 @@ function westUpdate(dt){
  westCountdown(dt)
  westAutoDoors(dt)
  westBaggageTick(dt)
- if(!bank.power)return
+ if(!terminalPower())return
  if(!p.vaulting&&!spectating()&&p.h>0){
   for(const d of westDetectors){
    if(Math.abs(p.x-westX-d.x)<d.w/2&&Math.abs(p.y-westY-d.y)<d.h/2&&time-(d.trippedAt??-99)>8){
@@ -1411,7 +1412,7 @@ function westTravelators(dynamic){
     }
     for(let i=36;i<L-25;i+=126)for(const k of [0,8]){
      const u=i+k*d
-     poly([[u-5*d,v-8],[u+3*d,v],[u-5*d,v+8]],null,bank.power?'#91e8da':'#617077',2)
+     poly([[u-5*d,v-8],[u+3*d,v],[u-5*d,v+8]],null,terminalPower()?'#91e8da':'#617077',2)
     }
    }
    if(!dynamic)for(const v of [-49,0,49]){
@@ -3576,9 +3577,9 @@ function westDetails(t){
   if(Math.abs(dx-p.x)>700||Math.abs(dy-p.y)>420)continue
   const trip=time-(d.trippedAt??-99)<8,pulse=trip&&Math.sin(t*22)>0
   box(dx-27,dy-10,54,8,'#1b242c');box(dx-25,dy-8,50,4,'#3a4954')
-  const ledCol=!bank.power?'#3b464e':trip?(pulse?'#ff3828':'#8a1812'):'#44e686'
+  const ledCol=!terminalPower()?'#3b464e':trip?(pulse?'#ff3828':'#8a1812'):'#44e686'
   box(dx-6,dy-7,12,2,ledCol)
-  if(bank.power&&(pulse||!trip))glow(dx,dy-6,trip?52:20,trip?'#ff342868':'#44e68626')
+  if(terminalPower()&&(pulse||!trip))glow(dx,dy-6,trip?52:20,trip?'#ff342868':'#44e68626')
  }
  if(westCharge&&!westCharge.looted&&dist(p,westCharge)<520&&clearSight(westCharge))
   glow(westCharge.x,westCharge.y,54,'#ffa82465')
@@ -3618,7 +3619,7 @@ function westDetails(t){
   box(x-22,y-5,44,10,'#172129');box(x-20,y-4,40,8,'#374752')
   if(on){box(x-18,y-2.5,36,2,col);box(x-18,y+0.5,36,2,col)}
  }
- for(const {x,y} of westScreens)if(dist({x,y},p)<710&&bank.power){
+ for(const {x,y} of westScreens)if(dist({x,y},p)<710&&terminalPower()){
   label('WBI   /   DEPARTURES',x-144,y-33,16,'#ffcd74')
   for(const [i,name] of ['OSLO','CHICAGO','LONDON','BOSTON'].entries()){
    let v=y-24+i*18
@@ -3776,7 +3777,7 @@ function westCustoms(){
  bank.cabs.push(...westDrawers.filter(f=>f.x<6900&&f.y>1550&&f.y<2570))
 }
 function westBeacon(){
- if(!bank.power)return say('Restore power in west baggage')
+ if(!terminalPower())return say('Restore power in west baggage')
  if(p.beacon)return say('09R beacon active')
  if(wave<10)return say('Beacon unlocks at wave 10')
  p.beacon=true;playFX('staticBurst',.5);reportNoise(p,1000,true)
@@ -3806,7 +3807,7 @@ function westLocked(q){
  return ['C-17 • A4','Armory','Baggage','ATC','Staff corridor','South staff corridor','Staff passage','Staff access','Cargo','Police','Power','Customs'].includes(name)
 }
 function westRadar(t){
- if(!bank.power)return
+ if(!terminalPower())return
  for(const [rx,ry,ang] of [[westX+8446,westY+398,-pi/4],[westX+8714,westY+398,pi/4]]){
   if(Math.hypot(rx-p.x,ry-p.y)>760)continue
   rot(rx,ry,ang,()=>{

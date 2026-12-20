@@ -1,5 +1,6 @@
 function rainPower(t){
  if(lab?.rain>=0)return lab.rain
+ if(p?.weather)return p.weather.rain
  let phase=t*.083+.26*Math.sin(t*.19+weatherSeed)+.2*Math.cos(t*.33+weatherSeed)
  return clamp(.55+.61*Math.sin(phase)+.105*Math.sin(t*.52+weatherSeed),.012,1.24)
 }
@@ -165,6 +166,15 @@ function nightStreets(t){
  if(n)dc.fillRect(b.x+b.w-n,b.y+60,n,b.h-60)
  }
  for(let b of buses)dc.fillRect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
+ // Apply the same feeder boundaries to rooms and streets before portable lights.
+ const out=p.weather?.out
+ if(out){
+  const a=Math.max(p.x-w,out.left),b=Math.min(p.x+w,out.right)
+  if(b>a){
+   dc.save();dc.globalCompositeOperation='source-over';dc.fillStyle='#010512de'
+   dc.fillRect(a,p.y-h,b-a,h*2);dc.restore()
+  }
+ }
  for(let l of lights)if((l.post||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
  dc.save();if(l.post)dc.clip(lightShape(l,l.radius*1.25));light(l.x,l.y,l.radius*1.25,current(l));dc.restore()
  }

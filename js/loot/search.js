@@ -36,7 +36,7 @@ function rummage(q){
  if(f.onSearch)return f.onSearch(q)
  if(f.kind==='lantern'){f.on=!f.on;playFX('snap',.45,f);return}
  if(f.kind==='beacon')return westBeacon()
- if(f.kind==='generator'){if(f.side)setPrecinctPower(f.side,!precinct.power[f.side]);else setBankPower(!bank.power);return}
+ if(f.kind==='generator'){if(p.weather?.out)return restoreGrid();if(f.side)setPrecinctPower(f.side,!precinct.power[f.side]);else setBankPower(!bank.power);return}
  if(f.kind==='radio'){
  if(!f.playing){f.playing=true;deployed.push({x:f.x,y:f.y,live:true,i:3,age:0,pulse:0,radio:f})}
  return

@@ -88,9 +88,9 @@ function eastBlackoutAt(x,y){
 function playerInDark(){
  let room=unlit.find(r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)
  if(room)return spillAt(room,p)<=.24
- return eastBlackoutAt(p.x,p.y)
+ return gridDown(p.x)||eastBlackoutAt(p.x,p.y)
 }
-function darkAt(x,y){return unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)||eastBlackoutAt(x,y)}
+function darkAt(x,y){return gridDown(x)||unlit.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h)||eastBlackoutAt(x,y)}
 // Sneaking lowers the torch to a small pool on the ground just ahead, unless you fire.
 // Light vision is never lowered: the green light keeps its full reach while sneaking.
 function lampDown(){return p&&p.mods&&has('nv')?0:p?.lampDown||0}
