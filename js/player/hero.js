@@ -157,29 +157,30 @@ function heroHandSprite(){
  })
 }
 function drawHero(m,t){
- let x=m.x,y=m.y,aim=aimAngle()
- let k=p.crouch||0,lean=p.lean||0,L=limp(),walk=p.walking,ph=p.stride||0
- let strike=p.swing!=null?clamp((time-p.swing)/.30,0,1):1
- let punch=strike<1&&!p.swingTool,jab=punch?Math.sin(pi*Math.min(1,strike*1.15)):0
+ const tech=m.technician
+ let x=m.x,y=m.y,aim=tech?m.a:aimAngle()
+ let k=m.crouch||0,lean=m.lean||0,L=tech?0:limp(),walk=m.walking,ph=m.stride||0
+ let strike=m.swing!=null?clamp((time-m.swing)/.30,0,1):1
+ let punch=strike<1&&!m.swingTool,jab=punch?Math.sin(pi*Math.min(1,strike*1.15)):0
  // Melee: knives stab straight out; everything else winds up, whips through a fast arc
  // and recovers. Long tools take both hands and the whole upper body.
- let gear=strike<1&&p.swingTool?meleeGear[p.swingTool.index]:null,stab=gear?.shape==='knife',ease=v=>v*v*(3-2*clamp(v,0,1))
+ let gear=strike<1&&m.swingTool?meleeGear[m.swingTool.index]:null,stab=gear?.shape==='knife',ease=v=>v*v*(3-2*clamp(v,0,1))
  let sa=!gear||stab?0:strike<.25?-1.15*ease(strike/.25):strike<.6?-1.15+2.3*ease((strike-.25)/.35):1.15*(1-ease((strike-.6)/.4))
  let thrust=stab?Math.sin(pi*Math.min(1,strike*1.2)):0,twoHand=gear&&!stab&&gear.shape!=='blade'
- let armA=gear?(p.arc??aim)+sa:aim
- let wallA=p.wallA??aim,legA=p.legA??aim
+ let armA=gear?(m.arc??aim)+sa:aim
+ let wallA=m.wallA??aim,legA=m.legA??aim
  // Torso: faces the aim, but leaning on a wall the back stays flat against it.
  let torsoA=aim+angDiff(wallA+clamp(angDiff(aim,wallA),-.95,.95)*.55,aim)*lean
  torsoA+=walk?Math.sin(ph)*.075*(1-k):0
  // A punch drives the right shoulder forward.
  // Throwing: the arm winds back, then whips forward at release.
- let th=p.throwing?clamp((time-p.throwing.at)/.3,0,1):0,rel=Math.max(0,1-(time-(p.throwAt??-9))/.2)
+ let th=m.throwing?clamp((time-m.throwing.at)/.3,0,1):0,rel=Math.max(0,1-(time-(m.throwAt??-9))/.2)
  torsoA+=jab*.42+sa*(twoHand?.5:.3)+thrust*.25-.4*th*(rel?0:1)+.3*rel
  jab=Math.max(jab,th>0?1:rel*.8)
  let jacket='#46545e',sleeve='#39454e',pants='#383f47',pantsHi='#4c5560',ink='#0c1014'
  let bx=x-Math.cos(wallA)*2.5*lean,by=y-Math.sin(wallA)*2.5*lean
  // Keep visual body lean subtle and cohesive (max 9.5 px) so torso, head, and legs stay connected.
- let pkX=p.peekX||0,pkY=p.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
+ let pkX=m.peekX||0,pkY=m.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
  let vx=pkX*visS,vy=pkY*visS,lx=bx+vx*.25,ly=by+vy*.25
  oval(lx+3,ly+5,15+2*k,13-1*k,'#01091389',legA)
  // Legs.
@@ -213,29 +214,42 @@ function drawHero(m,t){
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
   c.drawImage(heroPackSprite(),-19,-11)
   c.imageSmoothingEnabled=smooth
-  carriedArt(strike,walk?Math.sin(ph):0)
+  if(!tech)carriedArt(strike,walk?Math.sin(ph):0)
   smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
   c.drawImage(heroTorsoSprite(),-9,-14)
   c.imageSmoothingEnabled=smooth
-  if(m.kit?.vest)vestArt(m.kit.vest)
+  if(tech){
+   const fabric=m.hit>time?'#ef7145':'#efcf26'
+   box(-10,-11,16,22,'#897421');box(-9,-10,14,20,fabric)
+   for(const y of [-9,6]){
+    box(-10,y,16,3,'#ecf4c5');box(-10,y+2,16,1,'#acb9a8')
+    box(-12,y,3,3,fabric)
+   }
+   box(-9,-5,2,10,'#fff184');box(-12,-4,4,8,ink);box(-11,-3,2,3,'#74d6c8')
+  }else if(m.kit?.vest)vestArt(m.kit.vest)
  })
  // Arms, weapon and head lean gently with the torso without separating.
  let pk=pkD>.5,ax=bx+vx*.95,ay=by+vy*.95
  rot(ax,ay,armA,()=>{
   let d=torsoA-armA,sh=s=>{let u=-1+2.5*k,v=s*10.6;return [u*Math.cos(d)-v*Math.sin(d),u*Math.sin(d)+v*Math.cos(d)]}
-  let tool=strike<1&&p.swingTool
-  let sw=time-(p.switched??-9),gun=p.gun,drop=0
-  if(sw<.2){if(sw<.1&&p.swapFrom!=null&&p.ammo[p.swapFrom]!=null){gun=p.swapFrom;drop=sw/.1}else drop=1-(sw-.1)/.1}
-  let side=sidearm(gun),l=gun===p.gun?heldLength():gunLength(gun),r=p.kick
-  let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(p.low||0)*1.5-5*jab,ga=(p.re?-.68:r*(p.twist||0))+1.25*drop+(p.low||0)*.32-.9*jab
+  let tool=strike<1&&m.swingTool
+  let sw=time-(m.switched??-9),gun=tech?0:m.gun,drop=0
+  if(sw<.2){if(sw<.1&&m.swapFrom!=null&&m.ammo[m.swapFrom]!=null){gun=m.swapFrom;drop=sw/.1}else drop=1-(sw-.1)/.1}
+  let side=sidearm(gun),l=tech?0:gun===m.gun?heldLength():gunLength(gun),r=m.kick||0
+  let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(m.low||0)*1.5-5*jab,ga=(m.re?-.68:r*(m.twist||0))+1.25*drop+(m.low||0)*.32-.9*jab
   let onGun=(u,v)=>[gx+u*Math.cos(ga)-v*Math.sin(ga),gy+u*Math.sin(ga)+v*Math.cos(ga)]
   let hands
-  if(tool){let gx2=stab?8+13*thrust:9;hands=twoHand?{'1':[gx2,1.8],'-1':[gx2-3.5,-.4]}:{'1':[gx2,1.8],'-1':[3,-8]};meleeArt(p.swingTool.index,gx2+1+(gear.reach-32)/2,1.5,(gear.reach-32)/40)}
-  else if(p.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
+  if(tech){
+   const swing=walk?Math.sin(ph)*6:0
+   const reach=m.repairing?Math.sin(t*7+m.index)*3:0
+   hands=m.arrived?{'1':[17+reach,5],'-1':[16-reach,-5]}:{'1':[7-swing,11],'-1':[7+swing,-11]}
+   if(m.repairing){box(17+reach,4,9,2,'#bdcbd0');box(16+reach,3,5,4,'#d87a39')}
+  }else if(tool){let gx2=stab?8+13*thrust:9;hands=twoHand?{'1':[gx2,1.8],'-1':[gx2-3.5,-.4]}:{'1':[gx2,1.8],'-1':[3,-8]};meleeArt(m.swingTool.index,gx2+1+(gear.reach-32)/2,1.5,(gear.reach-32)/40)}
+  else if(m.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
   else{
    let grip=onGun(side?2:3.5,side?.9:1),sup=side?onGun(3,-.9):onGun(Math.min(l*.55,17),-.4)
    // Reload: the support hand goes to the magazine, down to the belt pouch and back.
-   if(p.re>0){let u=clamp(1-p.re/reloadTime(gun),0,1),mag=onGun(side?3:6,3),belt=[1,9]
+   if(m.re>0){let u=clamp(1-m.re/reloadTime(gun),0,1),mag=onGun(side?3:6,3),belt=[1,9]
     let f=u<.3?u/.3:u<.65?1:1-(u-.65)/.35,from=u<.3?sup:mag,to=u<.3?mag:belt
     if(u>=.3&&u<.65){from=mag;to=belt;f=Math.min(1,(u-.3)/.12)}else if(u>=.65){from=sup;to=belt;f=1-(u-.65)/.35}
     sup=[from[0]+(to[0]-from[0])*f,from[1]+(to[1]-from[1])*f]}
@@ -246,7 +260,7 @@ function drawHero(m,t){
    else if(rel>0){hands['1']=[8+12*rel,3-1*rel];hands['-1']=onGun(side?2.5:3.5,1)}
   }
   // Reaching out to open, take or search something.
-  let act=time-(p.actAt??-9)
+  let act=time-(m.actAt??-9)
   if(act<.4){let e=Math.sin(pi*act/.4);hands['-1']=[hands['-1'][0]+(19-hands['-1'][0])*e,hands['-1'][1]+(-5-hands['-1'][1])*e]}
   for(let s of [-1,1]){
    let [sx,sy]=sh(s),[hx,hy]=hands[s],mx=(sx+hx)/2,my=(sy+hy)/2,len=Math.hypot(hx-sx,hy-sy)||1
@@ -260,9 +274,9 @@ function drawHero(m,t){
    stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
-  if(!tool&&!p.aimItem)rot(gx,gy,ga,()=>heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4]))
-  if(p.aimItem)utilityIcon(p.item,14,0,1.15)
-  if(th>0&&p.throwing)nadeArt(p.throwing.i,hands['1'][0],hands['1'][1],0,.85)
+  if(!tech&&!tool&&!m.aimItem)rot(gx,gy,ga,()=>heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4]))
+  if(m.aimItem)utilityIcon(m.item,14,0,1.15)
+  if(th>0&&m.throwing)nadeArt(m.throwing.i,hands['1'][0],hands['1'][1],0,.85)
   for(let s of [-1,1]){
    let [hx,hy]=hands[s]
    if(m.kit?.gloves)gloveArt(m.kit.gloves,hx,hy,s)
@@ -276,5 +290,5 @@ function drawHero(m,t){
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(),-9,-8);c.imageSmoothingEnabled=smooth
  })
- drawMuzzleFlash(ax,ay)
+ if(!tech)drawMuzzleFlash(ax,ay)
 }

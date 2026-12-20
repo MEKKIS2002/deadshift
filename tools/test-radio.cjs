@@ -74,7 +74,7 @@ async function test(){
      const r=p.relay
      if(contracts[21][5]()===null)throw Error('Wave skip')
      p.x=r.x;p.y=r.y+15
-     for(let i=0;i<56;i++)relayTick(1)
+     for(let i=0;i<1600&&!r.done;i++)relayTick(.05)
      if(!r.done)throw Error('Repair timer')
     }
     extracted(extractSites[0]);enterBase()

@@ -27,7 +27,7 @@ contracts.push(
  ['Ambulance Run',null,'Recover two medical components on either map and bring them home.',60,9,()=>supplyObjective([2,7,8,9],2)],
  ['Cold Front',null,'The relief convoy needs both routes cleared. Kill 35 infected in one raid and extract. Repeat on the other map.',250,40,()=>radioKills(35)],
  ['Heavy Freight',null,'Refit the convoy before the next storm. Bring home five crafting components in a single raid from each map.',275,45,()=>radioParts(5)],
- ['Long Watch',null,'Approach the relay on each map. Defend three technicians for 55 seconds, then extract with at least one alive. Each survivor earns 15 bonus coins.',300,50,()=>relayStatus()]
+ ['Long Watch',null,'Escort the crew to the nearest of three relays on each map. Defend repairs for 55 seconds and extract with at least one survivor. +15 coins per survivor.',300,50,()=>relayStatus()]
 )
 function radioCycle(now=Date.now()){
  const day=Math.floor(now/86400000),week=Math.floor((day+3)/7)
