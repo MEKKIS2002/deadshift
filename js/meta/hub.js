@@ -59,7 +59,7 @@ function quartermaster(cat){
   <div class="dBuy">${own?'<button class="go" disabled>Owned</button>':`<span class="price">◈ ${armorPrices[t]}</span><button class="go" ${profile.coins+back<armorPrices[t]?'disabled':''} onclick="buyArmor('${s}',${t})">Purchase</button>`}</div>`
  }else if(qmCat==='supply'){
   qmSel??=0
-  tiles=items.map((a,j)=>tile(`qmPick(${j})`,qmSel===j,a[3],`<img class="pArt" src="${productArt(j).toDataURL()}">`,a[0],'◈ '+supplyPrices[j],false,kit.bag[j]?'×'+kit.bag[j]:''))
+  tiles=items.slice(0,4).map((a,j)=>tile(`qmPick(${j})`,qmSel===j,a[3],`<img class="pArt" src="${productArt(j).toDataURL()}">`,a[0],'◈ '+supplyPrices[j],false,kit.bag[j]?'×'+kit.bag[j]:''))
   let j=qmSel,a=items[j]
   detail=`<div class="dHead" style="--tone:${a[3]}"><small>CONSUMABLE · ONE RAID</small><b>${a[0]}</b></div>
   <div class="dArt" style="--tone:${a[3]}"><img class="pArt big" src="${productArt(j).toDataURL()}"></div>
@@ -98,7 +98,7 @@ function gunPrice(i){return kitPrices[sidearm(i)?'side':'main'][rarities.indexOf
 function buyKitGun(i){let s=sidearm(i)?'side':'main',old=profile.kit[s],back=old!=null?Math.floor(gunPrice(old)/2):0;if(profile.coins+back<gunPrice(i))return;profile.coins+=back;profile.kit[s]=null;if(spend(gunPrice(i)))profile.kit[s]=i;saveProfile();quartermaster()}
 function refundKit(s){let i=profile.kit[s];if(i==null)return;profile.coins+=Math.floor(gunPrice(i)/2);profile.kit[s]=null;playFX('coin',.4);saveProfile();quartermaster()}
 function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?armorRefund(had):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(profile.kit.gear)delete profile.kit.gear[s];if(spend(armorPrices[t]))a[s]=t+1;saveProfile();quartermaster()}
-function buySupply(j){if(profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
+function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}
 function upgradeCompanion(i,k){if(spend(crewPrices[i][k])){(profile.crew.perks[i]??=[false,false])[k-1]=true;saveProfile()}quartermaster()}
 function equipCompanion(i){profile.crew.equipped=i;saveProfile();playFX('snap',.3);quartermaster()}
@@ -215,5 +215,5 @@ function applyProfile(){
  let eq=profile.crew.equipped
  if(eq!=null&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
  contractStart()
- profile.kit={main:null,side:null,armor:{},bag:[0,0,0,0]};profile.activeRun=true;saveProfile()
+ profile.kit={main:null,side:null,armor:{},bag:Array(items.length).fill(0)};profile.activeRun=true;saveProfile()
 }

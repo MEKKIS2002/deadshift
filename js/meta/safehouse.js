@@ -74,11 +74,6 @@ function paintDispatchVan(){
  for(let v=596;v<682;v+=12)box(565,v,4,6,'#efb642')
  // Painted arrows point into the walkable rear bay.
  for(let u of [594,605])poly([[u,640],[u+7,631],[u+11,631],[u+4,640],[u+11,649],[u+7,649]],'#c49c50')
- for(let v of [578,694]){
-  bwall(568,v,49,8)
-  panel(568,v,49,8,'#bac4c5');box(575,v+2,33,4,'#313d43')
-  box(609,v+1,4,6,'#af3928');box(570,v,4,8,'#505a5e')
- }
  // Ribbed deck and insulated side walls.
  panel(x,y,w,h,'#a8b3b7')
  box(401,586,167,108,'#242b30')
@@ -402,7 +397,7 @@ function paintBase(){
  paintDispatchVan()
 
  bfurn(282,445,232,70);bfurn(282,779,130,112)
- bfurn(524,454,96,34);bfurn(616,496,26,58)
+ bfurn(524,454,96,34);bfurn(626,496,26,58)
  bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
  bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
  bfurn(1008,208,34,74);bfurn(1008,292,34,74);bfurn(1142,546,20,20)
@@ -420,7 +415,7 @@ function paintBase(){
  // Stock is painted by drawFacilityDisplays from the saved reserve.
  pixPanel(524,454,96,34,'#5d4632',{shadow:true,mat:'wood',seed:524})
  for(let j=0;j<5;j++)pixPanel(532+j*17,462,12,7,['#889094','#9e4234','#626b70'][j%3],{shadow:false,mat:'metal'})
- drawFilingCabinet(616,496,'W','#88362e') // red rolling tool cabinet
+ drawFilingCabinet(626,496,'W','#88362e') // red rolling tool cabinet
 
  stampProp(drumSprite('#315268'),604,824);stampProp(drumSprite('#6e3434'),630,860)
  drawGeneratorProp(522,824,68,54)
@@ -631,6 +626,13 @@ function drawBase(t){
  drawFacilityDisplays()
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
+ // Rear doors fold flat over the existing side rails, leaving both aisles open.
+ for(const v of [578,694]){
+  const x=BX+519,y=BY+v
+  box(x,y,49,8,'#111a1f');box(x+1,y+1,47,6,'#99a8a8')
+  box(x+6,y+2,36,4,'#38434b');box(x+2,y+1,4,6,'#b4482a')
+  box(x+44,y,4,8,'#52626b');box(x+45,y,1,8,'#d9dcce')
+ }
  for(let m of walkers)actor(m,false,t)
  // Rain clipped strictly outside the stepped compound polygon!
  c.save();let out=new Path2D();out.rect(BX,BY,SW,SH)

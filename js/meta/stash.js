@@ -2,6 +2,8 @@
 function stores(){
  const s=outpost()
  s.armor??={};s.gear??={};s.supplies??=[0,0,0,0];s.materials??=[0,0,0]
+ while(s.supplies.length<items.length)s.supplies.push(0)
+ while(profile.kit.bag.length<items.length)profile.kit.bag.push(0)
  return s
 }
 const rackSize=()=>4+outpost().grid*2
@@ -99,7 +101,7 @@ function stashPage(filter='All',selected=''){
  const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const img=src=>`<img src="${src}">`
  const gun=(n,key,action,disabled=false)=>({
-  key,category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n)}>`,
+  key,slot:slotOf(n),category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n)}>`,
   tag:sidearm(n)?'Sidearm':'Primary',note:gunDesc(n)||'Available for your next raid.',
   action,disabled,button:key.startsWith('p')?disabled?'Rack full':'Store weapon':kit[slotOf(n)]==null?'Equip weapon':'Swap weapon'
  })
@@ -109,14 +111,14 @@ function stashPage(filter='All',selected=''){
   const tier=source.armor?.[slot]
   if(!tier)continue
   const g=source.gear?.[slot]||armorPiece(slot,tier-1)
-  list.push({key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
+  list.push({slot,key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
    note:plain(g.guard+'% guard · '+g.max+' durability '+(g.perk||'')),action:`swapArmor('${slot}')`,
    button:kit.armor?.[slot]&&s.armor[slot]?'Swap armor':source===kit?'Store armor':'Equip armor'})
  }
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
    const load=list===rows,full=load&&(packedCount()>=packLimit()||kit.bag[j]>=supplyMax)
-   list.push({key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(productArt(j).toDataURL()),note:items[j][2],
+   list.push({slot:'bag',key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
@@ -127,15 +129,61 @@ function stashPage(filter='All',selected=''){
  })
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
- const tile=a=>`<button class="stkItem ${a===pick?'chosen':''}" style="--tone:${a.tone}" onclick="stashPage('${filter}','${a.key}')"><small>${a.tag}</small>${a.art}<b>${a.name}</b></button>`
- const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t,`stashPage('${t}')`)).join('')
+ const tile=(a,slot)=>{
+  const attrs=slot?`data-slot="${slot}"`:''
+  if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot}</small><span>+</span></div>`
+  const drag=!!a.slot&&!a.disabled
+  return `<button ${attrs} draggable="${drag}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.slot==='main'?'long':''}" style="--tone:${a.tone}" onclick="stashPage('${filter}','${a.key}')" title="${a.name}"><small>${a.tag}</small>${a.art}<b>${a.name}</b></button>`
+ }
+ const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t==='Weapons'?'Armory':t,`stashPage('${t}')`)).join('')
  const nav=tabBtn(false,'Facilities','facilityPage(1)')+tabBtn(false,'Shop','quartermaster(0)')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ const worn=slot=>tile(packed.find(a=>a.slot===slot),slot)
+ const bag=packed.filter(a=>a.slot==='bag')
+ const old=layer.querySelector('.stkGrid')?.scrollTop||0
  hubFrame('Storage','EQUIPMENT DEPOT',`<div class="stk">
- <div class="stkPack"><h3>Next raid</h3><small>AT RISK · BAG ${packedCount()} / ${packLimit()}</small>
- ${packed.map(tile).join('')||'<p>Standard P1911 issued on departure. Select stored gear to equip it.</p>'}</div>
- <div class="stkShelf"><h3>Reserve <small>SAFE ON DEATH</small></h3><nav class="hTabs">${tabs}</nav>
- <div class="stkGrid">${visible.map(tile).join('')||'<p>No equipment stored here yet.</p>'}</div>
- <div class="stkFoot">GUN RACK &nbsp; ${s.stock.length} / ${rackSize()} &nbsp; · &nbsp; ${s.parts} SALVAGE</div></div>
- <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<small>${packed.includes(pick)?'PACKED':'RESERVE'} / ${pick.category}</small><div class="stkHero">${pick.art}</div><h3>${pick.name}</h3><p>${pick.note}</p>
- <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`:'<p>Extract with weapons, armor and supplies to fill your reserve.</p>'}</div></div>`,nav)
+ <div class="stkPack"><h3>Raid loadout <small>AT RISK</small></h3>
+ <div class="stkArms">${worn('main')}${worn('side')}</div>
+ <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
+ <h3>Field pouch <small>${packedCount()} / ${packLimit()} PACKED</small></h3>
+ <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,packLimit()-packedCount())},()=>tile(null,'bag')).join('')}</div>
+ <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag gear here or select it to equip.</p></div>
+ <div class="stkShelf"><h3>Reserve <small>SAFE ON DEATH &nbsp; / &nbsp; ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
+ <nav class="hTabs">${tabs}</nav>
+ <div class="stkGrid" data-slot="reserve">${visible.map(a=>tile(a)).join('')||'<p>Drop packed items here to store them.</p>'}</div></div>
+ <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<div class="stkHero">${pick.art}</div><div><h3>${pick.name}</h3><p>${pick.note}</p></div>
+ <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
+ const root=layer.querySelector('.stk')
+ if(selected)root.querySelector('.stkGrid').scrollTop=old
+ let source
+ function clear(){
+  source=null
+  root.querySelectorAll('.valid,.hovered,.lifting').forEach(el=>el.classList.remove('valid','hovered','lifting'))
+ }
+ root.ondragstart=e=>{
+  const el=e.target.closest('[data-key]')
+  source=el&&[...packed,...rows].find(a=>a.key===el.dataset.key)
+  if(!source?.slot||source.disabled){clear();e.preventDefault();return}
+  e.dataTransfer.effectAllowed='move'
+  e.dataTransfer.setData('text/plain',source.name)
+  el.classList.add('lifting')
+  const dest=packed.includes(source)?'reserve':source.slot
+  root.querySelectorAll('[data-slot="'+dest+'"]').forEach(q=>q.classList.add('valid'))
+ }
+ root.ondragend=clear
+ root.ondragover=e=>{
+  const target=e.target.closest('.valid')
+  root.querySelectorAll('.hovered').forEach(q=>q.classList.remove('hovered'))
+  if(!source||!target)return
+  e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('hovered')
+ }
+ root.ondrop=e=>{
+  e.preventDefault()
+  if(!source||!e.target.closest('.valid'))return clear()
+  const a=source,load=rows.includes(a)
+  clear()
+  if(a.slot==='bag')moveSupply(Number(a.key.at(-1)),load)
+  else if(a.category==='Armor')swapArmor(a.slot)
+  else storeGun(load?Number(a.key.slice(1)):a.slot)
+  playFX('rack',.26)
+ }
 }

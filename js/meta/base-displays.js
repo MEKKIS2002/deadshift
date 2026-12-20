@@ -87,6 +87,14 @@ function paintSupplyShelves(s){
  for(let i=0;i<4;i++){
   const x=287+i%2*61,y=784+Math.floor(i/2)*27,num=s.supplies[i]
   box(x+58,y,2,22,'#485457')
+  if(s.supplies[i+4]){
+   for(const id of [i,i+4]){
+    const left=x+(id===i?0:29)
+    if(s.supplies[id])ctx.drawImage(utilitySprite(id),left,y,24,19)
+    shelfText(s.supplies[id],left+23,y+20,11,items[id][3],'center')
+   }
+   continue
+  }
   for(let j=0;j<Math.min(3,num);j++){
    const u=x-4+j*13
    box(u+6,y+17,15,3,'#080e13')

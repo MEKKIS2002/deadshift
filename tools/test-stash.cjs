@@ -28,7 +28,7 @@ async function test(){
   await page.evaluate(()=>{play();extracted(extractSites[0]);enterBase()})
   await page.reload();await ready()
   await page.evaluate(()=>{enterBase();facilityPage(0)})
-  const click=async name=>page.locator('.stkShelf button').filter({hasText:name}).first().click()
+  const click=name=>page.locator('.stkShelf button').filter({hasText:name==='Armor'?/^Armor$/:name}).first().click()
   const transfer=()=>page.locator('.stkInfo .go').click()
   await click('Armor');await transfer()
   await click('Supplies');await transfer()

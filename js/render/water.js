@@ -179,6 +179,7 @@ function nightStreets(t){
  dc.beginPath();dc.moveTo(46,-21);dc.lineTo(238,-74);dc.lineTo(238,74);dc.lineTo(46,21);dc.closePath();dc.clip()
  light(62,0,178,.94);dc.restore()
  }
+ tripodLight(dc)
  dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  if(nvVision()){
   // Night vision lifts darkness only within your line-of-sight POV; torch stays off.

@@ -76,6 +76,7 @@ function labSpot(x,y,room,limit=200){
  }
 }
 function labPanel(note=''){
+ if(lab.tab===7&&!inBase())lab.tab=0
  let tab=lab.tab,i=p.gun
  // Every dropdown lists its options A-Z; values keep their original index.
  let values=(id,list,index)=>'<select aria-label="'+id+'" id="lab-'+id+'">'+list.map((name,j)=>[name,j]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'en',{numeric:true})).map(([name,j])=>'<option value="'+j+'" '+(index===j?'selected':'')+'>'+name+'</option>').join('')+'</select>'
@@ -140,6 +141,23 @@ function labPanel(note=''){
  '<small>Toggle any upgrade to recruit its companion for free. Reset timers to test abilities when their conditions are met.</small><hr>'+title('Abilities')+
  recruits.map(rowData=>'<small><b>'+rowData[0][0]+'</b> · '+rowData.slice(1).map(x=>x[1]&&x[0]+' — '+x[2]).join(' ')+'</small>').join('')
 
+ }else if(tab===7&&inBase()){
+  const s=stores(),v=lab.basePick||{}
+  const grant=(id,names,action='Give')=>row(values(id,names,v[id]??0),btn('base'+id,action))
+  l=title('Safehouse wallet · saved immediately')+
+   [['Coins',profile.coins],['XP',profile.exp],['Salvage',s.parts]].map(([name,n])=>row('<span>'+name+'</span>',num(name,n),btn('base'+name,'Set'))).join('')+
+   '<hr>'+title('Reserve · '+s.stock.length+' / '+rackSize()+' guns')+
+   grant('Weapon',guns.map(a=>a[0]))+grant('Armor',labCatalog().map(a=>rarities[a.tier].name+' · '+a.model))+
+   '<small>Armor goes to an empty locker or loadout slot.</small><hr>'+title('Stackable items')+
+   row('<span>Quantity</span>',num('Stack',v.Stack||1,1,999))+
+   grant('Supply',items.map((a,j)=>a[0]+' × '+s.supplies[j]))+
+   grant('Material',components.map((a,j)=>a.name+' × '+s.materials[j]))
+  r=title('Facilities')+pair(['Generator','Clinic','Quarters','Trauma dressing'].map((name,j)=>btn('baseUpgrade',name+' '+(j===3?s.patch?'✓':'+1':s[['grid','clinic','bunk'][j]]+'/2'),j)))+
+   '<hr>'+title('Training and companions')+grant('Skill',[...skillById.values()].map(a=>a.name),'Max')+
+   grant('Crew',recruits.map(a=>a[0][0]),'Hire + train')+
+   '<hr>'+title('Workshop · permanent fittings')+grant('Parts',guns.map(a=>a[0]),'Unlock all')+
+   '<hr>'+title('Contracts')+grant('Mission',contracts.map(a=>a[0]),'Ready to claim')+
+   '<small>Claim at the radio. Finished one-time contracts stay closed.</small>'
  }else if(tab===6){
  l=armoryHTML()
  }else{
@@ -154,7 +172,7 @@ function labPanel(note=''){
  (mapName==='westbridge'?'<hr>'+title('Westbridge systems')+row(btn('westPower','Power: '+(bank.power?'ON':'OFF'),0,'wide'+(bank.power?' on':'')),btn('westBeacon','09R Beacon: '+(p.beacon?'ACTIVE':'OFF'),0,'wide'+(p.beacon?' on':'')))+row(btn('westAlarm','Metal detector alarm',0,'wide'),btn('westOpenExits','Open all exits',0,'wide')):'')
  }
  let old=mode==='admin'&&layer.dataset.page===String(tab)?[...layer.querySelectorAll('.bank')].map(q=>q.scrollTop):[]
- screen('admin','<section class=dev><header><div>'+title('Dead Shift / '+(lab.used?'Test run':'Paused'))+'<h2>Admin panel</h2></div><div class=sum>WAVE '+wave+' &nbsp; '+z.length+' ACTIVE &nbsp; '+queuedInfected()+' QUEUED<br>'+Math.ceil(p.h)+' HP &nbsp; $'+p.cash+' &nbsp; '+p.scrap+' SCRAP &nbsp; ◈ '+p.coins+'</div><button class=resume onclick="play()">Resume [F2]</button></header><nav>'+['Run & waves','Loadout','Upgrades','World','Gear & loot','Companions','Armory'].map((a,j)=>btn('tab',a,j,j===tab?'on':'')).join('')+'</nav>'+(tab===6?'<div class="sheet wide"><div class=bank>'+l+'</div></div>':'<div class=sheet><div class=bank>'+l+'</div><div class=bank>'+r+'</div></div>')+'<div class=foot><b>'+note+'</b><span class=tag>'+(lab.used?'Test run · best wave disabled':'Using a control disables best wave for this raid')+'</span></div></section>')
+ screen('admin','<section class=dev><header><div>'+title('Dead Shift / '+(lab.used?'Test run':'Paused'))+'<h2>Admin panel</h2></div><div class=sum>'+(tab===7?'SAFEHOUSE &nbsp; GRID '+outpost().grid+'<br>'+profile.coins+' COINS &nbsp; '+profile.exp+' XP &nbsp; '+outpost().parts+' SALVAGE':'WAVE '+wave+' &nbsp; '+z.length+' ACTIVE &nbsp; '+queuedInfected()+' QUEUED<br>'+Math.ceil(p.h)+' HP &nbsp; $'+p.cash+' &nbsp; '+p.scrap+' SCRAP &nbsp; ◈ '+p.coins)+'</div><button class=resume onclick="play()">Resume [F2]</button></header><nav>'+['Run & waves','Loadout','Upgrades','World','Gear & loot','Companions','Armory',...(inBase()?['Safehouse']:[])].map((a,j)=>btn('tab',a,j,j===tab?'on':'')).join('')+'</nav>'+(tab===6?'<div class="sheet wide"><div class=bank>'+l+'</div></div>':'<div class=sheet><div class=bank>'+l+'</div><div class=bank>'+r+'</div></div>')+'<div class=foot><b>'+note+'</b><span class=tag>'+(tab===7?'Changes persist in this save':lab.used?'Test run · best wave disabled':'Using a control disables best wave for this raid')+'</span></div></section>')
  layer.dataset.page=tab
  if(old.length)layer.querySelectorAll('.bank').forEach((q,j)=>q.scrollTop=old[j])
 }
@@ -165,6 +183,12 @@ function testRun(cmd,j){
  const read=id=>{
  let el=document.getElementById('lab-'+id)
  return el.tagName==='SELECT'?+el.value:clamp(Math.floor(+el.value||0),+el.min,+el.max)
+ }
+ if(lab.tab===7&&inBase()&&cmd.startsWith('base')){
+  const v=lab.basePick={}
+  for(const name of ['Weapon','Armor','Supply','Material','Stack','Crew','Skill','Parts','Mission'])v[name]=read(name)
+  const msg=grantSafehouse(cmd.slice(4),j,v,read)
+  saveProfile();return labPanel(msg)
  }
  if(lab.tab===4)for(let id of ['tier','variant','condition','melee','valuable','quantity'])lab[id]=read(id)
  let msg='Updated',i=p.gun
@@ -328,3 +352,54 @@ function testRun(cmd,j){
 }
 
 citySteps.push(()=>{sideEntries();placeStreetLamps();layoutWater()});home();requestAnimationFrame(frame)
+
+// Only called by the safehouse tab. Never replace a player's existing reserve.
+function grantSafehouse(kind,j,v,read){
+ const s=stores(),kit=profile.kit
+ switch(kind){
+ case 'Coins':profile.coins=read(kind);break
+ case 'XP':profile.exp=read(kind);break
+ case 'Salvage':s.parts=read(kind);break
+ case 'Weapon':{
+  const n=v.Weapon,key=slotOf(n)
+  if(s.stock.length<rackSize())s.stock.push(n)
+  else if(kit[key]==null)kit[key]=n
+  else return 'Rack full · free a slot or upgrade power'
+  return guns[n][0]+' added'
+ }
+ case 'Armor':{
+  const a=labCatalog()[v.Armor],slot=a.slot
+  const dest=s.armor[slot]?kit:s
+  dest.armor??={};dest.gear??={}
+  if(dest.armor[slot])return 'Both '+slot+' slots are occupied'
+  const g=a.nv?nightVisionHelmet():wearable(slot,a.tier)
+  g.name=a.model+(g.name.includes(' · ')?g.name.slice(g.name.indexOf(' · ')):'')
+  g.model=a.model;dest.armor[slot]=a.tier+1;dest.gear[slot]=savedArmor(g)
+  return a.model+(dest===s?' stored':' packed')
+ }
+ case 'Supply':s.supplies[v.Supply]+=v.Stack;break
+ case 'Material':s.materials[v.Material]+=v.Stack;break
+ case 'Upgrade':{
+  if(j===3){s.patch=true;break}
+  const k=['grid','clinic','bunk'][j]
+  s[k]=Math.min(2,s[k]+1);s.grid=Math.max(s.grid,s[k]);break
+ }
+ case 'Crew':{
+  const crew=profile.crew
+  if(!crew.owned.includes(v.Crew))crew.owned.push(v.Crew)
+  crew.perks[v.Crew]=[true,true];crew.equipped??=v.Crew;break
+ }
+ case 'Skill':{
+  const a=[...skillById.values()][v.Skill]
+  profile.skills[a.id]=a.max;break
+ }
+ case 'Parts':
+  s.grid=Math.max(1,s.grid);s.owned??={}
+  s.owned[v.Parts]=parts.filter(a=>compatible(a,v.Parts)).map(a=>a[0]);break
+ case 'Mission':
+  if(s.ready)return 'Claim your existing reward first'
+  if(s.done[v.Mission]&&v.Mission!==6)return 'Already completed'
+  s.active=v.Mission;s.ready=true;break
+ }
+ return 'Safehouse updated · '+kind
+}

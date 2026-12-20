@@ -107,6 +107,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k)
  if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
  if(keys.tab&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
  if(k==='r'){p.aimItem=false;reload()}
+ if(k==='c'&&!e.repeat)cycleFeed()
  if(k==='g')equipUtility()
  if(k==='1')equip(p.main)
  if(k==='2')equip(p.side)

@@ -130,7 +130,7 @@ function updateHorde(group,alive){
  let limit=hordeRules.spacing*Math.sqrt(alive.length)+19
  leader.s=group.pace*clamp((limit-gap)/15,.52,1)*clamp(.35+(time-group.ready)*.55,.35,1)
  group.waiting=time<group.ready
- group.lure=deployed.find(q=>q.live&&!q.radio&&q.i!==0&&dist(leader,q)<(q.i===3?q.lure?215:485:115)&&line(leader,q)&&clearRoute(leader,q))
+ group.lure=deployed.find(q=>q.live&&!q.radio&&dist(leader,q)<utilityReach(q)&&line(leader,q)&&clearRoute(leader,q))
 }
 function packTarget(m){
  let g=m.group

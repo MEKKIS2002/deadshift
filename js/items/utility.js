@@ -17,15 +17,15 @@ function equipUtility(){
  if(!carried())return say('No utility')
  // G brings back the utility you had last; only a second press while holding one cycles on.
  if(!p.aimItem&&p.item>=0&&p.bag[p.item]){p.aimItem=true;p.re=0;playFX('snap',.32);return}
- for(let j=1;j<=4;j++){
- let i=(p.item+j)%4
+ for(let j=1;j<=p.bag.length;j++){
+ let i=(p.item+j)%p.bag.length
  if(p.bag[i]){p.item=i;p.aimItem=true;p.re=0;playFX('snap',.32);return}
  }
 }
 function sendItem(launch){
  let i=p.item
  if(launch&&!has('tube')){p.aimItem=false;return}
- if(launch&&(i===2||!p.bag[i])){
+ if(launch&&(i===6||i===2||!p.bag[i])){
  if(p.aimItem)return say('Select a throwable with G')
  i=[0,1,3].find(j=>p.bag[j])
  if(i==null)return say('No throwable')
@@ -44,6 +44,7 @@ function throwSpot(launched){
 }
 function previewItem(){
  if(!p.aimItem||p.item===2)return
+ if(p.item===6){utilityIcon(6,p.x,p.y-28);return}
  let q=throwSpot(false),steps=Math.max(1,dist(q,p)/15)
  for(let i=1;i<steps;i++){
  let u=i/steps
@@ -170,7 +171,7 @@ function useItem(i,launch=false){
  p.throwing={i,at:time};p.item=i;p.aimItem=false;p.itemCD=.75;fire=false;playFX('snap',.18,null,1.6)
  return
  }else{
- let q={i,...throwSpot(launch),sx:p.x,sy:p.y,age:0,duration:[launch?.1:1,21,0,5][i],pulse:0,launch}
+ let q={i,...throwSpot(launch),sx:p.x,sy:p.y,age:0,duration:[launch?.1:1,21,0,5,35,.1,90,18][i],wind:rnd(2*pi),pulse:0,launch}
 if(i!==2)p.peace=0
  q.travel=launch?.055+dist(p,q)/1750:.12+dist(p,q)/950
  if(!launch)nadeThrow(q)
@@ -201,7 +202,7 @@ function nadeStep(q,dt){
 function nadeThrow(q){
  let [vx,vy]=aimVector(),dx=vx*view(),dy=vy*view(),d=Math.min(330,Math.hypot(dx,dy))||1,a=Math.atan2(dy,dx)
  let T=.14+d/820
- Object.assign(q,{x:p.x+Math.cos(a)*10,y:p.y+Math.sin(a)*10,vx:Math.cos(a)*d/T*.86,vy:Math.sin(a)*d/T*.86,z:12,vz:900*T/2-6,phys:true,settled:false,travel:Infinity,fuseAt:T+(q.i===0?1.3:0),wind:rnd(2*pi)})
+ Object.assign(q,{x:p.x+Math.cos(a)*10,y:p.y+Math.sin(a)*10,vx:Math.cos(a)*d/T*.86,vy:Math.sin(a)*d/T*.86,z:12,vz:900*T/2-6,phys:true,settled:false,travel:Infinity,fuseAt:T+(q.i===0||q.i===5?1.3:0),wind:rnd(2*pi)})
 }
 // Smoke: thick at the canister, billowing and drifting downwind, thinning out at the end.
 function smokeCloud(q,x,y){
@@ -246,8 +247,10 @@ function nadeArt(i,x,y,a=0,scale=1,lit=false){
 }
 function releaseThrow(i){
  if(!p.bag[i])return
- let q={i,...throwSpot(false),sx:p.x,sy:p.y,age:0,duration:[1,21,0,5][i],pulse:0,launch:false}
- p.peace=0;q.travel=.12+dist(p,q)/950;nadeThrow(q)
+ let q={i,...throwSpot(false),sx:p.x,sy:p.y,age:0,duration:[1,21,0,5,35,1,90,18][i],pulse:0,launch:false}
+ p.peace=0
+ if(i===6){Object.assign(q,{x:p.x,y:p.y,travel:0,live:true});p.feed=q;say('Tripod online · C to cycle feed')}
+ else{q.travel=.12+dist(p,q)/950;nadeThrow(q)}
  deployed.push(q);playFX('rack',.23,null,1.4);p.throwAt=time
  if(!lab.f2)p.bag[i]--;p.item=i
 }
@@ -257,28 +260,25 @@ function utilityTick(dt){
  blasts=blasts.filter(q=>(q.age+=dt)<1.38)
  deployed=deployed.filter(q=>{
  if(q.radio)return radioTick(q,dt)
- if(q.phys&&!q.settled){nadeStep(q,dt);if(q.settled){q.travel=q.age;if(q.i===0)q.duration=Math.max(0,q.fuseAt-q.age)}}
+ if(q.phys&&!q.settled){nadeStep(q,dt);if(q.settled){q.travel=q.age;if(q.i===0||q.i===5)q.duration=Math.max(0,q.fuseAt-q.age)}}
  q.age+=dt
- if(q.phys&&!q.settled){if(q.i===0&&q.age>=q.fuseAt){explode(q,122,185);return false}return true}
+ if(q.phys&&!q.settled){if((q.i===0||q.i===5)&&q.age>=q.fuseAt){detonateUtility(q);return false}return true}
  if(q.age<q.travel)return true
  if(!q.live){
  q.live=true;playFX('iron',.22,q)
- if(q.i===1)playFX('rain',.26,q,1.25)
+ if(q.i===1||q.i===4)playFX('rain',.26,q,1.25)
  }
- if(q.i===3&&(q.pulse-=dt)<=0){q.pulse=.47;playFX('alarm',.34,q,2.1)}
- if(q.i===1&&(q.hiss=(q.hiss??0)-dt)<=0&&q.age-q.travel<q.duration-4){q.hiss=2.6;playFX('rain',.2,q,1.35)}
+ if((q.i===3||q.i===7)&&(q.pulse-=dt)<=0){q.pulse=.47;playFX('alarm',.34,q,2.1)}
+ if((q.i===1||q.i===4)&&(q.hiss=(q.hiss??0)-dt)<=0&&q.age-q.travel<q.duration-4){q.hiss=2.6;playFX('rain',.2,q,1.35)}
  if(q.age<q.travel+q.duration)return true
- if(q.i!==1&&!q.lure){
- let radius=q.i===3?205:122,damage=q.i===3?550:185
- explode(q,radius,damage)
- }
+ if(!q.lure&&[0,3,5].includes(q.i))detonateUtility(q)
 return false
  })
 }
 function distracted(m,dt){
  if(m.flight>0)return false
  for(let q of deployed){
- if(!q.live||q.i===0)continue
+ if(!q.live||!utilityReach(q))continue
  if(q.radio){
  if(dist(m,q)>335||dist(m,p)<50||!line(m,q,0,eyeLevel)||!clearRoute(m,q))continue
  m.a=Math.atan2(q.y-m.y,q.x-m.x)
@@ -286,9 +286,9 @@ function distracted(m,dt){
  return true
  }
  let d=dist(m,q)
- if(d>(q.i===3?q.lure?215:485:115)||!line(m,q)||!clearRoute(m,q))continue
+ if(d>utilityReach(q)||!line(m,q)||!clearRoute(m,q))continue
  m.wind=0;m.rethink=0
- if(q.i===3){
+ if(q.i===3||q.i===7){
  m.a=Math.atan2(q.y-m.y,q.x-m.x)
  if(d>18)steer(m,q,dt,d)
  }else{
@@ -301,6 +301,7 @@ function distracted(m,dt){
  return false
 }
 function utilityIcon(i,x,y,scale=1){
+ if(i>=4){const w=Math.round(32*scale);c.drawImage(utilitySprite(i),x-w/2,y-w*.4,w,w*.8);return}
  if(i!==2)return nadeArt(i,x,y,i===3?-.6:.12,scale*1.15)
  rot(x,y,i===3?-.6:.12,()=>{
  c.scale(scale,scale)
@@ -314,12 +315,18 @@ function utilityIcon(i,x,y,scale=1){
  })
 }
 function utilityArt(){
+ drawShards()
  for(let q of deployed){
  if(q.radio)continue
- let r=q.phys?1:Math.min(1,q.age/q.travel),x=q.phys?q.x:q.sx+(q.x-q.sx)*r,y=q.phys?q.y:q.sy+(q.y-q.sy)*r
- if(q.live&&q.i===1)smokeCloud(q,x,y)
- if(!revealed({x,y}))continue
- if(q.live&&q.i===3){let r=(time*2.1)%1;c.strokeStyle='rgba(255,143,92,'+(1-r)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,12+55*r,0,2*pi);c.stroke();glow(x,y,39,'#ef4d2688')}
+ let r=q.phys||!q.travel?1:Math.min(1,q.age/q.travel),x=q.phys?q.x:q.sx+(q.x-q.sx)*r,y=q.phys?q.y:q.sy+(q.y-q.sy)*r
+ if(q.live&&(q.i===1||q.i===4))rot(x,y,0,()=>{
+  if(q.i===4)c.scale(1.7,1.7)
+  smokeCloud(q,0,0)
+ })
+ if(q.i!==6&&!revealed({x,y}))continue
+ if(q.live&&(q.i===3||q.i===7)){let r=(time*2.1)%1;c.strokeStyle='rgba(255,143,92,'+(1-r)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,12+55*r,0,2*pi);c.stroke();glow(x,y,39,'#ef4d2688')}
+ if(q.i===6){c.save();c.clip(tripodMask(q));glow(x,y,110,"#b6eaff40");c.restore()}
+ if(q.i>=4){utilityIcon(q.i,x,y-(q.z||0)*.6,q.i===6?1.3:.86);continue}
  if(q.phys){let z=q.z||0;oval(x+z*.25,y+2+z*.35,6-Math.min(3,z*.04),3.6-Math.min(2,z*.03),'#000a');nadeArt(q.i,x,y-z*.6,q.spin||0,1+Math.min(.5,z*.006),true);continue}
  oval(x,y+2,7,4,'#000a');if(q.lure){box(x-6,y-6,12,9,'#34495d');box(x-5,y-5,10,2,'#69d9ff');dot(x+3,y,1.5,'#ff604f')}else nadeArt(q.i,x,y-Math.sin(pi*r)*(q.launch?9:40),q.age*12,1,true)
  }

@@ -41,9 +41,9 @@ function draw(t){
  }
  drawContainers()}
  c.save()
- if(!title&&!spec)clipView()
+ if(!title&&!spec)clipObservers()
  for(let m of z){
- m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&lit(m)&&glimpse(m)
+ m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
  if((title?m.visible:Math.abs(m.x-p.x)<525*view()&&Math.abs(m.y-p.y)<327*view())){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
  }
  if(!title){utilityArt();scurry();sumpDetail(t)}

@@ -120,7 +120,7 @@ function darkness(){
  dc.clearRect(p.x-901,p.y-521,1802,1042)
  dc.fillStyle='#010409'
  for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
- drawSpill();dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
+ drawSpill();tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  dc.globalCompositeOperation='destination-out'
  if(nvVision()){
   // Night vision amplifies only dark areas inside your line-of-sight POV (torch stays off).

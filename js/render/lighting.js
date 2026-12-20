@@ -210,6 +210,7 @@ function roomOcclusion(){
  if(!home)return
  // Apply after lighting and effects so no outlines, flashes or furniture bleed through.
  c.save()
+ excludeTripods()
  c.translate(viewX,viewY)
  let hidden=new Path2D(viewPath)
  hidden.rect(-1000,-600,2000,1200)
@@ -355,7 +356,7 @@ function shadows(){
   let r=screenPatch(1800,1044,.5,8)
   ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(1.5px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
  }
- c.save();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
+ c.save();excludeTripods();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 
 const shells=[]

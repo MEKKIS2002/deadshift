@@ -139,7 +139,7 @@ function benchIcon(i,mods){
 function packIcon(q){
  if(q.type==='component')return componentIcon(q.index)
  if(q.type==='wear')return gearIcon(q).toDataURL()
- if(q.type==='packed')return productArt(q.art??q.slot).toDataURL()
+ if(q.type==='packed')return (q.art!=null?productArt(q.art):utilitySprite(q.slot)).toDataURL()
  if(q.type==='dropped')return equippedIcon(q.i)
  let t=document.createElement('canvas');t.width=44;t.height=32;let g=t.getContext('2d')
  function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}

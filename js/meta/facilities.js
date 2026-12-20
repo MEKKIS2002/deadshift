@@ -87,15 +87,57 @@ function radioPage(i=outpost().active??0){
  <button class="go" ${closed||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${closed?'Completed':selected?s.ready?'Collect reward':'Stand down':s.ready?'Collect active reward':s.active!=null?'Switch contract':'Accept contract'} ▶</button></div></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 }
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
+let benchMode=0
+function serviceArt(i,tone){
+ const k=document.createElement('canvas');k.width=200;k.height=106
+ const g=k.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ g.imageSmoothingEnabled=false
+ const dark='#0b1319',steel='#536166',light='#abb8ad'
+ function panel(x,y,w,h,c){
+  r(x-2,y-2,w+4,h+5,dark);r(x,y,w,h,c);r(x,y,w,1,'#ffffff48');r(x+w-3,y,3,h,'#00000033');r(x,y+h-3,w,3,'#00000044')
+ }
+ r(0,0,200,106,'#1d2a30')
+ for(let y=0;y<80;y+=8)for(let x=0;x<200;x+=i===4?24:8)r(x+(y%16?0:4),y,i===4?23:2,i===4?7:2,i===4?'#53403c':dark)
+ panel(0,76,200,30,i===4?'#705245':steel)
+ if(i===1){
+  panel(9,13,98,48,'#254445')
+  for(let x=13;x<104;x+=6)r(x,15,1,42,'#365856')
+  for(let y=17;y<59;y+=6)r(11,y,93,1,'#365856')
+  g.drawImage(utilitySprite(6),31,15,54,43)
+  for(let j=0;j<4;j++){const x=122+j*17;panel(x,18,4,31,light);panel(x-2,36,8,21,j%2?tone:'#9b4f32')}
+  for(let j=0;j<3;j++)g.drawImage(utilitySprite([4,5,7][j]),8+j*34,59,42,34)
+  panel(126,68,60,24,'#93442e');panel(142,65,26,3,steel);r(126,77,60,3,dark);r(152,76,8,6,light)
+ }else if(i===2){
+  panel(18,15,91,53,light);panel(22,19,73,44,'#10332e')
+  for(let x=25;x<92;x++)r(x,42+Math.round(Math.sin(x*.29)*2)+(x===52?-16:x===54?10:0),1,2,tone)
+  r(52,26,2,17,tone);r(54,42,2,10,tone);panel(48,70,32,4,steel)
+  panel(132,41,34,10,steel);panel(116,51,67,37,'#a44743');r(145,57,9,24,'#eedfca');r(137,65,25,8,'#eedfca')
+  g.drawImage(componentSprite(2),59,66,38,30)
+ }else if(i===3){
+  for(let x of [35,46,153]){panel(x,-5,6,42,steel);r(x,14,6,5,tone)}
+  panel(19,29,163,61,'#99632c');panel(27,35,93,46,steel)
+  for(let y=39;y<79;y+=6)r(31,y,84,4,dark)
+  panel(128,35,46,46,dark)
+  for(let j=0;j<3;j++){r(133+j*13,40,9,6,j<=outpost().grid?'#72edae':'#604844');panel(135+j*13,55,5,18,steel);r(134+j*13,57,7,6,tone)}
+  for(let x=20;x<180;x+=16)for(let y=0;y<6;y++)r(x+y,85+y,8,1,dark)
+ }else{
+  panel(11,32,8,56,'#93694d');panel(119,46,8,42,'#93694d');panel(21,54,96,16,'#c5b49a');panel(23,47,31,9,'#eadcc2');panel(60,51,57,24,'#697d6b')
+  panel(140,53,43,35,'#925c40');panel(146,61,30,19,'#694531');r(156,66,10,3,light)
+  panel(159,28,4,22,light);panel(147,17,28,16,tone)
+  panel(39,87,100,18,['#9d4946','#426651','#42547c'][outpost().paint]);r(44,91,90,2,'#c8a682')
+ }
+ const halo=g.createRadialGradient(150,15,0,150,15,82);halo.addColorStop(0,tone+'36');halo.addColorStop(1,'transparent');r(0,0,200,106,halo)
+ return k.toDataURL()
+}
 function facilityPage(i){
- const s=outpost(),kit=profile.kit
+ const s=stores(),kit=profile.kit
  const row=(title,text,call,action,disabled=false)=>`<div class="recipe"><div><b>${title}</b><p>${text}</p></div><button ${disabled?'disabled':''} onclick="${call}">${action}</button></div>`
  const build=(title,text,key,cost,locked=false)=>row(title,text,`craftBase('${key}')`,locked?(['clinic','bunk'].includes(key)&&s[key]<2?'Needs grid '+(s[key]+1):key==='patch'?'Packed':'At capacity'):cost+' salvage',locked||s.parts<cost)
  let html=''
  if(i===0)return stashPage()
  if(i===1){
-  html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
-  for(const n of [kit.main,kit.side??0])if(n!=null){
+  if(!benchMode)html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
+  if(benchMode)for(const n of [kit.main,kit.side??0])if(n!=null){
    html+='<small>'+guns[n][0]+' · PERMANENT FITTINGS</small>'
    parts.forEach((a,j)=>{
     if(!compatible(a,n))return
@@ -105,9 +147,18 @@ function facilityPage(i){
   }
  }
  if(i===2)html=build('Trauma dressing','Automatically restore 35 HP below 40% health. Used on the next deployment.','patch',2,s.patch)+build('Clinical training · '+s.clinic+'/2','Permanent +5 maximum HP per level. Requires the matching grid level.','clinic',6,s.clinic>=2||s.clinic>=s.grid)
- if(i===3)html=build('Generator · '+s.grid+'/2','Each level powers two more storage slots and another clinic and living upgrade. Level one powers the workshop.','grid',6,s.grid>=2)+row('Salvage recovery','Every extraction supplies 2 salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
+ if(i===3)html=build('Generator · '+s.grid+'/2','Each level powers two more storage slots and another clinic and living upgrade. Level one unlocks weapon fittings.','grid',6,s.grid>=2)+row('Salvage recovery','Every extraction supplies 2 salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
  if(i===4)html=build('Rested · '+s.bunk+'/2','Permanent +1.5% movement speed per level. Requires the matching grid level.','bunk',5,s.bunk>=2||s.bunk>=s.grid)+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops services"><div class="calls"><small>FACILITIES / GRID ${s.grid}</small>${rooms.map((name,j)=>`<button class="${i===j?'tuned':''}" onclick="facilityPage(${j})">0${j+1} &nbsp; ${name}</button>`).join('')}<button onclick="radioPage()">06 &nbsp; Radio room</button></div><div class="opsBody"><small>${s.parts} SALVAGE &nbsp; // &nbsp; POWER LEVEL ${s.grid}</small>${html}</div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
+ const tabs=rooms.map((name,j)=>tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
+ const status=['','Fabrication bench','Clinic level '+s.clinic+' / 2','Grid level '+s.grid+' / 2','Rest level '+s.bunk+' / 2'][i]
+ const note=['','Craft to storage, then pack supplies for your next raid.','Field dressings trigger automatically when you are wounded.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
+ const nav=i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
+ if(i===1&&!benchMode){
+  html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
+ }
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><img src="${serviceArt(i,tone)}"><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+
 }
 function swapArmor(slot){
  if(!armorSlots.includes(slot))return
