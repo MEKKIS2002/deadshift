@@ -20,10 +20,12 @@ function supplyObjective(ids,goal){
 }
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
- const s=outpost(),id=s.active
+ const s=outpost();syncRadio(s)
+ const id=s.active
  if(id!=null&&!s.ready&&(!contracts[id][1]||contracts[id][1]===mapName)){
   p.contract=id;p.tags=0;p.badges=[]
   if(id===0)setBankPower(false)
+  if(weeklyIds.includes(id)&&radioLegs(s,{week:s.accepted}).includes(mapName))p.contract=null
  }
  p.max+=5*facilityRank(2,s);p.h=p.max;p.speed*=1+.015*facilityRank(4,s)
  applyCare(s)
@@ -64,37 +66,17 @@ function bankFacilities(r){
  s.parts+=parts
  r.kept.push(parts+' salvage')
  if(p.contract!=null&&s.active===p.contract&&contracts[p.contract][5]()===null){
-  s.ready=true;r.kept.push('Report to radio')
+  recordObjective(s,p.contract,r)
  }
-}
-function radioAction(i){
- const s=outpost(),a=contracts[i]
- if(s.ready&&s.active===i){
-  profile.coins+=a[3]+5*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
-  s.active=null;s.ready=false;playFX('coin',.5)
- }else if(!s.ready&&(!s.done[i]||i===6)){
-  s.active=s.active===i?null:i
-  if(s.active!=null&&a[1])mapSel=a[1]
- }
- saveProfile();radioPage(i)
 }
 function dispatchCall(map){
- const {active,ready}=outpost()
+ const s=outpost();syncRadio(s)
+ const {active,ready}=s
  if(active==null)return 'CONTRACTS'
  if(ready)return 'RADIO · CLAIM REWARD'
+ if(weeklyIds.includes(active)&&radioLegs(s,radioCycle()).includes(map))return 'OPERATION · MAP CLEARED'
  const [name,route]=contracts[active]
  return name.toUpperCase()+' / '+(route&&route!==map?'PAUSED · '+callMap(active).toUpperCase():'ACTIVE')
-}
-function radioPage(i=outpost().active??0){
- const s=outpost(),a=contracts[i],selected=s.active===i,closed=s.done[i]&&i!==6
- const rows=contracts.map(([name],j)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${j+1}</small><span>${name}</span><em>${s.active===j?s.ready?'CLAIM':'LIVE':s.done[j]&&j!==6?'DONE':j===6?'SOS':callMap(j)}</em></button>`).join('')
- hubFrame('Radio room','FIELD OPERATIONS',`<div class="ops"><div class="calls"><small>INCOMING &nbsp; / &nbsp; 09 CHANNELS</small>${rows}</div>
- <div class="opsBody"><small>${i===6?'DISTRESS CALL':'CONTRACT 0'+(i+1)} &nbsp; // &nbsp; ${callMap(i)}</small><h2>${a[0]}</h2>
- <img class="radioArt" src="${serviceArt(5)}" alt=""><p>${a[2]}</p>
- <div class="payout"><small>${closed?'PAID':selected&&s.ready?'TRANSMISSION CONFIRMED':'EXTRACTION REQUIRED'}</small>
- ${blueprintCalls.includes(i)?`<p class="radioPlan">LV 5 BLUEPRINT · ${installations[blueprintCalls.indexOf(i)][3][0]} / ${facilityNames[blueprintCalls.indexOf(i)]}</p>`:''}
- <strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
- <button class="go" ${closed||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${closed?'Completed':selected?s.ready?'Collect reward':'Stand down':s.ready?'Collect active reward':s.active!=null?'Switch contract':'Accept contract'} ▶</button></div></div></div>`,upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 }
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
 let benchMode=0

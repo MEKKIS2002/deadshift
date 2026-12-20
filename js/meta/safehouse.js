@@ -132,7 +132,7 @@ function baseSpotList(){return [
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1105,y:BY+281,r:60,label:'Radio · contracts and distress calls',use:()=>radioPage()},
+ {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and blueprints',use:()=>radioPage()},
  {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
  {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
@@ -548,6 +548,7 @@ function initBaseScene(){
  walkers=[guard]
 }
 function enterBase(){
+ syncRadio(outpost())
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
  if(profile.activeRun)runLost()
  resetRunState()
