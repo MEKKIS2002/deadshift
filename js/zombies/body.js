@@ -269,6 +269,10 @@ function hitZone(m,b){
  if(m.rise>.64)return null
  let q=pose(m,time),dx=b.x-q.x,dy=b.y-q.y,cs=Math.cos(q.angle),sn=Math.sin(q.angle)
  let x=(dx*cs+dy*sn)/q.scale-q.bob,y=(dy*cs-dx*sn)/(q.scale*(m.k===2?.79:1))
+ if(m.riot&&!m.trip){
+  if(m.shield&&riotFront(m,b)&&Math.abs(y)<=16&&x>=11-y*y/64&&x<=21-y*y/64)return 'shield'
+  if(x< -8&&x>=-17&&Math.abs(Math.abs(y)-6)<3.5)return 'legs'
+ }
  if((x-1-8*(m.trip?.down||0))**2/28+y*y/20<=1)return 'head'
  if(m.trip?.down>.4&&x<3&&x> -30*m.trip.down&&Math.abs(y)<9)return 'torso'
  y/=m.look.build
@@ -295,6 +299,12 @@ function directHit(m,b,zone){
  if(m.stunned>time)dmg*=1.75
  else if(back)dmg*=1.35
  else if(zone!=='head')dmg*=.72
+ }
+ if(m.riot){
+  if(zone==='shield')return shieldHit(m,b,dmg)
+  if(zone==='legs'){m.chill=.5;m.slow=1.6;dmg*=1.25;zone='torso'}
+  else if(riotFront(m,b))dmg*=.65
+  else if(b.v*Math.cos(m.a)+b.u*Math.sin(m.a)>0)dmg*=1.35
  }
  b.zone=zone;b.force=dmg
  if(zone==='head')dmg*=2

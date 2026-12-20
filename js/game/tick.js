@@ -31,7 +31,7 @@ function tick(dt){
  if(!lx&&Math.abs(lookX)<.05)lookX=0
  if(!ly&&Math.abs(lookY)<.05)lookY=0
  meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
- let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
+ let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=loadPace(dt,dx||dy)*dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
  if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
  let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);if(!inBase()){vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}}
 let i=p.gun,w=guns[i]
@@ -80,6 +80,7 @@ for(let b of shots){
  for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
  let zone=hitZone(m,b);if(!zone)continue
  b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
+ if(zone==='shield'){if(b.i===4)explode(b,122,power(b.i));break}
  if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,vol:b.vol,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
  if(b.i===4){explode(b,122,power(b.i));b.dead=true;break}
  if(b.i===11)explode(b,94,power(b.i)*.22,false,false)

@@ -291,10 +291,10 @@ function testRun(cmd,j){
  }
  if(k===4)spawnHorde(clamp(n,15,50),near[0])
  else for(let a=0;a<n;a++){
-  let kindArg=(k>=7&&k<=9)?0:((k===11||k===12)?1:k)
+  let kindArg=k===8?8:(k>=7&&k<=9)?0:((k===11||k===12)?1:k)
   let m=spawnOne(false,false,kindArg,near[a%near.length])
   if(!m)continue
-  if(k>=7&&k<=9)dressOfficer(m,k!==9,k===8)
+  if(k===7||k===9)dressOfficer(m,k!==9,false)
   else if(k===11&&!m.bomber&&typeof makeAirportBomber==='function')makeAirportBomber(m)
   else if(k===12&&!m.security&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
  }

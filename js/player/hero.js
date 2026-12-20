@@ -212,7 +212,8 @@ function drawHero(m,t){
   if(k>.05&&walk){let cp=Math.sin(ph*1.35);c.translate(0,cp*1.5*k);c.rotate(cp*.07*k);c.scale(1-.025*k*Math.abs(cp),1)}
   c.translate(walk?Math.sin(ph*2)*.5*(1-k):0,0)
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
-  c.drawImage(heroPackSprite(),-19,-11)
+  if(!tech&&rig().pack)rot(-13,0,-pi/2,()=>c.drawImage(fieldSprite(rig().pack),-14,-9,28,18))
+  else c.drawImage(heroPackSprite(),-19,-11)
   c.imageSmoothingEnabled=smooth
   if(!tech)carriedArt(strike,walk?Math.sin(ph):0)
   smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
@@ -287,6 +288,10 @@ function drawHero(m,t){
  let headA=torsoA+clamp(angDiff(aim,torsoA),-1.25,1.25)
  rot(pk?ax:bx,pk?ay:by,headA,()=>{
   c.translate(1+4.5*k,0);c.scale(1-.06*k,1-.06*k)
+  if(!tech&&fieldActive(3)){
+   box(5,-5,6,10,'#17232a')
+   for(const y of [-6,6]){dot(8,y,3,'#151e23');box(7,y-2,2,4,'#74847c')}
+  }
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(),-9,-8);c.imageSmoothingEnabled=smooth
  })

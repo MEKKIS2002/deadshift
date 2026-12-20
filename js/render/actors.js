@@ -163,6 +163,7 @@ if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');st
  if(down)c.translate(8*down,0)
  stamp(art.live,1,0,.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
 if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#669ab1');box(6,-5,1,7,'#cbf0f5')}
+ if(m.riot)riotArt(m)
  if(m.official){oval(-2,0,5.5,5,'#8d8a82');stroke(3,-3.4,3,3.4,1,'#0c0f12');dot(3.6,-2.6,1.5,'#a9c9d6');dot(3.6,2.6,1.5,'#a9c9d6')}
  if(m.screamer){
   let open=m.screaming>time

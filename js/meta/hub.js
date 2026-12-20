@@ -26,7 +26,7 @@ const bar=(label,v,text)=>`<div class="sbar"><span>${label}</span><i><u style="w
 // ------------------------------------------------------------------ quartermaster
 // Left: categories. Middle: item grid. Right: details of the selected item and the buy button.
 let qmCat='main',qmSel=null
-const qmCats=[['main','Primary weapons'],['side','Sidearms'],['armor','Armor'],['supply','Supplies'],['crew','Companions']]
+const qmCats=[['main','Primary weapons'],['side','Sidearms'],['armor','Armor'],['field','Field gear'],['supply','Supplies'],['crew','Companions']]
 let gunScale=null,armorLook={}
 function gunStats(i){
  gunScale??=(()=>{let m={dmg:0,rpm:0,mag:0,rel:0,ctl:0};for(let k=0;k<guns.length;k++){m.dmg=Math.max(m.dmg,power(k)*guns[k][5]);m.rpm=Math.max(m.rpm,60/delay(k));m.mag=Math.max(m.mag,cap(k));m.rel=Math.max(m.rel,1/reloadTime(k));m.ctl=Math.max(m.ctl,1/kickScale(k))}return m})()
@@ -49,6 +49,10 @@ function quartermaster(cat){
   <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i,null)}></div><div class="dStats">${gunStats(i)}</div>
   <p class="dNote"><b>Armory · ${s.stock.length} / ${rackSize()}</b><br>${full?'Sell or equip a stored gun to make room.':'Purchases go straight to your armory. Equip them in Inventory.'}<br>Resale · ◈ ${Math.floor(gunPrice(i)*.75)} (75%)<br><br>${gunDesc(i)||''}</p>
   <div class="dBuy"><span class="price">◈ ${gunPrice(i)}</span><button class="go" ${full||profile.coins<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">${full?'Armory full':'Purchase'}</button></div>`
+ }else if(qmCat==='field'){
+  qmSel??=rig().pack
+  const market=fieldMarket(qmSel)
+  tiles=market.tiles;detail=market.detail
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'
   for(let s of armorSlots)for(let t=0;t<3;t++){let g=armorPiece(s,t),own=kit.armor[s]===t+1;tiles.push(tile(`qmPick('${s}:${t}')`,qmSel===s+':'+t,rarities[t].color,`<img class="spr" src="${gearIcon(g).toDataURL()}">`,g.model,own?'OWNED':'◈ '+armorPrices[t],own))}
@@ -56,7 +60,7 @@ function quartermaster(cat){
   detail=`<div class="dHead" style="--tone:${rarities[t].color}"><small>${rarities[t].name.toUpperCase()} · ${s.toUpperCase()}</small><b>${g.model}</b></div>
   <div class="dArt" style="--tone:${rarities[t].color}"><img class="spr" src="${gearIcon(g).toDataURL()}"></div>
   <div class="dStats">${bar('Protection',g.guard/9,g.guard.toFixed(1))}${bar('Durability',g.max/1000,Math.round(g.max))}${bar('Tier',(t+1)/3,'T'+(t+1))}</div>
-  <p class="dNote">Worn from the first second of every raid. Extract wearing it and it comes back fully repaired.${had&&!own?`<br><br>Replaces your ${rarities[had-1].name.toLowerCase()} ${s} (◈ ${back} back).`:''}</p>
+  <p class="dNote">${armorInfo(g)} · ${g.perk||"Patrol"}<br> Extract wearing it and it comes back fully repaired.${had&&!own?`<br><br>Replaces your ${rarities[had-1].name.toLowerCase()} ${s} (◈ ${back} back).`:''}</p>
   <div class="dBuy">${own?'<button class="go" disabled>Owned</button>':`<span class="price">◈ ${armorPrices[t]}</span><button class="go" ${profile.coins+back<armorPrices[t]?'disabled':''} onclick="buyArmor('${s}',${t})">Purchase</button>`}</div>`
  }else if(qmCat==='supply'){
   qmSel??=0
@@ -84,6 +88,7 @@ function quartermaster(cat){
 function catNote(id){
  let k=profile.kit
  if(id==='main'||id==='side')return stores().stock.filter(n=>slotOf(n)===id).length+' stored'
+ if(id==='field')return fieldCatalog[rig().pack][0]
  if(id==='armor')return Object.keys(k.armor||{}).length+' / 4 slots'
  if(id==='supply')return k.bag.reduce((a,b)=>a+b,0)+' packed'
  return profile.crew.owned.length+' / 3 hired'
@@ -103,7 +108,7 @@ function buyKitGun(i){
  saveProfile();playFX('coin',.5);quartermaster()
 }
 
-function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?armorRefund(had):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(profile.kit.gear)delete profile.kit.gear[s];if(spend(armorPrices[t]))a[s]=t+1;saveProfile();quartermaster()}
+function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?armorRefund(had):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(profile.kit.gear)delete profile.kit.gear[s];if(spend(armorPrices[t])){a[s]=t+1;(profile.kit.gear??={})[s]=savedArmor(armorPiece(s,t))};saveProfile();quartermaster()}
 function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}
 function upgradeCompanion(i,k){if(spend(crewPrices[i][k])){(profile.crew.perks[i]??=[false,false])[k-1]=true;saveProfile()}quartermaster()}
@@ -134,7 +139,7 @@ function raidMeter(name,value,tone){
 }
 function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
- let loadout=[kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
+ let loadout=[fieldCatalog[rig().pack][0],...([3,4].filter(fieldActive).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''

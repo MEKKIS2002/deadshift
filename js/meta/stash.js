@@ -9,7 +9,7 @@ function stores(){
  return s
 }
 const rackSize=()=>4+outpost().grid*2
-const packLimit=()=>3+(skillLevel('l_pouch')?1:0)
+const packLimit=()=>3+fieldCatalog[rig().pack][2]+(skillLevel('l_pouch')?1:0)
 const packedCount=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
 function armorRefund(level){return Math.floor((armorPrices[level-1]??armorPrices.at(-1))/2)}
 function savedArmor(g){

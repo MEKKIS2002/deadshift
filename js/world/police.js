@@ -54,7 +54,9 @@ function precinctAlarm(){
  let spawned=[]
  for(let q of batch){
  let m=spawnOne(false,false,rnd(1)<.14?1:0,q)
- m.precinctSpawn=true;dressOfficer(m,true,rnd(1)<.25)
+ m.precinctSpawn=true
+ if(wave>=3&&m.k===0&&rnd(1)<.15&&z.filter(n=>n.riot&&n.h>0).length<3)makeRiot(m)
+ else dressOfficer(m,true,rnd(1)<.25)
  m.precinctHome=true;m.h0=m.h;m.infoAt=time
  if(!loud)Object.assign(m,{precinctIdle:true,wander:rnd(1)<.55})
  spawned.push(m)

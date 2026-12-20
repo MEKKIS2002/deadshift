@@ -180,7 +180,7 @@ function inventory(trade=false,focus=null){
  function cell(tag,q,name,detail,cost,remove,tint='#a2b1bc',badge=''){
  if(!q)return `<div class="slot vacant"><small>${tag}</small>＋</div>`
  let id=list.push({q,name,detail,cost,remove,tint})-1
- let art=q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
+ let art=q.type==='fieldGear'?{src:fieldSprite(q.index).toDataURL()}:q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
  return `<div class="slot" tabindex="0" data-id="${id}" draggable="${!!remove&&!trade}" style="--tone:${tint}"><small>${tag}</small><img draggable="false" ${art.key?`data-gun="${art.key}"`:''} src="${art.src}"><b>${name}</b><em>${trade&&cost?cost+' ◈':badge}</em></div>`
  }
  let weapons=['main','side'].map((s,j)=>{
@@ -191,7 +191,7 @@ function inventory(trade=false,focus=null){
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
  let g=p.kit[s]
- return !g?cell(s):cell(s,g,g.name,wearLabel(g),scrapPrice(g.basic?1:Math.max(2,(2+2*g.tier)*g.life/g.max)),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
+ return !g?cell(s):cell(s,g,g.name,g.slot==='vest'?`${g.guard}% guard · ${gearKg(g).toFixed(1)} kg · ${Math.ceil(g.life)}/${g.max} HP`:wearLabel(g),scrapPrice(g.basic?1:Math.max(2,(2+2*g.tier)*g.life/g.max)),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
  }).join('')
  let m=p.melee,h=m&&meleeGear[m.index]
  let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',scrapPrice(Math.max(1,(2+2*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
@@ -203,6 +203,10 @@ function inventory(trade=false,focus=null){
   const a=components[j]
   return n?cell('Material · '+rarities[a.tier].name,{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,()=>p.components[j]--,a.color,'×'+n):''
  }).join('')
+ const field=[rig().pack,3,4].filter(fieldActive).map(i=>{
+  const [name,,slots,kg,note]=fieldCatalog[i]
+  return cell(i<3?'Pack':'Protection',{type:'fieldGear',index:i},name,note+' Change at the Quartermaster. Permanent unlock.',0,null,'#92c9b4',kg+' kg')
+ }).join('')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
@@ -210,8 +214,8 @@ function inventory(trade=false,focus=null){
  let tabs=trade?'Night Exchange':'Inventory'
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
- <div class="rack"><div><h5>01 &nbsp; EQUIPPED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
- <div><h5>02 &nbsp; FIELD KIT &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${tools}${ammo}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
+ <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
+ <div><h5>02 &nbsp; ${fieldCatalog[rig().pack][0].toUpperCase()} &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${field}${tools}${ammo}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
@@ -232,6 +236,10 @@ function inventory(trade=false,focus=null){
  let fix=!trade&&v.q.type==='wear'&&p.kit[v.q.slot]===v.q&&v.q.life<v.q.max?repairCost(v.q):0
  let confirm=v.q.type==='dropped'
  details.innerHTML=`${trade&&v.cost?`<button id="sell">Sell for ${v.cost} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
+ if(v.q.slot==='vest'&&v.q.type==='wear'){
+  const g=v.q,max=24+6*g.tier
+  details.innerHTML+=`<div style="display:flex;gap:.4cqw;margin-top:.3cqw;font-size:1.15cqw">${plateSet(g).map((hp,j)=>`<div style="flex:1;background:#122029;padding:.36cqw;color:${hp?'#94cce7':'#ff9276'}">P${j+1} · ${hp?Math.ceil(hp)+' / '+max:'BROKEN'}<div style="background:#27363e;margin-top:.2cqw"><div style="background:currentColor;height:.34cqw;width:${100*hp/max}%"></div></div></div>`).join('')}</div>${g.perk||''}`
+ }
  let sb=details.querySelector('#sell'),armed=false
  if(sb)sb.onclick=()=>{if(confirm&&!armed){armed=true;sb.textContent=`Confirm sell ${v.name} (${v.cost} ◈)`;sb.style.background='#7c312c';return}release(i,true)}
  if(details.querySelector('#fix'))details.querySelector('#fix').onclick=()=>{repairWear(v.q);inventory(false,v.q)}

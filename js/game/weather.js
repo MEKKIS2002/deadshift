@@ -110,7 +110,7 @@ function drawWeather(t){
  for(const b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
  c.clip('evenodd');c.imageSmoothingEnabled=false
  const drift=Math.floor(t*13)
- c.globalAlpha=(w.fog-.17)*.94
+ c.globalAlpha=(w.fog-.17)*.94*(fieldActive(3)?.6:1)
  for(let x=Math.floor((p.x-r-drift)/640)*640+drift;x<p.x+r;x+=640)
   for(let y=Math.floor((p.y-r)/640)*640;y<p.y+r;y+=640)c.drawImage(vaporTile,x,y,640,640)
  c.restore()

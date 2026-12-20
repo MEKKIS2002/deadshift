@@ -1,0 +1,93 @@
+// Permanent quartermaster unlocks. Armor itself remains at risk on deployment.
+const fieldCatalog=[
+ ['Day pack',0,0,.6,'Light canvas. Three utility slots before skills.'],
+ ['Patrol pack',145,2,1.7,'Two extra utility slots. A compact pack for longer patrols.'],
+ ['Expedition ruck',325,4,3.2,'Four extra utility slots. A full load tires you faster.'],
+ ['Filter mask',160,0,.65,'Sealed optics cut smoke obscuration by 65% and reduce fog haze by 40%.'],
+ ['Padded liner',210,0,1.15,'Reinforced clothing reduces damage to worn gear by 20%.']
+]
+function rig(){
+ return outpost().rig??={pack:0,owned:[true],active:[]}
+}
+function fieldActive(i){return i<3?rig().pack===i:!!rig().active[i]}
+function selectField(i){
+ const r=rig(),g=fieldCatalog[i]
+ if(!g||i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
+ if(!r.owned[i]){
+  if(!spend(g[1]))return
+  r.owned[i]=true
+ }
+ if(i<3)r.pack=i
+ else r.active[i]=!r.active[i]
+ saveProfile();quartermaster()
+}
+function fieldSprite(i){
+ return zSpr('field'+i,44,36,S=>{
+  const line='#0a1015',metal='#a4adb0',strap='#242d30',trim='#d5ad65'
+  if(i===3){
+   S.box(10,3,24,25,'#414b50',5);S.box(12,6,20,12,line,3)
+   for(const x of [13,23]){
+    S.box(x,7,8,9,'#49748a',2);S.rect(x+1,8,5,1,'#bfdad9');S.rect(x+1,9,2,3,'#81b2b7')
+   }
+   for(const x of [5,27]){
+    S.box(x,19,12,12,strap,3);S.box(x+2,21,8,8,'#687474',2)
+    for(let j=0;j<3;j++)S.rect(x+3,22+2*j,6,1,line)
+    S.rect(x+2,28,8,1,trim)
+   }
+   S.box(17,17,10,15,'#303839',3);S.box(19,21,6,6,metal,2);S.rect(20,23,4,2,line)
+   return
+  }
+  if(i===4){
+   for(let x of [5,27])S.box(x,5,12,23,'#5a696d',3)
+   S.box(12,4,20,29,'#424f56',2);S.box(17,2,10,7,line,3)
+   for(let y=10;y<31;y+=4)S.box(13,y,18,4,'#687578',1)
+   S.rect(21,8,2,24,strap);S.rect(21,10,2,4,trim);return
+  }
+  const base=['#797455','#496150','#566476'][i],edge=['#a79a71','#72876d','#85919d'][i]
+  S.box(17,1,10,6,strap,2);S.rect(19,3,6,3,line)
+  S.box(10,4,24,30,base,4)
+  if(i)for(const x of [4,32]){
+   S.box(x,14,8,17,base,2);S.box(x,14,8,6,edge,1);S.rect(x+3,17,2,11,strap);S.rect(x+3,21,2,2,metal)
+  }
+  S.box(12,14,20,17,base,2)
+  for(let y=17;y<30;y+=4)for(let x=13;x<31;x+=5)S.rect(x,y,4,2,strap)
+  S.box(10,6,24,9,edge,2)
+  if(i===2)S.box(6,3,32,8,'#88816c',3)
+  for(const x of [14,27]){
+   S.rect(x,4,3,26,strap);S.box(x-1,13,5,5,metal,1);S.rect(x,14,3,2,line)
+  }
+  S.rect(19,9,6,3,strap);S.rect(20,10,4,1,trim)
+ })
+}
+function fieldMarket(i){
+ const r=rig(),g=fieldCatalog[i],owned=r.owned[i],on=fieldActive(i)
+ const blocked=i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]
+ const image=j=>`<img class="spr" src="${fieldSprite(j).toDataURL()}">`
+ const tiles=fieldCatalog.map(([name,cost],j)=>tile(`qmPick(${j})`,i===j,'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j)))
+ const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${i<3?'BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
+ <div class="dArt" style="--tone:#9bc8b5">${image(i)}</div>
+ <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${i<3?bar('Utility slots',(3+g[2])/7,3+g[2]):''}</div>
+ <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Walking slowly restores stamina.'}</p>
+ <div class="dBuy"><span class="price">${owned?'OWNED':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${blocked||on&&i<3||!owned&&profile.coins<g[1]?'disabled':''}>${on?i<3?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
+ return {tiles,detail}
+}
+function gearKg(g){
+ return ({vest:2.6,helmet:.85,boots:.7,gloves:.2}[g.slot]||0)*(1+.16*g.tier)
+}
+function loadKg(){
+ let kg=fieldCatalog[rig().pack][3]+carried()*.35+(fieldActive(3)?.65:0)+(fieldActive(4)?1.15:0)
+ for(const slot of wearSlots)if(p.kit[slot])kg+=gearKg(p.kit[slot])
+ return kg
+}
+function loadPace(dt,moving){
+ if(inBase())return 1
+ const load=Math.max(0,loadKg()-4)
+ p.stamina=clamp((p.stamina??100)+dt*(moving&&!keys.shift?-(1.4+load*.48):12),0,100)
+ return 1-Math.min(.13,load*.012)-Math.max(0,25-p.stamina)*.004
+}
+function plateSet(g){
+ return g.plates??=Array.from({length:Math.min(3,1+Math.floor((g.tier+1)/2))},()=>24+6*g.tier)
+}
+function armorInfo(g){
+ return gearKg(g).toFixed(1)+' kg'+(g.slot==='vest'?' · Plates '+plateSet(g).map(Math.ceil).join(' / ')+' HP':'')
+}

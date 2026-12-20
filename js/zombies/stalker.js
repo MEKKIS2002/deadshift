@@ -237,11 +237,13 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  if(heavy)k=0
  // Screamers are half as common as Wreckers, and never more than two at once.
  let wail=kind===10||kind==null&&!rare&&!heavy&&!pack&&!alarm&&q.street&&wave>=4&&rnd(1)<Math.min(.019,.009+(wave-5)*.0005)&&z.filter(n=>n.screamer&&n.h>0).length<Math.min(2,1+Math.floor(wave/18))
- if(wail)k=0
+ const riot=kind===8||kind==null&&!rare&&!heavy&&!wail&&!alarm&&!pack&&wave>=3&&rnd(1)<Math.min(.06,.03+(wave-3)*.002)&&z.filter(n=>n.riot&&n.h>0).length<3
+ if(wail||riot)k=0
  let m={x:q.x,y:q.y,h:[52,19,39,63][k],k,s:speedFor(k),flash:0,slow:0}
  q.open=time;q.hold=0;m.rise=q.street?0:1;m.source=q;m.a=Math.atan2(p.y-q.y,p.x-q.x);m.infoAt=time+10;m.stray=rnd(1)<.03
  m.flank=!pack&&rnd(1)<.15;design(m);z.push(m);if(rare)makeStalker(m);if(heavy)makeWrecker(m);if(wail)makeScreamer(m)
- if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){
+ if(riot)makeRiot(m)
+ else if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){
   if(kind!==11&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
   else if((kind===11||(rnd(1)<.085&&z.filter(n=>n.bomber&&n.h>0).length<Math.min(3,1+Math.floor(wave/6))))&&typeof makeAirportBomber==='function')makeAirportBomber(m)
  }

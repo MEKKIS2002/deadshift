@@ -1,4 +1,4 @@
-function bagSize(){return 3+p.pouch}
+function bagSize(){return 3+p.pouch+fieldCatalog[rig().pack][2]}
 function carried(){return p.bag.reduce((a,b)=>a+b,0)}
 
 
@@ -75,6 +75,9 @@ p.peace=0
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
  if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0,m.dummy?1:15)||!clearRoute(p,m))continue
  if(m.dummy){hurt(m,force);hits++;continue}
+ if(m.riot&&m.shield&&!m.trip&&riotFront(m,{v:x,u:y})){
+  shieldHit(m,{x:m.x-x*16,y:m.y-y*16},force);hits++;continue
+ }
  m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=m.heavy?.065:.27;m.px=x;m.py=y
  hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
  if(m.h>0&&rnd(1)<knockChance())knockDown(m,Math.atan2(y,x))
@@ -325,6 +328,7 @@ function utilityArt(){
  let r=q.phys||!q.travel?1:Math.min(1,q.age/q.travel),x=q.phys?q.x:q.sx+(q.x-q.sx)*r,y=q.phys?q.y:q.sy+(q.y-q.sy)*r
  if(q.live&&(q.i===1||q.i===4))rot(x,y,0,()=>{
   if(q.i===4)c.scale(1.7,1.7)
+  if(fieldActive(3))c.globalAlpha*=.35
   smokeCloud(q,0,0)
  })
  if(q.i!==6&&!revealed({x,y}))continue
