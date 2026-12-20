@@ -66,11 +66,41 @@ function careSprite(id){
   for(let j=-n;j<=n;j++){const u=Math.round(Math.sqrt(n*n-j*j));r(x-u,y+j,2*u+1,1,c)}
  }
  if(id===0){
-  panel(8,29,34,9,'#afa891');r(10,31,23,3,white)
-  for(let x=21;x<=39;x++){disk(x,22,13,ink);disk(x,22,12,x%4?'#bbb69f':'#cec8af')}
-  r(20,12,20,4,white);r(20,29,20,4,'#898778')
-  for(let j=0;j<4;j++)r(26+j,10,5,6,red)
-  disk(39,22,13,ink);disk(39,22,12,white);disk(39,22,9,grey);disk(39,22,7,'#d2cbb3');disk(39,22,5,'#4a4a42');disk(40,23,3,ink)
+  // Loose, folded gauze end under the roll.
+  for(let x=4;x<=39;x++){
+   const y=32+Math.round(2*Math.sin((x-7)/5)),h=8+(x%5===0?1:0)
+   r(x,y-2,1,h+4,ink);r(x,y,1,h,x<15?'#e3dac1':'#928b7d')
+   r(x,y,1,2,'#fff5d8');r(x,y+h-2,1,2,'#756f65')
+   if(x%3===1)r(x,y+3,1,2,'#b5aa90')
+  }
+  // Sloped cotton cylinder with a paper sleeve and a woven selvedge.
+  for(let j=0;j<=25;j++){
+   const x=16+j,y=18+Math.floor(j/4)
+   disk(x,y,14,ink)
+  }
+  for(let j=0;j<=25;j++){
+   const x=16+j,y=18+Math.floor(j/4)
+   disk(x,y,12,'#b9b29e')
+  }
+  for(let j=-7;j<=24;j++){
+   const x=16+j,y=18+Math.floor(Math.max(j,0)/4)
+   const t=j<0?Math.floor(Math.sqrt(144-j*j)):12
+   for(let v=-t;v<=t;v++){
+    const sleeve=j>=0&&j<=16
+    let col=v<-10?'#d1c9b3':v<-5?'#fff5da':v<3?'#e6dec5':v<7?'#c5bca5':v<10?'#9e9888':'#726f68'
+    if(!sleeve&&(v+j*3)%5===0)col='#aba692'
+    if(j===0||j===16)col='#948e7e'
+    if(j>=2&&j<=14&&Math.abs(v+1)<=6&&(Math.abs(j-8)<=2||Math.abs(v+1)<=2))col=v<0?'#d35142':'#aa342e'
+    r(x,y+v,1,1,col)
+   }
+  }
+  // Compressed oval end exposes concentric layers without a dark hollow core.
+  for(const [w,h,col] of [[11,14,ink],[9,12,'#fff3d3'],[8,10,'#a19b89'],[7,9,'#dcd5bc'],[5,7,'#999281'],[4,6,'#e5dcc3'],[2,3,'#746e63']]){
+   for(let v=-h;v<=h;v++){
+    const a=Math.round(w*Math.sqrt(1-v*v/(h*h)))
+    r(43-a,24+v,2*a+1,1,col)
+   }
+  }
  }else if(id===1){
   panel(18,5,24,4,grey);panel(20,10,20,24,'#307b6c');panel(23,35,14,7,steel)
   r(23,12,5,20,'#79bca8');r(20,15,20,14,white);cross(30,22,2,'#317360')
