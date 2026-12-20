@@ -1,5 +1,5 @@
 function compatible(a,i){
- if(!a||a[0]==='race'&&rarity(i)===rarities[0])return false
+ if(!a||fixedFitting(i)?.slot===a[3]||a[0]==='race'&&rarity(i)===rarities[0])return false
  if(gunBans[i]?.includes(a[0]))return false
  // Silencers are for sidearms only.
  if(a[0]==='silencer'&&!sidearm(i))return false
@@ -526,6 +526,23 @@ function assemblyArt(i,real){
  }
  }
  })
+ const fixed=fixedFitting(i)
+ if(fixed){
+  const color=fixed.color
+  if(fixed.id==='frost'){
+   r(barrel-23,244,57,29,'black',5)
+   rep(5,j=>{r(barrel-19+j*10,242,7,33,'steel');r(barrel-18+j*10,249,4,17,color)})
+  }else if(fixed.id==='leech'){
+   r(front+17,244,72,31,'black',4);r(front+23,249,55,20,'steel')
+   line(front+29,259,front+69,259,color,5);line(front+49,251,front+49,267,color,5)
+  }else if(fixed.id==='return'){
+   const u=mag-22,v=pistol?308:288
+   r(u,v,44,39,'black',4);rep(3,j=>r(u+6,v+5+j*10,32,6,color))
+  }else{
+   const u=pistol?462:bull?474:515
+   r(u,261,48,21,'black',3);rep(4,j=>r(u+5+j*10,265,6,12,color))
+  }
+ }
  })
  return '<defs>'+defs+'<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><g id="profile">'+html+'</g><use href="#profile" filter="url(#grain)" opacity=".21" style="mix-blend-mode:overlay"/>'
 }
@@ -571,7 +588,7 @@ function resetBuild(){
 function slotOfPart(id){return partById.get(id)[3]}
 function draftCost(){return draft.reduce((n,id)=>n+(p.built[p.gun].includes(id)?0:partById.get(id)[2]),0)}
 function previewPart(id){
- if(mode!=='bench'||id&&(!compatible(partById.get(id),p.gun)||slotOfPart(id)!==slotName||!benchStock(id)))return
+ if(mode!=='bench'||fixedFitting(p.gun)?.slot===slotName||id&&(!compatible(partById.get(id),p.gun)||slotOfPart(id)!==slotName||!benchStock(id)))return
  if((draft.find(k=>slotOfPart(k)===slotName)||'')===id)return;benchDrafts.get(p.gun).undo.push({slot:slotName,mods:draft})
  draft=draft.filter(k=>slotOfPart(k)!==slotName)
  if(id)draft.push(id)
@@ -669,6 +686,7 @@ function pixelWorkshop(){
 function showBench(){
  let i=p.gun,small=sidearm(i),own=p.built[i],current=p.mods[i],cost=draftCost(),changed=draft.length!==current.length||draft.some(k=>!current.includes(k))
  let list=parts.filter(a=>compatible(a,i)),slots='',lines=''
+ const fixed=fixedFitting(i)
  let entry=benchDrafts.get(i);entry.mods=draft;entry.slot=slotName
  let anchors=small?{Storage:[690,388],Muzzle:[202,250],Rail:[300,250],Sight:[580,190],Offset:[620,201],Trigger:[483,295],Light:[255,310],Ammo:[350,300],Grip:[607,350],Magazine:[621,438]}:
  {Muzzle:[136,260],Rail:[244,255],Sight:[521,206],Offset:[615,218],Trigger:[545,301],Stock:[820,248],Light:[192,289],Utility:[265,298],Grip:[309,310],Magazine:[450,344],Ammo:[501,288],Storage:[868,272]}
@@ -697,13 +715,13 @@ function showBench(){
   anchors.Magazine=i===12?[430,224]:bull?[670,345]:i===23?[505,368]:i===27?[448,348]:i===7?[445,336]:[453,draft.includes('quick')||i===8?321:350]
  }
  for(let row of [0,1]){
- let names=(row?['Grip','Magazine','Ammo','Storage']:['Muzzle','Rail','Sight','Trigger','Offset','Stock']).filter(s=>list.some(a=>a[3]===s))
- if(small&&row)names=['Ammo','Grip','Magazine','Storage'].filter(s=>list.some(a=>a[3]===s))
+ let names=(row?['Grip','Magazine','Ammo','Storage']:['Muzzle','Rail','Sight','Trigger','Offset','Stock']).filter(s=>fixed?.slot===s||list.some(a=>a[3]===s))
+ if(small&&row)names=['Ammo','Grip','Magazine','Storage'].filter(s=>fixed?.slot===s||list.some(a=>a[3]===s))
  names.forEach((s,j)=>{
  let x=500+(j-(names.length-1)/2)*157,y=row?507:54,[u,v]=anchors[s],sel=s===slotName,id=draft.find(k=>slotOfPart(k)===s)
- let col=sel?'#ffab56':id?'#9fc9bd':'#b3c3ca88'
+ let col=fixed?.slot===s?fixed.color:sel?'#ffab56':id?'#9fc9bd':'#b3c3ca88'
  lines+='<path d="M'+x+' '+y+'V'+(row?440:125)+'L'+u+' '+v+'" fill="none" stroke="'+col+'" stroke-width="1.5"/><circle cx="'+u+'" cy="'+v+'" r="4" fill="'+col+'"/>'
- slots+='<button class="node '+(sel?'sel ':'')+(id?'fit':'')+'" style="left:'+x/10+'%;top:'+y/5.6+'%" onclick="slotName=\''+s+'\';showBench()" title="'+(id?partById.get(id)[1]:s)+'">'+slotIcon(id==='tube'?'Utility':id==='lamp'?'Light':id==='angle'?'Wedge':id==='vector'?'Stop':s)+'<span>'+(s==='Grip'&&!small?'Mount':s)+'</span></button>'
+ slots+='<button class="node '+(sel?'sel ':'')+(id?'fit':'')+'" style="left:'+x/10+'%;top:'+y/5.6+'%" onclick="slotName=\''+s+'\';showBench()" title="'+(id?partById.get(id)[1]:s)+'">'+slotIcon(id==='tube'?'Utility':id==='lamp'?'Light':id==='angle'?'Wedge':id==='vector'?'Stop':s)+'<span>'+(s===fixed?.slot?'Locked':s==='Grip'&&!small?'Mount':s)+'</span></button>'
  })
  }
  let live=ratings(i,compareStock?[]:current),sim=ratings(i,draft)
@@ -714,15 +732,16 @@ function showBench(){
  return '<div title="'+(['Damage per hit','Rounds per minute','Magazine size','Reload duration','Lower recoil is better','Spread at close range','Spread at long range','View distance','Maximum reserve','Higher means spread settles sooner','Lower means slower spread growth','Estimated direct damage per second with reloads. Assumes every shot hits one target.'][j])+'" class=metric style="--tone:'+color+';--fill:'+Math.min(100,100*sim[j]/[140,750,100,3,140,35,10,180,430,140,140,300][j])+'%"><span>'+name+'</span><strong style="color:'+color+'">'+(d?'<small>'+f(live[j])+' → </small>':'')+f(sim[j])+(j===0&&guns[i][5]>1?' ×'+guns[i][5]:'')+'</strong></div>'
  }).join('')
  let choices=[['','Standard',0,slotName,slotName==='Ammo'?'Standard rounds':slotName==='Trigger'?'Factory trigger':'No attachment'],...list.filter(a=>a[3]===slotName)]
+ if(fixed?.slot===slotName)choices=[['',fixed.name,0,slotName,'Permanent · '+fixed.effect]]
  let cards=choices.map(([id,name,n,s,note])=>{
  if(id==='heavyRound'&&rarity(i)===rarities[0])note='+5% damage · +16% recoil'
  let fitted=id?current.includes(id):!current.some(k=>slotOfPart(k)===s),selected=id?draft.includes(id):!draft.some(k=>slotOfPart(k)===s)
- let stock=benchStock(id)
+ let stock=fixed?.slot!==slotName&&benchStock(id)
  return '<button class="choice '+(selected?'sel':'')+(stock?'':' gone')+'" data-id="'+id+'" '+(stock?'':'disabled ')+'onclick="previewPart(\''+id+'\')"><div>'+name+'<span>'+(fitted?'FITTED':!id?'FREE':!stock?'NOT IN STOCK':own.includes(id)?'OWNED':amount('scrap',n))+'</span></div><small>'+note+'</small></button>'
  }).join('')
  screen('bench',`<section class="assembly">
  <header><strong><i>///</i> WORKBENCH</strong>${[p.main,p.side].map((id,k)=>'<button class="'+(id===i?'sel':'')+'" '+(id==null?'disabled':'onclick="openBuild('+id+')"')+'>'+['Primary','Secondary'][k]+' &nbsp; / &nbsp; '+(id==null?'Empty':guns[id][0])+'</button>').join('')}<b>${amount('scrap',p.scrap)}</b><button onclick="play()">Exit &nbsp; [E]</button></header>
- <div class="studio"><div class="model"><div><strong>${guns[i][0]}</strong> ${badge(i)}  / ${gunFamilies[i]}${gunDesc(i)?' · '+gunDesc(i):''}</div><span>${draft.length} / ${Object.keys(anchors).filter(s=>list.some(a=>a[3]===s)).length} SLOTS</span><button class="${compareStock?'sel':''}" onclick="compareStock=!compareStock;showBench()">${compareStock?'VS STOCK':'VS FITTED'}</button></div>
+ <div class="studio"><div class="model"><div><strong>${guns[i][0]}</strong> ${badge(i)}${fixed?" · "+fixed.name+" ("+fixed.slot+" locked)":""}  / ${gunFamilies[i]}${gunDesc(i)?' · '+gunDesc(i):''}</div><span>${draft.length} / ${Object.keys(anchors).filter(s=>fixed?.slot===s||list.some(a=>a[3]===s)).length} SLOTS</span><button class="${compareStock?'sel':''}" onclick="compareStock=!compareStock;showBench()">${compareStock?'VS STOCK':'VS FITTED'}</button></div>
  <div class="schematic"><svg viewBox="0 0 1000 560" class="hero">${assemblyArt(i,draft)}${lines}</svg>${slots}</div></div>
  <aside><label>ATTACHMENTS &nbsp; / &nbsp; ${String(choices.length-1).padStart(2,'0')}</label><strong>${slotName==='Grip'&&!small?'Lower mount':slotName==='Rail'?'Side rail':slotName}</strong><div class="choices">${cards}</div><div class="owned">Free refits · Diminishing returns</div></aside>
  <div class="metrics">${stats}</div>

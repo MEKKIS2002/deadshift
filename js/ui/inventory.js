@@ -92,9 +92,10 @@ function equippedIcon(i){
 // Inventory weapons reuse the workbench assembly drawing and its pixel pass,
 // cropped to the weapon so it fills the slot. Rendered once per weapon and fitted parts.
 const gunPortraits=new Map(),gunCaseSprites=new Map()
-function gunCaseSprite(i){if(!gunCaseSprites.has(i))benchIcon(i,[]);return gunCaseSprites.get(i)}
+function gunCaseSprite(i){const key=portraitKey(i,[]);if(!gunCaseSprites.has(key))benchIcon(i,[]);return gunCaseSprites.get(key)}
+function portraitKey(i,mods){return i+':'+mods.join(',')+':'+(fixedFitting(i)?.id||'')}
 function benchIcon(i,mods){
- let key=i+':'+mods.join(',')
+ let key=portraitKey(i,mods)
  let hit=gunPortraits.get(key)
  if(hit&&hit!=='pending')return {src:hit,key}
  if(!hit){
@@ -123,8 +124,12 @@ function benchIcon(i,mods){
     let sc=document.createElement('canvas');sc.width=cw;sc.height=ch
     let sg=sc.getContext('2d');sg.imageSmoothingEnabled=false
     sg.drawImage(t,x0-1,y0-1,cw,ch,0,0,cw,ch)
-    gunCaseSprites.set(mods.length?key:i,sc)
-    if(inBase())displayDirty=true
+    gunCaseSprites.set(key,sc)
+    if(inBase()){
+     displayDirty=true
+     const wall=layer.querySelector('img[data-station="1"]')
+     if(wall&&i===(benchMode?fittingGun:profile.kit.main??5))wall.src=serviceArt(1)
+    }
    }
    let url=out.toDataURL();gunPortraits.set(key,url)
    for(let e of layer.querySelectorAll('img[data-gun="'+key+'"]'))e.src=url
@@ -182,7 +187,7 @@ function inventory(trade=false,focus=null){
  let i=p[s],tag=j?'Sidearm':'Primary'
  if(i==null)return cell(tag)
  let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i]}
- return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||'No attachments'}`,other==null?0:scrapPrice([2,3,5,8,12][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
+ return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${fixedFitting(i)?'<strong>'+fixedFitting(i).name+' · Permanent</strong> '+fixedFitting(i).effect+'<br>':''}${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||(fixedFitting(i)?'':'No attachments')}`,other==null?0:scrapPrice([2,3,5,8,12][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
  let g=p.kit[s]

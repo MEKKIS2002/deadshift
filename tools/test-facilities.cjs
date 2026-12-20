@@ -22,7 +22,7 @@ async function test(){
     swapArmor('vest')
     storeGun('main')
     if(profile.kit.main!=null||s.stock.length!==1)throw Error('Gun not stored')
-    fitBase(0,parts.findIndex(a=>compatible(a,0)))
+    installFitting(0,0)
     radioPage(id==='city'?3:0)
    },id)
    await page.locator('.payout button').click()
@@ -31,7 +31,7 @@ async function test(){
    await page.evaluate(id=>{
     const check=(ok,msg)=>{if(!ok)throw Error(msg)}
     const s=outpost()
-    check(p.max===105&&p.speed>188&&p.mods[0].length===1&&p.patch,'Upgrades')
+    check(p.max===105&&p.speed>188&&fixedFitting(0)?.id==='pulse'&&p.patch,'Upgrades')
     p.h=20;facilityTick();check(p.h===55&&!p.patch,'Dressing')
     if(id==='city'){
      check(p.contract===3&&contracts[3][5]()===null,'Missing contract')

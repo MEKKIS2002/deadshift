@@ -92,6 +92,11 @@ let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
 function fireRound(i,count,spend){
  if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
  let vol={hits:new Map()}
+ if(fixedFitting(i)?.id==='pulse'){
+  p.pulseCount??={}
+  p.pulseCount[i]=((p.pulseCount[i]||0)+1)%4
+  vol.pulse=p.pulseCount[i]===0
+ }
  for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a),spd=i===4?960:3900
  shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*spd,u:Math.sin(a)*spd,i,hit:[]})}
 }

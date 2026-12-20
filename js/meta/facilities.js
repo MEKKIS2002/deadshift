@@ -21,11 +21,15 @@ function contractStart(){
  }
  p.max+=5*s.clinic;p.h=p.max;p.speed*=1+.015*s.bunk
  applyCare(s)
+ // Older saves can still use purchased standard parts at raid workbenches.
+ for(const [n,ids] of Object.entries(s.owned||{})){
+  if(p.built[n])for(const id of ids)if(compatible(partById.get(id),Number(n))&&!p.built[n].includes(id))p.built[n].push(id)
+ }
  for(const i of [p.main,p.side??0])if(i!=null&&s.mods[i]){
   for(const id of s.mods[i]){
    const a=partById.get(id)
    if(!a||!compatible(a,i))continue
-   p.mods[i].push(id);p.built[i].push(id)
+   p.mods[i].push(id);if(!p.built[i].includes(id))p.built[i].push(id)
   }
   p.ammo[i]=cap(i)
  }
@@ -233,7 +237,7 @@ function serviceArt(i){
  slab(46,8,201,90,'#574c40');slab(50,11,193,84,'#373e3c')
  for(let y=15;y<95;y+=5)for(let x=54;x<241;x+=5){r(x,y,2,3,'#646254');r(x,y,2,2,'#161c1c')}
  // Fit the portrait to the pegboard and seat the hooks against its silhouette.
- const n=profile.kit.main??5,gun=displayGun(n,s.mods?.[n])||prizeArt(n,true)
+ const n=benchMode&&fittingGun!=null?fittingGun:profile.kit.main??5,gun=displayGun(n,s.mods?.[n])||prizeArt(n,true)
  const scale=Math.min(118/gun.width,41/gun.height)
  const w=Math.round(gun.width*scale),h=Math.round(gun.height*scale)
  const x=122-Math.floor(w/2),y=48-Math.floor(h/2)
@@ -301,7 +305,7 @@ function serviceArt(i){
  for(let j=0;j<3200;j++)r(Math.floor(rand()*300),Math.floor(rand()*159),1,1,rand()<.5?'#00000024':'#fff4c515')
  return k.toDataURL()
 }
-function facilityPage(i){
+function facilityPage(i,pending=null){
  const s=stores(),kit=profile.kit
  const row=(title,text,call,action,disabled=false)=>`<div class="recipe"><div><b>${title}</b><p>${text}</p></div><button ${disabled?'disabled':''} onclick="${call}">${action}</button></div>`
  const build=(title,text,key,cost,locked=false)=>row(title,text,`craftBase('${key}')`,locked?(['clinic','bunk'].includes(key)&&s[key]<2?'Needs grid '+(s[key]+1):key==='patch'?'Packed':'At capacity'):cost+' salvage',locked||s.parts<cost)
@@ -309,14 +313,7 @@ function facilityPage(i){
  if(i===0)return stashPage()
  if(i===1){
   if(!benchMode)html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
-  if(benchMode)for(const n of [kit.main,kit.side??0])if(n!=null){
-   html+='<small>'+guns[n][0]+' · PERMANENT FITTINGS</small>'
-   parts.forEach((a,j)=>{
-    if(!compatible(a,n))return
-    const fitted=s.mods[n]?.includes(a[0])
-    html+=row(a[1],a[3]+' · '+a[4],`fitBase(${n},${j})`,fitted?'Remove':s.grid<1?'Needs grid 1':s.owned?.[n]?.includes(a[0])?'Fit':'4 salvage',!fitted&&(s.grid<1||!s.owned?.[n]?.includes(a[0])&&s.parts<4))
-   })
-  }
+  else html=fittingPanel(s,pending)
  }
  if(i===2)html=clinicPlans(s)+(clinicTab?build('Clinical training · '+s.clinic+'/2','Permanent +5 HP per level. Requires matching grid power.','clinic',6,s.clinic>=2||s.clinic>=s.grid):'')
  if(i===3)html=build('Generator · '+s.grid+'/2','Each level powers two more storage slots and another clinic and living upgrade. Level one unlocks weapon fittings.','grid',6,s.grid>=2)+row('Salvage recovery','Every extraction supplies 2 salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
@@ -324,12 +321,12 @@ function facilityPage(i){
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
  const tabs=rooms.map((name,j)=>tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
  const status=['','Fabrication bench','Clinic level '+s.clinic+' / 2','Grid level '+s.grid+' / 2','Rest level '+s.bunk+' / 2'][i]
- const note=['','Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
+ const note=['',benchMode?'Choose carefully. The fitting stays on this model across raids. Other slots remain usable.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
  const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 
 }
 function swapArmor(slot){
@@ -349,15 +346,6 @@ function storeGun(key){
   if(old==null)s.stock.splice(key,1);else s.stock[key]=old
  }else if(k[key]!=null&&s.stock.length<rackSize()){s.stock.push(k[key]);k[key]=null}
  saveProfile();facilityPage(0)
-}
-function fitBase(n,j){
- const s=outpost(),a=parts[j],id=a[0]
- if(!s.grid||!compatible(a,n))return
- s.owned??={};const own=s.owned[n]??=[],fitted=s.mods[n]??=[]
- if(!own.includes(id)){if(s.parts<4)return;s.parts-=4;own.push(id)}
- s.mods[n]=fitted.filter(k=>partById.get(k)[3]!==a[3])
- if(!fitted.includes(id))s.mods[n].push(id)
- saveProfile();facilityPage(1)
 }
 function craftBase(key){
  const s=outpost(),[cost,page]=({bomb:[3,1],patch:[2,2],clinic:[6,2],grid:[6,3],bunk:[5,4],paint:[0,4]})[key]

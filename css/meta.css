@@ -383,3 +383,12 @@ p.lost{color:#ff9f8a}
 .station .care+.recipe p{font-size:1.35cqw}
 .station .care .planCost button:enabled{color:#0a171b}
 .dispatch .lo{overflow-y:auto;min-height:3cqw;max-height:10cqw}
+.fitModel{display:flex;align-items:center;justify-content:space-between;gap:1cqw;margin-top:.8cqw;background:#0d171a;padding:.6cqw 1cqw;font-size:1.5cqw;color:#ebc891}
+.fitModel select{font:inherit;color:#e6f0e9;background:#25363b;border:2px solid #536365;padding:.3cqw .7cqw;min-width:16cqw}
+.fittings .unavailable{opacity:.55}
+.station .fittings p{margin-bottom:.4cqw}
+.fitConfirm{margin-top:1cqw;padding:2cqw;background:#1b282d;border-top:.25cqw solid var(--ink)}
+.fitConfirm img{float:right;width:10cqw;image-rendering:pixelated}
+.fitConfirm b{color:var(--ink);font-size:2.4cqw}
+.fitConfirm p{margin:1.4cqw 0;font-size:1.65cqw}
+#layer .fitConfirm button:last-child{background:var(--ink);color:#10171b}

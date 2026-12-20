@@ -155,7 +155,7 @@ function labPanel(note=''){
   r=title('Facilities')+pair(['Generator','Clinic','Quarters',...raidCare.map(a=>a[0])].map((name,j)=>btn('baseUpgrade',name+' '+(j>=3?s[raidCare[j-3][4]]?'✓':'+1':s[['grid','clinic','bunk'][j]]+'/2'),j)))+
    '<hr>'+title('Training and companions')+grant('Skill',[...skillById.values()].map(a=>a.name),'Max')+
    grant('Crew',recruits.map(a=>a[0][0]),'Hire + train')+
-   '<hr>'+title('Workshop · permanent fittings')+grant('Parts',guns.map(a=>a[0]),'Unlock all')+
+   '<hr>'+title('Standard raid attachments')+grant('Parts',guns.map(a=>a[0]),'Unlock all')+
    '<hr>'+title('Contracts')+grant('Mission',contracts.map(a=>a[0]),'Ready to claim')+
    '<small>Claim at the radio. Finished one-time contracts stay closed.</small>'
  }else if(tab===6){

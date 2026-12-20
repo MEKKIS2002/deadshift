@@ -27,7 +27,7 @@ function rackLamp(x,y,w,lit){
 }
 function displayGun(n,mods){
  if(!mods?.length)return gunCaseSprite(n)
- const key=n+':'+mods.join(',')
+ const key=portraitKey(n,mods)
  if(!gunCaseSprites.has(key))benchIcon(n,mods)
  return gunCaseSprites.get(key)
 }
