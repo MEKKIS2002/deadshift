@@ -78,19 +78,17 @@ function dispatchCall(map){
 function radioPage(i=outpost().active??0){
  const s=outpost(),a=contracts[i],selected=s.active===i,closed=s.done[i]&&i!==6
  const rows=contracts.map(([name],j)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${j+1}</small><span>${name}</span><em>${s.active===j?s.ready?'CLAIM':'LIVE':s.done[j]&&j!==6?'DONE':j===6?'SOS':callMap(j)}</em></button>`).join('')
- const waveArt=Array.from({length:92},(_,n)=>`<i style="height:${7+Math.abs(Math.sin(n*1.7)*Math.sin(n*.19+i)*Math.cos(n*.07))*88}%"></i>`).join('')
  hubFrame('Radio room','FIELD OPERATIONS',`<div class="ops"><div class="calls"><small>INCOMING &nbsp; / &nbsp; 07 CHANNELS</small>${rows}</div>
  <div class="opsBody"><small>${i===6?'DISTRESS CALL':'CONTRACT 0'+(i+1)} &nbsp; // &nbsp; ${callMap(i)}</small><h2>${a[0]}</h2>
- <div class="signal">${waveArt}</div><p>${a[2]}</p>
+ <img class="radioArt" src="${serviceArt(5)}" alt=""><p>${a[2]}</p>
  <div class="payout"><small>${closed?'PAID':selected&&s.ready?'TRANSMISSION CONFIRMED':'EXTRACTION REQUIRED'}</small>
  <strong>◈ ${a[3]} coins &nbsp; +${a[4]} XP</strong>
  <button class="go" ${closed||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${closed?'Completed':selected?s.ready?'Collect reward':'Stand down':s.ready?'Collect active reward':s.active!=null?'Switch contract':'Accept contract'} ▶</button></div></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 }
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
 let benchMode=0
-// A fixed workbench scene. Keep the mounted weapon on the existing portrait path.
-function workshopScene(){
- if(workshopScene.src)return workshopScene.src
+// The facility illustrations share the same pixel scale, materials and lighting pass.
+function serviceArt(i){
  const k=document.createElement('canvas');k.width=300;k.height=159
  const g=k.getContext('2d'),rand=seeded(318),ink='#10161a',iron='#485158',silver='#aab4ae'
  const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -104,9 +102,154 @@ function workshopScene(){
  }
  r(0,0,300,159,'#242c30')
  for(let y=0;y<106;y+=10)for(let x=-15;x<300;x+=31)r(x+(y%20?14:0),y,29,9,rand()<.5?'#444242':'#373a3b')
+ const s=outpost()
+ function halo(x,y,size,color){
+  const grad=g.createRadialGradient(x,y,1,x,y,size)
+  grad.addColorStop(0,color);grad.addColorStop(1,'transparent');r(0,0,300,159,grad)
+ }
+ function knob(x,y,size,col){
+  for(let j=-size;j<=size;j++){
+   const w=Math.round(Math.sqrt(size*size-j*j))
+   r(x-w,y+j,w*2+1,1,col)
+  }
+ }
+ function dial(x,y,n){
+  knob(x,y,n+2,ink);knob(x,y,n,silver);knob(x,y,n-2,'#d3c9a3')
+  for(let a=0;a<7;a++)r(x+Math.round((n-3)*Math.cos(a*.52)),y-Math.round((n-3)*Math.sin(a*.52)),1,2,ink)
+  rail(x,y,x+3,y-n+4,2,'#9f3927');knob(x,y,2,ink)
+ }
+ function planks(y){
+  for(let j=y;j<159;j+=10){
+   slab(-2,j,306,10,rand()<.5?'#755340':'#644535')
+   for(let a=0;a<42;a++)r(Math.floor(rand()*300),j+Math.floor(rand()*9),Math.floor(rand()*25)+2,1,rand()<.5?'#1a161547':'#eec59133')
+  }
+ }
+ function drawers(x,y,w,count,col){
+  for(let j=0;j<count;j++){
+   slab(x,y+j*14,w,13,col);r(x+w/2-9,y+j*14+4,18,5,ink);r(x+w/2-8,y+j*14+4,16,2,silver)
+  }
+ }
+ function cross(x,y,unit,col){
+  r(x-unit,y-3*unit,unit*2,unit*6,col);r(x-3*unit,y-unit,unit*6,unit*2,col)
+ }
+ function bottles(x,y,n){
+  for(let j=0;j<n;j++){
+   const h=11+Math.floor(rand()*9),u=x+j*13
+   slab(u,y-h,10,h,['#965431','#63958d','#a6ac9e'][j%3]);slab(u+1,y-h-4,8,4,j%2?iron:'#c9cabe')
+   r(u+1,y-10,8,6,'#e2d8bb');r(u+2,y-8,5,1,iron);r(u+1,y-h,2,h-1,'#ffffff42')
+  }
+ }
+ if(i===2){
+  // Glazed tiles, dispensary, ECG and a steel dressing counter.
+  for(let y=0;y<112;y+=16)for(let x=0;x<300;x+=20){
+   r(x,y,19,15,rand()<.65?'#627b77':'#6b807c');r(x,y,19,1,'#9faaa2')
+  }
+  slab(5,8,75,87,'#83918b');slab(10,13,65,76,'#243336')
+  for(let y of [36,61,86]){bottles(12,y,5);slab(9,y,67,3,silver)}
+  r(11,13,62,75,'#91d4db21');r(40,12,4,78,silver)
+  slab(214,6,78,64,'#b2b8ad');slab(220,12,66,52,'#8d9f99');cross(253,37,6,'#943d35')
+  for(let y of [15,55])slab(217,y,5,7,iron)
+  slab(-2,105,305,53,iron)
+  for(let x of [2,77,152,227])drawers(x,131,72,2,'#536567')
+  slab(-2,99,305,28,'#869794');r(0,124,300,3,'#c7d3c9')
+  slab(112,88,41,15,iron);slab(86,36,97,56,'#b3b6a9');slab(91,41,69,45,'#08282b')
+  for(let x=94;x<159;x+=6)r(x,43,1,41,'#17403d')
+  for(let y=45;y<85;y+=6)r(93,y,66,1,'#17403d')
+  for(let x=94;x<158;x++){
+   const v=(x-94)%31
+   const y=[0,0,-2,-3,-2,0,0,2,-6,-15,8,2,0,0,0,-2,-3,-2][v]||0
+   r(x,61+y,1,2,'#92ffc1');r(x,77+Math.round(Math.sin(x*.36)*2),1,1,'#5ec7df')
+  }
+  for(let y of [49,64,79]){knob(171,y,5,ink);knob(171,y,3,iron);r(170,y-3,1,3,silver)}
+  slab(198,72,3,39,silver);slab(185,20,27,2,iron);slab(187,24,14,25,'#cbdbd5');r(188,36,12,11,'#75b5be')
+  rail(194,50,194,85,1,silver);rail(194,85,177,110,1,silver)
+  slab(239,75,28,10,iron);slab(219,83,68,36,'#9c4236');r(220,98,65,3,'#652b27');cross(253,100,4,'#ece6ce')
+  for(let x of [224,275])slab(x,95,7,9,silver)
+  slab(17,102,55,17,iron);for(let j=0;j<4;j++)rail(24+j*10,115,34+j*10,105,2,silver)
+  bottles(87,119,3);slab(125,108,35,12,'#cec9ad');r(141,108,5,11,'#b65c4b')
+  slab(84,2,120,8,iron);r(89,9,110,4,'#e5fff5');halo(144,13,127,'#d6fff753');halo(123,63,53,'#58ffa325')
+ }else if(i===3){
+  // Exhaust manifold, generator casing, louvres and distribution board.
+  for(let x of [16,31,89,107,205,279]){
+   slab(x,-4,9,142,iron);r(x+2,0,2,120,silver)
+   for(let y of [12,42,102])slab(x-2,y,13,5,'#7b7462')
+  }
+  for(let j=0;j<5;j++){rail(136+j*6,0,136+j*6,23+j*3,4,ink);rail(136+j*6,23+j*3,216,65+j*3,4,ink)}
+  slab(0,129,300,31,'#444749')
+  for(let x=0;x<300;x+=9)rail(x,156,x+10,133,2,'#2b3031')
+  slab(41,30,78,14,iron);slab(46,23,26,28,iron);r(49,24,4,23,silver)
+  slab(22,46,204,88,'#9d602a');slab(17,42,213,8,'#ce8734');slab(17,128,218,12,iron)
+  slab(31,56,121,64,iron);slab(36,60,111,55,ink)
+  for(let y=62;y<114;y+=6){r(38,y,107,3,'#364042');r(38,y,107,1,'#7e8580')}
+  for(let x of [43,93,138])slab(x,57,3,61,iron)
+  slab(160,56,58,64,'#32393a');dial(176,74,11);dial(202,74,10)
+  for(let j=0;j<3;j++){
+   const x=168+j*16,on=j<=s.grid
+   knob(x+3,94,5,ink);knob(x+3,94,3,on?'#91ef99':'#874632')
+   if(on)halo(x+3,94,13,'#81ff8b55')
+   slab(x,102,7,12,ink);r(x,103+(on?0:6),7,4,'#d7b16b')
+  }
+  slab(235,18,57,91,'#596062');slab(240,24,46,47,'#22282b')
+  for(let j=0;j<4;j++){slab(243+j*10,28,8,37,silver);slab(244+j*10,35+j%2*13,6,12,iron)}
+  for(let j=0;j<13;j++)r(260-j,76+j,1+2*j,1,'#f3c052')
+  rail(262,79,258,84,2,ink);rail(262,83,259,87,2,ink)
+  for(let x=5;x<300;x+=18)rail(x,157,x+8,149,7,'#bc8e42')
+  for(let j=0;j<90;j++)r(24+Math.floor(rand()*195),49+Math.floor(rand()*80),2,1,'#140e0977')
+  slab(172,4,25,7,iron);slab(178,11,13,13,'#e57432');r(181,13,6,8,'#ffe5a4');halo(184,19,99,'#ff9c3666')
+ }else if(i===4){
+  planks(112)
+  slab(48,7,100,61,'#674837');slab(53,11,90,53,'#101f30')
+  for(let j=0;j<45;j++){const x=55+Math.floor(rand()*85),y=29+Math.floor(rand()*26);r(x,y,2,Math.floor(rand()*16)+8,'#20354a');r(x,y,1,2,rand()<.4?'#d5ac68':'#91bace')}
+  for(let j=0;j<22;j++)rail(55+j*4,14+j%7*5,57+j*4,19+j%7*5,1,'#7394ad')
+  r(95,11,5,53,'#473f38');r(53,37,90,4,'#473f38');slab(43,64,110,4,'#896546')
+  for(let x of [38,139])for(let j=0;j<4;j++)slab(x+j*5,1,6,70+j%2*6,j%2?'#683e31':'#8c5740')
+  slab(221,12,71,65,'#694b32');slab(225,16,63,56,'#2d2520')
+  for(let j=0;j<11;j++){const h=12+Math.floor(rand()*13);slab(226+j*5,43-h,5,h,['#714539','#937952','#405957'][j%3]);r(226+j*5,38,4,2,'#ba9765')}
+  slab(224,44,65,3,'#71543b');slab(233,53,24,16,'#a8926d');r(236,55,18,11,'#394b4e');bottles(262,70,2)
+  slab(8,63,12,68,'#6b4734');slab(21,87,135,24,'#b5a98e');slab(24,76,48,13,'#d7c8aa')
+  slab(64,81,94,34,'#515e52')
+  for(let j=0;j<11;j++){let x=67+j*8;r(x,82,3,30,'#ffffff11');r(x+3,86,2,29,'#15232455')}
+  r(66,105,90,3,'#b3a279');slab(15,114,148,9,'#78553b');slab(154,88,9,43,'#664834')
+  slab(171,84,58,44,'#5a3b2c');drawers(174,86,52,3,'#81583a')
+  slab(187,78,19,4,iron);slab(195,48,3,30,'#c09761')
+  for(let j=0;j<22;j++)r(184-Math.floor(j/3),38+j,25+2*Math.floor(j/3),1,'#efb66b')
+  r(178,59,37,3,'#fff1b1');halo(197,61,90,'#ffb859a8')
+  slab(245,96,47,32,'#4c5445');for(let x of [251,280])slab(x,96,5,32,'#926c43')
+  slab(39,134,186,24,['#873e37','#36574c','#364d68'][s.paint])
+  for(let y of [136,152])for(let x=42;x<222;x+=7)r(x,y,4,2,'#d7ac70')
+ }else if(i===5){
+  planks(100)
+  for(let x of [24,44,250,268]){rail(x,0,x,48,3,ink);rail(x,48,x+20,75,3,ink)}
+  slab(52,21,185,99,'#566159');slab(60,29,169,83,'#222c2d')
+  slab(71,38,94,32,'#071e1b')
+  for(let j=0;j<82;j++){r(77+j,43,1,j%5?3:6,'#a0ac76');r(77+j,55+Math.round(Math.sin(j*.53)*Math.sin(j*.08)*9),1,2,'#8cf3a6')}
+  halo(120,53,54,'#58f88635');dial(196,55,17)
+  for(let j=0;j<8;j++){knob(78+j*15,92,6,ink);knob(78+j*15,92,4,iron);r(77+j*15,88,1,4,silver)}
+  knob(201,91,15,ink);knob(201,91,11,iron);r(197,82,2,8,silver)
+  for(let x of [0,240]){slab(x,39,58,79,iron);for(let y=46;y<104;y+=4)r(x+5,y,48,2,ink);r(x+9,109,5,3,'#ed974d')}
+  slab(109,125,89,25,'#b8a888');for(let y=129;y<145;y+=4)r(115,y,52,1,'#76614f')
+  rail(162,146,194,126,3,'#2c414b')
+ }else{
  slab(46,8,201,90,'#574c40');slab(50,11,193,84,'#373e3c')
  for(let y=15;y<95;y+=5)for(let x=54;x<241;x+=5){r(x,y,2,3,'#646254');r(x,y,2,2,'#161c1c')}
- for(const x of [88,163]){slab(x,50,4,15,iron);r(x,62,9,2,silver)}
+ // Fit the portrait to the pegboard and seat the hooks against its silhouette.
+ const n=profile.kit.main??5,gun=displayGun(n,s.mods?.[n])||prizeArt(n,true)
+ const scale=Math.min(118/gun.width,41/gun.height)
+ const w=Math.round(gun.width*scale),h=Math.round(gun.height*scale)
+ const x=122-Math.floor(w/2),y=48-Math.floor(h/2)
+ const tile=document.createElement('canvas');tile.width=w;tile.height=h
+ const brush=tile.getContext('2d');brush.imageSmoothingEnabled=false
+ brush.drawImage(gun,0,0,w,h)
+ const pixels=brush.getImageData(0,0,w,h).data
+ g.save();g.shadowColor='#0c0907df';g.shadowOffsetY=3;g.shadowOffsetX=1
+ g.drawImage(tile,x,y);g.restore()
+ for(const f of [.18,.77]){
+  const u=Math.floor(w*f)
+  let v=h-1
+  while(v>0&&pixels[(v*w+u)*4+3]<80)v--
+  const a=x+u,b=y+v
+  slab(a-3,b+1,7,6,iron);r(a-2,b-3,4,6,'#9f8963');r(a-2,b-3,4,1,'#ebcb91');r(a,b+4,1,1,silver)
+ }
  // Storage bins, folded plans, tins and bench tools.
  for(let j=0;j<4;j++){
   const y=10+j*22
@@ -150,44 +293,12 @@ function workshopScene(){
  slab(0,151,300,9,'#3b332d')
  // Fluorescent task light with a warm centre and shaded corners.
  slab(64,2,147,10,iron);r(69,10,137,4,'#fff1bf')
- const pool=g.createRadialGradient(139,24,2,139,24,176)
- pool.addColorStop(0,'#ffdb8670');pool.addColorStop(.46,'#ffda7720');pool.addColorStop(1,'#030b15a6')
- r(0,0,300,159,pool)
- for(let j=0;j<2600;j++)r(Math.floor(rand()*300),Math.floor(rand()*159),1,1,rand()<.5?'#00000024':'#fff4c515')
- return workshopScene.src=k.toDataURL()
-}
-function serviceArt(i,tone){
- if(i===1)return workshopScene()
- const k=document.createElement('canvas');k.width=200;k.height=106
- const g=k.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
- g.imageSmoothingEnabled=false
- const dark='#0b1319',steel='#536166',light='#abb8ad'
- function panel(x,y,w,h,c){
-  r(x-2,y-2,w+4,h+5,dark);r(x,y,w,h,c);r(x,y,w,1,'#ffffff48');r(x+w-3,y,3,h,'#00000033');r(x,y+h-3,w,3,'#00000044')
+ halo(139,14,132,'#ffda772b')
  }
- r(0,0,200,106,'#1d2a30')
- for(let y=0;y<80;y+=8)for(let x=0;x<200;x+=i===4?24:8)r(x+(y%16?0:4),y,i===4?23:2,i===4?7:2,i===4?'#53403c':dark)
- panel(0,76,200,30,i===4?'#705245':steel)
- if(i===2){
-  panel(18,15,91,53,light);panel(22,19,73,44,'#10332e')
-  for(let x=25;x<92;x++)r(x,42+Math.round(Math.sin(x*.29)*2)+(x===52?-16:x===54?10:0),1,2,tone)
-  r(52,26,2,17,tone);r(54,42,2,10,tone);panel(48,70,32,4,steel)
-  panel(132,41,34,10,steel);panel(116,51,67,37,'#a44743');r(145,57,9,24,'#eedfca');r(137,65,25,8,'#eedfca')
-  g.drawImage(componentSprite(2),59,66,38,30)
- }else if(i===3){
-  for(let x of [35,46,153]){panel(x,-5,6,42,steel);r(x,14,6,5,tone)}
-  panel(19,29,163,61,'#99632c');panel(27,35,93,46,steel)
-  for(let y=39;y<79;y+=6)r(31,y,84,4,dark)
-  panel(128,35,46,46,dark)
-  for(let j=0;j<3;j++){r(133+j*13,40,9,6,j<=outpost().grid?'#72edae':'#604844');panel(135+j*13,55,5,18,steel);r(134+j*13,57,7,6,tone)}
-  for(let x=20;x<180;x+=16)for(let y=0;y<6;y++)r(x+y,85+y,8,1,dark)
- }else{
-  panel(11,32,8,56,'#93694d');panel(119,46,8,42,'#93694d');panel(21,54,96,16,'#c5b49a');panel(23,47,31,9,'#eadcc2');panel(60,51,57,24,'#697d6b')
-  panel(140,53,43,35,'#925c40');panel(146,61,30,19,'#694531');r(156,66,10,3,light)
-  panel(159,28,4,22,light);panel(147,17,28,16,tone)
-  panel(39,87,100,18,['#9d4946','#426651','#42547c'][outpost().paint]);r(44,91,90,2,'#c8a682')
- }
- const halo=g.createRadialGradient(150,15,0,150,15,82);halo.addColorStop(0,tone+'36');halo.addColorStop(1,'transparent');r(0,0,200,106,halo)
+ const vignette=g.createRadialGradient(148,77,60,148,77,178)
+ vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#020a139c')
+ r(0,0,300,159,vignette)
+ for(let j=0;j<3200;j++)r(Math.floor(rand()*300),Math.floor(rand()*159),1,1,rand()<.5?'#00000024':'#fff4c515')
  return k.toDataURL()
 }
 function facilityPage(i){
@@ -218,7 +329,7 @@ function facilityPage(i){
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img src="${serviceArt(i,tone)}">${i===1?`<img class="wallGun" ${gunImg(profile.kit.main??5)}>`:''}</div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 
 }
 function swapArmor(slot){
