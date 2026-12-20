@@ -1,3 +1,16 @@
+// Resolve the last wave slots even if an AI is stuck, climbing or off screen.
+function drainFinalFive(dt){
+ if(!wave||rest||inBase()||p.waveRemaining>5||!p.waveRemaining)return
+ for(let m of z){
+  if(m.h<=0||m.precinctSpawn||m.dummy)continue
+  m.bleedRate??=m.h/15
+  m.h=Math.max(0,m.h-m.bleedRate*dt)
+  if(!m.h){
+   if(m.ram?.q)m.ram.q.holder=null
+   dropBody(m,m.a,null,design(m),0)
+  }
+ }
+}
 function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
@@ -42,6 +55,7 @@ let i=p.gun,w=guns[i]
  if(inBase())baseTick(dt);else{facilityTick();bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
+ if(!lab.f4)drainFinalFive(dt)
 // Any combat event resets p.peace. After 30 calm seconds, slowly recover up to 25 HP.
 if(p.peace<(p.peaceSeen??0))p.calm=0
 p.calm=(p.calm||0)+dt

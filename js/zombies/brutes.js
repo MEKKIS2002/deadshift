@@ -163,7 +163,7 @@ function skidTick(q,dt){
 function findRam(m,focus=p){
  let best=Infinity,choice=null
  for(let q of [...cars,...movers]){
-  if(q.launch||Math.abs(m.x-q.x)>190||Math.abs(m.y-q.y)>190)continue
+  if(q.broken||q.launch||Math.abs(m.x-q.x)>190||Math.abs(m.y-q.y)>190)continue
   let reach=dist(m,q)-Math.max(q.rx,q.ry),d=dist(q,focus)
   if(reach>48||dist(m,focus)>330||d<40)continue
   if(reach<best){best=reach;choice={q,ox:q.x,oy:q.y,lift:true}}
@@ -179,6 +179,7 @@ function wreck(m,d,dt,focus=p){
  if(m.stunned>time)return true
  if(m.ram){
  let r=m.ram,q=r.q
+ if(q?.broken){restWrecker(m,.45);return true}
  m.a=Math.atan2(r.y,r.x)
  if(r.wind>0){
  r.wind-=dt;m.braced=clamp(1-r.wind/r.delay,0,1)
@@ -247,7 +248,7 @@ function wreck(m,d,dt,focus=p){
  }
  let q=m.setup?.q
  if(q){
- if(q.launch||time>m.setup.until||dist(m,q)-Math.max(q.rx,q.ry)>60){m.setup=null;return false}
+ if(q.broken||q.launch||time>m.setup.until||dist(m,q)-Math.max(q.rx,q.ry)>60){m.setup=null;return false}
  }else if(!breach&&(d<92||d>209||!line(m,focus)||!clearRoute(m,focus)))return false
  let origin=m,len=dist(origin,focus)||1,delay=q?1.05:.92
  // A thrown object is aimed with a little scatter.

@@ -338,11 +338,6 @@ function splitSearch(a){
 function catchup(m,last,d,dt){
  if(m.scatter)last=false
  m.finalAge=last?(m.finalAge||0)+dt:0
- if(last&&(!m.bestDist||d<m.bestDist-18||d<38&&m.tracking&&clearRoute(m,p))){m.bestDist=d;m.progressAt=time}
- m.lostTime=last&&!m.bashing&&(!m.tracking||time-m.progressAt>5)?(m.lostTime||0)+dt:0
- if(!last)m.bestDist=null
- // A final infected that cannot reach you bleeds out quickly instead of dragging the wave on.
- if(m.lostTime>5){m.fadeRate??=m.h/1.5;m.h-=m.fadeRate*dt;if(m.h<=0)return true}
  if(time>=(m.checkAt||0)){
  if(m.checkSpot&&dist(m,m.checkSpot)<6&&d>46&&!m.hidden&&!m.lastTarget){
  m.rethink=0;m.goal=null;m.slide=-(m.slide||1)

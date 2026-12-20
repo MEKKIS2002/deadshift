@@ -123,7 +123,6 @@ for(let pts of [
 ])roof(pts)
 
 // Atmospheric alleyway details inside the split East-side city blocks (bins, crates, puddles, rats, lamps)
-for(let [bx,by,t] of [[6395,285,0],[8575,285,0],[9435,920,0],[11045,1638,0]])placeTrashBin(bx,by,t)
 if(typeof rats!=='undefined')for(let [bx,by] of [[6395,285],[8060,238],[8575,285],[9435,920],[10645,1500],[11045,1638],[6735,1815]])rats.push({x:bx-26,y:by+8,u:1,v:0,start:-100})
 for(let [cx,cy,w,h,col] of [
  [9940,1275,24,22,'#6e5840'],[10035,1300,26,22,'#576348'],
@@ -131,6 +130,8 @@ for(let [cx,cy,w,h,col] of [
  [10625,1445,26,22,'#705941'],[10915,1520,24,24,'#4d5946'],
  [8590,485,26,22,'#6b5740'],[7795,1245,24,22,'#5c5e64'],
 ])placeWoodCrate(cx+w/2,cy+h/2,w,h,col)
+// Reserve the crate footprints before testing nearby bin placements.
+for(let [bx,by,t] of [[6395,285,0],[8575,285,0],[9435,960,0],[11045,1638,0]])placeTrashBin(bx,by,t)
 for(let [lx,ly] of [[9995,1298],[9435,920],[9075,1365],[10645,1500],[10925,1635],[7805,1144],[6735,1814],[8580,490]]){
  lamp(lx,ly,'#e8a85a',96)
 }

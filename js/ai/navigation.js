@@ -308,6 +308,13 @@ const changedBodies=new Set()
 let checkedLinks=new Set()
 function refreshTrafficLinks(){
  if(!changedBodies.size)return
+ // Reopen links excluded at map creation by a now-destroyed prop.
+ if([...changedBodies].some(q=>q.broken)){
+  for(let a of nodes)if(a.baseLinks&&a.links.length<a.baseLinks.length){
+   a.links=a.baseLinks.filter(e=>!e[2]?.some(q=>q.active))
+  }
+  graphRevision++
+ }
  let touched=new Set()
  for(let q of changedBodies){
  let r=Math.hypot(q.rx+11,q.ry+11),cx=(q.x+(q.navX??q.x))/2,cy=(q.y+(q.navY??q.y))/2

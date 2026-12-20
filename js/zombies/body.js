@@ -131,7 +131,7 @@ function tripFollowers(m,f){
  if(f.down<.64||f.rising||time<f.scan)return
  f.scan=time+.055
  let c=Math.cos(f.heading),s=Math.sin(f.heading)
- for(let n of z){
+ for(let n of zombiesNear(m.x,m.y)){
   if(n===m||n.h<=0||n.trip||n.k===2||n.steadyUntil>time||!(n.walkAt>time-.09)||f.checked.has(n))continue
   let x=m.x-n.x,y=m.y-n.y,behind=x*c+y*s
   if(behind<3||behind>32||Math.abs(y*c-x*s)>14||n.walkDX*x+n.walkDY*y<behind*.52)continue

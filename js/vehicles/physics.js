@@ -48,6 +48,7 @@ function bodyPixels(f,r,map,bit,on){
  return true
 }
 function carMask(q,on){
+ if(on&&q.broken)return
  let f=frameOf(q)
  bodyPixels(f,0,solids,q.small||q.wreck||['works','crates','produce'].includes(q.kind)?4:2,on)
  bodyPixels(f,10,pads,2,on)
@@ -67,17 +68,25 @@ function damageBox(q,dmg,hx=q.x,hy=q.y){
  burst(hx,hy,'#9c7850',q.hp<=0?15:5)
  playFX(q.hp<=0?'break':'wood'+Math.floor(rnd(3)),q.hp<=0?.55:.32,q,q.hp<=0?.95:1.1)
  if(q.hp<=0){
-  q.broken=true;carMask(q,false);refreshTrafficLinks()
+  q.broken=true;q.active=false;q.launch=null;q.holder=null
+  q.vx=q.vy=q.spin=q.pendingTurn=0
+  carMask(q,false)
+  // Padded footprints overlap. Restore only the surviving neighbours.
+  let radius=Math.hypot(q.rx,q.ry)+30
+  for(let b of [...cars,...movers])if(!b.broken&&dist(q,b)<radius+Math.hypot(b.rx,b.ry))carMask(b,true)
+  changedBodies.add(q);destination.x=-10000;guide=streetGrid=null
+  lastShadow='';lampRevision++
   if(!q.looted){
    q.looted=true;let r=rnd(1)
-   if(r<.42)spill(q,'scrap',1+Math.floor(rnd(2)))
-   else if(r<.72)spill(q,'cash',18+Math.floor(rnd(22)))
-   else if(r<.9)spill(q,'ammo',4+Math.floor(rnd(6)),p.main!=null&&rnd(1)<.5?1:0)
+   if(r<.42)scatter(q,'scrap',1+Math.floor(rnd(2)))
+   else if(r<.72)scatter(q,'cash',18+Math.floor(rnd(22)))
+   else if(r<.9)scatter(q,'ammo',4+Math.floor(rnd(6)),p.main!=null&&rnd(1)<.5?1:0)
   }
  }
  return true
 }
 function applyPush(q,x,y,jx,jy){
+ if(q.broken)return
  q.vx+=jx/q.mass;q.vy+=jy/q.mass
  q.spin=clamp(q.spin+((x-q.x)*jy-(y-q.y)*jx)/q.inertia,-2.4,2.4)
 }
@@ -106,6 +115,7 @@ function collideBodies(a,b,h){
 }
 let lastBodyFlow=-1
 function moveMotor(q,dx,dy,turn=0,placing=false){
+ if(q.broken)return false
  if(!dx&&!dy&&!turn)return true
  let x=q.x+dx,y=q.y+dy,a=(q.turn||0)+turn,f=frameOf(q,x,y,a),w=f.w,h=f.h
  if(!placing&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
@@ -114,7 +124,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  if([...doors,...stations,...vents,...loot,...floorGuns,...caches,...(q.launch?[]:drops)].some(t=>containsBody(f,t.x,t.y,18)))return false
  let neighbors=[]
  for(let b of [...cars,...movers]){
- if(q===b||Math.abs(x-b.x)>w+Math.hypot(b.rx,b.ry)+40||Math.abs(y-b.y)>h+Math.hypot(b.rx,b.ry)+40)continue
+ if(q===b||b.broken||Math.abs(x-b.x)>w+Math.hypot(b.rx,b.ry)+40||Math.abs(y-b.y)>h+Math.hypot(b.rx,b.ry)+40)continue
  let hit=bodyContact(f,b)
  if(hit){if(!placing)collideBodies(q,b,hit);return false}
  neighbors.push(b)
@@ -184,9 +194,11 @@ function turnStep(q,dt){
 }
 function vehicleTick(dt){
  for(let q of [...cars,...movers]){
+ if(q.broken)continue
  if(q.launch){skidTick(q,dt);turnStep(q,dt);continue}
  // Far from you, a parked body only needs simulating when infected are leaning on it.
- if(dist(q,p)>1400&&!(q.timer>0)&&!q.spin&&!q.vx&&!q.vy&&!zombiesNear(q.x,q.y).some(m=>m.h>0&&Math.abs(m.x-q.x)<130&&Math.abs(m.y-q.y)<130))continue
+ let nearby=zombiesNear(q.x,q.y)
+ if(dist(q,p)>1400&&!(q.timer>0)&&!q.spin&&!q.vx&&!q.vy&&!nearby.length)continue
  let f=frameOf(q)
  if(q.armed&&containsBody(f,p.x,p.y,13))alarm(q)
  if(q.timer>0){q.timer-=dt;q.beep-=dt;if(q.beep<=0){q.beep=.45;playFX('alarm',.38,q)}}
@@ -194,7 +206,7 @@ function vehicleTick(dt){
  let exhaust=nose(q,33);mote(exhaust.x,exhaust.y,-1.57,80,22,.9,0)
  }
  let contacts=[]
- for(let m of z){
+ for(let m of nearby){
  if(m.h<=0||m.rise||m.trip||m.flight>0||m.ram||m.setup?.q===q||m.stunned>time||!containsBody(f,m.x,m.y,42))continue
  let u=Math.cos(m.a),v=Math.sin(m.a)
  if((q.x-m.x)*u+(q.y-m.y)*v>0)contacts.push({at:bodyFace(q,m),u,v,heavy:m.heavy})

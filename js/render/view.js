@@ -134,6 +134,6 @@ function tide(t){
  c.restore()
 }
 
-function canSearch(t){return t.kind!=='works'&&t.kind!=='drum'&&!t.playing&&!t.launch&&!t.looted}
+function canSearch(t){return !t.broken&&t.kind!=='works'&&t.kind!=='drum'&&!t.playing&&!t.launch&&!t.looted}
 // Detailed prop art. Each street prop is painted once into a small cached sprite
 // (per kind, size, colour and state) and blitted every frame.

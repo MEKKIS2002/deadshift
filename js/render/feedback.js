@@ -405,6 +405,7 @@ function motion(dt,x,y){
  tracks=tracks.filter(q=>(q.life-=dt)>0)
  fragments=fragments.filter(f=>{
  f.life-=dt;if(f.life<=0)return false
+ if(f.landed&&!f.roll&&!f.h&&!f.dz)return true
  let spd=Math.hypot(f.v,f.u)
  if(f.h>0||f.dz>0){
   let x=f.x+f.v*dt,y=f.y+f.u*dt
@@ -425,7 +426,7 @@ function motion(dt,x,y){
   if(f.type!=="blood")f.a+=f.spin*dt
   f.h+=f.dz*dt;f.dz-=420*dt
   // Airborne severed heads/limbs drip droplets mid-arc
-  if((f.type==='head'||f.type==='arm'||f.type==='leg'||f.type==='gib')&&rnd(1)<dt*11){
+  if((f.type==='head'||f.type==='arm'||f.type==='leg'||f.type==='gib')&&rnd(1)<dt*(fragments.length>180?2:11)){
    stain(f.x,f.y,Math.atan2(f.u,f.v),1.1+rnd(1.5),12+Math.floor(rnd(3)))
   }
   if(f.h<=0){
@@ -439,7 +440,7 @@ function motion(dt,x,y){
    if(f.type!=='shell'){
     let first=!f.landed;f.landed=true
     let sz=f.type==='body'?14+rnd(5):f.type==='head'?4.2+rnd(3.5):f.type==='gib'||f.type==='brain'?2.8+rnd(2.6):3.6+rnd(3.6)
-    stain(f.x,f.y,Math.atan2(f.u,f.v),sz,first?6+Math.floor(rnd(6)):15+Math.floor(rnd(3)),first&&(f.type==='body'||f.type==='head'))
+    if(first||fragments.length<180)stain(f.x,f.y,Math.atan2(f.u,f.v),sz,first?6+Math.floor(rnd(6)):15+Math.floor(rnd(3)),first&&(f.type==='body'||f.type==='head'))
     if(first&&dist(f,p)<460)playFX('flesh',f.type==='head'?.34:.24,f,f.type==='head'?.88:.65)
    }
    if(f.type==='head'){
@@ -484,7 +485,8 @@ function debris(){
  if(q.wet){c.strokeStyle='#9cbed1';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,12-9*q.life,8-6*q.life,0,0,2*pi);c.stroke()}
  })
  c.save();clipView();
- for(let f of fragments)if(Math.abs(f.x-p.x)<520*view()&&Math.abs(f.y-p.y)<320*view()){
+ let zoom=view()
+ for(let f of fragments)if(Math.abs(f.x-p.x)<520*zoom&&Math.abs(f.y-p.y)<320*zoom){
  if(f.type!=='blood'&&f.type!=='shell'){
   let tiny=f.type==='gib'||f.type==='bone'||f.type==='brain'
   let rw=tiny?3.6:f.type==='head'?6.2:f.type==='body'?11:8.2

@@ -318,16 +318,38 @@ function drawBody(b,settle){
  }
  }
 
+// Cache local artwork by shape, clothing and decay stage. Rotation and bounce stay live.
+const debrisTiles=new Map()
 function remains(f){
+ let stage=Math.floor((1-f.life/f.total)*5)
+ if(f.tileStage!==stage){
+  let r=f.look,key=f.type+':'+f.form+':'+stage
+  if(f.type==='arm'||f.type==='leg'||f.type==='head'||f.type==='body')key+=':'+r.skin+r.shirt+r.hair+(r.style%2)
+  let tile=debrisTiles.get(key)
+  if(!tile){
+   tile=document.createElement('canvas');tile.width=tile.height=48
+   let ink=tile.getContext('2d'),old=ctx
+   ink.translate(24,24);ink.scale(1.2,1.2)
+   try{ctx=ink;paintRemains(f,ink,stage/5)}finally{ctx=old}
+   if(debrisTiles.size>=512)debrisTiles.delete(debrisTiles.keys().next().value)
+   debrisTiles.set(key,tile)
+  }
+  f.tile=tile;f.tileStage=stage
+ }
+ let w=40*f.size
+ c.drawImage(f.tile,-w/2,-w/2,w,w)
+}
+function paintRemains(f,c,age){
+ function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,2*pi);c.fill()}
+ function stroke(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
  let k=f.form,r=f.look
- let age=clamp((f.total-f.life)/f.total,0,1)
  function weather(color,target){
  let from=parseInt(color.slice(1),16),to=parseInt(target.slice(1),16)
  let channel=s=>Math.round(((from>>s)&255)*(1-age)+((to>>s)&255)*age)
  return 'rgb('+channel(16)+','+channel(8)+','+channel(0)+')'
  }
  let skin=weather(r.skin,'#806c6a'),cloth=weather(r.shirt,'#51484c'),ink='#17171e',red=weather('#66111c','#49252b'),fresh=weather('#a62b2b','#613136'),bone='#d5b09a'
- c.scale(f.size,f.size*(k%2?1:-1))
+ c.scale(1,k%2?1:-1)
  function stump(x,y,w){
  oval(x,y,w*.83,w,red)
  oval(x-.5,y-.4,w*.58,w*.67,fresh)
@@ -415,15 +437,22 @@ function remains(f){
 }
 
 function piece(x,y,a,s,type,col,life,look=null,lift=0){
+ // Under sustained fire, reserve capacity for limbs rather than tiny particles.
+ let count=fragments.length
+ if(type==='blood'&&count>125&&(count>=300||rnd(1)<.78))return
+ if((type==='gib'||type==='brain'||type==='bone')&&count>190&&(count>=370||rnd(1)<.75))return
  let form=Math.floor(rnd(6))
  let dz=type==='blood'?14+rnd(52):type==='head'?90+rnd(95):type==='arm'||type==='leg'?70+rnd(85):type==='gib'||type==='bone'||type==='brain'?65+rnd(105):type==='body'?38+rnd(32):55+rnd(78)
  let spin=type==='head'?(rnd(1)<.5?1:-1)*(10+rnd(16)):rnd(28)-14
  fragments.push({look,form,size:.84+rnd(.34),x,y,a:type==="blood"?a:rnd(6.28),spin,v:Math.cos(a)*s,u:Math.sin(a)*s,h:lift+(type==="shell"?3:type==='head'?13:9),dz,type,col,life,total:life})
- if(fragments.length>850){
- let i=fragments.findIndex(q=>q.landed||q.type==='shell')
- if(i<0)i=fragments.findIndex(q=>q.type==='blood')
- if(i>=0)fragments.splice(i,1)
- else if(fragments.length>1150)fragments.shift()
+ if(fragments.length>520){
+  let discard=72,keep=0
+  for(let f of fragments){
+   if(discard&&(f.landed||f.type==='shell'||f.type==='blood')){discard--;continue}
+   fragments[keep++]=f
+  }
+  fragments.length=keep
+  if(discard)fragments.splice(0,discard)
  }
 }
 // Short-lived effects are separate from gameplay collision and the persistent stains.
