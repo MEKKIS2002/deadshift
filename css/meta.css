@@ -360,7 +360,9 @@ p.lost{color:#ff9f8a}
 .stationMain{display:grid;grid-template-columns:30% 1fr;flex:1;min-height:0}
 .stationMain aside,.stationMain section{min-height:0;overflow:auto;padding:1.25cqw}
 .stationMain aside{background:#0e171a;border-right:2px solid #344447}
-.stationMain aside>img{width:100%;image-rendering:pixelated;border:2px solid #414c4f}
+.stationMain aside .stationArt{display:block;position:relative;border:none}
+.stationMain aside .stationArt .wallGun{position:absolute;left:19%;top:15%;width:44%;height:33%;filter:drop-shadow(0 .24cqw .08cqw #050a0ed9)}
+.stationMain aside .stationArt img:first-child{display:block;width:100%;image-rendering:pixelated;border:2px solid #414c4f}
 .stationMain aside>b{display:block;color:var(--accent);font-size:2.1cqw;margin-top:.55cqw;text-transform:uppercase}
 .stationMain aside p,.plans p{font-size:1.45cqw;color:#afc1c0;line-height:1.08;margin:.4cqw 0 1cqw}
 .stationMain aside div{display:flex;align-items:center;font-size:1.5cqw;gap:.7cqw;border-top:1px solid #263539}

@@ -88,7 +88,76 @@ function radioPage(i=outpost().active??0){
 }
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
 let benchMode=0
+// A fixed workbench scene. Keep the mounted weapon on the existing portrait path.
+function workshopScene(){
+ if(workshopScene.src)return workshopScene.src
+ const k=document.createElement('canvas');k.width=300;k.height=159
+ const g=k.getContext('2d'),rand=seeded(318),ink='#10161a',iron='#485158',silver='#aab4ae'
+ const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+ function slab(x,y,w,h,col){
+  r(x-1,y-1,w+2,h+3,ink);r(x,y,w,h,col);r(x,y,w,1,'#fff8ce4d')
+  r(x+w-3,y,3,h,'#14171a66');r(x,y+h-2,w,2,'#030c1766')
+ }
+ function rail(x,y,u,v,width,col){
+  const n=Math.max(Math.abs(x-u),Math.abs(y-v))
+  for(let j=0;j<=n;j++)r(Math.round(x+(u-x)*j/n),Math.round(y+(v-y)*j/n),width,width,col)
+ }
+ r(0,0,300,159,'#242c30')
+ for(let y=0;y<106;y+=10)for(let x=-15;x<300;x+=31)r(x+(y%20?14:0),y,29,9,rand()<.5?'#444242':'#373a3b')
+ slab(46,8,201,90,'#574c40');slab(50,11,193,84,'#373e3c')
+ for(let y=15;y<95;y+=5)for(let x=54;x<241;x+=5){r(x,y,2,3,'#646254');r(x,y,2,2,'#161c1c')}
+ for(const x of [88,163]){slab(x,50,4,15,iron);r(x,62,9,2,silver)}
+ // Storage bins, folded plans, tins and bench tools.
+ for(let j=0;j<4;j++){
+  const y=10+j*22
+  for(let x of [0,22]){slab(x,y,20,18,j===2?'#7c3c2a':'#44565b');r(x+2,y+2,16,4,ink);r(x+5,y+9,10,4,'#c0b99c');r(x+6,y+10,6,1,iron)}
+  slab(0,y+18,44,3,iron)
+ }
+ for(let j=0;j<4;j++){
+  const x=197+j*12,y=29+j*3
+  slab(x,y,3,29,silver);slab(x-2,y+19,7,20,j%2?'#a7512e':'#c18d43')
+  r(x-1,y+22,1,12,'#ffeab55c');r(x-2,y+32,7,2,'#191e24aa')
+ }
+ for(let j=0;j<3;j++){
+  slab(251,8+j*27,49,24,'#3b4547')
+  for(let n=0;n<4;n++){let x=253+n*12,y=15+j*27;slab(x,y,9,16,['#7c4131','#948361','#515e54','#455968'][n]);slab(x+1,y-4,7,4,iron);r(x+1,y+5,6,5,'#c7b895')}
+ }
+ for(let j=0;j<6;j++){
+  const y=96+j*10
+  slab(-2,y,306,10,['#815a3d','#775139','#936848'][j%3])
+  for(let n=0;n<45;n++)r(Math.floor(rand()*300),y+Math.floor(rand()*9),2+Math.floor(rand()*22),1,rand()<.45?'#eac69138':'#26171755')
+ }
+ slab(75,102,138,42,'#26534e')
+ for(let x=79;x<211;x+=6)r(x,104,1,37,'#ffffff19')
+ for(let y=106;y<142;y+=6)r(78,y,132,1,'#ffffff19')
+ for(let j=0;j<28;j++)r(78+4*j,139,1,j%5?2:4,'#ddcc91')
+ // Red drawer chest with inset pulls and chipped paint.
+ slab(232,86,63,49,'#78352c');slab(230,82,66,7,'#a74832')
+ for(let j=0;j<4;j++){const y=91+j*10;slab(235,y,57,8,'#963f2b');r(244,y+1,37,3,ink);r(245,y+1,35,1,silver);r(238,y+3,3,2,'#e0c68c')}
+ // Cast vise and sliding screw handle.
+ slab(12,127,43,10,iron);slab(19,112,29,18,'#3c5964');slab(10,104,45,12,'#53727a')
+ for(let x of [10,39]){slab(x,96,15,15,'#4f6d77');slab(x-1,94,17,5,silver)}
+ slab(47,111,17,5,iron);slab(61,103,3,24,silver)
+ for(let y of [102,125])slab(59,y,7,4,iron)
+ // Open notebook, spanner, loose hardware and a dismantled radio.
+ slab(86,109,32,22,'#c6b794');r(101,109,2,22,'#987954')
+ for(let y=112;y<128;y+=3)for(let x of [89,105])r(x,y,5+Math.floor(rand()*7),1,'#6f7064')
+ slab(131,113,29,17,iron);slab(133,114,24,13,'#38664f')
+ for(let x of [135,146]){slab(x,117,7,6,ink);r(x,116,6,1,'#c8ab61')}
+ rail(175,133,193,114,5,ink);rail(176,133,194,114,3,silver)
+ for(const [x,y] of [[175,132],[193,114]]){slab(x-2,y-2,8,7,'#919c98');r(x,y,3,3,ink)}
+ for(let j=0;j<13;j++){const x=118+Math.floor(rand()*55),y=132+Math.floor(rand()*6);r(x,y,3,2,ink);r(x,y,2,1,silver)}
+ slab(0,151,300,9,'#3b332d')
+ // Fluorescent task light with a warm centre and shaded corners.
+ slab(64,2,147,10,iron);r(69,10,137,4,'#fff1bf')
+ const pool=g.createRadialGradient(139,24,2,139,24,176)
+ pool.addColorStop(0,'#ffdb8670');pool.addColorStop(.46,'#ffda7720');pool.addColorStop(1,'#030b15a6')
+ r(0,0,300,159,pool)
+ for(let j=0;j<2600;j++)r(Math.floor(rand()*300),Math.floor(rand()*159),1,1,rand()<.5?'#00000024':'#fff4c515')
+ return workshopScene.src=k.toDataURL()
+}
 function serviceArt(i,tone){
+ if(i===1)return workshopScene()
  const k=document.createElement('canvas');k.width=200;k.height=106
  const g=k.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
  g.imageSmoothingEnabled=false
@@ -99,15 +168,7 @@ function serviceArt(i,tone){
  r(0,0,200,106,'#1d2a30')
  for(let y=0;y<80;y+=8)for(let x=0;x<200;x+=i===4?24:8)r(x+(y%16?0:4),y,i===4?23:2,i===4?7:2,i===4?'#53403c':dark)
  panel(0,76,200,30,i===4?'#705245':steel)
- if(i===1){
-  panel(9,13,98,48,'#254445')
-  for(let x=13;x<104;x+=6)r(x,15,1,42,'#365856')
-  for(let y=17;y<59;y+=6)r(11,y,93,1,'#365856')
-  g.drawImage(utilitySprite(6),31,15,54,43)
-  for(let j=0;j<4;j++){const x=122+j*17;panel(x,18,4,31,light);panel(x-2,36,8,21,j%2?tone:'#9b4f32')}
-  for(let j=0;j<3;j++)g.drawImage(utilitySprite([4,5,7][j]),8+j*34,59,42,34)
-  panel(126,68,60,24,'#93442e');panel(142,65,26,3,steel);r(126,77,60,3,dark);r(152,76,8,6,light)
- }else if(i===2){
+ if(i===2){
   panel(18,15,91,53,light);panel(22,19,73,44,'#10332e')
   for(let x=25;x<92;x++)r(x,42+Math.round(Math.sin(x*.29)*2)+(x===52?-16:x===54?10:0),1,2,tone)
   r(52,26,2,17,tone);r(54,42,2,10,tone);panel(48,70,32,4,steel)
@@ -157,7 +218,7 @@ function facilityPage(i){
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><img src="${serviceArt(i,tone)}"><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img src="${serviceArt(i,tone)}">${i===1?`<img class="wallGun" ${gunImg(profile.kit.main??5)}>`:''}</div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 
 }
 function swapArmor(slot){

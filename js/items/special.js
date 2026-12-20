@@ -85,15 +85,46 @@ function utilitySprite(i){
  }
  return specialIcons[i]=k
 }
+// Deployed view only. Feet sit on the ground around a compact pan head.
+let placedTripod
+function tripodTop(){
+ if(placedTripod)return placedTripod
+ const k=document.createElement('canvas');k.width=k.height=32
+ const g=k.getContext('2d'),ink='#080e14',steel='#75838a',rim='#c1cec6'
+ const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+ for(const [dx,dy] of [[-12,-7],[11,-9],[2,13]]){
+  for(let pass=0;pass<3;pass++)for(let j=0;j<=12;j++){
+   const x=15+Math.round(dx*j/12),y=15+Math.round(dy*j/12)
+   if(!pass)rect(x,y+2,4,4,'#0008')
+   else if(pass===1)rect(x-1,y-1,4,4,ink)
+   else{
+    rect(x,y,2,2,j===8?'#ca8737':steel)
+    rect(x,y,1,1,rim)
+   }
+  }
+  rect(13+dx,14+dy,5,4,ink);rect(14+dx,14+dy,3,2,'#485359')
+ }
+ rect(9,10,14,12,ink);rect(10,11,12,10,'#39464b')
+ rect(6,11,18,9,ink);rect(7,12,15,7,'#65736c')
+ rect(8,12,12,1,rim);rect(8,13,2,5,'#434e50')
+ for(let x=11;x<=15;x+=2)rect(x,13,1,4,'#243139')
+ rect(17,14,2,2,'#74f9ab');rect(7,18,13,1,'#313d40')
+ rect(20,11,6,9,ink);rect(21,12,3,7,steel);rect(22,13,1,5,'#27323c')
+ rect(25,13,2,5,'#366478');rect(26,14,1,2,'#bdeaff')
+ for(const y of [8,19]){
+  rect(17,y,8,5,ink);rect(18,y+1,6,3,steel);rect(22,y+1,2,3,'#f4ffff')
+ }
+ return placedTripod=k
+}
 function fieldUtility(q,x,y){
  const airborne=(q.z||0)*.6,cam=q.i===6,beacon=q.i===7
- const w=cam?60:beacon?35:30,h=w*.8
+ const w=beacon?35:30,h=w*.8
  c.save();c.imageSmoothingEnabled=false
- oval(x,y+3,cam?21:8,cam?6:3,'#03080b77')
+ oval(x,y+3,cam?11:8,cam?5:3,'#03080b77')
  if(cam){
   c.save();c.clip(tripodMask(q));glow(x,y,112,'#b6eaff40');c.restore()
-  c.drawImage(utilitySprite(6),x-30,y-37,60,48)
-  for(const dx of [-1,19])glow(x+dx,y-23,7,'#cdffff80')
+  c.drawImage(tripodTop(),x-16,y-16)
+  for(const dy of [-6,5])glow(x+7,y+dy,5,'#cdffff80')
  }else{
   c.translate(x,y-airborne-(beacon?9:2))
   if(!beacon||!q.live)c.rotate(q.spin||0)
