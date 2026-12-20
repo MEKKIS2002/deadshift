@@ -4,18 +4,18 @@ let displayLayer=null,displayDirty=true
 function drawFacilityDisplays(){
  if(!displayLayer){
   displayLayer=document.createElement('canvas')
-  displayLayer.width=960;displayLayer.height=730
+  displayLayer.width=960;displayLayer.height=930
  }
  if(displayDirty){
   const old=ctx,g=displayLayer.getContext('2d')
-  g.clearRect(0,0,960,730);g.save();g.translate(-250,-390);g.imageSmoothingEnabled=false
+  g.clearRect(0,0,960,930);g.save();g.translate(-250,-190);g.imageSmoothingEnabled=false
   try{
    ctx=g;displayDirty=false
    const s=stores()
-   paintGunRack(s);paintSupplyShelves(s);paintGaragePower(s);paintRecoveryRooms(s)
+   paintGunRack(s);paintSupplyShelves(s);paintGaragePower(s);paintRecoveryRooms(s);paintInstallations(s)
   }finally{ctx=old;g.restore()}
  }
- c.drawImage(displayLayer,BX+250,BY+390)
+ c.drawImage(displayLayer,BX+250,BY+190)
 }
 function rackBeam(x,y,w,tone){
  box(x,y,w,5,'#0a1017');box(x+1,y,w-2,3,tone);box(x+2,y,w-4,1,'#ffffff42')
@@ -206,5 +206,98 @@ function paintRecoveryRooms(s){
   pixPanel(685,1031,27,24,'#604636',{mat:'wood'})
   dot(699,1041,9,'#201c18');dot(699,1040,7,'#fcc785');dot(699,1040,4,'#ffedba')
   glow(699,1040,74,'#ffae4666')
+ }
+}
+
+// Mounted equipment stays on existing benches and walls. Render only on save changes.
+function paintInstallations(s){
+ const [store,work,med,power,rest,radio]=facilityNames.map((_,i)=>facilityRank(i,s))
+ const ink='#10191f',steel='#859598',amber='#efb559',mint='#77edc8'
+ const panel=(x,y,w,h,col)=>pixPanel(x,y,w,h,col,{mat:'metal',cut:2,shadow:false})
+ function meter(x,y,w,h,col){
+  panel(x,y,w,h,'#475458');box(x+2,y+2,w-4,h-4,ink)
+  for(let j=4;j<w-4;j+=3){
+   const v=2+(j*7)%(h-7)
+   box(x+j,y+h-v-3,2,v,col)
+  }
+  glow(x+w/2,y+h/2,w,col+'33')
+ }
+ if(store){
+  for(let j=0;j<store;j++){
+   const x=287+j*56
+   panel(x,435,51,10,['#76604c','#497171','#7f5839','#55677c'][j])
+   for(let u=0;u<4;u++){
+    box(x+3+u*12,437,10,5,ink);box(x+5+u*12,438,5,2,u===j?amber:steel)
+   }
+   rackLamp(x+8,446,32,true)
+  }
+ }
+ if(work){
+  panel(526,437,92,15,'#444b4b')
+  for(let j=0;j<11;j++){
+   const x=530+j*8
+   box(x,439,3,10,ink);box(x,439,2,6,steel);box(x-1,444,4,6,[amber,'#b14831','#517779'][j%3])
+  }
+  if(work>=2){
+   panel(527,461,19,21,'#354954')
+   for(const y of [463,472])panel(525,y,23,5,steel)
+   box(533,480,8,4,ink);box(529,481,16,1,steel)
+  }
+  if(work>=3){
+   panel(555,459,28,24,'#315052')
+   for(const [j,d] of [10,8,5,3].entries())dot(568,470,d,[ink,steel,'#153249','#79c6dc'][j])
+   box(565,466,3,2,'#ecffff');rackLamp(553,455,31,true)
+  }
+  if(work>=4){
+   meter(589,457,28,19,mint)
+   for(let j=0;j<5;j++)box(591+5*j,478,3,4,j===4?amber:steel)
+   glow(600,471,36,'#71daba40')
+  }
+ }
+ if(med>=3){
+  box(1073,954,3,64,steel);box(1066,954,18,2,steel)
+  for(const x of [1066,1077]){
+   panel(x,958,7,14,'#c4ddd7');box(x+1,963,5,7,x===1066?'#6ba8ac':'#a75244')
+   box(x+3,972,1,12,'#b7d8ca')
+  }
+ }
+ if(med>=4){
+  panel(1134,919,26,13,'#42746b')
+  box(1139,921,3,9,'#eef8e9');box(1136,924,9,3,'#eef8e9')
+  for(let i=0;i<2;i++)box(1147+i*5,923,3,6,i===1?amber:mint)
+  rackLamp(1135,916,24,true)
+ }
+ if(power>=3){
+  meter(527,832,28,17,amber)
+  for(let i=0;i<4;i++)box(529+6*i,852,4,5,i===3?'#c46239':steel)
+ }
+ if(power>=4){
+  panel(558,830,27,39,'#304453')
+  for(let i=0;i<7;i++)box(561,834+i*4,21,2,ink)
+  rackLamp(562,863,17,true);glow(572,865,35,'#71daba55')
+ }
+ if(rest>=3){
+  panel(687,965,22,7,'#765331');box(690,965,16,3,'#ffe5b2')
+  glow(698,972,54,'#ffb46466')
+ }
+ if(rest>=4){
+  panel(715,964,58,10,'#bbc5b9')
+  for(let j=0;j<12;j++)box(718+4*j,967,2,5,'#3a494e')
+  box(767,968,3,2,mint)
+ }
+ if(radio){
+  for(let j=0;j<Math.min(2,radio);j++){
+   const y=216+84*j
+   meter(1011,y,28,18,mint)
+   for(let i=0;i<5;i++){box(1013,y+21+i*8,24,5,ink);box(1015,y+22+i*8,3,2,i===j?amber:mint)}
+  }
+  if(radio>=3)meter(1071,218,46,26,mint)
+  if(radio>=4){
+   panel(1121,218,31,26,'#3b4c52')
+   for(let u=0;u<4;u++){
+    box(1125+7*u,221,2,19,ink);box(1124+7*u,224+u*4,5,3,amber)
+   }
+   rackLamp(1073,248,78,true)
+  }
  }
 }

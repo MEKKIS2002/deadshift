@@ -10,8 +10,14 @@ const contracts=[
  ['No Shots Fired',null,'Get out without firing a single round. Melee and distractions are allowed. Your companion can cover you.',85,12,()=>p.count?'Failed · retry next raid':null],
  ['Missing Personnel','city','Three officers missed roll call. Search the precinct, approach fallen officers to recover their tags, then extract.',90,12,()=>p.tags>=3?null:('Recover tags · '+p.tags+'/3')],
  ['Hold the Line',null,'Stay through the end of wave 15. Reach an extraction point during the break or any time after.',180,22,()=>wave>15||wave===15&&rest?null:'Clear waves · '+Math.min(15,Math.max(0,wave-(rest?0:1)))+'/15'],
- ['Last Broadcast',null,'A stranded crew needs a diversion. Take down 30 infected and extract. This distress call can be repeated.',35,5,()=>kills>=30?null:'Infected · '+kills+'/30']
+ ['Last Broadcast',null,'A stranded crew needs a diversion. Take down 30 infected and extract. This distress call can be repeated.',35,5,()=>kills>=30?null:'Infected · '+kills+'/30'],
+ ['Sterile Run','city','Recover two medical components from Blackwater and extract. Gauze, antiseptic, injectors and trauma foam count.',70,10,()=>supplyObjective([2,7,8,9],2)],
+ ['Ground Crew','westbridge','Extract with three electrical components. Check freight, desks and server racks for batteries, boards, wire or chips.',95,14,()=>supplyObjective([0,1,6,10],3)]
 ]
+function supplyObjective(ids,goal){
+ const n=ids.reduce((sum,j)=>sum+(p.components?.[j]||0),0)
+ return n>=goal?null:'Components · '+n+'/'+goal
+}
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
  const s=outpost(),id=s.active
@@ -19,7 +25,7 @@ function contractStart(){
   p.contract=id;p.tags=0;p.badges=[]
   if(id===0)setBankPower(false)
  }
- p.max+=5*s.clinic;p.h=p.max;p.speed*=1+.015*s.bunk
+ p.max+=5*facilityRank(2,s);p.h=p.max;p.speed*=1+.015*facilityRank(4,s)
  applyCare(s)
  // Older saves can still use purchased standard parts at raid workbenches.
  for(const [n,ids] of Object.entries(s.owned||{})){
@@ -54,7 +60,7 @@ function contractHud(){
  }
 }
 function bankFacilities(r){
- const s=outpost(),parts=2+Math.floor((p.scrap||0)/10)
+ const s=outpost(),parts=Math.max(2,facilityRank(3,s))+Math.floor((p.scrap||0)/10)
  s.parts+=parts
  r.kept.push(parts+' salvage')
  if(p.contract!=null&&s.active===p.contract&&contracts[p.contract][5]()===null){
@@ -64,7 +70,7 @@ function bankFacilities(r){
 function radioAction(i){
  const s=outpost(),a=contracts[i]
  if(s.ready&&s.active===i){
-  profile.coins+=a[3];profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
+  profile.coins+=a[3]+5*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
   s.active=null;s.ready=false;playFX('coin',.5)
  }else if(!s.ready&&(!s.done[i]||i===6)){
   s.active=s.active===i?null:i
@@ -82,12 +88,13 @@ function dispatchCall(map){
 function radioPage(i=outpost().active??0){
  const s=outpost(),a=contracts[i],selected=s.active===i,closed=s.done[i]&&i!==6
  const rows=contracts.map(([name],j)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${j+1}</small><span>${name}</span><em>${s.active===j?s.ready?'CLAIM':'LIVE':s.done[j]&&j!==6?'DONE':j===6?'SOS':callMap(j)}</em></button>`).join('')
- hubFrame('Radio room','FIELD OPERATIONS',`<div class="ops"><div class="calls"><small>INCOMING &nbsp; / &nbsp; 07 CHANNELS</small>${rows}</div>
+ hubFrame('Radio room','FIELD OPERATIONS',`<div class="ops"><div class="calls"><small>INCOMING &nbsp; / &nbsp; 09 CHANNELS</small>${rows}</div>
  <div class="opsBody"><small>${i===6?'DISTRESS CALL':'CONTRACT 0'+(i+1)} &nbsp; // &nbsp; ${callMap(i)}</small><h2>${a[0]}</h2>
  <img class="radioArt" src="${serviceArt(5)}" alt=""><p>${a[2]}</p>
  <div class="payout"><small>${closed?'PAID':selected&&s.ready?'TRANSMISSION CONFIRMED':'EXTRACTION REQUIRED'}</small>
- <strong>◈ ${a[3]} coins &nbsp; +${a[4]} XP</strong>
- <button class="go" ${closed||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${closed?'Completed':selected?s.ready?'Collect reward':'Stand down':s.ready?'Collect active reward':s.active!=null?'Switch contract':'Accept contract'} ▶</button></div></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ ${blueprintCalls.includes(i)?`<p class="radioPlan">LV 5 BLUEPRINT · ${installations[blueprintCalls.indexOf(i)][3][0]} / ${facilityNames[blueprintCalls.indexOf(i)]}</p>`:''}
+ <strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
+ <button class="go" ${closed||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${closed?'Completed':selected?s.ready?'Collect reward':'Stand down':s.ready?'Collect active reward':s.active!=null?'Switch contract':'Accept contract'} ▶</button></div></div></div>`,upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 }
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
 let benchMode=0
@@ -148,7 +155,21 @@ function serviceArt(i){
    r(u+1,y-10,8,6,'#e2d8bb');r(u+2,y-8,5,1,iron);r(u+1,y-h,2,h-1,'#ffffff42')
   }
  }
- if(i===2){
+ if(i===0){
+  for(let j=0;j<3;j++){
+   const y=9+j*48
+   slab(12,y,276,43,'#334047')
+   r(15,y+3,270,35,ink)
+   for(let t=0;t<5;t++){
+    const x=19+t*53
+    slab(x,y+7,47,30,['#525e4c','#815434','#475e6a'][(t+j)%3])
+    for(let u of [5,37])slab(x+u,y+6,4,32,'#303737')
+    slab(x+13,y+14,20,12,'#c1b499')
+    for(let u=0;u<8;u++)r(x+15+u*2,y+17,1,4+u%3,ink)
+    r(x+3,y+33,40,2,'#0c131b88')
+   }
+  }
+ }else if(i===2){
   // Glazed tiles, dispensary, ECG and a steel dressing counter.
   for(let y=0;y<112;y+=16)for(let x=0;x<300;x+=20){
    r(x,y,19,15,rand()<.65?'#627b77':'#6b807c');r(x,y,19,1,'#9faaa2')
@@ -322,18 +343,19 @@ function facilityPage(i,pending=null){
   if(!benchMode)html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
   else html=fittingPanel(s,pending)
  }
- if(i===2)html=clinicPlans(s)+(clinicTab?build('Clinical training · '+s.clinic+'/2','Permanent +5 HP per level. Requires matching grid power.','clinic',6,s.clinic>=2||s.clinic>=s.grid):'')
- if(i===3)html=build('Generator · '+s.grid+'/2','Each level powers two more storage slots and another clinic and living upgrade. Level one unlocks weapon fittings.','grid',6,s.grid>=2)+row('Salvage recovery','Every extraction supplies 2 salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
- if(i===4)html=build('Rested · '+s.bunk+'/2','Permanent +1.5% movement speed per level. Requires the matching grid level.','bunk',5,s.bunk>=2||s.bunk>=s.grid)+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
+ const improve=()=>row('Facility level '+(facilityRank(i,s)+1)+' / 5',installations[i][facilityRank(i,s)]?.[1]||'All upgrades installed.','upgradePage('+i+')','Upgrades')
+ if(i===2)html=clinicPlans(s)+(clinicTab?improve():'')
+ if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
+ if(i===4)html=improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
  const tabs=rooms.map((name,j)=>tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
- const status=['','Fabrication bench','Clinic level '+s.clinic+' / 2','Grid level '+s.grid+' / 2','Rest level '+s.bunk+' / 2'][i]
+ const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Rested · +'+1.5*facilityRank(4,s)+'% speed'][i]
  const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
  const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
-  html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
+  html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j);return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,upgradeTab(i)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 
 }
 function swapArmor(slot){

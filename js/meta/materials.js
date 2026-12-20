@@ -1,6 +1,6 @@
 // Stable save indices. The first three match the original safehouse inventory.
 const components=[
- ['Car battery',1,'Trunks, toolboxes and freight.','Shard or recycle for 4 salvage.'],
+ ['Car battery',1,'Trunks, toolboxes and freight.','Shard or recycle for salvage.'],
  ['Circuit board',1,'Desks, servers and ticket kiosks.','Tripod, Echo beacon or pipe bomb.'],
  ['Medical gauze',0,'Medical cases, cabinets and luggage.','Dressings and field medicine.'],
  ['Cotton cloth',0,'Wardrobes, luggage and crew lockers.','Veil XL'],

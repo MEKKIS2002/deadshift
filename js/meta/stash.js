@@ -49,7 +49,7 @@ function useComponent(j){
  if(j>=3)return craftFromStorage(j)
  const s=stores()
  if(!s.materials[j])return
- if(j===0)s.parts+=4
+ if(j===0)s.parts+=4+facilityRank(0,s)
  if(j===1){if(profile.kit.bag[3]>=supplyMax||packedCount()>=packLimit())return;profile.kit.bag[3]++}
  if(j===2){if(s.patch)return;s.patch=true}
  s.materials[j]--;saveProfile();stashPage('Materials','m'+j)
@@ -129,7 +129,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  })
  components.forEach(({name,color,source,use,tier},j)=>{
   const full=j===1&&(packedCount()>=packLimit()||kit.bag[3]>=supplyMax)||j===2&&s.patch
-  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+use,
+  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+(j===0?'Shard or recycle for '+(4+facilityRank(0,s))+' salvage.':use),
    action:`useComponent(${j})`,button:j>=3?"View recipe":!s.materials[j]?'Not in stock':full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&(full||!s.materials[j])})
  })
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
@@ -143,7 +143,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   return `<button ${attrs} draggable="${drag}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.slot==='main'?'long':''}" style="--tone:${a.tone}" onclick="stashPage('${filter}','${a.key}')" title="${a.name}"><small>${a.tag}</small>${a.art}<b>${a.name}</b></button>`
  }
  const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t==='Weapons'?'Armory':t,`stashPage('${t}')`)).join('')
- const nav=tabBtn(false,'Facilities','facilityPage(1)')+tabBtn(false,'Shop','quartermaster(0)')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ const nav=upgradeTab(0)+tabBtn(false,'Facilities','facilityPage(1)')+tabBtn(false,'Shop','quartermaster(0)')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
  const worn=slot=>tile(packed.find(a=>a.slot===slot),slot)
  const bag=packed.filter(a=>a.slot==='bag')
  const old=layer.querySelector('.stkGrid')?.scrollTop||0

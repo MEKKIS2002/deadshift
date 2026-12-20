@@ -3,7 +3,7 @@
 <style>#bootScreen{position:absolute;inset:0;z-index:99;background:#050608;display:grid;place-content:center;justify-items:center;gap:2cqw;font-family:'Jersey 10',monospace;color:#ecebe6}#bootScreen b{color:#ecebe6;font-weight:400;font-size:8cqw;line-height:.9;letter-spacing:.06em;text-align:center}#bootScreen i{display:block;font-style:normal;color:#f2b33d}#bootScreen span{font-size:1.4cqw;letter-spacing:.35em;color:#80888d}#bootScreen em{display:inline-block;width:1.5em;text-align:left}#bootScreen em:after{content:"";animation:bootDots 1s steps(4) infinite}@keyframes bootDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}</style>
 <link rel="stylesheet" href="css/fonts.css?v=20261217193746">
 <link rel="preload" href="fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/meta.css?v=20261220materials">
+<link rel="stylesheet" href="css/meta.css?v=20261220rooms">
 <link rel="stylesheet" href="css/abi.css?v=20261217193746">
 <svg width="0" height="0" style="position:absolute"><filter id="wear" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".42" numOctaves="3" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0.32" result="holes"/><feComposite operator="in" in="SourceGraphic" in2="holes"/></filter></svg>
 <main><canvas width="960" height="540"></canvas><div id="layer"></div><div id="bootScreen"><b>DEAD<i>SHIFT</i></b><span>LOADING<em></em></span></div></main>
@@ -72,7 +72,7 @@
 <script src="js/crew/companions.js?v=20261217193746"></script>
 <script src="js/weapons/floor.js?v=20261220pergun"></script>
 <script src="js/loot/crate.js?v=20261220pergun"></script>
-<script src="js/items/special.js?v=20261220materials"></script>
+<script src="js/items/special.js?v=20261220rooms"></script>
 <script src="js/items/medicine.js?v=20261220materials"></script>
 <script src="js/items/utility.js?v=20261220pergun"></script>
 <script src="js/items/vendor.js?v=20261217193746"></script>
@@ -90,14 +90,15 @@
 <script src="js/render/actors.js?v=20261218wbi21"></script>
 <script src="js/render/draw.js?v=20261220ops2"></script>
 <script src="js/meta/maps.js?v=20261219sh5"></script>
-<script src="js/meta/base-displays.js?v=20261220materials"></script>
+<script src="js/meta/base-displays.js?v=20261220rooms"></script>
 <script src="js/meta/profile.js?v=20261219racks1"></script>
 <script src="js/meta/extraction.js?v=20261218wbi3"></script>
 <script src="js/meta/results.js?v=20261219stash1"></script>
 <script src="js/meta/safehouse.js?v=20261220ops2"></script>
-<script src="js/meta/materials.js?v=20261220materials"></script>
-<script src="js/meta/stash.js?v=20261220materials"></script>
-<script src="js/meta/facilities.js?v=20261220materials"></script>
+<script src="js/meta/materials.js?v=20261220rooms"></script>
+<script src="js/meta/stash.js?v=20261220rooms"></script>
+<script src="js/meta/facilities.js?v=20261220rooms"></script>
+<script src="js/meta/progression.js?v=20261220rooms"></script>
 <script src="js/meta/hub.js?v=20261220materials"></script>
 <script src="js/meta/armory.js?v=20261220fit1"></script>
 <script src="westbridge/airport.js?v=20261220materials"></script>
