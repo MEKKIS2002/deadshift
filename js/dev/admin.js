@@ -274,7 +274,7 @@ function testRun(cmd,j){
  case 'heal':p.h=p.max;p.hit=0;break
  case 'wave':
  if(inBase()){msg='Deploy to a raid first';break}
- clearActive();queue=[];shots=[];deployed=[];blasts=[];wave=read('wave')-1;next()
+ clearActive();queue=[];shots=[];deployed=deployed.filter(q=>q.i===6);blasts=[];wave=read('wave')-1;next()
  lab.side=read('direction')-1
  if(lab.side>=0)fronts=[lab.side]
  msg='Wave '+wave+' ready'+(lab.f5?' · spawns paused':'');break

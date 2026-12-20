@@ -171,7 +171,7 @@ function useItem(i,launch=false){
  p.throwing={i,at:time};p.item=i;p.aimItem=false;p.itemCD=.75;fire=false;playFX('snap',.18,null,1.6)
  return
  }else{
- let q={i,...throwSpot(launch),sx:p.x,sy:p.y,age:0,duration:[launch?.1:1,21,0,5,35,.1,90,18][i],wind:rnd(2*pi),pulse:0,launch}
+ let q={i,...throwSpot(launch),sx:p.x,sy:p.y,age:0,duration:[launch?.1:1,21,0,5,35,.1,Infinity,18][i],wind:rnd(2*pi),pulse:0,launch}
 if(i!==2)p.peace=0
  q.travel=launch?.055+dist(p,q)/1750:.12+dist(p,q)/950
  if(!launch)nadeThrow(q)
@@ -225,6 +225,7 @@ function smokeCloud(q,x,y){
 }
 // Realistic top-down hand grenade, smoke canister and pipe bomb.
 function nadeArt(i,x,y,a=0,scale=1,lit=false){
+ if(i>=4)return utilityIcon(i,x,y,scale*.8)
  rot(x,y,a,()=>{
   c.scale(scale,scale)
   if(i===0){
@@ -247,9 +248,9 @@ function nadeArt(i,x,y,a=0,scale=1,lit=false){
 }
 function releaseThrow(i){
  if(!p.bag[i])return
- let q={i,...throwSpot(false),sx:p.x,sy:p.y,age:0,duration:[1,21,0,5,35,1,90,18][i],pulse:0,launch:false}
+ let q={i,...throwSpot(false),sx:p.x,sy:p.y,age:0,duration:[1,21,0,5,35,1,Infinity,18][i],pulse:0,launch:false}
  p.peace=0
- if(i===6){Object.assign(q,{x:p.x,y:p.y,travel:0,live:true});p.feed=q;say('Tripod online · C to cycle feed')}
+ if(i===6){Object.assign(q,{x:p.x,y:p.y,travel:0,live:true});say('Tripod light active · Until extraction')}
  else{q.travel=.12+dist(p,q)/950;nadeThrow(q)}
  deployed.push(q);playFX('rack',.23,null,1.4);p.throwAt=time
  if(!lab.f2)p.bag[i]--;p.item=i
@@ -325,8 +326,7 @@ function utilityArt(){
  })
  if(q.i!==6&&!revealed({x,y}))continue
  if(q.live&&(q.i===3||q.i===7)){let r=(time*2.1)%1;c.strokeStyle='rgba(255,143,92,'+(1-r)+')';c.lineWidth=2;c.beginPath();c.arc(x,y,12+55*r,0,2*pi);c.stroke();glow(x,y,39,'#ef4d2688')}
- if(q.i===6){c.save();c.clip(tripodMask(q));glow(x,y,110,"#b6eaff40");c.restore()}
- if(q.i>=4){utilityIcon(q.i,x,y-(q.z||0)*.6,q.i===6?1.3:.86);continue}
+ if(q.i>=4){fieldUtility(q,x,y);continue}
  if(q.phys){let z=q.z||0;oval(x+z*.25,y+2+z*.35,6-Math.min(3,z*.04),3.6-Math.min(2,z*.03),'#000a');nadeArt(q.i,x,y-z*.6,q.spin||0,1+Math.min(.5,z*.006),true);continue}
  oval(x,y+2,7,4,'#000a');if(q.lure){box(x-6,y-6,12,9,'#34495d');box(x-5,y-5,10,2,'#69d9ff');dot(x+3,y,1.5,'#ff604f')}else nadeArt(q.i,x,y-Math.sin(pi*r)*(q.launch?9:40),q.age*12,1,true)
  }

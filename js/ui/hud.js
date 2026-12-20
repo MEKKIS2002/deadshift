@@ -122,7 +122,6 @@ comparison(find||q)
  }
  if(ttl>0)label(notice,480,52,12,'#f7f6e8','center')
  c.restore()
- cameraHud()
  drawReticle(i)
 }
 function drawReticle(i){

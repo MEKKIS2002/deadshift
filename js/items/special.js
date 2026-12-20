@@ -2,7 +2,7 @@
 const specialPlans=[
  ['Veil XL','A wider smoke screen. Confuses infected within 195 units for 35 seconds.','#9ad9e9',2,2],
  ['Shard','Burst fragments reach exposed infected beyond the blast, up to 225 units.','#fc9a56',0,3],
- ['Tripod camera','Lights nearby rooms or streets for 90 seconds. C switches or hides the feed.','#77e6bc',1,4],
+ ['Tripod camera','Place at your feet to light a room or street for the rest of the raid.','#77e6bc',1,4],
  ['Echo beacon','Broadcast a false alarm for 18 seconds. Draws infected without exploding.','#d3aff0',1,2]
 ]
 for(const [name,desc,tone] of specialPlans)items.push([name,0,desc,tone])
@@ -16,26 +16,91 @@ const specialIcons=[]
 function utilitySprite(i){
  if(i<4)return productArt(i)
  if(specialIcons[i])return specialIcons[i]
- const k=document.createElement('canvas');k.width=40;k.height=32
- const g=k.getContext('2d'),tone=items[i][3]
- function block(x,y,w,h,col){
-  g.fillStyle='#090f15';g.fillRect(x-1,y-1,w+2,h+2)
-  g.fillStyle=col;g.fillRect(x,y,w,h);g.fillStyle='#ffffff42';g.fillRect(x,y,w,1)
+ const k=document.createElement('canvas');k.width=60;k.height=48
+ const g=k.getContext('2d'),ink='#080e13',steel='#64737a',edge='#c4c9bd',shade='#29343c',gold='#d69540'
+ const fill=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function plate(x,y,w,h,color){
+  fill(x-1,y-1,w+2,h+2,ink);fill(x,y,w,h,color)
+  fill(x,y,w,1,'#ffffff50');fill(x+w-2,y,2,h,'#00000042');fill(x,y+h-2,w,2,'#00000042')
+ }
+ function bar(x,y,u,v,w,color){
+  const n=Math.max(Math.abs(u-x),Math.abs(v-y))
+  for(let a=0;a<=n;a++)fill(Math.round(x+(u-x)*a/n),Math.round(y+(v-y)*a/n),w,w,color)
+ }
+ function disc(x,y,r,color){
+  for(let j=-r;j<=r;j++){
+   const a=Math.round(Math.sqrt(r*r-j*j));fill(x-a,y+j,2*a+1,1,color)
+  }
  }
  if(i===6){
-  for(let j=0;j<7;j++)for(let d of [-1,1])block(19+d*j,15+j*2,2,3,'#98aaa7')
-  block(19,15,2,13,'#66747a');block(8,7,22,10,'#486260');block(27,8,6,8,'#111b20')
-  block(9,6,20,2,'#a3bdbd');block(12,10,5,3,tone);block(31,9,2,5,tone)
+  // Splayed telescopic legs, locking collars, spreader and rubber feet.
+  for(const [x,y] of [[32,34],[11,40],[45,43]]){
+   bar(27,19,x-2,y-2,5,ink);bar(28,20,x-1,y-1,3,steel);bar(28,20,x-1,y-1,1,edge)
+   const a=Math.round((29+x)/2),b=Math.round((21+y)/2)
+   bar(29,33,a,b,2,shade);bar(29,33,a,b,1,steel)
+   plate(a-2,b-1,5,3,shade);fill(a-1,b,2,1,gold);plate(x-3,y,7,3,shade)
+  }
+  plate(27,14,5,14,steel);plate(23,18,13,5,shade);fill(25,19,6,2,gold)
+  bar(27,17,13,25,3,ink);bar(27,17,13,25,1,edge);bar(16,23,11,26,3,shade)
+  // Cast housing, sun hood, recessed lens and twin LED arrays.
+  plate(12,6,28,12,'#55625e');plate(14,4,26,5,'#99a69c')
+  fill(13,9,17,2,'#bac2af');fill(14,15,16,2,shade)
+  for(let x=16;x<25;x+=2)fill(x,12,1,3,ink)
+  fill(26,12,3,2,'#74f8ab');plate(31,7,16,13,shade)
+  disc(39,14,6,ink);disc(39,14,5,steel);disc(39,14,4,'#0a1822')
+  disc(39,14,3,'#245560');disc(40,15,2,'#0e222c');fill(37,12,2,2,'#b2f7fb')
+  plate(30,5,19,3,'#aab5ae')
+  for(const x of [27,47]){
+   plate(x,10,5,9,shade)
+   for(let y=11;y<18;y+=3)fill(x+1,y,3,2,'#e6ffff')
+  }
  }else if(i===7){
-  block(13,3,2,16,'#859498');block(11,10,18,18,'#474056');block(14,12,12,4,tone)
-  for(let j=0;j<3;j++)block(15,19+j*3,10,1,'#131926')
+  bar(20,24,15,3,4,ink);bar(21,24,16,3,1,steel);plate(18,12,5,7,shade)
+  plate(35,12,6,6,steel);plate(17,17,27,25,'#51495e');plate(20,15,21,4,steel)
+  for(let x of [16,41])plate(x,20,4,19,shade)
+  plate(22,21,16,6,ink)
+  for(let x=23;x<37;x+=2){let h=1+(x*7)%5;fill(x,26-h,1,h,'#de9eff')}
+  for(let y=30;y<39;y+=3){fill(22,y,16,2,ink);fill(23,y,14,1,'#8a899a')}
+  fill(29,16,5,2,'#fe7641');fill(18,39,5,2,gold)
  }else{
-  block(16,5,9,7,'#606e6d');block(13,10,15,18,i===4?'#637784':'#704939')
-  block(15,4,14,3,'#a6afb0');block(28,7,2,9,'#899597')
-  if(i===4){block(14,15,13,7,tone);block(17,17,7,2,'#34546a')}
-  else for(let x=14;x<27;x+=5)for(let y=11;y<27;y+=6)block(x,y,4,4,y===11?tone:'#ae6338')
+  const smoke=i===4
+  disc(18,10,5,ink);disc(18,10,4,edge);disc(18,10,3,ink)
+  plate(25,7,10,10,steel);plate(23,5,16,4,edge)
+  bar(37,7,43,24,4,ink);bar(38,7,44,24,2,steel)
+  if(smoke){
+   plate(20,14,20,28,'#516370');fill(23,15,5,25,'#899b9f')
+   for(let y of [14,38])plate(19,y,22,3,steel)
+   fill(20,21,20,12,'#78b1c0');fill(23,21,4,12,'#a7d9dc');fill(36,21,4,12,'#467788')
+   for(let j=0;j<3;j++)bar(24+j*4,29,27+j*4,24,2,shade)
+   for(let x=22;x<39;x+=4)fill(x,18,2,2,ink)
+  }else{
+   disc(30,27,14,ink);plate(22,14,16,27,shade)
+   for(let y=0;y<5;y++)for(let x=0;x<5;x++){
+    if((x===0||x===4)&&(y===0||y===4))continue
+    fill(18+5*x,15+5*y,4,4,['#915334','#c47a40','#955532','#75422f','#503125'][x])
+    fill(18+5*x,15+5*y,4,1,y===1?'#ffbe64':'#db905c')
+   }
+   plate(23,12,15,3,gold)
+  }
  }
  return specialIcons[i]=k
+}
+function fieldUtility(q,x,y){
+ const airborne=(q.z||0)*.6,cam=q.i===6,beacon=q.i===7
+ const w=cam?60:beacon?35:30,h=w*.8
+ c.save();c.imageSmoothingEnabled=false
+ oval(x,y+3,cam?21:8,cam?6:3,'#03080b77')
+ if(cam){
+  c.save();c.clip(tripodMask(q));glow(x,y,112,'#b6eaff40');c.restore()
+  c.drawImage(utilitySprite(6),x-30,y-37,60,48)
+  for(const dx of [-1,19])glow(x+dx,y-23,7,'#cdffff80')
+ }else{
+  c.translate(x,y-airborne-(beacon?9:2))
+  if(!beacon||!q.live)c.rotate(q.spin||0)
+  c.drawImage(utilitySprite(q.i),-w/2,-h/2,w,h)
+  if(beacon&&q.live&&Math.sin(time*13)>0)glow(0,-4,9,'#ff684cb0')
+ }
+ c.restore()
 }
 function utilityReach(q){
  if(q.i===4)return 195
@@ -71,34 +136,7 @@ function drawShards(){
   stroke(q.x+dx*t*.74,q.y+dy*t*.74,q.x+dx*t,q.y+dy*t,1,'#ffd38b',c)
  }
 }
-function cycleFeed(){
- const cams=deployed.filter(q=>q.i===6)
- p.feed=cams[cams.indexOf(p.feed)+1]||null
- if(!p.feed)say(cams.length?'Camera hidden · C to reconnect':'No camera deployed')
-}
-function cameraHud(){
- const q=p.feed
- if(!q)return
- if(!deployed.includes(q)){p.feed=null;return}
- // Render a clipped live view without moving the player camera or revealing loot.
- const x=727,y=70,w=212,h=132
- box(x-3,y-20,w+6,h+23,'#081514');label('C / LIVE   '+Math.ceil(q.duration-q.age)+'s',x+6,y-6,11,'#91efbc')
- box(x,y,w,h,'#030b0c')
- c.save();c.beginPath();c.rect(x,y,w,h);c.clip()
- c.translate(x+w/2,y+h/2);c.scale(.42,.42);c.translate(-q.x,-q.y)
- c.clip(tripodMask(q))
- c.drawImage(floor,q.x+OX-260,q.y+OY-165,520,330,q.x-260,q.y-165,520,330)
- box(q.x-260,q.y-165,520,330,'#194b4077')
- for(const m of z)if(m.h>0&&dist(q,m)<310&&line(q,m,0,1)&&clearRoute(q,m)){
-  dot(m.x,m.y,10,'#391e18');dot(m.x,m.y,6,'#ff8966')
- }
- dot(q.x,q.y,5,'#fff2a1');dot(p.x,p.y,8,'#a8ffe9')
- c.restore()
- for(let v=0;v<h;v+=4)box(x,y+v,w,1,'#010b0c44')
-}
-
-// Stationary floodlights use the same occlusion polygon for the monitor,
-// world light and actors. They never grant interaction or shooting access.
+// Stationary floodlights use the same occlusion polygon for world light and actors. They never grant interaction or shooting access.
 const tripodRange=300
 function tripodMask(q){
  return lightShape(q,tripodRange)

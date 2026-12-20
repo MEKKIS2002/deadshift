@@ -30,10 +30,10 @@ async function test(){
    assert.equal(await page.evaluate(()=>p.item),id)
   }
   await page.mouse.click(720,360)
-  await page.waitForFunction(()=>p.feed?.shadowPath)
+  await page.waitForFunction(()=>deployed.find(q=>q.i===6)?.shadowPath)
   if(process.env.SHOT){
    await page.evaluate(()=>{
-    const q=p.feed
+    const q=deployed.find(item=>item.i===6)
     for(let i=0;i<32;i++){
      const b={x:q.x+134*Math.cos(i*pi/16),y:q.y+134*Math.sin(i*pi/16)}
      if(!playerBlocked(b.x,b.y)&&line(q,b,0)&&clearRoute(q,b)&&!inside(b.x,b.y)){Object.assign(p,b,{torchOff:true});break}
@@ -41,7 +41,7 @@ async function test(){
    })
    await page.waitForTimeout(450)
    await page.screenshot({path:process.env.SHOT})
-   await page.evaluate(()=>{Object.assign(p,{x:p.feed.x,y:p.feed.y,torchOff:false})})
+   await page.evaluate(()=>{Object.assign(p,{x:deployed[0].x,y:deployed[0].y,torchOff:false})})
   }
   await page.evaluate(()=>{
    const spot=Array.from({length:32},(_,i)=>({x:p.x+145*Math.cos(i*pi/16),y:p.y+145*Math.sin(i*pi/16),street:true})).find(q=>!playerBlocked(q.x,q.y)&&line(p,q,0)&&clearRoute(p,q))
@@ -56,8 +56,7 @@ async function test(){
   await page.waitForTimeout(350)
   await page.keyboard.press('c')
   assert.equal(await page.evaluate(()=>!!p.feed),false)
-  await page.keyboard.press('c')
-  assert.equal(await page.evaluate(()=>!!p.feed),true)
+  assert.equal(await page.evaluate(()=>typeof cameraHud),'undefined')
   assert.deepEqual(await page.evaluate(()=>{
    p.bag[7]=1
    for(const i of [4,7])releaseThrow(i)
@@ -69,14 +68,14 @@ async function test(){
    for(let j=0;j<130;j++)utilityTick(1/60)
    result.push(!!p.shards)
    return result
-  }),[[6,90,0],[4,35,195],[7,18,480],[6,4],true])
+  }),[[6,Infinity,0],[4,35,195],[7,18,480],[6,4],true])
   await page.waitForTimeout(400)
   await page.evaluate(()=>{
    const room=unlit.find(r=>r.w>160&&r.h>120&&!playerBlocked(r.x+r.w/2,r.y+r.h/2))
    if(!room)throw Error('Missing test room')
    Object.assign(p,{x:room.x+room.w/2,y:room.y+room.h/2,torchOff:true})
    deployed=[];p.bag[6]=1;releaseThrow(6)
-   const q=p.feed
+   const q=deployed.find(item=>item.i===6)
    if(!tripodSees({x:q.x+3,y:q.y}))throw Error('Tripod failed indoors')
    const probe=document.createElement('canvas').getContext('2d')
    probe.fillRect(0,0,100,100);probe.translate(50-q.x,50-q.y);tripodLight(probe)
@@ -86,14 +85,14 @@ async function test(){
   await page.waitForTimeout(1000)
   if(process.env.ROOM)await page.screenshot({path:process.env.ROOM})
   await page.evaluate(()=>{
-   const q=p.feed
+   const q=deployed.find(item=>item.i===6)
    const wall=Array.from({length:48},(_,i)=>({x:q.x+220*Math.cos(i*pi/24),y:q.y+220*Math.sin(i*pi/24)})).find(t=>!line(q,t,0,eyeLevel))
    if(!wall||tripodSees(wall)||sc.isPointInPath(tripodMask(q),wall.x,wall.y))throw Error('Room wall failed to mask light')
-   q.age=90;utilityTick(.05)
-   if(deployed.includes(q)||tripodSees(q))throw Error('Expired camera remained active')
+   q.age=36000;utilityTick(.05)
+   if(!deployed.includes(q)||!tripodSees(q))throw Error('Tripod expired mid-raid')
   })
   assert.deepEqual(errors,[])
-  console.log('Workshop, packing, deployment, camera controls, smoke, beacon and fragments passed')
+  console.log('Workshop, packing, deployment, raid-long lighting, smoke, beacon and fragments passed')
  }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
