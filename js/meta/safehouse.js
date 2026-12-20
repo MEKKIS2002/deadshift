@@ -139,7 +139,8 @@ function baseSpotList(){return [
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
  {x:BX+1105,y:BY+281,r:60,label:'Radio · contracts and distress calls',use:()=>radioPage()},
  {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
- {x:BX+388,y:BY+518,r:60,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
+ {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
+ {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
  {x:BX+564,y:BY+518,r:58,label:'Workshop · craft and fit parts',use:()=>facilityPage(1)},
  {x:BX+553,y:BY+791,r:58,label:'Generator · upgrade power',use:()=>facilityPage(3)},
  {x:BX+752,y:BY+942,r:50,label:'Living quarters · rest and decor',use:()=>facilityPage(4)},
@@ -400,8 +401,8 @@ function paintBase(){
 
  paintDispatchVan()
 
- for(let x of [304,358,412]){bfurn(x,454,48,34);bfurn(x,844,44,34)}
- bfurn(524,454,96,34);bfurn(616,496,26,58);bfurn(296,789,24,29)
+ bfurn(282,445,232,70);bfurn(282,779,130,112)
+ bfurn(524,454,96,34);bfurn(616,496,26,58)
  bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
  bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
  bfurn(1008,208,34,74);bfurn(1008,292,34,74);bfurn(1142,546,20,20)
@@ -415,12 +416,12 @@ function paintBase(){
   pixPanel(1446,y-46,16,92,'#78583e',{mat:'wood',shadow:true,seed:y})
   for(let v of [-39,35])box(1447,y+v,14,4,'#30383d')
  }
- // 5a. Garage racks, workbench, tool chest, stacked tires, drums & 5KW Generator
- for(let bx of [304,358,412]){cargoCrate(bx,454,48,34,'#6b553b');cargoCrate(bx,844,44,34,'#4d5c40')}
+ // 5a. Garage racks, workbench, tool chest, drums & 5KW Generator
+ // Stock is painted by drawFacilityDisplays from the saved reserve.
  pixPanel(524,454,96,34,'#5d4632',{shadow:true,mat:'wood',seed:524})
  for(let j=0;j<5;j++)pixPanel(532+j*17,462,12,7,['#889094','#9e4234','#626b70'][j%3],{shadow:false,mat:'metal'})
  drawFilingCabinet(616,496,'W','#88362e') // red rolling tool cabinet
- for(let j=0;j<4;j++)stampProp(tireSprite(),308,808-j*3)
+
  stampProp(drumSprite('#315268'),604,824);stampProp(drumSprite('#6e3434'),630,860)
  drawGeneratorProp(522,824,68,54)
 
@@ -444,7 +445,7 @@ function paintBase(){
  box(1075,221,40,18,'#0a211d')
  for(let k=0;k<18;k++){let h=2+Math.round(5*Math.abs(Math.sin(k*4)*Math.cos(k*.3)));box(1077+k*2,230-h,1,h*2,'#80e6b3')}
  for(let u of [1123,1138]){dot(u,230,6,'#111920');dot(u,230,4,'#85948b');box(u,226,1,5,'#fff4cd')}
- for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[384,502,'STORAGE'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
+ for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
   box(x-36,y-10,72,14,'#0f171b');box(x-36,y-10,2,14,'#e4a54a');label(name,x,y,10,'#f1d7a1','center')
  }
  prop(1014,442,56,22,'halltable','S');plant(1152,556,false)
@@ -577,7 +578,11 @@ function targetDamage(m,d){
 function baseTick(dt){
  dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
- for(let s of baseSpots){let d=dist(s,p);if(d<s.r&&d<best&&(!s.available||s.available())){best=d;basePrompt=s}}
+ for(let s of baseSpots){
+  // Players can use a long shelf from anywhere along its front edge.
+  const d=s.span?Math.hypot(Math.max(0,Math.abs(p.x-s.x)-s.span),p.y-s.y):dist(s,p)
+  if(d<s.r&&d<best&&(!s.available||s.available())){best=d;basePrompt=s}
+ }
 }
 function baseUse(){if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
 // Cast through each slit from the player's current position. Use the inner
@@ -613,6 +618,7 @@ function drawBase(t){
  box(0,0,960,540,'#05080b');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(cz,cz);c.translate(-Math.round(cx),-Math.round(cy))
  const visible=baseView()
  c.save();c.clip(visible)
+ c.imageSmoothingEnabled=false
  c.drawImage(baseArt,BX,BY)
  if(outpost().paint){
   c.save()
@@ -622,6 +628,7 @@ function drawBase(t){
   c.clip(rug,'evenodd');c.globalCompositeOperation='color'
   box(BX+690,BY+785,296,210,outpost().paint===1?'#306548':'#284580');c.restore()
  }
+ drawFacilityDisplays()
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
  for(let m of walkers)actor(m,false,t)

@@ -119,11 +119,12 @@ function benchIcon(i,mods){
    let cw=x1-x0+3,ch=y1-y0+3,out=document.createElement('canvas');out.width=cw*4;out.height=ch*4
    let og=out.getContext('2d');og.imageSmoothingEnabled=false
    og.drawImage(t,x0-1,y0-1,cw,ch,0,0,cw*4,ch*4)
-   if(!mods.length){
+   { // Keep the native pixel sprite alongside the enlarged menu portrait.
     let sc=document.createElement('canvas');sc.width=cw;sc.height=ch
     let sg=sc.getContext('2d');sg.imageSmoothingEnabled=false
     sg.drawImage(t,x0-1,y0-1,cw,ch,0,0,cw,ch)
-    gunCaseSprites.set(i,sc)
+    gunCaseSprites.set(mods.length?key:i,sc)
+    if(inBase())displayDirty=true
    }
    let url=out.toDataURL();gunPortraits.set(key,url)
    for(let e of layer.querySelectorAll('img[data-gun="'+key+'"]'))e.src=url

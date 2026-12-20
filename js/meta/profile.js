@@ -14,6 +14,7 @@ let profile=(()=>{
 })()
 try{navigator.storage?.persist?.()}catch{}
 function saveProfile(){
+ displayDirty=true
  profile.savedAt=Date.now()
  try{let data=JSON.stringify(profile);localStorage[PROFILE_KEY]=data;localStorage[PROFILE_KEY+'Backup']=data}catch{}
 }

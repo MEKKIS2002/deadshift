@@ -70,7 +70,8 @@ function moveSupply(j,pack){
  saveProfile();stashPage('Supplies','s'+j)
 }
 const componentArt=[]
-function componentIcon(j){
+function componentIcon(j){return componentSprite(j).toDataURL()}
+function componentSprite(j){
  if(componentArt[j])return componentArt[j]
  const k=document.createElement('canvas');k.width=40;k.height=32
  const g=k.getContext('2d'),rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
@@ -91,7 +92,7 @@ function componentIcon(j){
   for(let y=8;y<22;y+=3)rect(9,y,21,1,'#c9c5b7')
   rect(17,8,5,13,'#b95045');rect(13,12,13,5,'#b95045')
  }
- return componentArt[j]=k.toDataURL()
+ return componentArt[j]=k
 }
 function stashPage(filter='All',selected=''){
  const s=stores(),kit=profile.kit,rows=[],packed=[]
