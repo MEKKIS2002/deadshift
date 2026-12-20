@@ -27,7 +27,7 @@ contracts.push(
  ['Ambulance Run',null,'Recover two medical components on either map and bring them home.',60,9,()=>supplyObjective([2,7,8,9],2)],
  ['Cold Front',null,'The relief convoy needs both routes cleared. Kill 35 infected in one raid and extract. Repeat on the other map.',250,40,()=>radioKills(35)],
  ['Heavy Freight',null,'Refit the convoy before the next storm. Bring home five crafting components in a single raid from each map.',275,45,()=>radioParts(5)],
- ['Long Watch',null,'Protect both relay crews through wave 8. Extract from each map after clearing the wave.',300,50,()=>radioWave(8)]
+ ['Long Watch',null,'Approach the relay on each map. Defend three technicians for 55 seconds, then extract with at least one alive. Each survivor earns 15 bonus coins.',300,50,()=>relayStatus()]
 )
 function radioCycle(now=Date.now()){
  const day=Math.floor(now/86400000),week=Math.floor((day+3)/7)
@@ -50,7 +50,13 @@ function radioLegs(s,c){return s.operation?.week===c.week?s.operation.maps:[]}
 function recordObjective(s,i,r){
  if(weeklyIds.includes(i)){
   const c={week:s.accepted},maps=radioLegs(s,c)
-  if(!maps.includes(mapName))maps.push(mapName)
+  if(maps.includes(mapName))return
+  maps.push(mapName)
+  if(i===21){
+   const survivors=relayAlive(p.relay),bonus=15*survivors
+   profile.coins+=bonus
+   r.kept.push(survivors+' technicians saved · +'+bonus+' coins')
+  }
   s.operation={week:c.week,maps}
   if(maps.length<2){r.kept.push('Operation 1/2 · '+(mapName==='city'?'Westbridge':'Blackwater')+' next');return}
  }

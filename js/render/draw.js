@@ -47,7 +47,7 @@ function draw(t){
  if((title?m.visible:Math.abs(m.x-p.x)<525*view()&&Math.abs(m.y-p.y)<327*view())){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
  }
  if(!title){utilityArt();scurry();sumpDetail(t)}
-if(!title){drawCompanions(t);drawTreeCanopies()}
+if(!title){if(p.relay)drawRelay();drawCompanions(t);drawTreeCanopies()}
  c.restore()
  mist(t)
  drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()

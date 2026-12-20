@@ -52,7 +52,7 @@ let i=p.gun,w=guns[i]
  else{let n=Math.min(2,p.ammo[i]);fireRound(i,w[5]*n,n);p.cd=delay(i)*1.5;p.kick=Math.min(13,p.kick*1.35)}
  }
  else if(!p.burst&&ready&&fire){fireRound(i,w[5]*(p.echo&&p.count%10===0?2:1),1);p.cd=delay(i)+Math.max(-dt,p.cd)}
- if(inBase())baseTick(dt);else{facilityTick();bankTick(dt);extractTick(dt)}
+ if(inBase())baseTick(dt);else{if(p.relay)relayTick(dt);facilityTick();bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
  if(!lab.f4)drainFinalFive(dt)

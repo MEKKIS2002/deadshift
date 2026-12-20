@@ -103,6 +103,7 @@ function chase(m,dt){
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
+ if(p.relay&&attackRelay(m,dt,d))return
  if(m.screamer&&screamerTick(m,d,dt))return
  if(m.bomber&&typeof westBomberTick==='function'&&westBomberTick(m,d,dt))return
  if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}

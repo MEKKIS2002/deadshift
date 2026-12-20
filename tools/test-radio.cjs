@@ -70,6 +70,13 @@ async function test(){
    await page.evaluate(map=>{
     const s=stores()
     kills=45;wave=10;p.components=[5]
+    if(p.relay){
+     const r=p.relay
+     if(contracts[21][5]()===null)throw Error('Wave skip')
+     p.x=r.x;p.y=r.y+15
+     for(let i=0;i<56;i++)relayTick(1)
+     if(!r.done)throw Error('Repair timer')
+    }
     extracted(extractSites[0]);enterBase()
     if(s.ready!==(map==='westbridge'))throw Error('Weekly routes')
     radioPage()

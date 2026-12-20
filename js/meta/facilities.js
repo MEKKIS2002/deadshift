@@ -26,6 +26,7 @@ function contractStart(){
   p.contract=id;p.tags=0;p.badges=[]
   if(id===0)setBankPower(false)
   if(weeklyIds.includes(id)&&radioLegs(s,{week:s.accepted}).includes(mapName))p.contract=null
+  if(p.contract===21)p.relay=relaySite()
  }
  p.max+=5*facilityRank(2,s);p.h=p.max;p.speed*=1+.015*facilityRank(4,s)
  applyCare(s)
@@ -52,6 +53,7 @@ function facilityTick(){
 }
 function contractHud(){
  if(p.contract==null)return
+ if(p.contract===21)relayHud()
  const a=contracts[p.contract]
  box(15,72,212,36,'#081015db')
  label(a[0].toUpperCase(),22,86,12,'#efba59')
