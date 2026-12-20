@@ -55,7 +55,7 @@ const emblems={
  hit:['00011000','01100110','01000010','10033001','10033001','01000010','01100110','00011000']
 }
 function perkSymbol(a){
- let type=({'Fortify':'defense','Razor wire':'defense','Field crew':'defense','Siege tax':'defense','Iron hide':'defense',Recovery:'health',Relay:'ammo',Reclaim:'ammo','Reserve swap':'ammo',Kickback:'ammo',Knockout:'hit','Last stand':'health','Parasite':'health','Bandages':'health','Overload':'shock','Phase shift':'shock','Overclock':'shock','Salvage':'salvage','Spare parts':'salvage','Bounty':'cash','Blood money':'cash','Ice rounds':'frost','Quick draw':'speed','Vault':'speed','Fast hands':'speed','Courier':'speed','Utility pouch':'loot','Magnet':'loot','Loot drop':'loot','Main reserve':'ammo','Supply run':'ammo'})[a[0]]||'hit'
+ let type=({'Fortify':'defense','Razor wire':'defense','Field crew':'defense','Siege tax':'defense','Iron hide':'defense',Recovery:'health',Relay:'ammo',Reclaim:'ammo','Reserve swap':'ammo',Kickback:'ammo',Knockout:'hit','Last stand':'health','Parasite':'health','Bandages':'health','Overload':'shock','Phase shift':'shock','Overclock':'shock','Salvage':'salvage','Spare parts':'salvage','Bounty':'cash','Blood money':'cash','Ice rounds':'frost','Quick draw':'speed','Vault':'speed','Fast hands':'speed','Catch breath':'speed','Courier':'speed','Utility pouch':'loot','Magnet':'loot','Loot drop':'loot','Main reserve':'ammo','Supply run':'ammo'})[a[0]]||'hit'
  let tone=({health:'#ff816b',cash:'#badd72',defense:'#75baff',shock:'#ffc861',salvage:'#ffb770',frost:'#78f5ff',hit:'#fff2af',loot:'#c997f0'})[type]||lime
  let pixels=''
  emblems[type].forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='0')pixels+='<rect x="'+x+'" y="'+y+'" width="1" height="1" opacity="'+(v==='1'?.62:1)+'"/>'}))

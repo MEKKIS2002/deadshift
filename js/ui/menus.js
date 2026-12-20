@@ -74,7 +74,7 @@ function fieldGuide(){
  <p><b>Tab</b> shows a local GPS beside your kit. Green machines upgrade loot and pouch capacity. Approach from below. Blue benches fit weapon parts. Red machines sell supplies and healing.</p>
  <p><b>E</b> toggles doors. Repair with T. Aim at a broken window and press Space to vault. Lose 10 HP, down to a minimum of 1. Board up openings with E. Hold V to dismantle. Your boards refund 20% above half health. Press V to swing. Found melee gear wears once per hit swing. Containers refill after 5–10 waves.</p>
  <p><b>G</b> cycles utility. Left-click to use it, or right-click with a launcher to fire the selected throwable. Press 1 or 2 to return to a weapon. X drops your equipped weapon.</p>
- <p><b>Compass arrows</b> show incoming waves. Press N during a break for up to $20. Gunfire alerts the map. Silencers limit sound to nearby groups. Hold Shift to sneak. Tap Ctrl to slide along WASD or toward your aim. Stamina regenerates while moving. Stay out of reach and outside their forward view. Push a corner to turn a cart or car.</p>
+ <p><b>Compass arrows</b> show incoming waves. Press N during a break for up to $20. Gunfire alerts the map. Silencers limit sound to nearby groups. Hold Shift to sneak. Tap Ctrl to slide along WASD or toward your aim. Stamina recovers even while moving. Base recovery is 1 per second after 8 seconds without spending stamina. Stay out of reach and outside their forward view. Push a corner to turn a cart or car.</p>
  <div class=cmd><button class=go onclick="pause()">Back &nbsp; [Esc]</button></div></section>`)
 }
 

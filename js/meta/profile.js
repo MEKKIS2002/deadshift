@@ -50,6 +50,7 @@ const skillTrees=[
   {id:'h_wind',name:'Second wind',text:'Permanent: once per run, a lethal hit leaves you at 30 HP',max:1,cost:[340],req:['h_skin',3],perm:true}]},
  {id:'movement',name:'Movement',col:'#6fd6ff',icon:'➤',skills:[
   {id:'m_speed',name:'Fleet foot',text:'+3% move speed',max:5,cost:[20,35,55,80,110]},
+  {id:'m_endurance',name:'Endurance',text:[1.25,1.5,1.75,2].map(rate=>'Recover '+rate+' stamina per second'),max:4,cost:[25,45,70,100],req:['m_speed',1]},
   {id:'m_sneak',name:'Soft soles',text:'+7% sneaking speed',max:5,cost:[20,35,55,80,110],req:['m_speed',1]},
   {id:'m_vault',name:'Vault',text:['Permanent: vault over barricades','Permanent: vault over furniture and objects','Permanent: window vaults cost half the health'],max:3,cost:[90,170,260],req:['m_speed',2],perm:true},
   {id:'m_load',name:'Light load',text:'−8% weapon weight slowdown',max:3,cost:[30,55,85],req:['m_sneak',2]},

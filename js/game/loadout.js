@@ -45,7 +45,7 @@ function upgrade(){
 }
 function loadout(){
  let owned=perks.filter(a=>rank(a)>0),r=deals.find(a=>active(a[0]))
- screen('stats',head('Raid upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'}</p>
+ screen('stats',head('Raid upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'} · Stamina +${staminaRate()}/s after ${staminaDelay()}s</p>
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw;width:76cqw;text-align:left">${owned.map(a=>'<div style="padding:.65cqw;background:#172427"><b>'+a[0]+'</b> &nbsp; '+rank(a)+' / '+a[3]+'</div>').join('')}</div>
  <div style="font-size:1.1cqw">${Object.values(p.kit).map(g=>wearLabel(g)).join("<br>")}</div><p>Cash drop &nbsp; ${cashChance()}% &nbsp; · &nbsp; Scrap drop &nbsp; ${scrapChance()}% &nbsp; · &nbsp; Pickup range &nbsp; ${24+p.magnet*16} px<br>Ammo &nbsp; ${dropChance()}% per type &nbsp; · &nbsp; ${1+p.yieldBonus}–${4+p.yieldBonus} rounds per drop<br>Barricades &nbsp; ${p.wall} / ${2*p.wall} HP &nbsp; · &nbsp; Wave repair &nbsp; ${p.crew}%</p><button onclick="pause()">Back &nbsp; [Esc]</button></section>`)
 }

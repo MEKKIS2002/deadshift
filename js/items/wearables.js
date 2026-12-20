@@ -78,7 +78,9 @@ p.peace=0
  return n*(1-Math.min(30,reduction)/100)
 }
 function wearHUD(){
- if(p.stamina<99){
+ if(p.stamina<100){
+  const wait=Math.ceil(p.lastExertion+staminaDelay()-time)
+  if(wait>0)label(wait+'s',116,460,10,'#edbf81')
   box(22,455,90,3,'#0b1219');box(22,455,.9*p.stamina,3,p.stamina<25?'#ed955f':'#8acbb7')
  }
  let x=22

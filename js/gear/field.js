@@ -88,11 +88,16 @@ function exert(action){
  const cost=staminaCosts[action]
  if((p.stamina??100)<cost){say('Need '+cost+' stamina');return false}
  p.stamina=(p.stamina??100)-cost
- p.recoverAt=time+.75
+ p.lastExertion=time
  return true
 }
+function staminaRate(){return 1+.25*skillLevel('m_endurance')}
+function staminaDelay(){return 8-(p.ranks?.['Catch breath']||0)}
 function recoverStamina(dt){
- if(time>=p.recoverAt&&p.stamina<100)p.stamina=Math.min(100,p.stamina+18*dt)
+ if(!(p.stamina<100))return
+ // Only credit the part of this frame after the cooldown expires.
+ const elapsed=Math.min(dt,time-p.lastExertion-staminaDelay())
+ if(elapsed>0)p.stamina=Math.min(100,p.stamina+staminaRate()*elapsed)
 }
 function startSlide(){
  if(p.h<=0||p.slide||p.vaulting||tearing||spectating()||time<p.nextSlide)return

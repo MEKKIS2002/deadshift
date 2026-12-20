@@ -34,8 +34,24 @@ async function test(){
    advanceSlide(.2)
    check(!p.slide&&Math.abs(dist(p,origin)-64)<.01,'distance')
    ctrl();check(!p.slide&&p.stamina===78,'cooldown')
+   const start=time
    for(let i=0;i<130;i++)tick(.01)
-   check(p.stamina>78,'recovery while running');keys[key]=false
+   check(p.stamina===78,'early recovery')
+   time=start+8;recoverStamina(.01)
+   check(p.stamina===78,'delay boundary')
+   for(let i=0;i<100;i++)tick(.01)
+   check(Math.abs(p.stamina-79)<1e-6,'recovery while running');keys[key]=false
+   profile.exp=500
+   check(buySkill('m_speed'),'prerequisite')
+   for(let j=1;j<=4;j++)check(buySkill('m_endurance')&&staminaRate()===1+.25*j,'skill rank')
+   for(let j=1;j<=3;j++){
+    choices=[perks.find(a=>a[0]==='Catch breath')];mode='perk';choose(0)
+    check(staminaDelay()===8-j,'perk rank')
+   }
+   exert('melee');time+=5;recoverStamina(.1)
+   check(Math.abs(p.stamina-67)<1e-6,'new cooldown')
+   time+=1;recoverStamina(1)
+   check(Math.abs(p.stamina-69)<1e-6,'stacked recovery')
    p.stamina=100;swingWeapon();swingWeapon()
    check(p.stamina===88,'melee')
    const original=interactable,gate={x:p.x+45,y:p.y,h:0,v:true,window:true}
