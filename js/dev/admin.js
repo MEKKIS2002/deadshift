@@ -152,7 +152,7 @@ function labPanel(note=''){
    row('<span>Quantity</span>',num('Stack',v.Stack||1,1,999))+
    grant('Supply',items.map((a,j)=>a[0]+' × '+s.supplies[j]))+
    grant('Material',components.map((a,j)=>a.name+' × '+s.materials[j]))
-  r=title('Facilities')+pair(['Generator','Clinic','Quarters','Trauma dressing'].map((name,j)=>btn('baseUpgrade',name+' '+(j===3?s.patch?'✓':'+1':s[['grid','clinic','bunk'][j]]+'/2'),j)))+
+  r=title('Facilities')+pair(['Generator','Clinic','Quarters',...raidCare.map(a=>a[0])].map((name,j)=>btn('baseUpgrade',name+' '+(j>=3?s[raidCare[j-3][4]]?'✓':'+1':s[['grid','clinic','bunk'][j]]+'/2'),j)))+
    '<hr>'+title('Training and companions')+grant('Skill',[...skillById.values()].map(a=>a.name),'Max')+
    grant('Crew',recruits.map(a=>a[0][0]),'Hire + train')+
    '<hr>'+title('Workshop · permanent fittings')+grant('Parts',guns.map(a=>a[0]),'Unlock all')+
@@ -380,7 +380,7 @@ function grantSafehouse(kind,j,v,read){
  case 'Supply':s.supplies[v.Supply]+=v.Stack;break
  case 'Material':s.materials[v.Material]+=v.Stack;break
  case 'Upgrade':{
-  if(j===3){s.patch=true;break}
+  if(j>=3){s[raidCare[j-3][4]]=true;break}
   const k=['grid','clinic','bunk'][j]
   s[k]=Math.min(2,s[k]+1);s.grid=Math.max(s.grid,s[k]);break
  }

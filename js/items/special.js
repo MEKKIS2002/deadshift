@@ -15,6 +15,7 @@ function craftSpecial(j){
 const specialIcons=[]
 function utilitySprite(i){
  if(i<4)return productArt(i)
+ if(i>=firstMedicine)return careSprite(i-firstMedicine)
  if(specialIcons[i])return specialIcons[i]
  const k=document.createElement('canvas');k.width=60;k.height=48
  const g=k.getContext('2d'),ink='#080e13',steel='#64737a',edge='#c4c9bd',shade='#29343c',gold='#d69540'

@@ -379,3 +379,7 @@ p.lost{color:#ff9f8a}
 #layer .plans button:enabled:hover{background:white}
 .station .recipe{margin-top:.8cqw;padding:1.5cqw}
 .station .recipe b{color:var(--accent)}
+.station .care+.recipe{padding:.8cqw 1cqw}
+.station .care+.recipe p{font-size:1.35cqw}
+.station .care .planCost button:enabled{color:#0a171b}
+.dispatch .lo{overflow-y:auto;min-height:3cqw;max-height:10cqw}

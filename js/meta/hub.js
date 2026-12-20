@@ -129,6 +129,7 @@ function raidMeter(name,value,tone){
 function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
  let loadout=[kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
+ for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  screen('hub',`<section class="hub dispatch">

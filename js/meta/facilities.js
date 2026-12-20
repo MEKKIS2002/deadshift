@@ -20,7 +20,7 @@ function contractStart(){
   if(id===0)setBankPower(false)
  }
  p.max+=5*s.clinic;p.h=p.max;p.speed*=1+.015*s.bunk
- p.patch=s.patch;s.patch=false
+ applyCare(s)
  for(const i of [p.main,p.side??0])if(i!=null&&s.mods[i]){
   for(const id of s.mods[i]){
    const a=partById.get(id)
@@ -318,14 +318,14 @@ function facilityPage(i){
    })
   }
  }
- if(i===2)html=build('Trauma dressing','Automatically restore 35 HP below 40% health. Used on the next deployment.','patch',2,s.patch)+build('Clinical training · '+s.clinic+'/2','Permanent +5 maximum HP per level. Requires the matching grid level.','clinic',6,s.clinic>=2||s.clinic>=s.grid)
+ if(i===2)html=clinicPlans(s)+(clinicTab?build('Clinical training · '+s.clinic+'/2','Permanent +5 HP per level. Requires matching grid power.','clinic',6,s.clinic>=2||s.clinic>=s.grid):'')
  if(i===3)html=build('Generator · '+s.grid+'/2','Each level powers two more storage slots and another clinic and living upgrade. Level one unlocks weapon fittings.','grid',6,s.grid>=2)+row('Salvage recovery','Every extraction supplies 2 salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
  if(i===4)html=build('Rested · '+s.bunk+'/2','Permanent +1.5% movement speed per level. Requires the matching grid level.','bunk',5,s.bunk>=2||s.bunk>=s.grid)+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
  const tabs=rooms.map((name,j)=>tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
  const status=['','Fabrication bench','Clinic level '+s.clinic+' / 2','Grid level '+s.grid+' / 2','Rest level '+s.bunk+' / 2'][i]
- const note=['','Craft to storage, then pack supplies for your next raid.','Field dressings trigger automatically when you are wounded.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
- const nav=i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
+ const note=['','Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
+ const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
  }

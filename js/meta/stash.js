@@ -181,7 +181,7 @@ function stashPage(filter='All',selected=''){
   if(!source||!e.target.closest('.valid'))return clear()
   const a=source,load=rows.includes(a)
   clear()
-  if(a.slot==='bag')moveSupply(Number(a.key.at(-1)),load)
+  if(a.slot==='bag')moveSupply(Number(a.key.slice(load?1:2)),load)
   else if(a.category==='Armor')swapArmor(a.slot)
   else storeGun(load?Number(a.key.slice(1)):a.slot)
   playFX('rack',.26)

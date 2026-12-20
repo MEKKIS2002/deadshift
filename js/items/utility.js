@@ -25,7 +25,7 @@ function equipUtility(){
 function sendItem(launch){
  let i=p.item
  if(launch&&!has('tube')){p.aimItem=false;return}
- if(launch&&(i===6||i===2||!p.bag[i])){
+ if(launch&&(i>=firstMedicine||i===6||i===2||!p.bag[i])){
  if(p.aimItem)return say('Select a throwable with G')
  i=[0,1,3].find(j=>p.bag[j])
  if(i==null)return say('No throwable')
@@ -43,7 +43,7 @@ function throwSpot(launched){
  return q
 }
 function previewItem(){
- if(!p.aimItem||p.item===2)return
+ if(!p.aimItem||p.item===2||p.item>=firstMedicine)return
  if(p.item===6){utilityIcon(6,p.x,p.y-28);return}
  let q=throwSpot(false),steps=Math.max(1,dist(q,p)/15)
  for(let i=1;i<steps;i++){
@@ -162,7 +162,9 @@ function fireball(b){
 function useItem(i,launch=false){
  if(mode!=='play'||p.itemCD>0)return
  if(!p.bag[i])return say('No '+items[i][0].toLowerCase()+' left')
- if(i===2){
+ if(i>=firstMedicine){
+ if(launch||!useMedicine(i))return
+ }else if(i===2){
  if(p.energy>0)return say('Energy drink already active')
  p.energy=10;playFX('snap',.5);playFX('splash',.5,null,.71,.08)
  }else if(!launch){
@@ -256,6 +258,7 @@ function releaseThrow(i){
  if(!lab.f2)p.bag[i]--;p.item=i
 }
 function utilityTick(dt){
+ gelTick(dt)
  if(p.throwing&&time-p.throwing.at>=.3){let i=p.throwing.i;p.throwing=null;releaseThrow(i)}
  p.itemCD=Math.max(0,p.itemCD-dt);p.energy=Math.max(0,p.energy-dt)
  blasts=blasts.filter(q=>(q.age+=dt)<1.38)
@@ -345,6 +348,7 @@ function bagHud(raised){
  label('V',x,517,10,rarities[t.tier].color);c.save();c.imageSmoothingEnabled=false;c.drawImage(meleeIcon(p.melee.index),x+10,498,35,24);c.restore()
  box(x+11,521,32,3,'#263033');box(x+11,521,32*f,3,f<.25?'#f98b62':rarities[t.tier].color)
  }
+ if(p.gelTicks)label('REGEN  '+p.gelTicks+'s',162,442,12,'#7adeb2')
  if(p.aimItem)label(items[p.item][0],162,481,12,lime)
  if(p.energy>0)label('SPEED +30%  '+Math.ceil(p.energy)+'s',raised?162:Math.max(162,x+10),p.aimItem?462:480,12,lime)
  c.restore()

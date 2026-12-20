@@ -87,6 +87,16 @@ function paintSupplyShelves(s){
  for(let i=0;i<4;i++){
   const x=287+i%2*61,y=784+Math.floor(i/2)*27,num=s.supplies[i]
   box(x+58,y,2,22,'#485457')
+  if(s.supplies[firstMedicine+i]){
+   const ids=[i,i+4,firstMedicine+i].filter(id=>s.supplies[id])
+   const width=Math.floor(58/ids.length)
+   ids.forEach((id,j)=>{
+    const left=x+j*width
+    ctx.drawImage(utilitySprite(id),left,y,Math.min(width,27),Math.min(21,Math.round(width*.8)))
+    shelfText(s.supplies[id],left+width-6,y+20,11,items[id][3],'center')
+   })
+   continue
+  }
   if(s.supplies[i+4]){
    for(const id of [i,i+4]){
     const left=x+(id===i?0:29)
