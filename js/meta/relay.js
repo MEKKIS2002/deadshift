@@ -145,8 +145,7 @@ function relayTick(dt){
  r.pulse=7;reportNoise(r,930)
 }
 // Ordinary infected switch to exposed technicians. Special enemies retain their own attacks.
-function attackRelay(m,dt,d){
- const r=p.relay
+function attackRelay(m,dt,d,r=p.relay){
  if(r.done||r.failed||m.heavy||m.stalker||m.screamer||m.bomber||m.k===3||m.precinctHome||m.official||m.group?.lure||d<30||(r.started&&dist(m,r)>410))return false
  let target,range=Math.min(300,d+85)
  for(const q of r.crew){
@@ -162,6 +161,7 @@ function attackRelay(m,dt,d){
   target.hit=time+.65;target.h=Math.max(0,target.h-8)
   playFX('iron',.25,target,.7)
   if(!target.h){
+   if(r.civilian){p.events[2]=null;raidAnnounce('Survivor lost');return true}
    say('Technician down · '+relayAlive(r)+' remaining')
    if(!relayAlive(r)){r.failed=true;say('Relay lost · retry next raid')}
   }

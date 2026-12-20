@@ -73,7 +73,7 @@ function steer(m,target,dt,d){
  let rhythm=1+(m.group?.leader&&m.group.leader!==m?0:gaits[look.gait][1])*Math.sin(stepPhase(m,time,look))
  let speed=rhythm*m.s*mobility(m)*(m.slow>0?m.chill:1)*(m.k===2?1+.32*Math.sin(time*8+look.phase):1)
  if(m.searching)speed*=.55+.1*Math.sin(time*1.55+look.phase)
- let wantFar=!m.precinctSpawn&&p.waveRemaining<=5&&(Math.abs(m.x-p.x)>480*view()+20||Math.abs(m.y-p.y)>270*view()+20)?.65:0
+ let wantFar=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<=5&&(Math.abs(m.x-p.x)>480*view()+20||Math.abs(m.y-p.y)>270*view()+20)?.65:0
  m.farBoost=(m.farBoost||0)+(wantFar-(m.farBoost||0))*Math.min(1,dt*.22)
  speed*=(1+m.farBoost)
  speed*=1+Math.min(.85,(m.finalAge||0)*.028)

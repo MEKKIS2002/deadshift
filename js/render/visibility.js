@@ -121,6 +121,8 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
  }
  if(looting){
   if(nearby)consider(nearby)
+  const survivor=p.events?.[2]
+  if(survivor&&!survivor.following)consider(survivor)
   for(const q of caches)if(!q.fall)consider(q)
   for(const q of stations)if(q.type==='crate')consider(q)
   for(const q of loot)if(!q.used)consider(q)

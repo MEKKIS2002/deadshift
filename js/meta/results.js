@@ -38,7 +38,7 @@ function extracted(site=extractSites[2]){
  r.kept=[]
  recoverRaidGear(r)
  // Rewards are always banked; test runs (admin panel used) only skip the records.
- bankFacilities(r)
+ bankFacilities(r);evacSurvivor(r)
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}

@@ -66,7 +66,7 @@ function spawnAmmo(){
  if([...loot,...caches].some(n=>dist(n,q)<96))continue
  if(j<100&&!clearSight(q))continue
  if(!nodes.some(n=>n.cost<900&&dist(n,q)<550&&line(n,q)))continue
- caches.push(q);if(caches.length>10)caches.shift()
+ caches.push(q);if(caches.length>10)caches.splice(caches.findIndex(a=>!a.military),1)
  return true
  }
  return false
@@ -143,11 +143,16 @@ function canopy(q){
  let light=segment%2===1,bump=Math.sin(((j+38)%15.2)*pi/15.2)
  box(j,top,2,4-top,light?'#5d5947':'#414338')
  box(j,top,2,Math.max(1,Math.round((2-top)*(.52+.38*bump))),light?'#a9a388':'#777863')
+ if(q.military){
+  box(j,top,2,4-top,light?'#ce753c':'#495846')
+  box(j,top,2,Math.round((2-top)*(.5+.4*bump)),light?'#edaa61':'#83926f')
+ }
  box(j,top,2,2,light?'#d6d2b7':'#a9ad99')
  }
  c.restore()
  }
- fieldCase(false,0,Math.abs(Math.floor(q.phase||0))%3)
+ if(q.military)militaryCase()
+ else fieldCase(false,0,Math.abs(Math.floor(q.phase||0))%3)
  })
 }
 function drawAmmo(){

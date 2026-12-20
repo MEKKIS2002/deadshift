@@ -112,7 +112,7 @@ function infectedSight(m){
  m.calledNow=false
  let d=dist(p,m)
  // Continuous gunfire briefly reveals your exact position even in darkness.
- if(time<(p.fireExposedUntil||0)&&!(m.rise>0)&&d<700&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
+ if(time<(p.fireExposedUntil||0)&&!(m.rise>0)&&d<(m.roamer?roamingHearing:700)&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
  // Your raised torch gives you away to anything it lands on, even past normal sight,
  // within 0.5-0.8 s. Sneaking lowers it and only normal sight applies.
  // Sneaking: an infected only sees you if you are in front of it or your torch is on it
@@ -122,7 +122,7 @@ function infectedSight(m){
  // In real darkness they spot you up close from any angle, or further ahead—even closer if your flashlight is off.
  let closeDark=keys.shift?44:58
  if(!(m.rise>0)&&d<=closeDark&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
- if(!beam&&!(p.flare>0)&&playerInDark()){
+ if(!beam&&(!(p.flare>0)||m.roamer&&d>roamingHearing)&&playerInDark()){
   let ahead=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.8
   let lim=m.tracking?150:(!p?.torchOff?115:85)
   if(d>lim||!ahead&&d>closeDark){m.exposure=null;return false}
@@ -147,7 +147,8 @@ function senseHunts(){
  let groups=assignHunts(),spot,spotters=[],cries=[]
  for(let m of z){
  if(m.h<=0)continue
- let seen=infectedSight(m)
+ // Distant members share the moving pack's heading until close enough to engage.
+ let seen=m.roamer&&m.group&&m.group.leader!==m&&dist(m,p)>155?false:infectedSight(m)
  if(!!m.tracking!==seen){
  if(seen&&!m.calledNow&&time>=(m.nextCry||0))cries.push(m)
  m.goal=null;m.rethink=0;m.detour=null;m.setup=null

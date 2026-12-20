@@ -2,7 +2,7 @@
 function drainFinalFive(dt){
  if(!wave||rest||inBase()||p.waveRemaining>5||!p.waveRemaining)return
  for(let m of z){
-  if(m.h<=0||m.precinctSpawn||m.dummy)continue
+  if(m.h<=0||m.precinctSpawn||m.roamer||m.dummy)continue
   m.bleedRate??=m.h/15
   m.h=Math.max(0,m.h-m.bleedRate*dt)
   if(!m.h){
@@ -63,9 +63,9 @@ p.peace+=dt;if(p.peace>=10){p.peace-=10;p.h=Math.min(p.max,p.h+p.heal+(active('P
 if(p.calm>=30&&p.h>0&&p.h<(p.regenCap||25))p.h=Math.min(p.regenCap||25,p.h+dt/6*(p.regenSkill||1))
 p.peaceSeen=p.peace
  if(!inBase()){companionTick(dt)
-flow();supplyTick(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame+1)%3;for(let m of z){if(m.dummy)continue;if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
+flow();supplyTick(dt);raidEvents(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame+1)%3;for(let m of z){if(m.dummy)continue;if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
  // Far from you and unaware: think every third step with the combined time.
- if(!m.tracking&&!m.trip&&!m.climb&&!m.flight&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800)){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
+ if(!m.trip&&!m.climb&&!m.flight&&(m.roamer?dist(m,p)>130:!m.tracking&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800))){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
  chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
 for(let b of shots){
  let sx=b.x,sy=b.y,spd=b.i===4?960:3900,segments=Math.ceil(dt*spd/3)

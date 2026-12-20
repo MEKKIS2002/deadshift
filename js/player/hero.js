@@ -219,13 +219,13 @@ function drawHero(m,t){
   c.drawImage(heroTorsoSprite(),-9,-14)
   c.imageSmoothingEnabled=smooth
   if(tech){
-   const fabric=m.hit>time?'#ef7145':'#efcf26'
+   const fabric=m.hit>time?'#ef7145':m.civilian?'#398982':'#efcf26'
    box(-10,-11,16,22,'#897421');box(-9,-10,14,20,fabric)
    for(const y of [-9,6]){
     box(-10,y,16,3,'#ecf4c5');box(-10,y+2,16,1,'#acb9a8')
     box(-12,y,3,3,fabric)
    }
-   box(-9,-5,2,10,'#fff184');box(-12,-4,4,8,ink);box(-11,-3,2,3,'#74d6c8')
+   box(-9,-5,2,10,m.civilian?'#8bd7be':'#fff184');box(-12,-4,4,8,ink);box(-11,-3,2,3,'#74d6c8')
   }else if(m.kit?.vest)vestArt(m.kit.vest)
  })
  // Arms, weapon and head lean gently with the torso without separating.

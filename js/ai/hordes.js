@@ -66,7 +66,13 @@ function packFrame(dt){
  if(!list)packs.set(m.group,list=[])
  list.push(m)
  }
- for(let [group,alive] of packs)updateHorde(group,alive)
+ for(let [group,alive] of packs){
+  if(group.roaming){
+   if(group.leader.h>0&&time<group.planAt)continue
+   group.planAt=time+(dist(group.leader,p)>550?.22:.095)
+  }
+  updateHorde(group,alive)
+ }
 }
 function updateHorde(group,alive){
  let leader
@@ -117,7 +123,7 @@ function updateHorde(group,alive){
  if(!target)target=path.find(q=>dist(m,q)>4&&dist(q,leader)<distance-3&&line(m,q))
  if(!target){
  let best=Infinity
- for(let q of nodes){
+ for(let q of nodesIn(m.x-220,m.y-220,m.x+220,m.y+220)){
  let dx=m.x-q.x,dy=m.y-q.y
  if(Math.abs(dx)>220||Math.abs(dy)>220)continue
  let score=Math.hypot(dx,dy)+dist(q,leader)
@@ -198,7 +204,7 @@ function rememberHunt(a,spot){
  }
  a.target=a.memory=spot;a.rooms=null;a.house=spot.house;a.lostAt=null;a.searched=null;a.deadline=time+14+dist(a.lead,spot)/30;a.memAt=time
 }
-function reportNoise(q,r,exact=false){
+function reportNoise(q,r,exact=false,gunshot=false){
  let fromPlayer=q===p||exact,alerted=[]
  for(let m of z)if(m.stalker&&m.h>0&&(m.hidden||m.scatter||m.hidePlan)&&dist(m,q)<Math.min(r,2600)){
   // Break cover and run toward the sound, then hide close by or attack.
@@ -209,6 +215,7 @@ function reportNoise(q,r,exact=false){
  let station=inPrecinct(q,160)
  for(let a of assignHunts()){
  let d=dist(q,a.lead)
+ if(gunshot&&a.lead.roamer&&d>roamingHearing)continue
  // Station officers only care about noise in or right around the station.
  if(!station&&a.members.every(m=>m.precinctHome))continue
  if(d>r||a.members.some(m=>m.tracking||m.heardNow===time))continue
@@ -320,7 +327,11 @@ function gunReport(quiet=false){
   exact=true
  }
  precinctNoise(noise)
- reportNoise(p,radius,exact)
+ const pack=p.events?.[1]
+ if(pack)for(const m of pack.members){
+  if(m.h>0&&m.group?.march&&dist(m,p)<=Math.min(roamingHearing,radius))m.group.march=null
+ }
+ reportNoise(p,radius,exact,true)
 }
 function splitSearch(a){
  a.bearing??=rnd(2*pi);if(a.lead.group||a.members.length<2)return

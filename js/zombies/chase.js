@@ -104,6 +104,9 @@ function chase(m,dt){
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
  if(p.relay&&attackRelay(m,dt,d))return
+ const civilian=p.events?.[2]
+ if(civilian?.following&&attackRelay(m,dt,d,civilian.defense))return
+ if(m.group?.march&&marchHorde(m,dt,d))return
  if(m.screamer&&screamerTick(m,d,dt))return
  if(m.bomber&&typeof westBomberTick==='function'&&westBomberTick(m,d,dt))return
  if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}
@@ -120,7 +123,7 @@ function chase(m,dt){
  m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
  m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
 // With fewer than 15 infected left in the wave, every one of them knows exactly where you are.
-let last=!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))return
+let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))return
  let follower=!last&&m.group&&m.group.leader!==m
  if(!last&&m.group?.waiting&&!follower&&d>24)return
  if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}

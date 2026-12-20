@@ -13,7 +13,7 @@ function policeTrim(q,t){
  }
 }
 // Local reinforcements keep fighting, but never occupy a scheduled wave slot.
-function activeWaveCount(){return z.reduce((count,m)=>count+Number(!m.precinctSpawn&&m.h>0),0)}
+function activeWaveCount(){return z.reduce((count,m)=>count+Number(!m.precinctSpawn&&!m.roamer&&m.h>0),0)}
 function waveCleared(){return !queuedInfected()&&!alarmQueue&&!activeWaveCount()}
 function nearPrecinct(){
  let x=p.x-precinct.x,y=p.y-precinct.y

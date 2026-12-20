@@ -179,7 +179,7 @@ ctx.restore();ctx.save();ctx.translate(OX*s,OY*s);for(let g of doors)if(g.h&&dis
  for(let m of z)if(m.visible&&lit(m)&&clearSight(m))dot(m.x*s,m.y*s,big?3:2,'#ff513e')
  for(let q of caches)if(!q.fall&&inSight(q)){dot(q.x*s,q.y*s,big?8:3,'#82f6b8');if(big)label('A',q.x*s,q.y*s+4,12,'#13222b','center')}
 
- mapPins(s)
+ mapPins(s);eventPins(s)
  dot(p.x*s,p.y*s,7,'#09111b');dot(p.x*s,p.y*s,5,'white');ctx.restore()
  if(big){
  label(mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER',0,-28,33,lime,'left','Impact')
