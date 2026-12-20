@@ -392,3 +392,14 @@ p.lost{color:#ff9f8a}
 .fitConfirm b{color:var(--ink);font-size:2.4cqw}
 .fitConfirm p{margin:1.4cqw 0;font-size:1.65cqw}
 #layer .fitConfirm button:last-child{background:var(--ink);color:#10171b}
+#layer .stationMain .matStock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15cqw;padding:0;overflow:visible;margin:.4cqw 0}
+#layer .station .matStock button{display:flex;align-items:center;gap:.2cqw;font-size:1.05cqw;margin:0;padding:0 .25cqw;height:1.9cqw;border:0;border-left:.16cqw solid var(--tier);color:var(--tier);background:#152127}
+#layer .station .matStock button:hover{background:#324249}
+.matStock button img{width:2.1cqw;image-rendering:pixelated}
+.matStock strong{margin-left:auto}
+.plans .ingredients{font-size:1.19cqw;line-height:1}
+.ingredients span{display:block}
+.ingredients .missing{color:#fd9278}
+#layer .stkInfo .sale{margin-left:auto;color:#ffc17d;flex:none}
+#layer .stkInfo .sale+.go{margin-left:0}
+.stkItem[data-key^="m"] small{font-size:.93cqw;white-space:nowrap;letter-spacing:0}

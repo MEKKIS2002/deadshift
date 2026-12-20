@@ -74,20 +74,20 @@ function fittingPanel(s,pending){
  const selector='<div class="fitModel"><select aria-label="Equipped weapon" onchange="fittingGun=Number(this.value);facilityPage(1)">'+models.map(i=>`<option value="${i}" ${i===n?'selected':''}>${guns[i][0]}</option>`).join('')+'</select><span>'+(locked?locked.name+' · '+locked.slot+' locked':'One permanent fitting per gun')+'</span></div>'
  if(pending!=null&&!locked){
   const f=shopFittings[pending],old=s.mods[n]?.map(id=>partById.get(id)).find(a=>a?.[3]===f.slot)
-  return selector+`<div class="fitConfirm" style="--ink:${f.color}"><img src="${fittingIcon(pending)}"><small>Permanent installation · ${f.slot}</small><b>${f.name} / ${guns[n][0]}</b><p>${f.effect}</p><p>This locks the ${f.slot.toLowerCase()} slot on this ${guns[n][0]} only. Lose the gun and you lose the fitting. ${old?'Replaces '+old[1]+'. ':''}You cannot remove it or choose another workshop fitting.</p><button onclick="facilityPage(1)">Cancel</button> <button onclick="installFitting(${n},${pending})">Install permanently · 4 salvage</button></div>`
+  return selector+`<div class="fitConfirm" style="--ink:${f.color}"><img src="${fittingIcon(pending)}"><small>Permanent installation · ${f.slot}</small><b>${f.name} / ${guns[n][0]}</b><p>${f.effect}</p><p>This locks the ${f.slot.toLowerCase()} slot on this ${guns[n][0]} only. Lose the gun and you lose the fitting. ${old?'Replaces '+old[1]+'. ':''}You cannot remove it or choose another workshop fitting.</p><button onclick="facilityPage(1)">Cancel</button> <button onclick="installFitting(${n},${pending})">Install permanently · 4 salvage + 1 ${components[fittingNeeds[pending][0]].name}</button></div>`
  }
  return selector+'<div class="plans fittings">'+shopFittings.map((f,j)=>{
   const own=f===locked
-  return `<div style="--ink:${f.color}" class="${locked&&!own?'unavailable':''}"><img src="${fittingIcon(j)}"><b>${f.name}</b><small>${f.slot} · ${own?'Installed':'Exclusive'}</small><p>${f.effect}</p><div class="planCost"><span>${locked?own?'Slot locked':'Unavailable':s.grid?'4 salvage':'Requires grid 1'}</span><button onclick="facilityPage(1,${j})" ${locked||!s.grid||s.parts<4?'disabled':''}>${locked?own?'Permanent':'Locked':'Review'}</button></div></div>`
+  return `<div style="--ink:${f.color}" class="${locked&&!own?'unavailable':''}"><img src="${fittingIcon(j)}"><b>${f.name}</b><small>${f.slot} · ${own?'Installed':'Exclusive'}</small><p>${f.effect}</p><div class="planCost"><span>${locked?own?'Slot locked':'Unavailable':s.grid?recipeCost(s,4,fittingNeeds[j]):'Requires grid 1'}</span><button onclick="facilityPage(1,${j})" ${locked||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])?'disabled':''}>${locked?own?'Permanent':'Locked':'Review'}</button></div></div>`
  }).join('')+'</div>'
 }
 function installFitting(n,j){
  const s=stores(),f=shopFittings[j]
- if(!inBase()||!f||!s.grid||s.parts<4||fixedFitting(n)||!equippedFittingGuns().includes(n))return
+ if(!inBase()||!f||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])||fixedFitting(n)||!equippedFittingGuns().includes(n))return
  const slot=slotOf(n)
  profile.kit[slot]=n
  profile.kit.fits[slot]={id:f.id}
- s.parts-=4
+ spendMaterials(s,fittingNeeds[j]);s.parts-=4
  p.mods[n]=p.mods[n].filter(id=>slotOfPart(id)!==f.slot)
  saveProfile();playFX('rack',.55);facilityPage(1)
 }

@@ -19,7 +19,7 @@ async function test(){
    p.kit.helmet=nightVisionHelmet()
    p.bag=[1,1,0,0]
    for(const [i,name] of ['Toolbox','Server rack','Medical cabinet'].entries()){
-    for(let j=0;j<500&&!p.components?.[i];j++)findComponent({name})
+    findComponent({name},0)
     if(p.components?.[i]!==1)throw Error('No material from '+name)
    }
    inventory()

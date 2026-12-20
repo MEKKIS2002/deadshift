@@ -110,8 +110,27 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
  // Measure to the cabinet face, so a nearby doorway cannot steal focus.
  let machine=!looting&&stations.find(q=>machineLocations[q.type]&&Math.abs(q.x-p.x)<36&&p.y>=q.y+34&&dist(q,p)<89&&aimed(q)&&inSight(q))
  if(machine)return machine
- let choices=looting?[...(nearby?[nearby]:[]),...caches.filter(q=>!q.fall),...stations.filter(q=>q.type==='crate'),...loot.filter(q=>!q.used),...searches()]:[...stations.filter(q=>q.type!=='crate'),...doors]
- return choices.filter(q=>(!q.cell||q.h)&&!q.auto&&dist(p,q)<(machineLocations[q.type]?89:76)&&aimed(q)&&(doors.includes(q)?line(p,q,0)&&clearSight(q):inSight(q))).sort((a,b)=>aimDistance(a)-aimDistance(b)||dist(p,a)-dist(p,b))[0]}
+ let best,score=Infinity,distance=Infinity
+ function consider(q,door=false){
+  if(q.cell&&!q.h||q.auto)return
+  const dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy
+  if(d>=(machineLocations[q.type]?89*89:76*76))return
+  const a=aimDistance(q)
+  if(a>46*view()||a>score||a===score&&d>=distance)return
+  if(door?line(p,q,0)&&clearSight(q):inSight(q)){best=q;score=a;distance=d}
+ }
+ if(looting){
+  if(nearby)consider(nearby)
+  for(const q of caches)if(!q.fall)consider(q)
+  for(const q of stations)if(q.type==='crate')consider(q)
+  for(const q of loot)if(!q.used)consider(q)
+  for(const q of searches())consider(q)
+ }else{
+  for(const q of stations)if(q.type!=='crate')consider(q)
+  for(const q of doors)consider(q,true)
+ }
+ return best
+}
 const shade=document.createElement('canvas'),sc=shade.getContext('2d'),rays=Array.from({length:900},(_,j)=>[Math.cos(j*pi/450),Math.sin(j*pi/450)])
 shade.width=900;shade.height=522
 let viewPath,viewX,viewY

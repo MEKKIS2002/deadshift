@@ -640,7 +640,7 @@ function westRemoveBag(q){
 function westSearchBag(hit){
  const q=hit.target
  if(q.looted||!westBags.includes(q))return
- q.looted=true;westRemoveBag(q)
+ q.looted=true;westRemoveBag(q);findComponent(q)
  playFX('rack',.44,q,1.12)
  const roll=rnd(1)
  if(roll<.4)spill(hit,'ammo',9+Math.floor(rnd(9)),p.main!=null&&rnd(1)<.5?1:0)
@@ -2346,7 +2346,7 @@ function westBoard(x,y){
   f.travel=null;f.looted=true;f.openedAt=time
   f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi)
   playFX('rack',.45,f,/Ammo|footlocker|trauma/i.test(name)?1.12:.84)
-  fn(q,f)
+  fn(q,f);findComponent(f)
   westStaffLoot(f)
  }
 }
@@ -3935,6 +3935,7 @@ function westSupply({target}){
  putOnFloor({...dropSpot(),...treasure(4+Math.floor(rnd(2)))})
  playFX('rack',.7,target)
  say('Epic issue · '+(item.name||guns[i][0]))
+ findComponent(target)
 }
 function westTransport(x,y){
  const R=seeded(419)

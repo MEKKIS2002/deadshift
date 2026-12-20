@@ -92,7 +92,12 @@ function radioPage(i=outpost().active??0){
 const rooms=['Storage','Workshop','Infirmary','Generator','Living quarters']
 let benchMode=0
 // The facility illustrations share the same pixel scale, materials and lighting pass.
+const serviceCache=[]
 function serviceArt(i){
+ const state=outpost(),id=benchMode&&fittingGun!=null?fittingGun:profile.kit.main??5
+ const mods=state.mods?.[id]||[]
+ const key=i===1?portraitKey(id,mods)+':'+!!displayGun(id,mods):i===3?state.grid:i===4?state.paint:i
+ if(serviceCache[i]?.key===key)return serviceCache[i].src
  const k=document.createElement('canvas');k.width=300;k.height=159
  const g=k.getContext('2d'),rand=seeded(318),ink='#10161a',iron='#485158',silver='#aab4ae'
  const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -303,7 +308,9 @@ function serviceArt(i){
  vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#020a139c')
  r(0,0,300,159,vignette)
  for(let j=0;j<3200;j++)r(Math.floor(rand()*300),Math.floor(rand()*159),1,1,rand()<.5?'#00000024':'#fff4c515')
- return k.toDataURL()
+ const src=k.toDataURL()
+ serviceCache[i]={key,src}
+ return src
 }
 function facilityPage(i,pending=null){
  const s=stores(),kit=profile.kit
@@ -324,9 +331,9 @@ function facilityPage(i,pending=null){
  const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
  const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
-  html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${utilitySprite(j+4).toDataURL()}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost"><span>${cost} salvage + 1 ${components[m].name}</span><button onclick="craftSpecial(${j})" ${s.parts<cost||!s.materials[m]?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
+  html='<div class="plans">'+specialPlans.map(([name,desc,color,m,cost],j)=>`<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${components.map(({name},j)=>`<div><img src="${componentSprite(j).toDataURL()}">${name}<strong>× ${s.materials[j]}</strong></div>`).join('')}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
 
 }
 function swapArmor(slot){

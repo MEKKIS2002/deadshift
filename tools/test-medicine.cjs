@@ -18,7 +18,7 @@ async function test(map){
   }
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:30,materials:[2,3,6],grid:1,clinic:1})
+   Object.assign(stores(),{parts:30,materials:[2,3,6,0,0,0,0,1,1,1],grid:1,clinic:1})
    facilityPage(2)
   })
   const craft=j=>page.locator('.care button').nth(j).click()
@@ -32,7 +32,7 @@ async function test(map){
    prepareCare(0,true)
    const s=stores()
    return [s.parts,s.materials[2],s.supplies.slice(firstMedicine)]
-  }),[5,2,[1,1,1,1]])
+  }),[5,3,[1,1,1,1]])
   await page.getByText('Pack supplies →',{exact:true}).click()
   for(const j of [10,11,9])await page.locator('[data-key="s'+j+'"]').dragTo(page.locator('.stkBag'))
   assert.deepEqual(await page.evaluate(()=>profile.kit.bag.slice(firstMedicine)),[0,1,1,1])

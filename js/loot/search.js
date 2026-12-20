@@ -13,12 +13,19 @@ function resetRooms(){
 }
 function searches(){
  let choices=[]
- for(let q of [...furnitureLoot,...movers.filter(canSearch)]){
- if(q.looted||Math.abs(q.x-p.x)>(q.rx?frameOf(q).w:q.w/2)+46||Math.abs(q.y-p.y)>(q.rx?frameOf(q).h:q.h/2)+46||q.cache&&!clearSight(q))continue
+ for(let group=0;group<2;group++){
+ const list=group?movers:furnitureLoot
+ for(let i=0;i<list.length;i++){
+ const q=list[i],dx=Math.abs(q.x-p.x)
+ if(q.looted||dx>46+(q.rx?q.rx+q.ry:q.w/2))continue
+ if(group&&!canSearch(q))continue
+ const frame=q.rx?frameOf(q):null
+ if(frame&&dx>frame.w+46||Math.abs(q.y-p.y)>(frame?frame.h:q.h/2)+46||q.cache&&!clearSight(q))continue
  let x=clamp(p.x,q.x-q.w/2-2,q.x+q.w/2+2),y=clamp(p.y,q.y-q.h/2-2,q.y+q.h/2+2);if(q.rx)({x,y}=bodyFace(q))
  if(Math.hypot(x-p.x,y-p.y)<41)choices.push({x,y,type:'search',name:q.name,target:q})
  }
- for(let q of cars)if(!q.looted&&!q.wreck&&dist(q,p)<100){
+ }
+ for(let q of cars)if(!q.looted&&!q.wreck&&(q.x-p.x)**2+(q.y-p.y)**2<10000){
  let a=carFace(q,true)
  if(dist(a,p)<42)choices.push({...a,type:'search',name:q.police?'Patrol trunk':'Trunk',target:q})
  }

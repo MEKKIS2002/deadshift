@@ -113,7 +113,9 @@ function paintSupplyShelves(s){
   box(x+42,y+6,15,11,'#0c1518')
   shelfText(num,x+49,y+15,14,num?items[i][3]:'#596660','center')
  }
- for(const [j,n] of s.materials.entries()){
+ if(s.materials.slice(3).some(Boolean)){
+  for(const [j,n] of s.materials.entries())if(n)ctx.drawImage(componentSprite(j),284+j%6*20,833+Math.floor(j/6)*14,18,14)
+ }else for(const [j,n] of s.materials.slice(0,3).entries()){
   const x=286+j*41
   if(n)ctx.drawImage(componentSprite(j),x,837,27,21)
   box(x+25,842,14,11,'#0c1518')

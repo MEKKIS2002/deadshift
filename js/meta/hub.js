@@ -42,12 +42,13 @@ function quartermaster(cat){
  if(qmCat==='main'||qmCat==='side'){
   let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&(qmCat==='side')===sidearm(i)),i=>guns[i][0])
   qmSel??=kit[qmCat]||ids[0]
-  tiles=ids.map(i=>{let r=rarity(i),own=kit[qmCat]===i;return tile(`qmPick(${i})`,i===qmSel,r.color,`<img ${gunImg(i)}>`,guns[i][0],own?'OWNED':'◈ '+gunPrice(i),own)})
-  let i=qmSel,r=rarity(i),own=kit[qmCat]===i,old=kit[qmCat],back=old!=null&&old!==i?Math.floor(gunPrice(old)/2):0
+  const s=stores(),full=s.stock.length>=rackSize()
+  tiles=ids.map(i=>tile(`qmPick(${i})`,i===qmSel,rarity(i).color,`<img ${gunImg(i,null)}>`,guns[i][0],'◈ '+gunPrice(i),false))
+  let i=qmSel,r=rarity(i)
   detail=`<div class="dHead" style="--tone:${r.color}"><small>${r.name.toUpperCase()} · ${qmCat==='side'?'SIDEARM':'PRIMARY'}</small><b>${guns[i][0]}</b></div>
-  <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i)}></div><div class="dStats">${gunStats(i)}</div>
-  <p class="dNote">${gunDesc(i)?`<b>${gunDesc(i)}</b><br><br>`:''}${own?'Packed for departure. Extract with this gun to keep it. Selling it also removes its fitting.':'Packed gear is at risk. Store it before departure to keep it safe. Fittings stay with the gun and are lost with it.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
-  <div class="dBuy">${own?`<button onclick="refundKit('${qmCat}')">Sell back · ◈ ${Math.floor(gunPrice(i)/2)}</button><button class="go" disabled>Owned</button>`:`<span class="price">◈ ${gunPrice(i)}</span><button class="go" ${profile.coins+back<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">Purchase</button>`}</div>`
+  <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i,null)}></div><div class="dStats">${gunStats(i)}</div>
+  <p class="dNote"><b>Armory · ${s.stock.length} / ${rackSize()}</b><br>${full?'Sell or equip a stored gun to make room.':'Purchases go straight to your armory. Equip them in Inventory.'}<br>Resale · ◈ ${Math.floor(gunPrice(i)*.75)} (75%)<br><br>${gunDesc(i)||''}</p>
+  <div class="dBuy"><span class="price">◈ ${gunPrice(i)}</span><button class="go" ${full||profile.coins<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">${full?'Armory full':'Purchase'}</button></div>`
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'
   for(let s of armorSlots)for(let t=0;t<3;t++){let g=armorPiece(s,t),own=kit.armor[s]===t+1;tiles.push(tile(`qmPick('${s}:${t}')`,qmSel===s+':'+t,rarities[t].color,`<img class="spr" src="${gearIcon(g).toDataURL()}">`,g.model,own?'OWNED':'◈ '+armorPrices[t],own))}
@@ -78,11 +79,11 @@ function quartermaster(cat){
   <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
  let side=qmCats.map(([id,name])=>`<button class="${qmCat===id?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')
- hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`)
+ hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`,tabBtn(false,"Inventory","stashPage()")+tabBtn(false,"Armory","stashPage('Weapons')"))
 }
 function catNote(id){
  let k=profile.kit
- if(id==='main'||id==='side')return k[id]!=null?guns[k[id]][0]:'none owned'
+ if(id==='main'||id==='side')return stores().stock.filter(n=>slotOf(n)===id).length+' stored'
  if(id==='armor')return Object.keys(k.armor||{}).length+' / 4 slots'
  if(id==='supply')return k.bag.reduce((a,b)=>a+b,0)+' packed'
  return profile.crew.owned.length+' / 3 hired'
@@ -95,8 +96,13 @@ function spend(n){if(profile.coins<n)return false;profile.coins-=n;playFX('coin'
 // Owned weapons and armor live in profile.kit until a run takes them out.
 // Selling back or replacing returns half the price.
 function gunPrice(i){return i===0?0:kitPrices[sidearm(i)?'side':'main'][rarities.indexOf(rarity(i))]}
-function buyKitGun(i){let s=sidearm(i)?'side':'main',old=profile.kit[s],back=old!=null?Math.floor(gunPrice(old)/2):0;if(profile.coins+back<gunPrice(i))return;profile.coins+=back;delete profile.kit.fits?.[s];profile.kit[s]=null;if(spend(gunPrice(i)))profile.kit[s]=i;saveProfile();quartermaster()}
-function refundKit(s){let i=profile.kit[s];if(i==null)return;profile.coins+=Math.floor(gunPrice(i)/2);delete profile.kit.fits?.[s];profile.kit[s]=null;playFX('coin',.4);saveProfile();quartermaster()}
+function buyKitGun(i){
+ const s=stores()
+ if(!i||!guns[i]||s.stock.length>=rackSize()||profile.coins<gunPrice(i))return
+ profile.coins-=gunPrice(i);s.stock.push(i);s.stockFits.push(null)
+ saveProfile();playFX('coin',.5);quartermaster()
+}
+
 function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?armorRefund(had):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(profile.kit.gear)delete profile.kit.gear[s];if(spend(armorPrices[t]))a[s]=t+1;saveProfile();quartermaster()}
 function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}

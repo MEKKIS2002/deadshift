@@ -1,15 +1,15 @@
 // Workshop-only gear. Shop and loot tables use the original four utility IDs.
 const specialPlans=[
- ['Veil XL','A wider smoke screen. Confuses infected within 195 units for 35 seconds.','#9ad9e9',2,2],
- ['Shard','Burst fragments reach exposed infected beyond the blast, up to 225 units.','#fc9a56',0,3],
- ['Tripod camera','Place at your feet to light a room or street for the rest of the raid.','#77e6bc',1,4],
- ['Echo beacon','Broadcast a false alarm for 18 seconds. Draws infected without exploding.','#d3aff0',1,2]
+ ['Veil XL','A wider smoke screen. Confuses infected within 195 units for 35 seconds.','#9ad9e9',[2,3],2],
+ ['Shard','Burst fragments reach exposed infected beyond the blast, up to 225 units.','#fc9a56',[0,4],3],
+ ['Tripod camera','Place at your feet to light a room or street for the rest of the raid.','#77e6bc',[1,5],4],
+ ['Echo beacon','Broadcast a false alarm for 18 seconds. Draws infected without exploding.','#d3aff0',[1,6],2]
 ]
 for(const [name,desc,tone] of specialPlans)items.push([name,0,desc,tone])
 function craftSpecial(j){
  const s=stores(),plan=specialPlans[j]
- if(!plan||s.materials[plan[3]]<1||s.parts<plan[4])return
- s.parts-=plan[4];s.materials[plan[3]]--;s.supplies[j+4]++
+ if(!plan||!hasMaterials(s,plan[3])||s.parts<plan[4])return
+ s.parts-=plan[4];spendMaterials(s,plan[3]);s.supplies[j+4]++
  saveProfile();playFX('rack',.4);facilityPage(1)
 }
 const specialIcons=[]

@@ -15,7 +15,7 @@ async function test(){
    await page.evaluate(id=>{
     enterBase()
     const s=outpost()
-    s.parts=40
+    s.parts=40;stores().materials[10]=1
     craftBase('grid');craftBase('clinic');craftBase('bunk');craftBase('patch')
     profile.kit.main=guns.findIndex((_,i)=>i>0&&!sidearm(i))
     profile.kit.armor={vest:2}

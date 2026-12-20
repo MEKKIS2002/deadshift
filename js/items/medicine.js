@@ -16,9 +16,9 @@ for(const [name,desc,color] of fieldMedicine)items.push([name,0,desc,color])
 let clinicTab=0
 function prepareCare(j,raid){
  const s=stores(),plan=(raid?raidCare:fieldMedicine)[j]
- if(!plan||s.parts<plan[3]||(raid?s[plan[4]]:!s.materials[2]))return
+ if(!plan||s.parts<plan[3]||(raid?s[plan[4]]:!hasMaterials(s,medicineNeeds[j])))return
  if(raid)s[plan[4]]=true
- else{s.materials[2]--;s.supplies[firstMedicine+j]++}
+ else{spendMaterials(s,medicineNeeds[j]);s.supplies[firstMedicine+j]++}
  s.parts-=plan[3];saveProfile();playFX('rack',.4);facilityPage(2)
 }
 function applyCare(s){
@@ -141,8 +141,8 @@ function careSprite(id){
 function clinicPlans(s){
  const raid=clinicTab===1
  return '<div class="plans care">'+(raid?raidCare:fieldMedicine).map(([name,desc,color,cost,key],j)=>{
-  const ready=raid&&s[key],disabled=ready||s.parts<cost||(!raid&&!s.materials[2])
+  const ready=raid&&s[key],disabled=ready||s.parts<cost||(!raid&&!hasMaterials(s,medicineNeeds[j]))
   const state=raid?(ready?'Prepared':'Next raid'):s.supplies[firstMedicine+j]+' stored'
-  return `<div style="--ink:${color}"><img src="${careSprite(j+(raid?4:0)).toDataURL()}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost"><span>${ready?'Applies on deployment':cost+' salvage'+(raid?'':' + 1 gauze')}</span><button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
+  return `<div style="--ink:${color}"><img src="${staticIcon(careSprite(j+(raid?4:0)))}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost">${ready?'<span>Applies on deployment</span>':recipeCost(s,cost,raid?[]:medicineNeeds[j])}<button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
  }).join('')+'</div>'
 }

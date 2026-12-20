@@ -3,6 +3,7 @@ function stores(){
  const s=outpost()
  initFittingStorage(s,profile.kit)
  s.armor??={};s.gear??={};s.supplies??=[0,0,0,0];s.materials??=[0,0,0]
+ while(s.materials.length<components.length)s.materials.push(0)
  while(s.supplies.length<items.length)s.supplies.push(0)
  while(profile.kit.bag.length<items.length)profile.kit.bag.push(0)
  return s
@@ -44,22 +45,8 @@ function recoverRaidGear(r){
   s.materials[j]+=n;r.kept.push(n+' × '+components[j].name)
  }
 }
-const components=[
- {name:'Car battery',color:'#edb347',source:'Check trunks and toolboxes.',use:'Strip the cells for 4 salvage.'},
- {name:'Circuit board',color:'#7ddab5',source:'Search desks, electronics and police lockers.',use:'Use the timer and wiring to make a pipe bomb.'},
- {name:'Medical gauze',color:'#f49482',source:'Check cabinets, drawers and medical supplies.',use:'Pack a trauma dressing for your next raid.'}
-]
-function findComponent(f){
- const name=f.name||''
- const j=cars.includes(f)||/toolbox|motor|trunk/i.test(name)?0:
-  /medical|medicin|cabinet|drawer|first aid|bathroom/i.test(name)?2:
-  f.police||/server|desk|computer|locker|electr/i.test(name)?1:-1
- if(j<0||rnd(1)>(mapName==='westbridge'?.21:.16))return
- p.components??=[0,0,0]
- p.components[j]++
- say('+1 '+components[j].name+' · Extract to keep')
-}
 function useComponent(j){
+ if(j>=3)return craftFromStorage(j)
  const s=stores()
  if(!s.materials[j])return
  if(j===0)s.parts+=4
@@ -74,9 +61,10 @@ function moveSupply(j,pack){
  saveProfile();stashPage('Supplies','s'+j)
 }
 const componentArt=[]
-function componentIcon(j){return componentSprite(j).toDataURL()}
+function componentIcon(j){return staticIcon(componentSprite(j))}
 function componentSprite(j){
  if(componentArt[j])return componentArt[j]
+ if(j>=3)return componentArt[j]=materialSprite(j)
  const k=document.createElement('canvas');k.width=40;k.height=32
  const g=k.getContext('2d'),rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
  const ink='#0b1218',silver='#a8b7b5'
@@ -98,12 +86,27 @@ function componentSprite(j){
  }
  return componentArt[j]=k
 }
-function stashPage(filter='All',selected=''){
+function sellGun(key,n){
+ const s=stores(),kit=profile.kit
+ if(!inBase()||mode!=='hub'||!guns[n])return
+ if(/^w[0-9]+$/.test(key)){
+  const i=Number(key.slice(1))
+  if(s.stock[i]!==n)return
+  s.stock.splice(i,1);s.stockFits.splice(i,1)
+ }else{
+  const slot=slotOf(n)
+  if(key!=='p'+slot||kit[slot]!==n)return
+  delete kit.fits[slot];kit[slot]=null
+ }
+ profile.coins+=Math.floor(gunPrice(n)*.75)
+ saveProfile();playFX('coin',.4);stashPage('Weapons')
+}
+function stashPage(filter='All',selected='',confirmSale=false){
  const s=stores(),kit=profile.kit,rows=[],packed=[]
  const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const img=src=>`<img src="${src}">`
  const gun=(n,key,action,disabled=false,fit=fixedFitting(n))=>({
-  key,slot:slotOf(n),category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n,fit)}>`,
+  key,n,slot:slotOf(n),category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n,fit)}>`,
   tag:fit?.name||(sidearm(n)?'Sidearm':'Primary'),note:fit?fit.name+' · '+fit.slot+' locked · '+fit.effect:gunDesc(n)||'Available for your next raid.',
   action,disabled,button:key.startsWith('p')?disabled?'Rack full':'Store weapon':kit[slotOf(n)]==null?'Equip weapon':'Swap weapon'
  })
@@ -124,13 +127,15 @@ function stashPage(filter='All',selected=''){
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
- components.forEach(({name,color,source,use},j)=>{
+ components.forEach(({name,color,source,use,tier},j)=>{
   const full=j===1&&(packedCount()>=packLimit()||kit.bag[3]>=supplyMax)||j===2&&s.patch
-  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'× '+s.materials[j],art:img(componentIcon(j)),note:source+' '+use,
-   action:`useComponent(${j})`,button:!s.materials[j]?'Not in stock':full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:full||!s.materials[j]})
+  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+use,
+   action:`useComponent(${j})`,button:j>=3?"View recipe":!s.materials[j]?'Not in stock':full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&(full||!s.materials[j])})
  })
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
+ const sale=pick?.category==='Weapons'
+ const offer=sale&&pick.n?'Sell · ◈ '+Math.floor(gunPrice(pick.n)*.75):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
   if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot}</small><span>+</span></div>`
@@ -152,8 +157,10 @@ function stashPage(filter='All',selected=''){
  <div class="stkShelf"><h3>Reserve <small>SAFE ON DEATH &nbsp; / &nbsp; ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
  <div class="stkGrid" data-slot="reserve">${visible.map(a=>tile(a)).join('')||'<p>Drop packed items here to store them.</p>'}</div></div>
- <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<div class="stkHero">${pick.art}</div><div><h3>${pick.name}</h3><p>${pick.note}</p></div>
- <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
+ <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<div class="stkHero">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
+ ${sale?`<button class="sale" onclick="stashPage('${filter}','${pick.key}',${!confirmSale})">${confirmSale?'Cancel':offer}</button>`:''}
+ ${confirmSale?`<button class="go" onclick="sellGun('${pick.key}',${pick.n})">Confirm · ${offer}</button>`:`
+ <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  let source

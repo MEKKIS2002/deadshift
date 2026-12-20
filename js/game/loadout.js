@@ -86,8 +86,12 @@ window.onkeydown=e=>{
  if(mode==='admin'){if(e.key==='Escape')play();return}
  let k=e.key.toLowerCase();if(k==='tab')e.preventDefault();keys[k]=true;if(e.repeat)return
 if(mode==='atlas'&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
-if(k==='tab'&&['play','atlas'].includes(mode)&&!p.vaulting&&!inBase())return inventory()
-if(['inventory','trade','atlas'].includes(mode)){if(['tab','escape'].includes(k))play();return}
+if((k==='tab'||k==='i')&&['play','hub'].includes(mode)&&inBase()){
+ if(mode==='hub'&&layer.querySelector('.stk'))return play()
+ return stashPage()
+}
+if((k==='tab'||k==='i')&&['play','atlas'].includes(mode)&&!p.vaulting&&!inBase())return inventory()
+if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].includes(k))play();return}
  if(k==='m'){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
  if(mode==='home'&&k==='enter')return enterBase()
  if(mode==='hub'&&['e','escape'].includes(k))return play()

@@ -13,15 +13,15 @@ async function test(){
   await page.waitForFunction(()=>typeof lab!=='undefined')
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:11,materials:[1,2,1]})
+   Object.assign(stores(),{parts:11,materials:[1,2,1,1,1,1,1]})
    facilityPage(1)
   })
   for(let j=0;j<4;j++)await page.locator('.plans button').nth(j).click()
   assert.deepEqual(await page.evaluate(()=>{
    craftSpecial(1)
    const s=stores()
-   return [s.parts,s.materials,s.supplies.slice(4,8)]
-  }),[0,[0,0,0],[1,1,1,1]])
+   return [s.parts,s.materials.slice(0,7),s.supplies.slice(4,8)]
+  }),[0,[0,0,0,0,0,0,0],[1,1,1,1]])
   await page.evaluate(()=>{for(const i of [4,5,6])moveSupply(i,true);deploy('city')})
   await page.waitForFunction(()=>mapName==='city'&&wave===1&&time>.2,null,{timeout:60000})
   assert.deepEqual(await page.evaluate(()=>p.bag.slice(4,8)),[1,1,1,0])
