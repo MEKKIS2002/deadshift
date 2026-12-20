@@ -1,4 +1,4 @@
-function heldGunArt(i,l,trim){
+function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
  let has=id=>!!p?.mods?.[i]?.includes(id)
  let fam=gunFamilies[i]||'',side=sidearm(i)
  let ink='#07090b',dark='#1f2326',metal='#33383c',hi='#70777c',poly2='#2b2927',wood='#4e3828',woodHi='#6e5038'
@@ -107,7 +107,6 @@ function heldGunArt(i,l,trim){
   else{box(x0,1.6,3,has('vector')?3:2.4,ink);box(x0+.5,1.9,2,has('vector')?2.4:1.8,has('wrap')?'#4a4232':'#2f3438')}
  }
  if(has('rest')){box(l*.6,-2.6,8,.8,'#4a5156');box(l*.6,1.8,8,.8,'#4a5156')}
- const fixed=fixedFitting(i)
  if(fixed){
   const u=fixed.id==='frost'?l-5:fixed.id==='leech'?Math.floor(l*.6):fixed.id==='return'?1:5
   box(u-1,-3,7,6,ink);box(u,-2,5,4,metal)

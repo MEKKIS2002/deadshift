@@ -162,7 +162,7 @@ function caseArt(){return fieldTile(true).toDataURL()}
 
 // Menu and loot pictures use the same drawing as the gun in your hands, enlarged.
 // Menus show the same pixelated side profile as the workbench and inventory.
-function gunImg(i){let r=benchIcon(i,p?.mods?.[i]||[]);return 'src="'+r.src+'" data-gun="'+r.key+'" style="image-rendering:pixelated;object-fit:contain"'}
+function gunImg(i,fit=fixedFitting(i)){let r=benchIcon(i,p?.mods?.[i]||[],fit);return 'src="'+r.src+'" data-gun="'+r.key+'" style="image-rendering:pixelated;object-fit:contain"'}
 setTimeout(()=>{for(let i=0;i<guns.length;i++)try{benchIcon(i,[])}catch(e){}},50)
 function prizeArt(i,asTile=false){
  let a=document.createElement('canvas');a.width=256;a.height=120

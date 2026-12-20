@@ -41,12 +41,12 @@ function quartermaster(cat){
  let tiles=[],detail=''
  if(qmCat==='main'||qmCat==='side'){
   let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&(qmCat==='side')===sidearm(i)),i=>guns[i][0])
-  qmSel??=kit[qmCat]??ids[0]
+  qmSel??=kit[qmCat]||ids[0]
   tiles=ids.map(i=>{let r=rarity(i),own=kit[qmCat]===i;return tile(`qmPick(${i})`,i===qmSel,r.color,`<img ${gunImg(i)}>`,guns[i][0],own?'OWNED':'◈ '+gunPrice(i),own)})
   let i=qmSel,r=rarity(i),own=kit[qmCat]===i,old=kit[qmCat],back=old!=null&&old!==i?Math.floor(gunPrice(old)/2):0
   detail=`<div class="dHead" style="--tone:${r.color}"><small>${r.name.toUpperCase()} · ${qmCat==='side'?'SIDEARM':'PRIMARY'}</small><b>${guns[i][0]}</b></div>
   <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i)}></div><div class="dStats">${gunStats(i)}</div>
-  <p class="dNote">${gunDesc(i)?`<b>${gunDesc(i)}</b><br><br>`:''}${own?'Packed for departure. Extract with this weapon to keep it, or move it into storage before a raid.':'Packed gear is at risk. Store it before departure to keep it safe. Workshop fittings persist.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
+  <p class="dNote">${gunDesc(i)?`<b>${gunDesc(i)}</b><br><br>`:''}${own?'Packed for departure. Extract with this gun to keep it. Selling it also removes its fitting.':'Packed gear is at risk. Store it before departure to keep it safe. Fittings stay with the gun and are lost with it.'}${old!=null&&!own?`<br><br>Replaces your <b>${guns[old][0]}</b> (sells back for ◈ ${back}).`:''}</p>
   <div class="dBuy">${own?`<button onclick="refundKit('${qmCat}')">Sell back · ◈ ${Math.floor(gunPrice(i)/2)}</button><button class="go" disabled>Owned</button>`:`<span class="price">◈ ${gunPrice(i)}</span><button class="go" ${profile.coins+back<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">Purchase</button>`}</div>`
  }else if(qmCat==='armor'){
   qmSel??=armorSlots[0]+':0'
@@ -94,9 +94,9 @@ function qmPick(id){qmSel=id;playFX('snap',.2,null,1.4);quartermaster()}
 function spend(n){if(profile.coins<n)return false;profile.coins-=n;playFX('coin',.5);saveProfile();return true}
 // Owned weapons and armor live in profile.kit until a run takes them out.
 // Selling back or replacing returns half the price.
-function gunPrice(i){return kitPrices[sidearm(i)?'side':'main'][rarities.indexOf(rarity(i))]}
-function buyKitGun(i){let s=sidearm(i)?'side':'main',old=profile.kit[s],back=old!=null?Math.floor(gunPrice(old)/2):0;if(profile.coins+back<gunPrice(i))return;profile.coins+=back;profile.kit[s]=null;if(spend(gunPrice(i)))profile.kit[s]=i;saveProfile();quartermaster()}
-function refundKit(s){let i=profile.kit[s];if(i==null)return;profile.coins+=Math.floor(gunPrice(i)/2);profile.kit[s]=null;playFX('coin',.4);saveProfile();quartermaster()}
+function gunPrice(i){return i===0?0:kitPrices[sidearm(i)?'side':'main'][rarities.indexOf(rarity(i))]}
+function buyKitGun(i){let s=sidearm(i)?'side':'main',old=profile.kit[s],back=old!=null?Math.floor(gunPrice(old)/2):0;if(profile.coins+back<gunPrice(i))return;profile.coins+=back;delete profile.kit.fits?.[s];profile.kit[s]=null;if(spend(gunPrice(i)))profile.kit[s]=i;saveProfile();quartermaster()}
+function refundKit(s){let i=profile.kit[s];if(i==null)return;profile.coins+=Math.floor(gunPrice(i)/2);delete profile.kit.fits?.[s];profile.kit[s]=null;playFX('coin',.4);saveProfile();quartermaster()}
 function buyArmor(s,t){let a=profile.kit.armor??={},had=a[s],back=had?armorRefund(had):0;if(profile.coins+back<armorPrices[t])return;profile.coins+=back;delete a[s];if(profile.kit.gear)delete profile.kit.gear[s];if(spend(armorPrices[t]))a[s]=t+1;saveProfile();quartermaster()}
 function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}
@@ -203,10 +203,11 @@ function applyProfile(){
  p.speed*=skill.speed();p.sneakSkill=skill.sneak();p.vault=skill.vault();p.loadSkill=skill.load();p.ghost=skill.ghost()
  p.ammoSkill=skill.ammo();p.cashSkill=skill.cash();p.scrapSkill=skill.scrap();p.haggle=skill.haggle();if(skillLevel('l_pouch'))p.pouch++
  p.reserve[0]=Math.min(90,reserveMax(0))
+ stores()
  let kit=profile.kit
  // Owned weapons and armor leave the stash for this raid. They only come back if you extract with them.
  p.bought={main:kit.main,side:kit.side}
- for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];if(s==='side'&&p.side===0){delete p.ammo[0];delete p.reserve[0];p.side=null}installWeapon(i,cap(i),packs[i])}
+ for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];if(s==='side'&&p.side===0){delete p.ammo[0];delete p.reserve[0];p.side=null}installWeapon(i,cap(i),packs[i],kit.fits[s])}
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>{

@@ -120,7 +120,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  if(r>=reach||m.h<=0||!visible(m))continue
  if(r<hurtR){
   let hit=damage*(1-.65*r/hurtR)
-  hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})
+  hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,vol:q.vol,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})
  }
  if(!m.dummy&&r<pushR&&m.h>0){
   let s=1-r/pushR,len=r||1,ux=(m.x-a.x)/len,uy=(m.y-a.y)/len

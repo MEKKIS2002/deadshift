@@ -1,13 +1,31 @@
-// Permanent model upgrades live outside the removable raid attachment list.
+// Permanent weapon upgrades live outside the removable raid attachment list.
 const shopFittings=[
- {id:'pulse',name:'Fourth pulse',slot:'Trigger',color:'#ffc162',effect:'Every fourth shot deals 60% more direct damage, including every pellet.'},
- {id:'frost',name:'Cold front',slot:'Muzzle',color:'#82dbfa',effect:'Direct kills slow nearby infected by 50% for 2 seconds within 120 units.'},
- {id:'return',name:'Backfeed',slot:'Magazine',color:'#a3e090',effect:'Each direct kill feeds up to 2 rounds from reserve into this weapon.'},
- {id:'leech',name:'Lifeline',slot:'Rail',color:'#ff9286',effect:'Direct kills restore 4 HP while wounded, up to half your maximum health.'}
+ {id:'pulse',name:'Fourth pulse',slot:'Trigger',color:'#ffc162',effect:'Every fourth trigger pull deals 40% more direct damage.'},
+ {id:'frost',name:'Cold front',slot:'Muzzle',color:'#82dbfa',effect:'Kills have a 1% chance to slow infected within 200 units by 30% for 2 seconds.'},
+ {id:'return',name:'Backfeed',slot:'Magazine',color:'#a3e090',effect:'Killing a Stalker, Wrecker or Bomber loads up to 5 rounds from reserve.'},
+ {id:'leech',name:'Lifeline',slot:'Rail',color:'#ff9286',effect:'Each kill has a 1% chance to restore 4 HP, up to full health.'}
 ]
-function fixedFitting(i){
- const id=profile.outpost?.fittings?.[i]
- return id&&shopFittings.find(f=>f.id===id)
+// A fitting record travels with one physical weapon, including its pulse counter.
+function fittingRecord(i){
+ if(i==null)return null
+ const holder=inBase()?profile.kit:p,slot=slotOf(i)
+ return holder?.[slot]===i?holder.fits?.[slot]??null:null
+}
+function fittingSpec(record){return record?shopFittings.find(f=>f.id===record.id):null}
+function fixedFitting(i){return fittingSpec(fittingRecord(i))}
+function initFittingStorage(s,kit){
+ s.stockFits??=[]
+ s.stockFits.length=s.stock.length
+ kit.fits??={}
+ // Import each old model unlock onto at most one surviving copy.
+ if(s.fittings){
+  for(const [key,id] of Object.entries(s.fittings)){
+   const n=Number(key),slot=slotOf(n),idx=s.stock.indexOf(n)
+   if(kit[slot]===n||n===0&&kit.side==null){kit[slot]=n;kit.fits[slot]??={id}}
+   else if(idx>=0)s.stockFits[idx]??={id}
+  }
+  delete s.fittings
+ }
 }
 const fittingArt=[]
 function fittingIcon(j){
@@ -45,18 +63,18 @@ function fittingIcon(j){
  return fittingArt[j]=k.toDataURL()
 }
 let fittingGun=null
-function fittingModels(){
+function equippedFittingGuns(){
  const kit=profile.kit
- return [...new Set([kit.main,kit.side??0,...outpost().stock].filter(n=>n!=null))]
+ return [...new Set([kit.main,kit.side??0].filter(n=>n!=null))]
 }
 function fittingPanel(s,pending){
- const models=fittingModels()
+ const models=equippedFittingGuns()
  if(!models.includes(fittingGun))fittingGun=models[0]
  const n=fittingGun,locked=fixedFitting(n)
- const selector='<div class="fitModel"><select aria-label="Weapon model" onchange="fittingGun=Number(this.value);facilityPage(1)">'+models.map(i=>`<option value="${i}" ${i===n?'selected':''}>${guns[i][0]}</option>`).join('')+'</select><span>'+(locked?locked.name+' · '+locked.slot+' locked':'One permanent fitting per weapon model')+'</span></div>'
+ const selector='<div class="fitModel"><select aria-label="Equipped weapon" onchange="fittingGun=Number(this.value);facilityPage(1)">'+models.map(i=>`<option value="${i}" ${i===n?'selected':''}>${guns[i][0]}</option>`).join('')+'</select><span>'+(locked?locked.name+' · '+locked.slot+' locked':'One permanent fitting per gun')+'</span></div>'
  if(pending!=null&&!locked){
   const f=shopFittings[pending],old=s.mods[n]?.map(id=>partById.get(id)).find(a=>a?.[3]===f.slot)
-  return selector+`<div class="fitConfirm" style="--ink:${f.color}"><img src="${fittingIcon(pending)}"><small>Permanent installation · ${f.slot}</small><b>${f.name} / ${guns[n][0]}</b><p>${f.effect}</p><p>This locks the ${f.slot.toLowerCase()} slot on every ${guns[n][0]}, including future copies. ${old?'Replaces '+old[1]+'. ':''}You cannot remove it or choose another workshop fitting.</p><button onclick="facilityPage(1)">Cancel</button> <button onclick="installFitting(${n},${pending})">Install permanently · 4 salvage</button></div>`
+  return selector+`<div class="fitConfirm" style="--ink:${f.color}"><img src="${fittingIcon(pending)}"><small>Permanent installation · ${f.slot}</small><b>${f.name} / ${guns[n][0]}</b><p>${f.effect}</p><p>This locks the ${f.slot.toLowerCase()} slot on this ${guns[n][0]} only. Lose the gun and you lose the fitting. ${old?'Replaces '+old[1]+'. ':''}You cannot remove it or choose another workshop fitting.</p><button onclick="facilityPage(1)">Cancel</button> <button onclick="installFitting(${n},${pending})">Install permanently · 4 salvage</button></div>`
  }
  return selector+'<div class="plans fittings">'+shopFittings.map((f,j)=>{
   const own=f===locked
@@ -64,24 +82,25 @@ function fittingPanel(s,pending){
  }).join('')+'</div>'
 }
 function installFitting(n,j){
- const s=outpost(),f=shopFittings[j]
- if(!f||!s.grid||s.parts<4||fixedFitting(n)||!fittingModels().includes(n))return
- s.fittings??={};s.fittings[n]=f.id;s.parts-=4
- const keep=id=>partById.get(id)?.[3]!==f.slot
- s.mods[n]=(s.mods[n]||[]).filter(keep)
- p.mods[n]=p.mods[n].filter(keep)
+ const s=stores(),f=shopFittings[j]
+ if(!inBase()||!f||!s.grid||s.parts<4||fixedFitting(n)||!equippedFittingGuns().includes(n))return
+ const slot=slotOf(n)
+ profile.kit[slot]=n
+ profile.kit.fits[slot]={id:f.id}
+ s.parts-=4
+ p.mods[n]=p.mods[n].filter(id=>slotOfPart(id)!==f.slot)
  saveProfile();playFX('rack',.55);facilityPage(1)
 }
-function fittingKill(i,m){
- const f=fixedFitting(i)
+function fittingKill(i,m,roll=Math.random,record=fittingRecord(i)){
+ const f=fittingSpec(record)
  if(!f||inBase())return
- if(f.id==='return'&&p[slotOf(i)]===i){
-  const count=Math.max(0,Math.min(2,p.reserve[i],cap(i)-p.ammo[i]))
+ if(f.id==='return'&&(m.stalker||m.heavy||m.bomber)&&record===fittingRecord(i)){
+  const count=Math.max(0,Math.min(5,p.reserve[i],cap(i)-p.ammo[i]))
   p.ammo[i]+=count;p.reserve[i]-=count
- }else if(f.id==='leech'&&p.h>0&&p.h<p.max/2)p.h=Math.min(p.max/2,p.h+4)
- else if(f.id==='frost'){
-  for(const other of z)if(other.h>0&&dist(m,other)<=120&&line(m,other,0)&&clearRoute(m,other)){
-   other.chill=other.slow>0?Math.min(other.chill,.5):.5;other.slow=Math.max(other.slow||0,2)
+ }else if(f.id==='leech'&&p.h>0&&p.h<p.max&&roll()<.01)p.h=Math.min(p.max,p.h+4)
+ else if(f.id==='frost'&&roll()<.01){
+  for(const other of z)if(other.h>0&&dist(m,other)<=200&&line(m,other,0)&&clearRoute(m,other)){
+   other.chill=other.slow>0?Math.min(other.chill,.7):.7;other.slow=Math.max(other.slow||0,2)
    burst(other.x,other.y,f.color,5)
   }
  }

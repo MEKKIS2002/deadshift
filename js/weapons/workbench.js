@@ -39,7 +39,7 @@ function profileFront(i){
 const gunLooks={1:[],2:['nomag','woodfurn','pump'],3:['longbar'],4:['nomag','fatbore','woodfurn'],5:[],6:['tri','nomag'],7:['beltbox','longbar'],8:['longbar','bolt'],9:[],10:['carry'],11:['fatbore'],12:[],
  13:[],14:['longslide'],15:[],16:['woodgrip'],17:['cyl','woodgrip'],18:[],19:['tri','woodfurn'],20:['cyl','longslide'],21:[],22:['cyl'],
  23:[],24:['tri','nomag','woodfurn'],25:['woodfurn'],26:['woodfurn'],27:[]}
-function assemblyArt(i,real){
+function assemblyArt(i,real,fixed=fixedFitting(i)){
  let mods=[...new Set([...real,...(gunLooks[i]||[])])]
  const pistol=sidearm(i),has=k=>mods.includes(k)
  const bull=[6,9,10,12].includes(i),woodStock=[2,4,24,25].includes(i),revolver=[17,20,22].includes(i)
@@ -526,7 +526,6 @@ function assemblyArt(i,real){
  }
  }
  })
- const fixed=fixedFitting(i)
  if(fixed){
   const color=fixed.color
   if(fixed.id==='frost'){

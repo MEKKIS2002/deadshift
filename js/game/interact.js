@@ -12,7 +12,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  let t=meleeGear[q.index]
  return (p.melee?'Swap · ':'')+rarities[t.tier].name+' '+t.name+' · '+t.damage+' DMG · '+t.reach+' reach · '+q.uses+'/'+t.life
  }
- if(q.type==='dropped')return (p[slotOf(q.i)]==null?'Pick up ':'Swap for ')+guns[q.i][0]+' · '+q.loaded+' / '+q.reserve
+ if(q.type==='dropped')return (p[slotOf(q.i)]==null?'Pick up ':'Swap for ')+guns[q.i][0]+(q.fitting?' · '+fittingSpec(q.fitting).name:'')+' · '+q.loaded+' / '+q.reserve
  if(q.type==='ammo')return 'Open ammo crate';if(q.type)return q.type==='wall'?rarity(q.i).name+' · '+guns[q.i][0]+'  $ '+q.price:info[q.type][0]
  if(q.h==null)return 'Search supplies'
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return 'Window blocked'

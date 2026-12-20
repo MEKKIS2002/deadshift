@@ -25,10 +25,10 @@ function rackLamp(x,y,w,lit){
  box(x-2,y-2,w+4,7,'#111c21');box(x,y,w,3,lit?'#dcf6e9':'#9c8a65')
  if(lit)glow(x+w/2,y+4,42,'#a7fff432')
 }
-function displayGun(n,mods){
- if(!mods?.length)return gunCaseSprite(n)
- const key=portraitKey(n,mods)
- if(!gunCaseSprites.has(key))benchIcon(n,mods)
+function displayGun(n,mods,fit=fixedFitting(n)){
+ if(!mods?.length)return gunCaseSprite(n,fit)
+ const key=portraitKey(n,mods,fit)
+ if(!gunCaseSprites.has(key))benchIcon(n,mods,fit)
  return gunCaseSprites.get(key)
 }
 function shelfText(n,x,y,width,col){
@@ -54,7 +54,7 @@ function paintGunRack(s){
    box(u,y+12,3,8,'#131b20');box(u,y+13,2,5,'#9d8864')
   }
   if(n!=null){
-   const spr=displayGun(n,s.mods[n])
+   const spr=displayGun(n,s.mods[n],fittingSpec(s.stockFits[i]))
    if(spr){
     const scale=Math.min(52/spr.width,17/spr.height,sidearm(n)?.82:1.2)
     const w=Math.round(spr.width*scale),h=Math.round(spr.height*scale)
@@ -62,7 +62,7 @@ function paintGunRack(s){
     ctx.drawImage(spr,left,top,w,h)
     box(x+4,y+22,5,2,rarity(n).color)
     shelfText(guns[n][0].toUpperCase(),x+31,y+25,43,'#d7dace')
-   }else rot(x+16,y+10,0,()=>heldGunArt(n,gunLength(n),'#bd995a'))
+   }else rot(x+16,y+10,0,()=>heldGunArt(n,gunLength(n),'#bd995a',fittingSpec(s.stockFits[i])))
   }else{
    box(x+4,y+22,5,2,'#67726e')
    label('0'+(i+1),x+27,y+25,7,'#85928f','center')

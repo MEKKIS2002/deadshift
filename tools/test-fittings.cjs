@@ -17,7 +17,7 @@ async function test(){
   }
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:20,grid:1,stock:[1,2],materials:[3,2,1]})
+   Object.assign(stores(),{parts:20,grid:1,stock:[5,1,2],materials:[3,2,1]})
    profile.kit.main=5;facilityPage(1)
   })
   await page.getByText('Weapon fittings',{exact:true}).click()
@@ -33,9 +33,19 @@ async function test(){
    const check=(v,t)=>{if(!v)throw Error(t)}
    check(stores().parts===16&&fixedFitting(5).id==='frost','Overwrite')
    check(!compatible(partById.get('comp'),5)&&compatible(partById.get('ext'),5),'Wrong locks')
-   installFitting(0,0);installFitting(1,2);installFitting(2,3)
+   installFitting(1,2)
+   check(stores().parts===16,'Unequipped gun fitted')
+   storeGun(0)
+   check(!fixedFitting(5)&&compatible(partById.get('comp'),5),'Identical gun inherited lock')
+   installFitting(5,2)
+   storeGun(0)
+   check(fixedFitting(5).id==='frost'&&stores().stockFits[0].id==='return','Duplicate swap')
+   installFitting(0,0)
+   storeGun(2);installFitting(2,3);storeGun(2)
    check(stores().parts===4,'Cost')
   })
+  await page.evaluate(()=>stashPage())
+  await shot('fitted-guns')
   await page.reload()
   await page.waitForFunction(()=>typeof lab!=='undefined')
   await page.evaluate(()=>{enterBase();deploy('city')})
@@ -51,15 +61,47 @@ async function test(){
    draft=['comp'];commitBuild();check(!has('comp',5),'Commit lock')
    play();equip(0)
    for(let j=1;j<=4;j++){fireRound(0,1,1);check(shots.at(-1).vol.pulse===(j===4),'Pulse')}
-   const m=spawnOne(false,false,0,{x:p.x+3,y:p.y,street:true})
-   const victim=spawnOne(false,false,0,{x:p.x+6,y:p.y,street:true})
-   victim.h=1
-   directHit(victim,{i:5,v:1,u:0,ox:p.x,oy:p.y},'torso')
-   check(victim.h<=0,'Direct hit')
-   check(m.chill===.5&&m.slow===2,'Slow')
-   p.h=12;fittingKill(2,p);check(p.h===16,'Heal')
-   installWeapon(1,0,20);const reserve=p.reserve[1]
-   fittingKill(1,p);check(p.ammo[1]===2&&p.reserve[1]===reserve-2,'Feed')
+   const follow=fireRound(0,1,1,true)
+   check(follow&&p.fits.side.pulls===0,'Burst advanced pulse counter')
+   const victim={x:p.x,y:p.y}
+   const targets=z
+   const near={x:p.x+4,y:p.y,h:10,slow:0},far={x:p.x+201,y:p.y,h:10,slow:0}
+   z=[near,far]
+   fittingKill(5,victim,()=>.01);check(!near.slow,'Slow chance too high')
+   fittingKill(5,victim,()=>.00999)
+   check(near.chill===.7&&near.slow===2&&!far.slow,'Slow strength, duration or radius')
+   z=targets
+   leaveWeapon('main')
+   const dropped=floorGuns.find(q=>q.fitting?.id==='frost')
+   installWeapon(5,10,15)
+   check(!fixedFitting(5)&&compatible(partById.get('comp'),5),'Replacement inherited fitting')
+   recoverWeapon(dropped)
+   check(fixedFitting(5).id==='frost'&&!compatible(partById.get('comp'),5),'Pickup lost lock')
+   recoverRaidGear({kept:[]})
+   check(profile.kit.fits.main.id==='frost'&&profile.kit.fits.side.id==='pulse','Extraction')
+   installWeapon(2,0,20,{id:'leech'})
+   p.h=80;fittingKill(2,victim,()=>.01);check(p.h===80,'Heal chance too high')
+   fittingKill(2,victim,()=>.00999);check(p.h===84,'Heal above half health')
+   p.h=p.max-1;fittingKill(2,victim,()=>0);check(p.h===p.max,'Overheal')
+   installWeapon(1,0,20,{id:"return"});const reserve=p.reserve[1]
+   fittingKill(1,{});check(!p.ammo[1],'Normal kill gave ammo')
+   for(const kind of ['stalker','heavy','bomber']){
+    p.ammo[1]=0;p.reserve[1]=reserve;fittingKill(1,{[kind]:true})
+    check(p.ammo[1]===5&&p.reserve[1]===reserve-5,kind)
+   }
+   p.ammo[1]=cap(1)-1;p.reserve[1]=3;fittingKill(1,{heavy:true})
+   check(p.ammo[1]===cap(1)&&p.reserve[1]===2,'Magazine cap')
+   p.ammo[1]=0;fittingKill(1,{bomber:true})
+   check(p.ammo[1]===2&&!p.reserve[1],'Reserve limit')
+  })
+  await page.evaluate(()=>{enterBase();deploy('city')})
+  await page.waitForFunction(()=>wave===1&&time>.2,null,{timeout:60000})
+  await page.evaluate(()=>{
+   if(fixedFitting(5)?.id!=='frost')throw Error('Fitting lost after extraction')
+   runLost();enterBase()
+   if(fixedFitting(5)||fixedFitting(0))throw Error('Death retained lost attachments')
+   storeGun(0)
+   if(fixedFitting(5)?.id!=='return')throw Error('Death changed reserved gun')
   })
   assert.deepEqual(errors,[])
   console.log('Four effects, confirmation, persistence, bench and armory locks passed')

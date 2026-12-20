@@ -149,6 +149,7 @@ function hurt(m,d,passive=false,shot=null){
  if(p.contract===4&&m.officer&&p.tags<3)p.badges.push({x:m.x,y:m.y})
  if(m.official)bankThumb(m);if(m.security&&typeof westSecurityDrop==='function')westSecurityDrop(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
 if(shot?.i!=null){
+ fittingKill(shot.i,m,Math.random,shot.vol?.fitting)
  let i=sidearm(shot.i)?p.main:p.side
  if(i!=null){
  if(i===p.main&&rnd(100)<p.kickback)addReserve(i,1)

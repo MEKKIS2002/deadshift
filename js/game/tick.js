@@ -32,10 +32,10 @@ let i=p.gun,w=guns[i]
  let ready=!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&time-(p.switched??-9)>=.2
  // A running burst keeps firing its remaining rounds a few hundredths apart.
  if(p.burst&&(p.burst.i!==i||p.re||!p.ammo[i]||p.burst.left<=0))p.burst=null
- if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1)}
+ if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1,p.burst.pulse)}
  else if(!p.burst&&ready&&p.altQueued!=null&&time-p.altQueued<.35){
  p.altQueued=null
- if(altFire[i]==='burst'){p.burst={i,left:Math.min(3,p.ammo[i])-1,next:time+.065};fireRound(i,1,1);p.cd=.065*3+delay(i)*2.2}
+ if(altFire[i]==='burst'){p.burst={i,left:Math.min(3,p.ammo[i])-1,next:time+.065};p.burst.pulse=fireRound(i,1,1);p.cd=.065*3+delay(i)*2.2}
  else{let n=Math.min(2,p.ammo[i]);fireRound(i,w[5]*n,n);p.cd=delay(i)*1.5;p.kick=Math.min(13,p.kick*1.35)}
  }
  else if(!p.burst&&ready&&fire){fireRound(i,w[5]*(p.echo&&p.count%10===0?2:1),1);p.cd=delay(i)+Math.max(-dt,p.cd)}
@@ -65,7 +65,7 @@ for(let b of shots){
  for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
  let zone=hitZone(m,b);if(!zone)continue
  b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
- if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
+ if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,vol:b.vol,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
  if(b.i===4){explode(b,122,power(b.i));b.dead=true;break}
  if(b.i===11)explode(b,94,power(b.i)*.22,false,false)
 let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
@@ -89,14 +89,15 @@ p.cash+=45;if(wave%2===0)queue.push(false);if(wave%5===0)queue.push(true);if(que
 let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
 
 // One trigger pull: spends `spend` rounds and sends `count` projectiles.
-function fireRound(i,count,spend){
+function fireRound(i,count,spend,burstPulse){
  if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
- let vol={hits:new Map()}
- if(fixedFitting(i)?.id==='pulse'){
-  p.pulseCount??={}
-  p.pulseCount[i]=((p.pulseCount[i]||0)+1)%4
-  vol.pulse=p.pulseCount[i]===0
+ // Follow-up rounds inherit the first round’s bonus without advancing the counter.
+ let vol={hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
+ if(burstPulse===undefined&&vol.fitting?.id==='pulse'){
+  vol.fitting.pulls=((vol.fitting.pulls||0)+1)%4
+  vol.pulse=vol.fitting.pulls===0
  }
  for(let j=0;j<count;j++){let a=shotAngle(i,j,count),muz=muzzleOrigin(i,a),spd=i===4?960:3900
  shots.push({x:muz.x,y:muz.y,ox:muz.x,oy:muz.y,vol,v:Math.cos(a)*spd,u:Math.sin(a)*spd,i,hit:[]})}
+ return vol.pulse
 }

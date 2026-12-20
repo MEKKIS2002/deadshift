@@ -1,6 +1,7 @@
 // Weapon slots retain the original numeric IDs. Armor also needs its rolled perks.
 function stores(){
  const s=outpost()
+ initFittingStorage(s,profile.kit)
  s.armor??={};s.gear??={};s.supplies??=[0,0,0,0];s.materials??=[0,0,0]
  while(s.supplies.length<items.length)s.supplies.push(0)
  while(profile.kit.bag.length<items.length)profile.kit.bag.push(0)
@@ -24,9 +25,10 @@ function recoverRaidGear(r){
  let packed=0,safe=0
  for(const key of ['main','side']){
   const n=p[key]
-  if(n==null||n===0)continue
-  if(n!==p.bought?.[key]&&s.stock.length<rackSize()){s.stock.push(n);safe++}
-  else{kit[key]=n;packed++}
+  const fitting=p.fits?.[key]??null
+  if(n==null||n===0&&!fitting)continue
+  if(n!==p.bought?.[key]&&s.stock.length<rackSize()){s.stock.push(n);s.stockFits.push(fitting);safe++}
+  else{kit[key]=n;kit.fits[key]=fitting;packed++}
  }
  for(const slot of armorSlots){
   const g=p.kit[slot]
@@ -100,13 +102,13 @@ function stashPage(filter='All',selected=''){
  const s=stores(),kit=profile.kit,rows=[],packed=[]
  const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const img=src=>`<img src="${src}">`
- const gun=(n,key,action,disabled=false)=>({
-  key,slot:slotOf(n),category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n)}>`,
-  tag:sidearm(n)?'Sidearm':'Primary',note:gunDesc(n)||'Available for your next raid.',
+ const gun=(n,key,action,disabled=false,fit=fixedFitting(n))=>({
+  key,slot:slotOf(n),category:'Weapons',name:guns[n][0],tone:rarity(n).color,art:`<img ${gunImg(n,fit)}>`,
+  tag:fit?.name||(sidearm(n)?'Sidearm':'Primary'),note:fit?fit.name+' · '+fit.slot+' locked · '+fit.effect:gunDesc(n)||'Available for your next raid.',
   action,disabled,button:key.startsWith('p')?disabled?'Rack full':'Store weapon':kit[slotOf(n)]==null?'Equip weapon':'Swap weapon'
  })
  for(const slot of ['main','side'])if(kit[slot]!=null)packed.push(gun(kit[slot],'p'+slot,`storeGun('${slot}')`,s.stock.length>=rackSize()))
- s.stock.forEach((n,i)=>rows.push(gun(n,'w'+i,`storeGun(${i})`)))
+ s.stock.forEach((n,i)=>rows.push(gun(n,'w'+i,`storeGun(${i})`,false,fittingSpec(s.stockFits[i]))))
  for(const slot of armorSlots)for(const [source,list] of [[kit,packed],[s,rows]]){
   const tier=source.armor?.[slot]
   if(!tier)continue

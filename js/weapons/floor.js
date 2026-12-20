@@ -16,15 +16,19 @@ function dropSpot(){
 function leaveWeapon(slot,spot){
  let i=p[slot]
  if(i==null)return
- putOnFloor({...(spot||dropSpot()),type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
- delete p.ammo[i];delete p.reserve[i];p[slot]=null
+ putOnFloor({...(spot||dropSpot()),type:'dropped',i,fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
+ delete p.fits?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
 }
 function dropEquipped(){
  let other=sidearm(p.gun)?p.main:p.side
  if(other==null)return say('Keep one weapon equipped')
  leaveWeapon(slotOf(p.gun));equip(other)
 }
-function installWeapon(i,loaded,reserve){
+function installWeapon(i,loaded,reserve,fitting=null){
+ p.fits??={}
+ p.fits[slotOf(i)]=fitting
+ const lock=fittingSpec(fitting)
+ if(lock)p.mods[i]=p.mods[i].filter(id=>slotOfPart(id)!==lock.slot)
  reserve+=Math.max(0,loaded-cap(i));loaded=Math.min(loaded,cap(i));let slot=slotOf(i),bank=slot==='main'?'bank':'sideBank'
  p[slot]=i;p.ammo[i]=loaded;p.reserve[i]=Math.min(reserveMax(i),reserve+p[bank]);let overflow=reserve+p[bank]-p.reserve[i];p[bank]=0;if(overflow>0)spill(p,"ammo",overflow,sidearm(i)?0:1);p.re=0
  equip(i)
@@ -34,7 +38,7 @@ function recoverWeapon(q){
  if(index<0)return
  floorGuns.splice(index,1)
  leaveWeapon(slotOf(q.i),{x:q.x,y:q.y})
- installWeapon(q.i,q.loaded,q.reserve)
+ installWeapon(q.i,q.loaded,q.reserve,q.fitting)
 }
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
@@ -49,7 +53,7 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  rot(q.x,q.y,q.angle,()=>{
  oval(1,3,sidearm(q.i)?14:20,5,'#06091399')
  // Lying on the floor: the same gun model you would hold, slightly larger.
- let l=gunLength(q.i);c.save();c.scale(1.25,1.25);c.translate(-(l-16)/2,0);heldGunArt(q.i,l,gunTrim(q.i));c.restore()
+ let l=gunLength(q.i);c.save();c.scale(1.25,1.25);c.translate(-(l-16)/2,0);heldGunArt(q.i,l,gunTrim(q.i),fittingSpec(q.fitting));c.restore()
  if(q.prize)box(-8,10,16,2,rarities[3].color)
  })
  }

@@ -92,10 +92,10 @@ function equippedIcon(i){
 // Inventory weapons reuse the workbench assembly drawing and its pixel pass,
 // cropped to the weapon so it fills the slot. Rendered once per weapon and fitted parts.
 const gunPortraits=new Map(),gunCaseSprites=new Map()
-function gunCaseSprite(i){const key=portraitKey(i,[]);if(!gunCaseSprites.has(key))benchIcon(i,[]);return gunCaseSprites.get(key)}
-function portraitKey(i,mods){return i+':'+mods.join(',')+':'+(fixedFitting(i)?.id||'')}
-function benchIcon(i,mods){
- let key=portraitKey(i,mods)
+function gunCaseSprite(i,fit=null){const key=portraitKey(i,[],fit);if(!gunCaseSprites.has(key))benchIcon(i,[],fit);return gunCaseSprites.get(key)}
+function portraitKey(i,mods,fit=fixedFitting(i)){return i+':'+mods.join(',')+':'+(fit?.id||'')}
+function benchIcon(i,mods,fit=fixedFitting(i)){
+ let key=portraitKey(i,mods,fit)
  let hit=gunPortraits.get(key)
  if(hit&&hit!=='pending')return {src:hit,key}
  if(!hit){
@@ -135,7 +135,7 @@ function benchIcon(i,mods){
    for(let e of layer.querySelectorAll('img[data-gun="'+key+'"]'))e.src=url
   }
   im.onerror=()=>gunPortraits.delete(key)
-  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="640" height="360">'+assemblyArt(i,mods)+'</svg>'
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="640" height="360">'+assemblyArt(i,mods,fit)+'</svg>'
   svg=svg.replace(/<use\b[^>]*\/>|<use\b[^>]*>.*?<\/use>/gs,'').replace(/<filter\b.*?<\/filter>/gs,'')
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
  }
@@ -186,8 +186,8 @@ function inventory(trade=false,focus=null){
  let weapons=['main','side'].map((s,j)=>{
  let i=p[s],tag=j?'Sidearm':'Primary'
  if(i==null)return cell(tag)
- let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i]}
- return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${fixedFitting(i)?'<strong>'+fixedFitting(i).name+' · Permanent</strong> '+fixedFitting(i).effect+'<br>':''}${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||(fixedFitting(i)?'':'No attachments')}`,other==null?0:scrapPrice([2,3,5,8,12][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
+ let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,fitting:p.fits?.[s],loaded:p.ammo[i],reserve:p.reserve[i]}
+ return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${fixedFitting(i)?'<strong>'+fixedFitting(i).name+' · Permanent</strong> '+fixedFitting(i).effect+'<br>':''}${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||(fixedFitting(i)?'':'No attachments')}`,other==null?0:scrapPrice([2,3,5,8,12][rarities.indexOf(r)]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.fits?.[s];delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
  let g=p.kit[s]
