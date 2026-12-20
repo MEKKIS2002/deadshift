@@ -250,7 +250,7 @@ function releaseThrow(i){
  if(!p.bag[i])return
  let q={i,...throwSpot(false),sx:p.x,sy:p.y,age:0,duration:[1,21,0,5,35,1,Infinity,18][i],pulse:0,launch:false}
  p.peace=0
- if(i===6){Object.assign(q,{x:p.x,y:p.y,travel:0,live:true});say('Tripod light active · Until extraction')}
+ if(i===6){Object.assign(q,{x:p.x,y:p.y,travel:0,live:true,usePrompt:tripodPrompt,onUse:recoverTripod});say('Tripod active · F to pick up')}
  else{q.travel=.12+dist(p,q)/950;nadeThrow(q)}
  deployed.push(q);playFX('rack',.23,null,1.4);p.throwAt=time
  if(!lab.f2)p.bag[i]--;p.item=i

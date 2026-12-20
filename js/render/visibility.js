@@ -71,6 +71,7 @@ function lootEdges(){
  else if(t.type==='wall'){if(!t.house||inside(p.x,p.y)===t.house)edge(t,t.w||46,t.h||20)}
  else edge(t,48,68)
  }
+ for(const t of deployed)if(t.i===6)edge(t,30,30)
  for(let t of floorGuns)edge(t,t.type==="treasure"?16:46,22,t.angle)
 edge(broker,132,24)
  for(let t of drops)if(!t.toss)edge({x:t.x,y:t.y-(t.height||0)},20,13,t.angle)
@@ -98,6 +99,13 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
  let d=dist(q,p)
  if(aimed(q)&&d<range&&inSight(q)&&clearRoute(p,q)){nearby=q;range=d}
  }
+ // The lamp lights its own base even in a blackout. Still require direct access.
+ if(looting)for(const q of deployed){
+  if(q.i!==6||dist(p,q)>=52||!aimed(q)||!clearSight(q)||!clearRoute(p,q))continue
+  if(!nearby||aimDistance(q)<aimDistance(nearby)||
+     (aimDistance(q)===aimDistance(nearby)&&dist(p,q)<dist(p,nearby)))nearby=q
+ }
+ if(nearby?.onUse===recoverTripod)return nearby
  if(nearby&&range<24)return nearby
  // Measure to the cabinet face, so a nearby doorway cannot steal focus.
  let machine=!looting&&stations.find(q=>machineLocations[q.type]&&Math.abs(q.x-p.x)<36&&p.y>=q.y+34&&dist(q,p)<89&&aimed(q)&&inSight(q))

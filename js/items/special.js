@@ -85,6 +85,18 @@ function utilitySprite(i){
  }
  return specialIcons[i]=k
 }
+function tripodPrompt(){
+ return carried()>=bagSize()?'Tripod camera · Pouch full':'Pick up tripod camera'
+}
+function recoverTripod(q){
+ const index=deployed.indexOf(q)
+ if(index<0||q.i!==6)return
+ if(carried()>=bagSize())return say('Pouch full')
+ deployed.splice(index,1)
+ p.bag[6]++
+ playFX('rack',.35)
+ say('Tripod camera recovered')
+}
 // Deployed view only. Feet sit on the ground around a compact pan head.
 let placedTripod
 function tripodTop(){

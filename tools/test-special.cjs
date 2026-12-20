@@ -91,6 +91,34 @@ async function test(){
    q.age=36000;utilityTick(.05)
    if(!deployed.includes(q)||!tripodSees(q))throw Error('Tripod expired mid-raid')
   })
+  await page.mouse.move(640,360)
+  await page.evaluate(()=>{
+   const q=deployed.find(t=>t.i===6)
+   Object.assign(p,{x:q.x,y:q.y,itemCD:0})
+   p.bag.fill(0);p.bag[0]=bagSize()
+  })
+  await page.waitForFunction(()=>interactable(true)?.onUse===recoverTripod)
+  await page.keyboard.press('f')
+  assert.equal(await page.evaluate(()=>deployed.some(q=>q.i===6)&&!p.bag[6]),true)
+  await page.evaluate(()=>{p.bag[0]=0})
+  if(process.env.PICKUP){
+   await page.evaluate(()=>{
+    const q=deployed.find(t=>t.i===6)
+    for(const dx of [39,-39,28,-28]){
+     const point={x:q.x+dx,y:q.y}
+     if(!playerBlocked(point.x,point.y)&&line(q,point,0)&&clearRoute(q,point)){p.x=point.x;break}
+    }
+   })
+   await page.waitForTimeout(400)
+   await page.screenshot({path:process.env.PICKUP})
+  }
+  await page.keyboard.press('f')
+  assert.deepEqual(await page.evaluate(()=>[p.bag[6],deployed.some(q=>q.i===6),tripodSees(p)]),[1,false,false])
+  await page.keyboard.press('g')
+  await page.mouse.click(720,360)
+  await page.waitForFunction(()=>deployed.some(q=>q.i===6))
+  assert.deepEqual(await page.evaluate(()=>[p.bag[6],deployed.filter(q=>q.i===6).length,tripodSees(p)]),[0,1,true])
+  console.log('Full pouch, pickup, light removal and redeployment passed')
   assert.deepEqual(errors,[])
   console.log('Workshop, packing, deployment, raid-long lighting, smoke, beacon and fragments passed')
  }finally{await browser.close()}
