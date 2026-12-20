@@ -2,7 +2,7 @@
 const fieldCatalog=[
  ['Day pack',0,0,.6,'Light canvas. Three utility slots before skills.'],
  ['Patrol pack',145,2,1.7,'Two extra utility slots. A compact pack for longer patrols.'],
- ['Expedition ruck',325,4,3.2,'Four extra utility slots. A full load tires you faster.'],
+ ['Expedition ruck',325,4,3.2,'Four extra utility slots. Extra capacity adds weight.'],
  ['Filter mask',160,0,.65,'Sealed optics cut smoke obscuration by 65% and reduce fog haze by 40%.'],
  ['Padded liner',210,0,1.15,'Reinforced clothing reduces damage to worn gear by 20%.']
 ]
@@ -67,7 +67,7 @@ function fieldMarket(i){
  const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${i<3?'BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
  <div class="dArt" style="--tone:#9bc8b5">${image(i)}</div>
  <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${i<3?bar('Utility slots',(3+g[2])/7,3+g[2]):''}</div>
- <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Walking slowly restores stamina.'}</p>
+ <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Moving costs no stamina.'}</p>
  <div class="dBuy"><span class="price">${owned?'OWNED':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${blocked||on&&i<3||!owned&&profile.coins<g[1]?'disabled':''}>${on?i<3?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
  return {tiles,detail}
 }
@@ -79,11 +79,41 @@ function loadKg(){
  for(const slot of wearSlots)if(p.kit[slot])kg+=gearKg(p.kit[slot])
  return kg
 }
-function loadPace(dt,moving){
+function loadPace(){
  if(inBase())return 1
- const load=Math.max(0,loadKg()-4)
- p.stamina=clamp((p.stamina??100)+dt*(moving&&!keys.shift?-(1.4+load*.48):12),0,100)
- return 1-Math.min(.13,load*.012)-Math.max(0,25-p.stamina)*.004
+ return 1-Math.min(.13,Math.max(0,loadKg()-4)*.012)
+}
+const staminaCosts={melee:12,build:15,vault:18,slide:22}
+function exert(action){
+ const cost=staminaCosts[action]
+ if((p.stamina??100)<cost){say('Need '+cost+' stamina');return false}
+ p.stamina=(p.stamina??100)-cost
+ p.recoverAt=time+.75
+ return true
+}
+function recoverStamina(dt){
+ if(time>=p.recoverAt&&p.stamina<100)p.stamina=Math.min(100,p.stamina+18*dt)
+}
+function startSlide(){
+ if(p.h<=0||p.slide||p.vaulting||tearing||spectating()||time<p.nextSlide)return
+ const angle=vaultDirection(),x=Math.cos(angle),y=Math.sin(angle)
+ if(playerBlocked(p.x+x*3,p.y+y*3)||!exert('slide'))return
+ p.slide={x,y,t:0}
+ p.nextSlide=time+.65
+ playFX('step',.45,p,.72)
+}
+function advanceSlide(dt){
+ const s=p.slide,t=Math.min(1,s.t+dt/.18)
+ // Ease out across 64 world units. Short collision steps prevent tunneling.
+ let distance=64*((1-s.t)**2-(1-t)**2)
+ s.t=t
+ while(distance>0){
+  const d=Math.min(3,distance),x=p.x,y=p.y
+  move(s.x*d,s.y*d,true)
+  if((p.x-x)*s.x+(p.y-y)*s.y<.2*d){p.slide=null;return}
+  distance-=d
+ }
+ if(t>=1)p.slide=null
 }
 function plateSet(g){
  return g.plates??=Array.from({length:Math.min(3,1+Math.floor((g.tier+1)/2))},()=>24+6*g.tier)

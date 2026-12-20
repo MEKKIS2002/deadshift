@@ -45,6 +45,7 @@ if(q===broker)return inventory(true);if(q.type==='treasure'||q.type==='packed'){
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return
  if(needsSpace(q)||q.reinforced&&q.h>=gateMax(q))return
  if(p.cash<price(q))return say('Need $ '+price(q))
+ if((!q.h||q.h>=gateMax(q))&&!exert('build'))return
  let cost=price(q)
  if(!q.h)q.paid=cost
  p.cash-=cost;if(q.h>=gateMax(q))q.reinforced=true;lampRevision++

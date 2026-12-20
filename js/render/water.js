@@ -265,6 +265,7 @@ function wetStreet(t){
 const rainSeeds=Array.from({length:750},()=>[rnd(1),rnd(1),rnd(1),rnd(1)])
 function rain(t){
  let power=rainPower(t),v=view(),wind=.125+.09*Math.sin(t*.47)+.07*power
+ if(power<=0)return
  c.save();c.lineCap='round'
  if(mode!=='home'&&inside(p.x,p.y)){
  c.translate(480,270);c.scale(1/v,1/v);c.clip(viewPath)

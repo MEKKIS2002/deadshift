@@ -683,6 +683,7 @@ function drawBase(t){
  label(p.ammo[p.gun]+' / '+(p.ammo[p.gun]===Infinity?'∞':p.reserve[p.gun]),942,526,15,'#f2b33d','right')
  if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
  if(p.re>0){box(819,480,123,5,'#17212b');box(819,480,123*clamp(1-p.re/reloadTime(p.gun),0,1),5,'#ffc465')}
+ wearHUD()
  if(keys.shift)label('SNEAK',26,520,12,'#a8d4bc')
  if(!spec)drawReticle(p.gun)
  if(basePrompt){

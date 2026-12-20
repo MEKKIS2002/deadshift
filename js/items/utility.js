@@ -59,7 +59,7 @@ function pushBody(m,dx,dy){
  return false
 }
 function swingWeapon(){
- if(time<p.nextMelee)return;p.struck=false
+ if(time<p.nextMelee||!exert('melee'))return;p.struck=false
  p.swingTool=p.melee;p.nextMelee=time+1;p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(.32,p.cd)
  p.arc=aimAngle()
  playFX('drag',.4,null,2.1);fire=false

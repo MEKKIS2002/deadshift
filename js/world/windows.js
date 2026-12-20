@@ -129,6 +129,7 @@ function vaultWindow(g){
  if(!side||dist(g,p)>(g.span||48)+20)return say('Move closer to the window')
  let to=gateStep(g,side*22,0),v={g,from:{x:p.x,y:p.y},x:to.x,y:to.y,t:0}
  if(!vaultClear(v))return say('Window blocked')
+ if(p.slide||!exert('vault'))return
  p.vaulting=v;p.hit=Math.max(p.hit,.31);fire=false;playFX('step',.42,p,.87)
 }
 // Vault perk: clear anything below eye level (furniture, luggage, bins, wrecks)
@@ -171,6 +172,7 @@ function solidsBetween(a,b){
 function vaultOver(){
  let v=vaultSpot()
  if(!v)return
+ if(p.slide||!exert('vault'))return
  p.vaulting=v;fire=false;playFX('step',.38,p,.95)
  if(v.gate)playFX('drag',.2,p,1.3)
 }

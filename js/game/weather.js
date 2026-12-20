@@ -3,7 +3,7 @@ const frontsByType=[
  {name:'DRIZZLE',rain:.36,fog:.06},
  {name:'THUNDERSTORM',rain:1.23,fog:.14},
  {name:'DENSE FOG',rain:.13,fog:1},
- {name:'CLEARING',rain:.025,fog:0}
+ {name:'CLEAR NIGHT',rain:0,fog:0}
 ]
 function changeFront(w,type){
  w.type=type
@@ -41,7 +41,7 @@ function weatherTick(dt){
   changeFront(w,type)
  }
  const target=frontsByType[w.type]
- w.rain+=(target.rain-w.rain)*Math.min(1,dt*.36)
+ w.rain=w.type===3?Math.max(0,w.rain-dt*.08):w.rain+(target.rain-w.rain)*Math.min(1,dt*.36)
  w.fog+=(target.fog-w.fog)*Math.min(1,dt*.21)
  w.exposed=!inDrain(p)&&!shelter(p)
  if(time>=w.strike){
@@ -60,7 +60,13 @@ function stormHud(){
  box(x,y,128,down?32:17,'#07151dd9')
  box(x,y,2,down?32:17,ink)
  // Cloud, stepped bolt, rain streaks and fog bands on the HUD pixel grid.
- if(w.type===2){
+ if(w.type===3){
+  for(let i=-4;i<=4;i++){
+   const span=Math.round(Math.sqrt(20-i*i))
+   box(x+11-span,y+8+i,span+(i>2?2:0),1,'#ffe5a7')
+  }
+  box(x+15,y+4,1,3,ink);box(x+14,y+5,3,1,ink)
+ }else if(w.type===2){
   for(let i=0;i<3;i++)box(x+5+i%2*3,y+5+i*3,11,1,ink)
  }else{
   box(x+6,y+6,12,3,ink);box(x+9,y+4,6,2,ink)

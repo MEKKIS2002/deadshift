@@ -382,7 +382,7 @@ function motion(dt,x,y){
  let d=Math.hypot(p.x-x,p.y-y)
  let lowered=keys.shift&&time-(p.shotAt??-9)>.8?1:0
  p.lampDown=(p.lampDown||0)+(lowered-(p.lampDown||0))*Math.min(1,dt*6)
- p.crouch=(p.crouch||0)+((keys.shift?1:0)-(p.crouch||0))*Math.min(1,dt*9)
+ p.crouch=(p.crouch||0)+((p.slide||keys.shift?1:0)-(p.crouch||0))*Math.min(1,dt*9)
  feedbackTick(dt);p.kick*=Math.exp(-dt*(has("comp")?20:15));p.flare-=dt;marker-=dt;hitAudio-=dt
  p.walking=d>0
  heroPosture(dt)

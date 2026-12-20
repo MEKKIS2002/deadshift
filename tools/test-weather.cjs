@@ -45,9 +45,14 @@ async function test(){
    if(w.type!==2)throw Error('Missing fog')
    w.next=time;weatherTick(.01)
    if(w.type!==3)throw Error('Missing clearing')
+   w.rain=.13
+   for(let i=0;i<180;i++)weatherTick(1/60)
+   if(rainPower(time)!==0)throw Error('Still raining')
+   w.next=time;weatherTick(.01)
+   if(rainPower(time)<=0)throw Error('Rain did not return')
   })
   if(process.env.SHOTS){
-   for(const kind of ['storm','fog','lit','outage']){
+   for(const kind of ['storm','fog','clear','lit','outage']){
     await page.evaluate(kind=>{
      const airport=mapName==='westbridge',indoor=kind==='lit'||kind==='outage'
      const [x,y]=airport?(indoor?[18200,-2350]:[19020,-3170]):(indoor?[9820,-1100]:[3020,517])
@@ -57,7 +62,7 @@ async function test(){
      }
      mouse.x=740;mouse.y=204
      const w=p.weather
-     w.type=kind==='fog'?2:1;w.next=w.trip=w.strike=Infinity
+     w.type=kind==='clear'?3:kind==='fog'?2:1;w.next=w.trip=w.strike=Infinity
      w.rain=frontsByType[w.type].rain;w.fog=frontsByType[w.type].fog
      stormTime=-100;ttl=0
      if(kind==='outage')tripGrid(w)
