@@ -262,8 +262,6 @@ function movementSamples(sample){
  }
  mechanism('snap',.19,L=>metal(L,0,.81))
  mechanism('latch',.42,L=>{metal(L,0,.8);texture(L,.03,.13,.26,1800,16);metal(L,.111,1);L(.124,.19,.38,440,150)})
- mechanism('magOut',.55,L=>{metal(L,.015,.94);texture(L,.056,.31,.41,2600,26);L(.21,.18,.35,740,140);metal(L,.249,.42)})
- mechanism('magIn',.49,L=>{texture(L,0,.23,.35,1650,20);L(.142,.22,.7,590,120);metal(L,.146,1.27);metal(L,.191,.41)})
  mechanism('rack',.48,L=>{metal(L,.003,.54);texture(L,.016,.2,.39,4200,28);metal(L,.103,.86);metal(L,.196,1.25);L(.202,.16,.56,840,165)})
  sample('slideCloth',.59,L=>{texture(L,0,.49,.56,1880,61);texture(L,.038,.34,.28,5300,28);L(.21,.18,.41,480,90)})
  sample('cloth',.61,L=>{texture(L,0,.37,.38,3100,25);texture(L,.21,.33,.34,1850,19)})

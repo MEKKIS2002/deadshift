@@ -30,7 +30,7 @@ function audioInit(){
  for(let j=0;j<7;j++)L(j*.115,.088,.22,330+rnd(180),160,'tone',.01,3)
  L(.35,.32,.15,2600,780,'noise',.016)
  })
- fieldSamples(sample);buildRooms()
+ fieldSamples(sample);reloadSamples(sample);buildRooms()
  sample('knock',.65,L=>{
  L(0,.29,.48,246,82,'noise',.002,6)
  L(0,.21,.44,168,99,'tone',.004,6)
@@ -230,11 +230,7 @@ function sound(f){
  if(f===340)playFX('siren',.43)
  else if(f===96){playFX('flesh',.72);playFX('voice02',.37,null,1.24)}
  else if(f===210){playFX('wood0',.73);playFX('iron',.43,null,1,.13)}
- else if(f===590)playFX(retainsCases(p.gun)?'latch':'magOut',.55,null,sidearm(p.gun)?1.14:.91)
- else if(f===720){
-  if(retainsCases(p.gun))playFX('latch',.54,null,.84)
-  else{playFX('magIn',.51,null,sidearm(p.gun)?1.12:.95);playFX('rack',.26,null,1.04,.18)}
- }
+ else if(f===720)playFX('rack',.32)
  else if(f===530){playFX('cloth',.4);playFX('latch',.29,null,.87,.085)}
  else{playFX('snap',.4);playFX('coin',.42,null,f/800,.054)}
 }
