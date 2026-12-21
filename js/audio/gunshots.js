@@ -38,5 +38,5 @@ function gunshotSamples(){
 }
 function fireAudio(i,quiet,wait=0){
  const rate=shotMix[i][1],heavy=fireProfile(i)[3]>=1.2
- playFX('fire'+i,quiet?.31:heavy?.9:.74,null,rate*(.986+rnd(.028)),wait,quiet&&i!==30)
+ playFX('fire'+i,quiet?.31:heavy?1.04:.88,null,rate*(.986+rnd(.028)),wait,quiet&&i!==30)
 }

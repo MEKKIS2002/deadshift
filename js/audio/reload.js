@@ -12,9 +12,10 @@ function decodePCM(data){
 function reloadSamples(){
  for(const [name,data] of Object.entries(reloadPCM))library[name]=decodePCM(data)
 }
-function reloadCues(i,ammo,count){
+function reloadCues(i,ammo,count,quiet=signature(i)?.base===27){
  const id=frameGun(i),empty=ammo===0,cues=[]
- const add=(at,key,v=.54,pitch=1)=>cues.push({at,key,v,pitch})
+ const gain=quiet?.29:.54
+ const add=(at,key,v=.54,pitch=1)=>cues.push({at,key,v:v*gain,pitch})
  if([17,20,22].includes(id)){
   add(0,'revolver_magout',.61);add(.45,'revolver_magin',.67);add(.8,'revolver_cock',.49)
  }else if([4,19,24].includes(id)){
@@ -39,7 +40,7 @@ function reloadCues(i,ammo,count){
 // Advance on simulation time. Cancelling, swapping or pausing cannot trigger
 // later mechanical sounds from the previous reload.
 function beginReloadAudio(i){
- p.reloadAudio={i,duration:p.re,index:0,cues:reloadCues(i,p.ammo[i],Math.min(cap(i)-p.ammo[i],p.reserve[i]))}
+ p.reloadAudio={i,duration:p.re,index:0,cues:reloadCues(i,p.ammo[i],Math.min(cap(i)-p.ammo[i],p.reserve[i]),has('silencer',i))}
  advanceReloadAudio(i)
 }
 function advanceReloadAudio(i){
