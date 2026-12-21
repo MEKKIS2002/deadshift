@@ -293,7 +293,7 @@ function unease(dt){
  }
 }
 
-// Two separate stretches of stereo field audio, with high frequencies
+// Two stereo mixes of field audio, with high frequencies
 // attenuated through the walls. Decode once per mixer, outside the frame loop.
 function fogBed(encoded,inside){
  const raw=atob(encoded),buffer=ac.createBuffer(2,raw.length/4,24000)
@@ -320,7 +320,7 @@ function rainTarget(node,value){
 function mixRain(running,inside,fog,power){
  const volume=prefs.rain/100
  rainTarget(ambGain,!running?.012*volume:fog?0:(inside?.043:.175)*power*volume)
- rainTarget(ambGain.outdoor,fog&&!inside?1.1*power*volume:0)
+ rainTarget(ambGain.outdoor,fog&&!inside?.155*power*volume:0)
  rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
 }
 function acoustics(dt){
