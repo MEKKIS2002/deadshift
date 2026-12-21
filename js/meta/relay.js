@@ -175,7 +175,6 @@ function relayHud(){
  const dx=(r.x-viewX)/view()-lookX,dy=(r.y-viewY)/view()-lookY
  const k=Math.max(1,Math.abs(dx)/410,Math.abs(dy)/177)
  const x=480+dx/k,y=Math.max(63,270+dy/k-56)
- box(x-51,y-12,102,17,'#071518ed')
  label(r.started?'REPAIR '+Math.floor(100*r.elapsed/relayDuration)+'%':'RELAY · '+Math.ceil(dist(p,r)/23)+' m',x,y,12,'#87f6d2','center')
 }
 function drawRelay(){

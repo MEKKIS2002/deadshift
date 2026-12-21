@@ -16,7 +16,9 @@ async function test(){
   for(const map of ['city','westbridge']){
    await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href)
    await page.waitForFunction(()=>typeof lab!=='undefined')
-   await page.evaluate(map=>{enterBase();deploy(map)},map)
+   await page.evaluate(()=>enterBase())
+   if(map==='city')await shot('minimal-safehouse')
+   await page.evaluate(map=>deploy(map),map)
    await page.waitForFunction(map=>mapName===map&&wave===1&&time>.2,map,{timeout:60000})
    await page.mouse.move(840,370)
    await page.evaluate(map=>{
@@ -27,7 +29,7 @@ async function test(){
     if(map==='westbridge')westFuse=5
     say('Supply stations restocked')
    },map)
-   await shot('hud-'+map)
+   await shot('minimal-'+map)
    assert.equal(await page.evaluate(()=>{rest=35;return earlyStartBonus()}),25)
    await page.keyboard.press('n')
    await page.waitForFunction(()=>wave===2)

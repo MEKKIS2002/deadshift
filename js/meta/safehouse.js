@@ -659,7 +659,7 @@ function drawBase(t){
   box(x-20,y-20,42,44,'#091015');box(x-19,y-21,38,42,'#eae9df')
   for(let r of [16,12,8,4])dot(x,y,r,r===16||r===8?'#101215':'#fff')
   if(m.flash>time)dot(x,y,5,'#ffb23e')
-  box(x-32,y+25,64,16,'#090e12');label(Math.round(m.total)+' DMG',x,y+37,11,'#e8f0ef','center')
+  label(Math.round(m.total)+' DMG',x,y+37,11,'#e8f0ef','center')
   let row=0
   for(let q of dummyPops.slice().reverse())if(q.m===m&&row<3){
    let v=y-29-row++*16-(time-q.t)*12
@@ -673,10 +673,10 @@ function drawBase(t){
  if(title)return
  c.save()
  let v=c.createRadialGradient(480,270,186,480,270,538);v.addColorStop(0,'transparent');v.addColorStop(1,'#030912d0');box(0,0,960,540,v)
- box(14,14,260,46,'#0a1014cc');label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE STORAGE · DAY 47',26,52,9,'#9fb0aa')
- box(686,14,260,46,'#0a1014cc');label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
+ c.shadowColor='#03070b';c.shadowOffsetX=1;c.shadowOffsetY=1
+ label('SAFEHOUSE',26,36,16,'#f2b33d');label('NORTHLINE STORAGE · DAY 47',26,52,9,'#9fb0aa')
+ label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
  if(p.x>BX+1315&&p.y>BY+520){
-  box(288,14,384,40,'#0a1014df')
   label('HITS '+p.rangeHits+'     DMG '+Math.round(p.rangeDamage)+'     BEST '+Math.round(p.rangeBest)+'     AVG '+Math.round(p.rangeDamage/Math.max(1,p.rangeHits)),480,39,15,'#a0e3c4','center')
  }else if(outpost().active!=null)label(outpost().ready?'RADIO · CLAIM REWARD':contracts[outpost().active][0].toUpperCase(),480,39,16,'#f1c06a','center')
  label(guns[p.gun][0].toUpperCase(),942,506,11,'#cbd5e0','right')
@@ -687,7 +687,7 @@ function drawBase(t){
  if(keys.shift)label('SNEAK',26,520,12,'#a8d4bc')
  if(!spec)drawReticle(p.gun)
  if(basePrompt){
-  box(300,456,360,34,'#0a1014e0');label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
+  label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
  }
  c.restore()
 }

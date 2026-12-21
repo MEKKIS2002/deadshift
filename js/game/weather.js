@@ -57,7 +57,6 @@ function weatherTick(dt){
 function stormHud(){
  const down=p.weather?.out
  if(!down)return
- box(818,46,128,17,'#07151dd9')
  label((gridDown(p.x)?'GRID DOWN ':'REMOTE OUT ')+Math.ceil(down.until-time)+'s',824,58,11,'#ff956d')
 }
 let vaporTile

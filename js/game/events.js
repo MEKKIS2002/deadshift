@@ -209,7 +209,6 @@ function eventHud(){
   if(!q)return
   const col=eventColors[j],d=Math.ceil(dist(p,q)/23)
   const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?'ON THE MOVE':q.exit?'RUNNING TO EXIT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
-  box(15,y,212,30,'#081015df');box(15,y,3,30,col)
   label(eventNames[j].toUpperCase(),24,y+12,12,col)
   label(j===1?status:status+' · '+d+' m',24,y+25,11,'#d9e5df')
   if(j!==1)rot(210,y+15,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))

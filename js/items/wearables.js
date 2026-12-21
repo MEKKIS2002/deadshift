@@ -81,7 +81,6 @@ function wearHUD(){
  if(p.stamina<100){
   const wait=Math.ceil(p.lastExertion+staminaDelay()-time)
   if(!inBase()){
-   box(14,433,134,26,'#071014db')
    label('STA '+Math.floor(p.stamina),22,446,11,'#deebe5')
    label(wait>0?'REST '+wait+'s':'REGEN',140,446,11,wait>0?'#edbf81':'#8acbb7','right')
   }else if(wait>0)label(wait+'s',116,460,10,'#edbf81')

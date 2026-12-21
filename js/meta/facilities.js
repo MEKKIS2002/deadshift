@@ -55,7 +55,6 @@ function contractHud(){
  if(p.contract==null)return
  if(p.contract===21)relayHud()
  const a=contracts[p.contract]
- box(15,72,212,36,'#081015db')
  label(a[0].toUpperCase(),22,86,12,'#efba59')
  label(a[5]()??(p.contract===3?'Extract without firing':'Extract · objective met'),22,101,12,'#cbecdf')
  if(p.contract===4)for(const q of p.badges)if(!q.taken&&dist(p,q)<440&&clearSight(q)){

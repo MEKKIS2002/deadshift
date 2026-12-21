@@ -94,8 +94,6 @@ function showFinds(){
  let color=q.kind==='utility'?items[q.slot][3]:{Cash:TONE.cash,Scrap:TONE.scrap,Health:'#ff887b',Main:'#ffb172',Sidearm:'#84d7f4'}[q.type]
  rot(x,441+rise*10,0,()=>{
  c.globalAlpha*=clamp((2.2-age)*3,0,1)
- box(0,0,116,40,'#061015ed');box(0,0,2,40,color)
- box(3,1,112,1,'#afccd13a');box(4,3,36,34,'#24343b')
  rot(22,20,0,()=>{
  let s=1.32+rise*.42;c.scale(s,s)
 

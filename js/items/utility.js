@@ -349,7 +349,7 @@ function bagHud(raised){
   if(x>=767){x=162;c.translate(0,-31)}
  }
  p.bag.forEach((n,i)=>{
- if(n){nextSlot();if(i===p.item)box(x+5,499,46,25,p.aimItem?'#64773f':'#335161');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
+ if(n){nextSlot();if(i===p.item)box(x+5,524,42,2,p.aimItem?lime:'#b8d6e6');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
  })
  if(p.melee){
  nextSlot()
