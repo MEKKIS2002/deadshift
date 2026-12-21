@@ -83,27 +83,47 @@ function hud(){
  if(p.hit>.25)box(0,0,960,540,'#ff291520')
  c.save();c.shadowColor='#03070b';c.shadowBlur=0;c.shadowOffsetX=1;c.shadowOffsetY=1
  contractHud();eventHud();stormHud()
- if(mapName==='westbridge'&&westFuse>0){
+ const breach=mapName==='westbridge'&&westFuse>0
+ if(breach){
   box(349,49,262,33,'#170c0af2');box(349,80,262*westFuse/5,3,'#ff633c')
   label('C4   /   '+Math.ceil(westFuse)+' s    MOVE AWAY',480,72,20,'#ff9a65','center')
  }
  if(mapName==='westbridge'&&p.westC4)label('C4   /   GATE A4',21,(lab.used?47:29)+(p.cellKeys.size?17:0),14,'#ffbd52')
  if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].map(c=>c==='STAFF'?(p.hasMasterKey?'MASTER KEYCARD':'SECURITY PASS')+' ('+(p.staffKeyUses||0)+' '+(p.staffKeyUses===1?'USE':'USES')+')':c).join('  '),21,lab.used?47:29,12,p.cellKeys.has('STAFF')&&p.hasMasterKey?'#f4d062':'#ebc770')
- label(rest?'NEXT IN '+Math.ceil(rest):'WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center','Impact')
+ // Keep urgent warnings clear of the wave timer and transient messages.
+ if(rest>0){
+  box(382,10,196,30,'#071014de')
+  label('NEXT IN '+Math.ceil(rest)+'s',391,29,15,'#f4f6e5')
+  label('[N] START +$'+earlyStartBonus(),569,29,12,'#ffd17c','right')
+  box(382,38,196*rest/waveBreakSeconds,2,'#edb962')
+ }else label('WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center')
+ box(14,491,134,36,'#071014db')
  box(21,501,14,4,tone);box(26,496,4,14,tone)
- label(Math.max(0,Math.ceil(p.h)),43,510,20,'#fff9eb')
- box(21,517,120,4,'#0a1017');box(21,517,120*p.h/p.max,4,tone)
+ label(Math.max(0,Math.ceil(p.h)),43,510,20,tone)
+ label('/ '+p.max,141,508,12,'#b4c1bd','right')
+ box(21,517,120,4,'#364144');box(21,517,120*clamp(p.h/p.max,0,1),4,tone)
  wearHUD()
- let low=p.ammo[i]<=Math.ceil(cap(i)*.2),empty=!p.ammo[i]&&!p.reserve[i]
- label(p.ammo[i],883,519,26,low?'#ff996f':rarity(i).color,'right')
- if(empty)label((p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'),939,480,12,'#ff9974','right')
- else if(time-p.switched<1.4)label(guns[i][0],939,480,12,rarity(i).color,'right')
- if(rest>0)label('[N] Start wave  +$ '+earlyStartBonus(),480,ttl>0?72:49,12,'#c6d6cc','center')
+ const ammo=p.ammo[i],reserve=p.reserve[i],capacity=cap(i),low=ammo<=Math.ceil(capacity*.2)
+ const ink=low?'#ff996f':rarity(i).color
+ const hint=p.re?'RELOADING':!ammo?(reserve?'[R] RELOAD':p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'):low?'LOW AMMO':''
+ box(812,473,134,54,'#071014db')
+ label(guns[i][0],939,486,12,rarity(i).color,'right')
+ if(hint){
+  box(855,453,91,17,'#071014db')
+  label(hint,939,465,12,p.re?lime:'#ff996f','right')
+ }
  if(pin)routeArrow()
- label('/ '+p.reserve[i],891,518,15,'#d0d9d4')
- if(p.re){let duration=reloadTime(i);box(851,487,88,3,'#0d1720');let progress=clamp(1-p.re/duration,0,1)
- box(851,487,88*progress,3,lime)
- c.save();c.lineWidth=2;c.strokeStyle=lime;c.beginPath();c.arc(mouse.x,mouse.y,16,-pi/2,progress*pi*2-pi/2);c.stroke();c.restore()}
+ label(ammo,882,513,26,ink,'right')
+ label('/ '+reserve,939,510,15,'#d0d9d4','right')
+ box(819,518,120,4,'#374044')
+ if(p.re){
+  const progress=clamp(1-p.re/reloadTime(i),0,1)
+  box(819,518,120*progress,4,lime)
+  c.save();c.lineWidth=2;c.strokeStyle=lime;c.beginPath();c.arc(mouse.x,mouse.y,16,-pi/2,progress*pi*2-pi/2);c.stroke();c.restore()
+ }else{
+  box(819,518,120*clamp(ammo/capacity,0,1),4,ink)
+  for(let j=1;j<Math.min(capacity,12);j++)box(819+120*j/Math.min(capacity,12),518,1,4,'#071014')
+ }
  wallet();showFinds();bankHUD()
  let gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot();bagHud(q||gate||find)
  if(q||gate||find||hop){
@@ -113,13 +133,14 @@ function hud(){
  if(find?.type!=="wear"&&openSill(q)&&!tearing&&!p.vaulting)parts.push('[Space] Vault -10 HP')
  else if(hop)parts.push('[Space] Vault '+(hop.gate?'barricade':'over'))
  if(find?.type!=="wear"&&gate)parts.push('Hold [V] Dismantle'+(refund(gate)?' +$ '+refund(gate):''))
- let msg=parts.join('   '),w=Math.min(606,msg.length*7.3+20)
+ const msg=parts.join('   '),width=textSprite(msg,12,'#fff').w,w=Math.min(634,width+20)
  if(tearing)box(480-w/2,517,w*tearTime,3,lime)
- if(msg.length>78)msg=msg.replace(' barricade','').replace('Dismantle','Remove')
- box(480-w/2,492,w,25,'#061015cc');label(msg,480,509,12,find?.type==='component'?components[find.index].color:find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
-comparison(find||q)
+ box(480-w/2,492,w,25,'#061015dd')
+ c.save();c.translate(480,509);if(width>w-20)c.scale((w-20)/width,1)
+ label(msg,0,0,12,find?.type==='component'?components[find.index].color:find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
+ c.restore();comparison(find||q)
  }
- if(ttl>0)label(notice,480,52,12,'#f7f6e8','center')
+ if(ttl>0)label(notice,480,breach?99:56,12,'#f7f6e8','center')
  c.restore()
  drawReticle(i)
 }

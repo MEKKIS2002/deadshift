@@ -343,19 +343,23 @@ function utilityArt(){
 }
 
 function bagHud(raised){
- c.save();if(raised)c.translate(-141,-54)
+ c.save();if(raised)c.translate(0,-36)
  let x=162
+ function nextSlot(){
+  if(x>=767){x=162;c.translate(0,-31)}
+ }
  p.bag.forEach((n,i)=>{
- if(n){if(i===p.item)box(x+5,499,46,25,p.aimItem?'#64773f':'#335161');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
+ if(n){nextSlot();if(i===p.item)box(x+5,499,46,25,p.aimItem?'#64773f':'#335161');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
  })
  if(p.melee){
+ nextSlot()
  let t=meleeGear[p.melee.index],f=p.melee.uses/t.life
  label('V',x,517,10,rarities[t.tier].color);c.save();c.imageSmoothingEnabled=false;c.drawImage(meleeIcon(p.melee.index),x+10,498,35,24);c.restore()
  box(x+11,521,32,3,'#263033');box(x+11,521,32*f,3,f<.25?'#f98b62':rarities[t.tier].color)
  }
  if(p.gelTicks)label('REGEN  '+p.gelTicks+'s',162,442,12,'#7adeb2')
  if(p.aimItem)label(items[p.item][0],162,481,12,lime)
- if(p.energy>0)label('SPEED +30%  '+Math.ceil(p.energy)+'s',raised?162:Math.max(162,x+10),p.aimItem?462:480,12,lime)
+ if(p.energy>0)label('SPEED +30%  '+Math.ceil(p.energy)+'s',raised||x>690?162:Math.max(162,x+10),p.aimItem?462:480,12,lime)
  c.restore()
 }
 // Each machine replenishes sold units independently.
