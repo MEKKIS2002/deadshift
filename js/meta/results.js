@@ -29,6 +29,7 @@ function runScore(){
  rows.push(['Upgrades purchased',[ranks&&ranks+' perks',built&&built+' parts'].filter(Boolean).join(' · '),(ranks+built)*90])
  const objectives=[
   ['Survivor rescued',p.rescues||Number(rescueClose(p.events?.[2])||0),900],
+  ['Carriers killed',p.carriers,120],
   ['Military drop recovered',p.airdrops,650],['Roaming horde eliminated',p.hordeCleared,1500],
   ['Secure rooms unlocked',p.strongrooms?.filter(r=>!r.gate.cell).length,450],
   ['Sealed cases opened',p.strongrooms?.filter(r=>r.open).length,350],

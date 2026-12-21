@@ -142,6 +142,7 @@ let poseCursor=0
 // Four-pixel footprints follow the final pose. Query cost is independent of pile size.
 const footing=new Map()
 function indexBody(b,x,y,a,roll){
+ b.meal={x,y}
  let cs=Math.cos(a),sn=Math.sin(a),cx=x-3*cs,cy=y-3*sn
  let rx=1/(b.scale*(b.lost&12?19:24)+4)**2,ry=1/(b.scale*10*roll+5)**2
  let keys=b.print=[]

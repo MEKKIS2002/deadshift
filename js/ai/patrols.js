@@ -55,7 +55,7 @@ function buildRoadGraph(){
 }
 function patrolMode(m){
  let a=m.party
- return m.h>0&&!m.stalker&&!m.screamer&&!m.bankHome&&!m.precinctHome&&!m.tracking&&!!a&&!(a.contact&&time-(a.heardPlayer??-99)<14)&&!a.sighting&&!m.heardCry&&!(m.alertUntil>time)&&
+ return m.h>0&&!m.sleeping&&!m.blind&&!m.roamer&&!m.stalker&&!m.screamer&&!m.bankHome&&!m.precinctHome&&!m.tracking&&!!a&&!(a.contact&&time-(a.heardPlayer??-99)<14)&&!a.sighting&&!m.heardCry&&!(m.alertUntil>time)&&
   time-(m.infoAt??-99)>6&&!m.breachPlan&&!m.bashing&&!m.climb&&!m.rise&&!m.raiding
 }
 function organisePatrols(){
@@ -300,6 +300,7 @@ for(let i=floorGuns.length-1;i>=0;i--)if(wave-floorGuns[i].since>3)floorGuns.spl
  fronts=[]
  let count=wave>=15?3:wave>=7?2:1
  while(fronts.length<count&&available.length)fronts.push(available.splice(Math.floor(rnd(available.length)),1)[0])
+ if(wave===1||wave%3===0)placeSleepers()
  scheduleHordes()
  sound(340,.5,'triangle')
 }

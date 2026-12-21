@@ -67,7 +67,7 @@ function beginRaidEvent(kind){
    for(let k=start;k<z.length;k++){
     const m=z[k]
     const skin=['#999e88','#87897b','#a6a192'][k%3]
-    Object.assign(design(m),{job:-1,skin,shirt:skin,hat:0,hair:'#53534c',style:6,pants:'#464944'})
+    Object.assign(design(m),{artKey:"roamer"+k%3,decay:2,job:-1,skin,shirt:skin,hat:0,hair:'#53534c',style:6,pants:'#464944'})
     m.roamer=true;m.s=group.pace;m.lodSeed=k%3
     q.members.push(m)
    }
@@ -208,7 +208,7 @@ function eventHud(){
  p.events.forEach((q,j)=>{
   if(!q)return
   const col=eventColors[j],d=Math.ceil(dist(p,q)/23)
-  const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?q.count+' LEFT':q.exit?'RUNNING TO EXIT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
+  const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?'ON THE MOVE':q.exit?'RUNNING TO EXIT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
   box(15,y,212,30,'#081015df');box(15,y,3,30,col)
   label(eventNames[j].toUpperCase(),24,y+12,12,col)
   label(j===1?status:status+' · '+d+' m',24,y+25,11,'#d9e5df')

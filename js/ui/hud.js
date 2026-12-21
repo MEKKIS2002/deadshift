@@ -98,8 +98,7 @@ function hud(){
  label(p.ammo[i],883,519,26,low?'#ff996f':rarity(i).color,'right')
  if(empty)label((p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'),939,480,12,'#ff9974','right')
  else if(time-p.switched<1.4)label(guns[i][0],939,480,12,rarity(i).color,'right')
- if(rest>0)label('[N] Start wave  +$ '+Math.ceil(rest*.8),480,ttl>0?72:49,12,'#c6d6cc','center')
- else if(!left){let n=activeWaveCount()+alarmQueue;if(n&&n<=5)label(n+' left',480,ttl>0?72:49,12,'#c6d6cc','center')}
+ if(rest>0)label('[N] Start wave  +$ '+earlyStartBonus(),480,ttl>0?72:49,12,'#c6d6cc','center')
  if(pin)routeArrow()
  label('/ '+p.reserve[i],891,518,15,'#d0d9d4')
  if(p.re){let duration=reloadTime(i);box(851,487,88,3,'#0d1720');let progress=clamp(1-p.re/duration,0,1)

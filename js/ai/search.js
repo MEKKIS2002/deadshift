@@ -95,7 +95,7 @@ function sightRange(m){return (p?.ghost||1)*(keys.shift?(p&&darkAt(p.x,p.y)?125:
 // see through a window when both they and you are right next to it.
 function throughOpenings(m){
  let x0=Math.min(p.x,m.x)-50,x1=Math.max(p.x,m.x)+50,y0=Math.min(p.y,m.y)-50,y1=Math.max(p.y,m.y)+50
- for(let g of doors){
+ for(let g of doorsNear(x0,y0,x1,y1)){
   if(!g.window&&!g.h||g.x<x0||g.x>x1||g.y<y0||g.y>y1)continue
   let [a]=gateLocal(g,p.x,p.y),[b]=gateLocal(g,m.x,m.y)
   if(a*b>=0)continue
@@ -107,6 +107,7 @@ function throughOpenings(m){
  return true
 }
 function infectedSight(m){
+ if(m.sleeping||m.blind)return false
  // Called by a nearby infected that saw you: it knows where you are for 6 s.
  if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
  m.calledNow=false
@@ -119,6 +120,7 @@ function infectedSight(m){
  // Sneaking: an infected only sees you if you are in front of it or your torch is on it
  // (lowered while sneaking, so only up close). Light vision never gives you away.
  let beam=torchOn(m,d)
+ if(beam&&!m.tracking&&!m.group&&!m.rise&&d>70)investigateBeam(m)
  let front=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.6
  // In real darkness they spot you up close from any angle, or further ahead—even closer if your flashlight is off.
  let closeDark=keys.shift?44:58
@@ -130,7 +132,7 @@ function infectedSight(m){
  }
  if(m.rise>0||d>=sightRange(m)&&!beam||keys.shift&&!line(p,m,0,15)||!clearSight(m)||!throughOpenings(m)||keys.shift&&!front&&!beam&&d>closeDark){m.exposure=null;return false}
  let wait=0
- for(let g of doors)if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
+ for(let g of doorsNear(Math.min(m.x,p.x)-100,Math.min(m.y,p.y)-100,Math.max(m.x,p.x)+100,Math.max(m.y,p.y)+100))if(g.window)wait=Math.max(wait,windowDelay(g,m,d))
  for(let bus of buses)if(Math.abs(bus.x-p.x)<d+125&&Math.abs(bus.y-p.y)<d+125)
  for(let g of bus.panes)wait=Math.max(wait,windowDelay(g,m,d))
  if(!isFinite(wait)){m.exposure=null;return false}
@@ -143,7 +145,7 @@ function infectedSight(m){
 function senseHunts(){
  routeBudget=1
  if(!wave||rest||z.some(m=>m.tracking&&m.h>0))p.huntSince=null;else p.huntSince??=time
- if(time<scanAt&&z.every(m=>m.party))return
+ if(time<scanAt&&z.every(m=>m.party||m.sleeping||m.blind))return
  scanAt=time+.065
  let groups=assignHunts(),spot,spotters=[],cries=[]
  for(let m of z){

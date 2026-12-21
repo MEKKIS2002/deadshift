@@ -285,6 +285,7 @@ return false
 function distracted(m,dt){
  if(m.flight>0)return false
  for(let q of deployed){
+ if(m.blind&&!q.radio&&q.i!==3&&q.i!==7)continue
  if(!q.live||!utilityReach(q))continue
  if(q.radio){
  if(dist(m,q)>335||dist(m,p)<50||!line(m,q,0,eyeLevel)||!clearRoute(m,q))continue

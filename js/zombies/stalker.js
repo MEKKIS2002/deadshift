@@ -230,6 +230,8 @@ if(m.hidden&&stalkWall(m))c.globalAlpha=.032
 function spawnOne(pack=false,alarm=false,kind,origin){
  flow()
  let q=origin||ingress(pack,alarm);if(!q)return null
+ const forced=kind>=13&&kind<=15?kind-13:null
+ if(forced!=null)kind=0
  let r=rnd(1),runChance=wavePlan.runners
  let k=kind!=null?kind:pack?0:alarm?1:r<runChance?1:wave>=4&&r<runChance+.022?3:r>.8?2:0
  let rare=kind===5||kind==null&&!alarm&&!pack&&wave>=3&&rnd(1)<.04&&stalkerRoom()>0;if(rare)k=0
@@ -242,12 +244,15 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  let m={x:q.x,y:q.y,h:[52,19,39,63][k],k,s:speedFor(k),flash:0,slow:0}
  q.open=time;q.hold=0;m.rise=q.street?0:1;m.source=q;m.a=Math.atan2(p.y-q.y,p.x-q.x);m.infoAt=time+10;m.stray=rnd(1)<.03
  m.flank=!pack&&rnd(1)<.15;design(m);z.push(m);if(rare)makeStalker(m);if(heavy)makeWrecker(m);if(wail)makeScreamer(m)
- if(riot)makeRiot(m)
+ const roll=kind==null&&!pack&&!alarm&&!rare&&!heavy&&!wail&&!riot&&k===0?rnd(1):1
+ const strain=forced??(roll<.045?1:roll<.125?2:null)
+ if(strain!=null)makeStrain(m,strain)
+ else if(riot)makeRiot(m)
  else if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){
   if(kind!==11&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
   else if((kind===11||(rnd(1)<.085&&z.filter(n=>n.bomber&&n.h>0).length<Math.min(3,1+Math.floor(wave/6))))&&typeof makeAirportBomber==='function')makeAirportBomber(m)
  }
- assignWindowRole(m)
+ if(!m.sleeping&&!m.blind)assignWindowRole(m)
  if(!q.street&&dist(p,q)<540)playFX('iron',.42,q,.66)
  return m
 }

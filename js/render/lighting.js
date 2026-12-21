@@ -306,7 +306,7 @@ function zombieShadows(){
  let lamp=has('lamp'),reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
  c.save()
  for(let m of z){
-  if(m.h<=0||m.hidden||m.rise>.8||!m.visible)continue
+  if(m.h<=0||m.sleeping||m.hidden||m.rise>.8||!m.visible)continue
   let {u,d}=beamSpace(m)
   if(d<26||d>reach||u<d*(lamp?.86:.9))continue
   let dd=Math.hypot(m.x-p.x,m.y-p.y)||1,dx=(m.x-p.x)/dd,dy=(m.y-p.y)/dd,nx=-dy,ny=dx,r=(m.heavy?22:10)*(m.k===2?.7:1),L=Math.min(170,reach*1.2-dd+40)
@@ -325,7 +325,7 @@ function aimBeam(){
  // The beam stops on the first infected body in its path.
  let u=Math.cos(a),v=Math.sin(a)
  for(let m of z){
-  if(m.h<=0||m.hidden||m.rise>.8)continue
+  if(m.h<=0||m.sleeping||m.hidden||m.rise>.8)continue
   let dx=m.x-p.x,dy=m.y-p.y,along=dx*u+dy*v,r=m.heavy?22:11
   if(along<16||along-r>d||Math.abs(dx*v-dy*u)>r)continue
   d=Math.max(16,along-Math.sqrt(Math.max(0,r*r-(dx*v-dy*u)**2)))

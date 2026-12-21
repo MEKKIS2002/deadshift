@@ -482,3 +482,9 @@ p.lost{color:#ff9f8a}
 .stakes aside div{padding:.72cqw 0;border-block-start:var(--bw) solid #304145}
 .stakes aside span{flex:1}
 .stakes aside strong:not(:first-child){margin-top:auto}
+.strainGuide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqw;padding:1.6cqw;flex:1;text-align:left}
+.strainGuide>div{background:#161f24;border:var(--bw) solid #364349;border-top:.3cqw solid var(--tone);padding:1.25cqw}
+.strainGuide img{display:block;width:100%;margin:1cqw 0;image-rendering:pixelated}
+.strainGuide small,.strainGuide b{font:1.35cqw var(--fh);text-transform:uppercase;color:var(--tone);letter-spacing:.07em}
+.strainGuide b{font-size:2.6cqw;color:#e8ede6}
+.strainGuide p{font:1.44cqw/1.25 var(--fb);color:#becdc8;margin:.55cqw 0}

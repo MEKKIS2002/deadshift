@@ -24,6 +24,16 @@ function scheduleHordes(){
  }
  }
 }
+const waveBreakSeconds=35
+function earlyStartBonus(){return Math.ceil(25*clamp(rest/waveBreakSeconds,0,1))}
+function belowWaveThreshold(number,total,alive){
+ // Integer comparisons keep the exact 10% and 5% boundaries exclusive.
+ return number>20?alive*20<total:alive<10||alive*10<total
+}
+function waveCleared(){
+ // Let all scheduled groups arrive. Leftovers remain dangerous during the break.
+ return !!wavePlan&&!queuedInfected()&&!alarmQueue&&belowWaveThreshold(wave,wavePlan.total,activeWaveCount())
+}
 function queuedInfected(){return left+hordeQueue.length*(wavePlan?.size||0)}
 
 
@@ -161,7 +171,7 @@ function resetHunts(){
 function assignHunts(){
  let groups=new Set(),loose=[]
  for(let m of z)if(m.h>0){
- if(m.group&&m.group.leader!==m)continue
+ if(m.sleeping||m.blind||m.group&&m.group.leader!==m)continue
  let a=m.party
  if(!a||dist(m,a.lead)>430){loose.push(m);continue}
  if(!groups.has(a)){groups.add(a);a.members=[]}
@@ -206,6 +216,7 @@ function rememberHunt(a,spot){
  a.target=a.memory=spot;a.rooms=null;a.house=spot.house;a.lostAt=null;a.searched=null;a.deadline=time+14+dist(a.lead,spot)/30;a.memAt=time
 }
 function reportNoise(q,r,exact=false,gunshot=false){
+ infectedNoise(q,r)
  let fromPlayer=q===p||exact,alerted=[]
  for(let m of z)if(m.stalker&&m.h>0&&(m.hidden||m.scatter||m.hidePlan)&&dist(m,q)<Math.min(r,2600)){
   // Break cover and run toward the sound, then hide close by or attack.

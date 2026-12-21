@@ -5,14 +5,14 @@ function design(m){
  m.x>6400&&m.x<8050?[5,6,8,11]:m.x<2200?[1,3,4,6]:[2,4,7,8,9]
  let job=rnd(1)<.55?pick(district):rnd(1)<.52?Math.floor(rnd(uniforms.length)):-1
  let uniform=uniforms[job],gait=m.k===1?pick([0,2,4,6]):Math.floor(rnd(gaits.length))
- let build=.84+rnd(.34)
+ let build=.78+rnd(.46)
  m.pitch=.84+rnd(.3);m.lane=rnd(2)-1
  m.recognition=.2+rnd(.6)
- return m.look={job,build,gait,lead:rnd(1)<.5?-1:1,accent:pick(['#d6ae52','#7797a4','#ccd3bd','#ae5d43','#527866']),
+ return m.look={decay:Math.floor(rnd(3)),cut:Math.floor(rnd(3)),job,build,gait,lead:rnd(1)<.5?-1:1,accent:pick(['#d6ae52','#7797a4','#ccd3bd','#ae5d43','#527866']),
  shirt:uniform?.[0]||pick(outfits),pants:uniform?.[1]||pick(['#454b54','#544e48','#393c48','#5b5a4d','#334459','#393837']),
  skin:pick(skins),hair:pick(['#312d29','#4a423b','#6e6651','#1f2427','#934c37','#9a998c','#b68c57','#534138']),
  style:Math.floor(rnd(7)),hat:uniform&&rnd(1)<.82?uniform[2]:Math.floor(rnd(12)),wound:rnd(6.28),
- size:.91+rnd(.19),pace:.84+rnd(.34),phase:rnd(pi*2)}
+ size:.88+rnd(.24),pace:.84+rnd(.34),phase:rnd(pi*2)}
 }
 function stepPhase(m,t,r){
  return (m.stepTime??t)*[7.3,14,8,9][m.k]*r.pace+r.phase
@@ -59,7 +59,7 @@ function steer(m,target,dt,d){
  let free=target===p,look=design(m),room=free?clamp((d-23)/54,0,1):clamp((len-10)/66,0,.38)
  let side=room*(m.lane*.43+.16*Math.sin(time*1.37+look.phase)),brake=0
  if(!m.group)for(let n of zombiesNear(m.x,m.y)){
- if(n===m||n.h<=0||n.flight>0)continue
+ if(n===m||n.sleeping||n.h<=0||n.flight>0)continue
  let a=m.x-n.x,b=m.y-n.y,r2=a*a+b*b
  if(r2>(m.searching?122*122:82*82))continue
  let r=Math.sqrt(r2),cross=a*rx+b*ry,front=-a*ux-b*uy
@@ -70,6 +70,14 @@ function steer(m,target,dt,d){
  if(front>0&&Math.abs(cross)<25&&r<38)brake+=.56*(1-r/38)
  }
  side=m.group||m.breachPlan?.home?0:clamp(side,-1.55,1.55)*(free?clamp((d-18)/20,.18,1):room)
+ if(m.group&&m.passage&&target===m.passage){
+  // Yield only to a moving body ahead, never to the queue behind.
+  for(const n of zombiesNear(m.x,m.y)){
+   if(n===m||n.h<=0||n.group!==m.group)continue
+   const ax=n.x-m.x,ay=n.y-m.y,along=ax*ux+ay*uy
+   if(along>2&&along<20&&Math.abs(ax*rx+ay*ry)<12){brake=.5;break}
+  }
+ }
  let rhythm=1+(m.group?.leader&&m.group.leader!==m?0:gaits[look.gait][1])*Math.sin(stepPhase(m,time,look))
  let speed=rhythm*m.s*mobility(m)*(m.slow>0?m.chill:1)*(m.k===2?1+.32*Math.sin(time*8+look.phase):1)
  if(m.searching)speed*=.55+.1*Math.sin(time*1.55+look.phase)
@@ -273,6 +281,9 @@ function hitZone(m,b){
   if(m.shield&&riotFront(m,b)&&Math.abs(y)<=16&&x>=11-y*y/64&&x<=21-y*y/64)return 'shield'
   if(x< -8&&x>=-17&&Math.abs(Math.abs(y)-6)<3.5)return 'legs'
  }
+ if(m.sleeping&&x< -6&&x> -31&&Math.abs(y)<10)return 'torso'
+ if((m.k===0||m.k===1)&&!m.group&&!m.riot&&!m.stalker&&!m.heavy&&!m.screamer&&!m.bomber&&!m.trip&&!m.sleeping&&
+    x< -9&&x>=-16&&Math.abs(Math.abs(y)-5)<4)return 'legs'
  if((x-1-8*(m.trip?.down||0))**2/28+y*y/20<=1)return 'head'
  if(m.trip?.down>.4&&x<3&&x> -30*m.trip.down&&Math.abs(y)<9)return 'torso'
  y/=m.look.build
@@ -305,6 +316,12 @@ function directHit(m,b,zone){
   if(zone==='legs'){m.chill=.5;m.slow=1.6;dmg*=1.25;zone='torso'}
   else if(riotFront(m,b))dmg*=.65
   else if(b.v*Math.cos(m.a)+b.u*Math.sin(m.a)>0)dmg*=1.35
+ }
+ if(zone==='legs'){
+  const side=(b.y-m.y)*Math.cos(m.a)-(b.x-m.x)*Math.sin(m.a)
+  dmg*=.48
+  if(m.h>dmg)loseLeg(m,side<0?4:8)
+  zone='torso'
  }
  b.zone=zone;b.force=dmg
  if(zone==='head')dmg*=2

@@ -50,9 +50,21 @@ const assert=require('node:assert/strict')
    assert.equal(result.blockedAfter,0,JSON.stringify(result.debug))
    assert(result.checks>0);assert.equal(result.farLoot,0)
    assert.equal(result.sixth,60)
-   assert(Math.abs(result.half-30)<.01)
-   assert.equal(result.remaining,0)
-   assert(result.rest>0)
+   assert.equal(result.half,60)
+   assert.equal(result.remaining,5)
+   assert(Math.abs(result.rest-(35-1255*.012))<.02)
+   const waves=await page.evaluate(()=>{
+    const boundaries=[[1,17,10],[1,17,9],[20,200,20],[20,200,19],[21,100,5],[21,100,4]].map(args=>belowWaveThreshold(...args))
+    rest=0;left=1
+    const pending=waveCleared()
+    left=0;rest=35
+    const cash=p.cash,bonus=earlyStartBonus()
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:'n',code:'KeyN'}))
+    const paid=p.cash-cash,started=wave
+    rest=.005;tick(.01)
+    return {boundaries,pending,bonus,paid,started,automatic:wave,alive:activeWaveCount()}
+   })
+   assert.deepEqual(waves,{boundaries:[false,true,false,true,false,true],pending:false,bonus:25,paid:25,started:2,automatic:3,alive:5})
    await page.close()
   }
  }finally{await browser.close()}

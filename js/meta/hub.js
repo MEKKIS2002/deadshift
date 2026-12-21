@@ -194,7 +194,7 @@ function noticeBoard(){
  ${h.length?'<table><tr><th>GRADE</th><th>SCORE</th><th>WAVE</th><th>KILLS</th><th>EXIT</th></tr>'+h.map(r=>`<tr><td style="color:${gradeColor(r.grade)}">${r.grade}</td><td>${money(r.score)}</td><td>${r.wave}</td><td>${r.kills}</td><td>${r.site||'—'}</td></tr>`).join('')+'</table>':'<p class="dNote">No extractions yet.</p>'}</div>
  <div class="panel saveBox"><div class="dHead"><small>SAVE DATA</small><b>Transfer progress</b></div><p class="dNote">Progress is saved in this browser automatically. To move it to another browser or device, copy the save code and load it there.</p>
  <textarea id="saveCode" spellcheck="false" placeholder="Paste a save code here"></textarea>
- <div class="row"><button onclick="saveCodeOut()">Copy save code</button><button onclick="saveCodeIn()">Load save code</button><em id="saveMsg"></em></div></div></div>`)
+ <div class="row"><button onclick="saveCodeOut()">Copy save code</button><button onclick="saveCodeIn()">Load save code</button><em id="saveMsg"></em></div></div></div>`,tabBtn(false,'Infected field notes','infectedGuide()'))
  showFieldNote(0)
 }
 function saveCodeOut(){let t=layer.querySelector('#saveCode'),code=exportSave();t.value=code;t.select();try{navigator.clipboard?.writeText(code)}catch{}layer.querySelector('#saveMsg').textContent='Copied'}

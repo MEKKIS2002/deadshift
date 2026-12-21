@@ -22,6 +22,7 @@ function actor(m,hero,t){
   if(m.shade>.03&&'filter' in c){c.save();c.filter='brightness('+(1-.38*m.shade).toFixed(3)+')';drawHero(m,t);c.restore();return}
   return drawHero(m,t)
  }
+ if(m.sleeping||m.woke!=null&&time-m.woke<.48)return proneInfected(m)
  let a=hero?aimAngle():m.a
  let k=m.k||0,r=hero?null:design(m),q=hero?null:pose(m,t),scale=hero?1:q.scale
  let cycle=hero?m.stride:q.cycle
@@ -34,7 +35,7 @@ function actor(m,hero,t){
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
  rot(x,y,hero?m.heading:trip?q.angle:a,()=>{
- if(k===2){for(let side of [-1,1]){stroke(-6,side*4,-20,side*6+swing*2,6.4,'#141820');stroke(-6,side*4,-20,side*6+swing*2,5,'#30313c');dot(-20,side*6+swing*2,3.1,'#851a24');dot(-20.5,side*6+swing*2,1.1,'#d2c6b0')}return}
+ if(k===2){for(let side of [-1,1]){if(m.clippedLeg&&!(m.lost&(side<0?4:8))){const art=infectedArt(r);joint(art.thigh,-5,side*4,-16,side*6);joint(art.calf,-16,side*6,-25,side*8);stamp(art.boot,-25,side*8,pi);continue}stroke(-6,side*4,-20,side*6+swing*2,6.4,'#141820');stroke(-6,side*4,-20,side*6+swing*2,5,'#30313c');dot(-20,side*6+swing*2,3.1,'#851a24');dot(-20.5,side*6+swing*2,1.1,'#d2c6b0')}return}
  c.scale(scale,scale)
  for(let s of [-1,1]){
  if(!hero){
@@ -68,7 +69,8 @@ function actor(m,hero,t){
  c.scale(scale,scale*(m.stalker?.76:k===2?.79:1))
 if(hero&&limp()>0){let L=limp();c.rotate(Math.sin(p.stride||0)*.09*L*(p.walking?1:.3));c.translate(0,Math.max(0,Math.sin(p.stride||0))*1.6*L)}
 if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k,0);c.rotate(.04*k+Math.sin(p.stride*.5)*.03*k*(p.walking?1:0))}
- let bob=hero?Math.sin(cycle*2)*.8:q.bob
+ let feeding=m.feast&&m.biting>time
+ let bob=hero?Math.sin(cycle*2)*.8:feeding?3+Math.sin(t*9)*1.6:q.bob
  if(!hero&&m.flash>0)c.filter='brightness(1.9)'
  c.translate(bob,0)
  if(!hero){
@@ -127,6 +129,8 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
    elbow+=loose*(-5+2*s*swing);reach+=loose*(3+s*swing*4-reach);hy+=loose*(s*(13+Math.cos(cycle)*2)-hy)
   }
  let elbowY=s*12,hand=-s*.42
+ if(feeding){elbow=5;elbowY=s*13;reach=12;hy=s*6;hand=-s*.8}
+ if(m.blind&&!trip&&k!==2){reach=15+s*3*swing;hy=s*(12+3*Math.sin(t*4));elbowY=s*14}
  if(m.screamer&&!trip){
   if(m.screaming>time){elbow=1;elbowY=s*15;reach=-4;hy=s*18+Math.sin(t*40)*1.2}
   else if(!m.screamed){elbow=7;elbowY=s*11;reach=5+.5*Math.sin(t*9+s);hy=s*3.4}
@@ -165,6 +169,7 @@ if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');st
  oval(-8,0,4,6,'#4b2528')
  for(let j=0;j<3;j++)stroke(-10,-3+j*3,-6,-2+j*3,1.1,'#cc8c77')
  }
+ if(art.gear)stamp(art.gear,0,0)
  if(down)c.translate(8*down,0)
  stamp(art.live,1,0,.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
 if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#669ab1');box(6,-5,1,7,'#cbf0f5')}

@@ -1,6 +1,7 @@
 function infectedArt(r){
  if(r.art)return r.art
  let key=r.artKey??(r.screamer?1002:r.heavy?1001:r.job>=0?r.job*4+(r.hat%2)*2+(r.style%2):64+outfits.indexOf(r.shirt)*2+(r.style%2))
+ if(!r.artKey&&!r.heavy&&!r.screamer)key=key+':'+(r.decay||0)+':'+(r.cut||0)
  if(outfitSheets.has(key))return r.art=outfitSheets.get(key)
  let seed=(r.phase*1e7)|0
  function noise(){seed=(Math.imul(1664525,seed)+1013904223)|0;return (seed>>>0)/4294967296}
@@ -38,6 +39,8 @@ function infectedArt(r){
  line(x-1,y,x+.6,y-.6,.53,'#d5786077')
  }
  let charcoal='#121720',skin=r.skin,coat=r.shirt,pants=r.pants||['#404959','#454443','#434b50','#4b473e','#3e4a59','#333c4c','#595749'][r.style]
+ if(r.decay===1)skin='#9a997c'
+ if(r.decay===2)skin='#888879'
  function part(width,col,fold,damage){
  return sprite(20,12,()=>{
  let w=width/2
@@ -56,7 +59,7 @@ function infectedArt(r){
  }
  let art={
  thigh:part(8,pants,true,false),calf:part(6.7,pants,true,r.style%3===1),
- sleeve:part(6.3,coat,true,r.style%3!==1),forearm:part(4.6,skin,false,true),
+ sleeve:part(6.3,r.cut===2?skin:coat,true,r.style%3!==1),forearm:part(4.6,skin,false,true),
  boot:sprite(12,8,()=>{
  path([-5,-2,-2,-3,3,-2.7,5,-1,5,1,3,2.3,-4,2.7],charcoal,'#090c12',.9)
  line(-4,1.8,3,1.3,.9,'#595047');line(-2,-1,3,-1.4,1.5,'#4b4c50')
@@ -122,6 +125,26 @@ function infectedArt(r){
  path([-13,-5,-5,-6,-3,-3,-4,5,-13,5],'#655343','#2d2324',1)
  line(-10,-4,-10,4,1.6,trim)
  break
+ }
+ // Ragged sleeveless coats, double seams and strapped work shirts.
+ if(r.cut===1){
+  line(-7,-6,6,5,2.4,'#211f21');line(-7,-6,6,5,1.1,'#74553d')
+  path([-4,-4,-1,-2,-3,.3,-6,-2],'#b79662','#312826',.6)
+ }else if(r.cut===2){
+  for(const s of [-1,1]){
+   line(-6,s*4,6,s*6,1.6,'#29272a');line(-5,s*4,6,s*6,.6,'#cdb996')
+   path([-5,s*3,-2,s*3,-1,s*6,-5,s*6],shade(6,coat),'#232329',.6)
+  }
+ }
+ if(r.decay){
+  stain(-4,-4,2.2)
+  if(r.decay===2){
+   path([-9,1,-6,-4,-2,-6,3,-4,4,4,0,6,-5,4],'#472627','#392024',.8)
+   for(let j=-6;j<3;j+=2.3){
+    line(j,-3,j+1,-.5,1.1,'#c1ad89');line(j+1,1,j,3,.95,'#a9947b')
+   }
+   line(-8,0,3,0,1,'#8f765d')
+  }
  }
  if(r.wound>3.9)for(let j=0;j<3;j++)line(-6+j*2,4-j*.6,-4+j*2,7-j*.6,1,'#58202b')
 
@@ -198,6 +221,61 @@ function infectedArt(r){
  stain(7,2,1.55)
  })}
  art.live.getContext('2d').drawImage(art.crown,-1,4,37,46)
+ // Paint small identifying details once, at the same resolution as the limb sheets.
+ if(r.strain!=null){
+  art.gear=sprite(44,38,()=>{
+   const edge='#111719',brass='#c69c5a',web='#36332b'
+   function panel(x,y,w,h,col,shine){
+    g.fillStyle=edge;g.fillRect(x-1,y-1,w+2,h+2)
+    g.fillStyle=col;g.fillRect(x,y,w,h)
+    g.fillStyle=shine;g.fillRect(x,y,w,.9);g.fillRect(x,y,.8,h)
+    g.fillStyle='#0b101553';g.fillRect(x+w-1,y,1,h);g.fillRect(x,y+h-1,w,1)
+   }
+   if(r.strain===1){
+    // Scavenger's external frame, side canteens, straps and rolled bivvy.
+    for(const s of [-1,1]){
+     line(-14,6*s,3,10*s,3.4,edge);line(-14,6*s,3,10*s,1.7,'#ae8954')
+     panel(-14,s*9-2,10,4,'#55543a','#a89a61')
+     panel(-10,s*9-2,2,4,web,brass)
+    }
+    panel(-17,-7,15,14,'#75683d','#c3ae70')
+    panel(-14,-5,9,10,'#958052','#d2b076')
+    panel(-6,-6,3,12,'#60462c','#95734a')
+    for(let s of [-1,1]){
+     line(-16,s*4,-4,s*4,2,web);panel(-10,s*4-1,2,2,'#81775d','#f2da9d')
+    }
+    panel(-19,-8,4,16,'#456765','#90a898')
+    for(let j of [-5,4])line(-19,j,-15,j,1.6,'#282b26')
+    panel(-13,-2,5,4,'#9c4431','#e88e51')
+    line(-10.5,-1,-10.5,1,1,'#f5deaa');line(-12,0,-9,0,1,'#f5deaa')
+    line(-8,-10,-2,-15,1,edge);spot(-2,-15,1,.7,'#da9655')
+   }else if(r.strain===0){
+    // Torn teal ward gown and a dangling admission tag.
+    for(const s of [-1,1]){
+     line(-9,6*s,3,8*s,2,'#284e4d');line(-9,6*s,3,8*s,.7,'#abd0ba')
+    }
+    line(-10,-4,0,7,1.2,'#d2cbb0');panel(-7,3,4,5,'#ddcc9e','#fff1cd')
+    line(-6,5,-4,5,.8,'#834135');stain(-10,-5,2.5)
+   }else{
+    for(const s of [-1,1]){
+     path([-10,3*s,-8,9*s,-2,11*s,5,9*s,1,6*s,-5,5*s],'#653939','#2e2024',.8)
+     for(let j=0;j<4;j++)line(-8+j*2,6*s,-7+j*2,9*s,1.3,j%2?'#e0c9a2':'#a48168')
+    }
+   }
+  })
+  if(r.strain===2){
+   g=art.live.getContext('2d');g.save();g.setTransform(3,0,0,3,30,27)
+   for(const s of [-1,1]){
+    spot(.5,6*s,3,2.3,'#4b2b2a');spot(.5,6*s,2,1.4,'#af6251')
+    line(-1,6*s,1,6*s,.8,'#40282a')
+   }
+   path([-4,-4,3,-6,7,-4,8,3,4,6,-3,4],'#ad9e86','#382f2c',.7)
+   for(let i=-3;i<7;i+=2)line(i,-4,i+1,4,1.35,i%3?'#dfd5b7':'#c0b697')
+   line(3,-4,6,3,1.4,'#7a4035');stain(5,-2,1.6);g.restore()
+  }
+ }
+ // Live actors retain their sheets. Cap the pool of reusable combinations.
+ if(outfitSheets.size>=144)outfitSheets.delete(outfitSheets.keys().next().value)
  outfitSheets.set(key,art)
  return r.art=art
 }
@@ -307,7 +385,9 @@ function drawBody(b,settle){
  let hx=ex+Math.cos(beta)*9+reach*.42-armLag*.46,hy=ey+Math.sin(beta)*9
  joint(art.sleeve,sx,sy,ex,ey,ink);joint(art.forearm,ex,ey,hx,hy,ink);stamp(art.hand,hx,hy,beta,.91,ink)
  }
- ink.save();ink.scale(1,r.build||1);stamp(art.torso,0,0,b.twist*.28*t,.95,ink);ink.restore()
+ ink.save();ink.scale(1,r.build||1);stamp(art.torso,0,0,b.twist*.28*t,.95,ink)
+ if(art.gear)stamp(art.gear,2,0,b.twist*.28*t,.95,ink)
+ ink.restore()
  let nx=3+12*t,ny=(v[0]-.5)*5*t
  if(b.lost&16){oval(10,0,4.6,4.8,'#4f0c18',0,ink);oval(10.6,0,3,3.2,'#a8222a',0,ink);oval(10.8,0,1.4,1.4,'#e6d8be',0,ink)}
  else{

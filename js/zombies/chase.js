@@ -61,7 +61,7 @@ function tryThrow(m,d,dt){
  }
  if(!m.tracking||time<(m.nextThrow||0)||d<110||d>440||m.stunned>time||m.ram)return false
  if(!line(m,p,0,eyeLevel)||!clearRoute(m,p))return false
- let v=z.find(n=>n!==m&&n.h>0&&!n.heavy&&!n.stalker&&!n.thrown&&!n.held&&!n.rise&&!n.climb&&!(n.flight>0)&&!n.pounce&&dist(n,m)<48)
+ let v=z.find(n=>n!==m&&!n.sleeping&&n.h>0&&!n.heavy&&!n.stalker&&!n.thrown&&!n.held&&!n.rise&&!n.climb&&!(n.flight>0)&&!n.pounce&&dist(n,m)<48)
  if(!v){m.nextThrow=time+1;return false}
  m.throwing={victim:v,t:0};v.held=true;v.heldAt=time;v.trip=null;v.goal=null
  playFX('voice31',.6,m,.66)
@@ -93,6 +93,10 @@ function chase(m,dt){
  if(!m.rise){let fromDrain=!m.source?.street;m.source=null;if(fromDrain&&(!m.group||m.slot===0)&&dist(m,p)<490)playFX('iron',.31,m,.88,.33)}
  return
  }
+ if(m.sleeping){
+  if(dist(m,p)<(keys.shift?46:86)&&clearSight(m))wakeSleeper(m)
+  return
+ }
  if(climbFrame(m,dt))return
  if(m.thrown)return thrownTick(m,dt)
  if(m.held){if(time-(m.heldAt??0)>.3){m.held=false;m.lift=0}else return}
@@ -103,9 +107,10 @@ function chase(m,dt){
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
- if((!m.roamer||dist(m,p.relay||p)<42)&&p.relay&&attackRelay(m,dt,d))return
+ if(idleInterest(m,d,dt))return
+ if(p.relay&&!m.blind&&(!m.roamer||dist(m,p.relay)<42)&&attackRelay(m,dt,d))return
  const civilian=p.events?.[2]
- if(civilian?.following&&(!m.roamer||dist(m,civilian)<42)&&attackRelay(m,dt,d,civilian.defense))return
+ if(civilian?.following&&!m.blind&&(!m.roamer||dist(m,civilian)<42)&&attackRelay(m,dt,d,civilian.defense))return
  if(m.roamer&&marchHorde(m,dt,d))return
  if(m.screamer&&screamerTick(m,d,dt))return
  if(m.bomber&&typeof westBomberTick==='function'&&westBomberTick(m,d,dt))return
@@ -123,7 +128,7 @@ function chase(m,dt){
  m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
  m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
 // With fewer than 15 infected left in the wave, every one of them knows exactly where you are.
-let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,last,d,dt))return
+let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&catchup(m,last,d,dt))return
  let follower=!last&&m.group&&m.group.leader!==m
  if(!last&&m.group?.waiting&&!follower&&d>24)return
  if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}
@@ -131,7 +136,11 @@ let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,las
  let gate=m.bashing
  if(gate&&(!gate.h||gate.cell||dist(m,gate)>(gate.span||48)+10||m.tracking&&clearRoute(m,p)&&line(m,p)))m.bashing=gate=null
  let entry=gate||(m.breaker||m.breachPlan)&&time>=(m.noiseFocus||0)&&seekBreach(m,last)
- if(entry){m.goal=entry;m.rethink=0}else if(!last&&!m.tracking&&m.holdUntil>time){
+ if(m.blind){
+  m.searching=false
+  m.goal=blindTarget(m,d,dt)
+  if(!m.goal)return
+ }else if(entry){m.goal=entry;m.rethink=0}else if(!last&&!m.tracking&&m.holdUntil>time){
  // Waiting for the rest of the wave: stand still and slowly look around.
  m.goal={x:m.x,y:m.y};m.rethink=.3;m.a+=Math.sin(time*.5+(m.lodSeed||0)*9)*dt*.4
  }else if(!last&&!follower&&!m.tracking&&m.patrol&&patrolStep(m)){
@@ -165,7 +174,7 @@ let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(catchup(m,las
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}
- let target=m.goal,dx=target.x-m.x,dy=target.y-m.y
+ let target=m.group&&m.group.leader!==m?doorwayLane(m,m.goal):m.goal,dx=target.x-m.x,dy=target.y-m.y
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}
@@ -187,7 +196,7 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  if(g.thud<=0&&dist(g,p)<490){g.thud=.36+rnd(.18);playFX('wood'+Math.floor(rnd(3)),.8,g);if(g.reinforced)playFX('iron',.65,g,1,.02)}
  if(!g.h){m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
  return}}
- if(!m.bomber&&m.tracking&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
+ if(!m.bomber&&(m.tracking||m.blind&&m.goal===p)&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
  if(follower&&target!==p&&Math.hypot(dx,dy)<.05){m.follow=null;return}
  steer(m,target,dt,d)
 }

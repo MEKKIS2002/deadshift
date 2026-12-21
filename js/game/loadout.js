@@ -109,7 +109,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
  if(inBase()){if(k==='v')return swingWeapon();if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
  if(p.vaulting)return
  if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
- if(k==='n'&&rest>0&&waveCleared()){let bonus=Math.ceil(rest*.8);p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
+ if(k==='n'&&rest>0){let bonus=earlyStartBonus();p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
  if(keys.tab&&['1','2','3'].includes(k))return pinRoute(['bench','shop','field'][+k-1])
  if(k==='r'){p.aimItem=false;reload()}
  if(k==='g')equipUtility()
@@ -149,8 +149,12 @@ function hurt(m,d,passive=false,shot=null){
  else budget.remaining--
  }
  if(d<=0)return
+ if(m.sleeping)wakeSleeper(m)
+ if(m.blind)listenAt(m,p,5)
+ m.feast=m.investigate=null;m.forageAt=time+5
  m.hMax??=m.h;m.h-=d;if(p.execute&&m.h>0&&m.h<m.hMax*p.execute&&!m.dummy)m.h=0;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
  if(m.h<=0){
+ if(m.carrier)carrierLoot(m)
  if(m.riot)riotLoot(m)
  if(p.contract===4&&m.officer&&p.tags<3)p.badges.push({x:m.x,y:m.y})
  if(m.official)bankThumb(m);if(m.security&&typeof westSecurityDrop==='function')westSecurityDrop(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)

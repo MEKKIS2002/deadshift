@@ -91,7 +91,7 @@ function labPanel(note=''){
  '<hr>'+title('Vitals & wallet')+resource('h','Health',Math.ceil(p.h))+resource('cash','Cash',p.cash)+resource('scrap','Scrap',p.scrap)+resource('coins','Coins',p.coins)+row(btn('heal','Heal fully',0,'wide'),btn('rich','+10k cash / 500 scrap',0,'wide'))
  r=title('Wave control')+row(num('wave',wave,1,Math.floor((Number.MAX_SAFE_INTEGER-12)/5)),values('direction',['Auto','North','East','South','West'],lab.side+1),btn('wave','Start'))+
  row(btn('clear','Clear active',0,'wide'),btn('finish','Finish wave',0,'wide'))+
- '<hr>'+title('Spawn infected')+row(values('enemy',['Walker','Runner','Crawler','Jumper','Horde','Stalker','Wrecker','Officer','Riot officer','Inmate','Screamer','Bomber (WBI)','Security (WBI)'],lab.kind),num('count',lab.count,1,100),btn('spawn','Spawn'))+
+ '<hr>'+title('Spawn infected')+row(values('enemy',['Walker','Runner','Crawler','Jumper','Horde','Stalker','Wrecker','Officer','Riot officer','Inmate','Screamer','Bomber (WBI)','Security (WBI)',...strains],lab.kind),num('count',lab.count,1,100),btn('spawn','Spawn'))+
  '<small>1–100 nearby infected or one horde of 15–50. '+hordeQueue.length+' scheduled hordes remaining.</small><hr>'+title('Simulation speed')+row(...[.25,.5,1,2,4].map(v=>btn('speed',v+'×',v,'wide '+(lab.speed===v?'on':''))))
  }else if(tab===1){
  l=title('Weapon rack')+row(values('weapon',guns.map((g,j)=>g[0]+' · '+(sidearm(j)?'Sidearm':'Primary')+' / '+rarity(j).name),i),btn('gun','Give'))+

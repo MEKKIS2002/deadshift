@@ -1,16 +1,3 @@
-// Resolve the last wave slots even if an AI is stuck, climbing or off screen.
-function drainFinalFive(dt){
- if(!wave||rest||inBase()||p.waveRemaining>5||!p.waveRemaining)return
- for(let m of z){
-  if(m.h<=0||m.precinctSpawn||m.roamer||m.dummy)continue
-  m.bleedRate??=m.h/15
-  m.h=Math.max(0,m.h-m.bleedRate*dt)
-  if(!m.h){
-   if(m.ram?.q)m.ram.q.holder=null
-   dropBody(m,m.a,null,design(m),0)
-  }
- }
-}
 function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
@@ -57,7 +44,6 @@ let i=p.gun,w=guns[i]
  if(inBase())baseTick(dt);else{if(p.relay)relayTick(dt);facilityTick();bankTick(dt);extractTick(dt)}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
- if(!lab.f4)drainFinalFive(dt)
 // Any combat event resets p.peace. After 30 calm seconds, slowly recover up to 25 HP.
 if(p.peace<(p.peaceSeen??0))p.calm=0
 p.calm=(p.calm||0)+dt
@@ -99,8 +85,18 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100);z=z.filter(m=>m.h>0)
  fx=fx.filter(f=>{f.x+=f.v*dt;f.y+=f.u*dt;return(f.t-=dt)>0})
  if(!worldRunning())return
- if(!lab.f5&&waveCleared()){if(!rest){rest=25;repairWave();refillSupply();if(wave%5===0)setDeal(null);
-p.cash+=45;if(wave%2===0)queue.push(false);if(wave%5===0)queue.push(true);if(queue.length)upgrade()}else if((rest-=dt)<=0)next()}
+ if(!lab.f5&&wave&&!inBase()){
+  if(rest>0){
+   // Once queued, a new alarm or a waking sleeper cannot cancel the break.
+   if((rest-=dt)<=0)next()
+  }else if(waveCleared()){
+   rest=waveBreakSeconds;repairWave();refillSupply();if(wave%5===0)setDeal(null)
+   p.cash+=45
+   if(wave%2===0)queue.push(false)
+   if(wave%5===0)queue.push(true)
+   if(queue.length)upgrade()
+  }
+ }
 }
 
 let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
