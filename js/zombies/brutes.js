@@ -112,7 +112,7 @@ function screamerTick(m,d,dt){
 }
 function screamAlert(m){
  let d=dist(m,p)
- playFX('scream',clamp(1.15/(1+(d/1500)**2),.14,1.1),null,.95+rnd(.08))
+ playFX('scream',.92,m,.92+rnd(.13))
  if(d<900)shake=Math.max(shake,3*(1-d/900))
  // The scream draws a horde out of the nearby streets, out of your sight.
  if(wavePlan){

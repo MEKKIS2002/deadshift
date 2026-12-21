@@ -43,7 +43,7 @@ function takeWear(q){
  let old=p.kit[q.slot]
  floorGuns.splice(i,1)
  if(old)putOnFloor({...old,x:q.x,y:q.y,angle:q.angle})
- p.kit[q.slot]=q;if(q.nv)p.nvOff=false;checkReserve();playFX('rack',.45)
+ p.kit[q.slot]=q;if(q.nv)p.nvOff=false;checkReserve();playFX('cloth',.42);playFX('latch',.26,null,1.17,.18)
  say(wearLabel(q))
 }
 function checkReserve(){

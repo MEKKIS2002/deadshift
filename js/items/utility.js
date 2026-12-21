@@ -62,7 +62,7 @@ function swingWeapon(){
  if(time<p.nextMelee||!exert('melee'))return;p.struck=false
  p.swingTool=p.melee;p.nextMelee=time+1;p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(.32,p.cd)
  p.arc=aimAngle()
- playFX('drag',.4,null,2.1);fire=false
+ playFX('cloth',.48,null,1.84);fire=false
 }
 function meleeTick(dt){
  if(p.swing!=null&&time-p.swing>=.09&&!p.struck){
@@ -169,7 +169,7 @@ function useItem(i,launch=false){
  if(launch||!useMedicine(i))return
  }else if(i===2){
  if(p.energy>0)return say('Energy drink already active')
- p.energy=10;playFX('snap',.5);playFX('splash',.5,null,.71,.08)
+ p.energy=10;playFX('canOpen',.46);playFX('splash',.5,null,.71,.08)
  }else if(!launch){
  // Hand throws: a short wind-up first; the grenade leaves the hand after 0.3 s.
  if(p.throwing)return

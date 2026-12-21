@@ -48,7 +48,7 @@ function weatherTick(dt){
  if(time>=w.strike){
   w.strike=time+5+rnd(5)
   stormTime=time
-  playFX('subway',w.exposed?.6:.27,null,.75,.85)
+  playFX('thunder',w.exposed?.6:.27,null,.93,.85)
   if(!w.repeat){w.trip=time+.55;w.repeat=true}
  }
  if(time>=w.trip){w.trip=Infinity;tripGrid(w)}

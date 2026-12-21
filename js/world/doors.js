@@ -13,7 +13,7 @@ function toggleDoor(g){
  if(!g.wood||!g.leaf)return
  if(!g.h&&([p,...z].some(n=>overlapsGate(g,n.x,n.y))))return say('Doorway blocked')
  g.h=g.h?0:g.leaf;g.changed=time;lastShadow=''
- playFX(g.metal||mapName==='westbridge'?'iron':'wood1',.46,g,g.h?.82:1.15);playFX('snap',.22,g,.87,.12);lampRevision++
+ playFX(g.metal||mapName==='westbridge'?'iron':'wood1',.46,g,g.h?.82:1.15);playFX('latch',.32,g,g.h?.8:1.09,.12);lampRevision++
 }
 // Doors: narrow openings get one ordinary leaf, wide entrances keep double doors.
 // Drawn in the 48-unit frame the caller scales to the real opening.

@@ -30,28 +30,7 @@ function audioInit(){
  for(let j=0;j<7;j++)L(j*.115,.088,.22,330+rnd(180),160,'tone',.01,3)
  L(.35,.32,.15,2600,780,'noise',.016)
  })
- sample('scream',2.5,(L,a,r)=>{
- let ph=0,n1=0,n2=0
- for(let j=0;j<a.length;j++){
- let t=j/r,u=t/2.5,env=Math.min(1,t/.06)*Math.pow(1-u,.55)*(1+.25*Math.sin(t*9))
- n1+=.35*((rnd(2)-1)-n1);n2+=.05*((rnd(2)-1)-n2)
- let f=(430+640*Math.min(1,u*3.2)-260*u*u)*(1+.07*Math.sin(t*41+3*n2)+.03*Math.sin(t*97))
- ph+=f/r
- let v=Math.sin(2*pi*ph)+.62*Math.sin(4*pi*ph+1)+.5*Math.sin(6*pi*ph+2)+.34*Math.sin(10*pi*ph)+.2*Math.sin(14*pi*ph)
- a[j]=(v*.32*(1+.45*Math.sin(t*163+n2*9))+n1*.55)*env
- }
- L(0,2.4,.28,4200,2400,'noise',.04,1.4);L(1.6,.8,.2,900,300,'noise',.05,3)
- })
- for(let i=0;i<2;i++)sample('sob'+i,1.9,(L,a,r)=>{
- for(let h=0;h<3;h++)L(.04+h*.16+i*.03,.11,.3,1500+i*200,650,'noise',.015,3)
- let ph=0,start=Math.floor(.58*r)
- for(let j=start;j<a.length;j++){
- let t=(j-start)/r,u=Math.min(1,t/1.25),f=(345+i*40-110*u)*(1+.06*Math.sin(t*29)+.04*Math.sin(t*6.5))
- ph+=f/r
- let w=Math.sin(pi*u)*(.65+.35*Math.sin(t*15))
- a[j]+=(.26*Math.sin(2*pi*ph)+.12*Math.sin(4*pi*ph)+.05*Math.sin(6*pi*ph)+(rnd(2)-1)*.14)*w
- }
- })
+ fieldSamples(sample);buildRooms()
  sample('knock',.65,L=>{
  L(0,.29,.48,246,82,'noise',.002,6)
  L(0,.21,.44,168,99,'tone',.004,6)
@@ -124,7 +103,10 @@ sample('boom',2.2,L=>{
  for(let f of [493,1251,2117,3460])L(.002,.27+rnd(.18),.19,f*1.2,f,'tone')
  })
  sample('brass',.31,L=>{
- for(let t of [0,.074,.118])for(let f of [3190,4830])L(t,.097,.31/(1+22*t),f*1.04,f,'tone')
+ for(let t of [0,.078,.121,.147]){
+  L(t,.042,.58/(1+19*t),8100,1700)
+  for(let f of [2257,3690,5750])L(t,.113,.17/(1+22*t),f,f,'tone',.001,7)
+ }
  })
  sample('crunch',.3,L=>{
  L(0,.06,.84,6200,860);L(.002,.17,.72,285,66,'tone')
@@ -132,7 +114,7 @@ sample('boom',2.2,L=>{
  })
  sample('finish',.32,L=>{
  L(0,.21,.63,175,54,'tone');L(0,.052,.47,3000,500)
- L(.019,.11,.19,1200,777,'tone');L(.031,.14,.13,1940,1380,'tone')
+ L(.019,.11,.24,1200,271);L(.051,.18,.21,840,112)
  })
  for(let i=0;i<guns.length;i++){
  let mass=signature(i)?.mass??(i>=firstExtra?extras[i-firstExtra][12]:null)??pistols[i-firstSide]?.[12]??[.7,.54,1.34,.92,1.25,.8,.95,1.14,1.35,.74,.66,1.44,.72][i]
@@ -181,15 +163,15 @@ sample('boom',2.2,L=>{
  }
  L(.15,.13,.11,580,198,'noise',.025)
  })
- for(let j=0;j<4;j++)sample('foot'+j,.38,L=>{
- L(0,.2,.45,305+j*22,117,'noise',.017,4)
- L(.018,.16,.15,1280,390,'noise',.024,4.3)
- L(.082,.18,.105,740,245,'noise',.027,4.2)
- })
  sample('splash',.32,L=>{L(.006,.23,.23,1940,730,'noise',.024,4);L(.055,.19,.14,3160,840,'noise',.021,5)})
 sample('snap',.22,L=>{L(0,.04,.56,7800,2250);L(.015,.11,.36,1800,580);L(.028,.06,.18,2300,1700,'tone')})
  sample('rack',.45,L=>{L(0,.23,.31,1600,3400,'noise',.042);L(.114,.08,.67,4400,600);L(.127,.16,.125,900,780,'tone');L(.14,.05,.37,6400,1400)})
- sample('coin',.5,L=>{for(let i=0;i<3;i++){L(.046*i,.23,.12,1830+i*400,1810+i*400,'tone');L(.046*i,.056,.32,5400,2200)}})
+ sample('coin',.44,L=>{
+  for(let t of [0,.031,.092,.174]){
+   L(t,.08,.29,6200,1200)
+   for(let f of [1783,3119,4874])L(t,.13,.058,f,f,'tone',.002,7)
+  }
+ })
  sample('alarm',.43,L=>{for(let f of [555,725,1110])L(.002,.41,.32,f*.72,f,'tone',.03,.86)})
  sample('siren',2.35,L=>{for(let f of [135,138,270,401])L(0,2.2,.14,f*.65,f,'tone',.26,2.6);L(0,2,.16,240,100,'noise',.12,3)})
  sample('rain',4,(L,a,r)=>{let slow=0,mid=0;for(let j=0;j<a.length;j++){let n=rnd(2)-1;slow+=.016*(n-slow);mid+=.38*(n-mid);a[j]=slow*1.35+mid*.29+n*.078}for(let j=0;j<160;j++)L(rnd(4),.04,.1,5200,1500)})
@@ -226,23 +208,34 @@ sample('snap',.22,L=>{L(0,.04,.56,7800,2250);L(.015,.11,.36,1800,580);L(.028,.06
 function playFX(key,volume=1,q=null,pitch=1,wait=0){
  if(!master||muted||!library[key])return
  let dx=q?q.x-p.x:0,d=q?dist(q,p):0
- let stomp=key==='stomp0'||key==='stomp1';if(d>(stomp?1550:740))return
- let src=ac.createBufferSource(),gain=ac.createGain(),pan=ac.createStereoPanner()
+ const stomp=key==='stomp0'||key==='stomp1',voice=key.startsWith('voice'),cry=key==='scream'
+ if(d>(stomp?1550:voice?1250:740))return
+ const src=ac.createBufferSource(),gain=ac.createGain(),pan=ac.createStereoPanner()
  src.buffer=library[key];src.playbackRate.value=pitch*(.95+rnd(.1))
- pan.pan.value=clamp(dx/(stomp?Math.max(355,d):340),-.93,.93)
- gain.gain.value=stomp?volume*clamp((1550-d)/375,0,1)/(1+(d/620)**1.55):volume/(1+(d/223)**2)
+ pan.pan.value=sourcePan(dx,d)
+ const range=cry?410:voice?290:223
+ gain.gain.value=stomp?volume*clamp((1550-d)/375,0,1)/(1+(d/620)**1.55):volume/(1+(d/range)**2)
  src.connect(gain)
- if(stomp&&d>470||q&&d>50&&!line(p,q,0,eyeLevel)){
- let filter=ac.createBiquadFilter();filter.frequency.value=stomp?Math.max(155,530-d*.25):720;gain.connect(filter).connect(pan)
+ const blockedSound=q&&d>50&&!line(p,q,0,eyeLevel)
+ if(stomp&&d>470||blockedSound||voice&&d>480){
+  const filter=ac.createBiquadFilter()
+  filter.frequency.value=stomp?Math.max(155,530-d*.25):blockedSound?720:Math.max(850,3300-d*2)
+  filter.Q.value=.45;gain.connect(filter).connect(pan)
  }else gain.connect(pan)
- pan.connect(master);src.start(ac.currentTime+wait)
+ pan.connect(master)
+ if(key.startsWith('fire')||cry||key==='boom'||key==='latch'||voice){
+  const room=roomIndex(p)
+  if(room>=0)pan.connect(roomReturns[room])
+ }
+ src.start(ac.currentTime+wait)
 }
 function sound(f){
  if(f===340)playFX('siren',.43)
  else if(f===96){playFX('flesh',.72);playFX('voice02',.37,null,1.24)}
  else if(f===210){playFX('wood0',.73);playFX('iron',.43,null,1,.13)}
- else if(f===590){playFX('snap',.53);playFX('rack',.32,null,.9,.14)}
- else if(f===720||f===530)playFX('rack',.45,null,1.25)
+ else if(f===590)playFX(retainsCases(p.gun)?'latch':'magOut',.55,null,sidearm(p.gun)?1.14:.91)
+ else if(f===720){playFX('magIn',.51,null,sidearm(p.gun)?1.14:.89);playFX('rack',.26,null,1.04,.11)}
+ else if(f===530){playFX('cloth',.4);playFX('latch',.29,null,.87,.085)}
  else{playFX('snap',.4);playFX('coin',.42,null,f/800,.054)}
 }
 let stormTime=-100,nextStorm=0,nextAmbience=0,nextDrag=0,nextPulse=0,brownout=null
@@ -290,7 +283,7 @@ function unease(dt){
  if(!p?.weather&&time>nextStorm&&rainPower(time)>.72){
  stormTime=time;nextStorm=time+23+rnd(29)
  let delay=1.2+rnd(1.8)
- playFX('subway',shelter(p)||inDrain(p)?.24:.54,null,.76,delay)
+ playFX('thunder',shelter(p)||inDrain(p)?.24:.54,null,.91,delay)
  }
  if(time>=nextAmbience){
  nextAmbience=time+9+rnd(16)
@@ -310,7 +303,7 @@ function unease(dt){
  if(time>=nextDrag){
  nextDrag=time+.45
  let m=null,d=216
- for(let n of z)if(!n.rise&&n.h>0&&dist(p,n)<d){d=dist(p,n);m=n}
+ for(let n of z)if(audibleInfected(n)&&dist(p,n)<d){d=dist(p,n);m=n}
  if(m&&d>32){
  let hidden=!lit(m)||!clearSight(m)
  playFX(hidden||d<89?'rasp':'drag',hidden?.52:.31,m,.76+rnd(.35))
@@ -327,11 +320,17 @@ function acoustics(dt){
  let rainLevel=worldRunning()?(shelter(p)||inDrain(p)?.023:.103)*rainPower(time):.012
  rainLevel*=prefs.rain/100;if(rainLevel!==ambGain.targetLevel){ambGain.targetLevel=rainLevel;ambGain.gain.setTargetAtTime(rainLevel,ac.currentTime,.22)}
  if(!worldRunning())return
- unease(dt)
+ if(!muted)fieldAudio()
+ if(!inBase())unease(dt)
  lastCall-=dt;lastClank-=dt
  if(lastCall<=0){
- let m=z.filter(m=>dist(m,p)<540&&(!m.spoke||time-m.spoke>2.2)&&!(m.stalker&&(m.hidden||m.scatter||m.hidePlan))).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- if(m){playFX('voice'+m.k+Math.floor(rnd(3)),.46,m,m.pitch||1);m.spoke=time;lastCall=.72+rnd(1.04)}
+ let m,best=480**2
+ for(const n of z){
+  if(!audibleInfected(n)||n.screamer||time-(n.spoke??-5)<2.2)continue
+  const d=(n.x-p.x)**2+(n.y-p.y)**2
+  if(d<best){m=n;best=d}
+ }
+ if(m){playFX('voice'+(m.k%5)+Math.floor(rnd(3)),.46,m,m.pitch||1);m.spoke=time;lastCall=.72+rnd(1.04)}
  else lastCall=.25
  }
 }

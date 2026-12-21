@@ -40,7 +40,7 @@ function useMedicine(i){
  if(j===1){p.gelTicks=10;p.gelTimer=1}
  if(j===2)p.energy=8
  say(items[i][0]+(j===1?' · +5 HP per second':' · +'+Math.round(amount)+' HP'))
- playFX('snap',.45)
+ playFX('wrap',.47,null,j===2?1.32:.94)
  return true
 }
 function gelTick(dt){

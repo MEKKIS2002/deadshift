@@ -49,7 +49,7 @@ function pinRoute(type){
  if(pin?.type===type){pin=null;return}
  refreshGuide()
  pin=guide.routes.find(r=>r.q.type===type&&r.path.length)?.q||null
- if(pin)sound(530);else say("No open route")
+ if(pin)playFX('snap',.24);else say("No open route")
 }
 function routeArrow(){
  if(dist(p,pin)<84&&p.y>=pin.y+34&&Math.abs(p.x-pin.x)<36&&inSight(pin)){pin=null;return}

@@ -107,7 +107,7 @@ function startSlide(){
  if(playerBlocked(p.x+x*3,p.y+y*3)||!exert('slide'))return
  p.slide={x,y,t:0}
  p.nextSlide=time+.65
- playFX('step',.45,p,.72)
+ playFX('slideCloth',.48,p,.94)
 }
 function advanceSlide(dt){
  const s=p.slide,t=Math.min(1,s.t+dt/.18)

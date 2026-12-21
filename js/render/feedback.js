@@ -388,7 +388,7 @@ function shotEffect(i,spend=1){
   }
  }
  if(quiet){playFX('fire'+i,.14,null,.78+rnd(.04));playFX('snap',.15,null,1.36,.03)}else playFX('fire'+i,heavy?.9:.74,null,.972+rnd(.056))
- if(!quiet&&shelter(p))playFX('fire'+i,.135,null,.74,.054)
+
  if(!p.ammo[i])playFX('snap',.29,null,1.35,.08)
  if(!retainsCases(i))ejectCases(i,spend,a)
 }
@@ -430,8 +430,8 @@ function motion(dt,x,y){
  if(pile){
  let pick=((p.lastSquish??0)+1+Math.floor(rnd(3)))%4
  p.lastSquish=pick;playFX('remnant'+pick,.091+Math.min(pile,4)*.007,null,.94+rnd(.12)-.025*Math.min(4,pile))
- }else playFX('foot'+Math.floor(rnd(4)),.074,null,.94+rnd(.12))
- if(!shelter(p)&&(!pile||flooded(p)))playFX('splash',flooded(p)?.145:inDrain(p)?.004:.023,null,.84+rnd(.16))
+ }else bootStep(p,.15,.94+rnd(.12))
+ if(!inBase()&&!shelter(p)&&rainPower(time)>.3&&!pile)playFX('splash',.028,null,.84+rnd(.16))
  }
  }
  }
