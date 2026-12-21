@@ -25,7 +25,10 @@ const assert=require('node:assert/strict')
      playFX(cue.key,cue.v,null,cue.pitch,start+cue.at*guns[i][6])
     }
    }
-   if(reloadCues(5,12,18).some(q=>q.key==='boltHome'))throw Error('Partial reload cycled bolt')
+   if(reloadCues(5,12,18).some(q=>/cock|bolt/.test(q.key)))throw Error('Partial reload cycled bolt')
+   for(let i=0;i<guns.length;i++)for(const ammo of [0,1]){
+    for(const cue of reloadCues(i,ammo,2))if(!reloadPCM[cue.key])throw Error('Missing sample '+cue.key)
+   }
    p=oldP
    const render=offline.startRendering()
    master=null;ac=null;roomReturns.length=0;library={}
@@ -50,7 +53,7 @@ const assert=require('node:assert/strict')
   assert(stats.peak<1&&stats.levels.every(v=>v>.003))
   assert.deepEqual(errors,[])
   if(process.env.SHOTS){
-   for(const [name,a,b] of [['reload-after',.9,21]]){
+   for(const [name,a,b] of [['reload-sampled',.9,21]]){
     const samples=Buffer.from(pcm,'base64').subarray(a*128000,b*128000)
     const h=Buffer.alloc(44)
     h.write('RIFF');h.writeUInt32LE(samples.length+36,4);h.write('WAVEfmt ',8)

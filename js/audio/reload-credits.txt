@@ -1,0 +1,23 @@
+Deadshift reload audio samples
+
+The audio in reload-samples.js is distributed under Creative Commons
+Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Source collection and attribution manifests
+https://github.com/space-wizards/space-station-14/tree/master/Resources/Audio/Weapons/Guns
+See the MagIn, MagOut, Cock and Bolt subdirectories. The sample keys are
+the original file names without the .ogg extension.
+
+CEV-Eris, modified by Carrionamita
+https://github.com/discordia-space/CEV-Eris/tree/01f7518e0f8177734a6579aba2bbf76024aa96c4
+batrifle, hpistol, lmg, ltrifle, revolver and smg (magin, magout and cock)
+shotgun_open, shotgun_close, rifle_bolt_open, rifle_bolt_closed
+
+tgstation, modified by Carrionamita
+https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/
+shotgun_insert, shotgun_rack, pistol_bolt_closed
+
+Deadshift adaptations include trimming silence, fading endpoints, normalizing
+peaks and converting to 32 kHz mono PCM. The reload preview mixes also use
+adjusted timing, gain and pitch and are shared under the same license.

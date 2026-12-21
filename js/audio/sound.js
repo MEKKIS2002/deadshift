@@ -30,7 +30,7 @@ function audioInit(){
  for(let j=0;j<7;j++)L(j*.115,.088,.22,330+rnd(180),160,'tone',.01,3)
  L(.35,.32,.15,2600,780,'noise',.016)
  })
- fieldSamples(sample);reloadSamples(sample);buildRooms()
+ fieldSamples(sample);reloadSamples();buildRooms()
  sample('knock',.65,L=>{
  L(0,.29,.48,246,82,'noise',.002,6)
  L(0,.21,.44,168,99,'tone',.004,6)
