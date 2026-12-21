@@ -61,7 +61,7 @@ function pause(){
  screen('pause',`<section class="console">
  <div class=k>WAVE ${wave} &nbsp; / &nbsp; ${kills} KILLS &nbsp; / &nbsp; ${clock()}</div><h2>Raid paused</h2>
  <div class=slots>${[p.main,p.side].map((i,k)=>`<div class=slot style="--tint:${i==null?'#647276':rarity(i).color}"><small>0${k+1} &nbsp; ${k?'SIDEARM':'MAIN'} ${i===p.gun?' · EQUIPPED':''}</small>${i==null?'<h3>Empty</h3>':'<img '+gunImg(i)+'><h3>'+guns[i][0]+'</h3>'+p.ammo[i]+' / '+p.reserve[i]}</div>`).join('')}</div>
- <div class=guideKeys>${[['WASD','Move'],['Shift','Sneak'],['Ctrl','Slide'],['Space','Vault'],['Mouse','Aim & fire'],['R','Reload'],['Q','Swap'],['Wheel','Zoom'],['X','Drop equipped'],['E','Interact'],['F','Loot / pick up'],['T','Repair door'],['Hold V','Dismantle'],['Tab','Inventory / map'],['N','Skip break'],['G','Cycle utility'],['V','Melee'],['M','Mute']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')}</div>
+ <div class=guideKeys>${[['WASD','Move'],['Shift','Sneak'],['Ctrl','Slide'],['Space','Vault'],['Mouse','Aim & fire'],['R','Reload'],['Q','Swap'],['Wheel','Zoom'],['X','Drop equipped'],['E','Interact'],['F','Loot / pick up'],['T','Repair door'],['Hold V','Dismantle'],['Tab','Inventory / map'],['N','Skip break'],['G','Cycle utility'],['V','Melee'],['Shift + V','Heavy strike'],['M','Mute']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')}</div>
  <div class=cmd><button class=go onclick="play()">Resume &nbsp; [Esc]</button><button onclick="loadout()">Raid upgrades</button><button onclick="settings()">Settings</button><button onclick="fieldGuide()">Field guide</button><button onclick="labPanel()">Admin [F2]</button><button onclick="quitCheck()">End raid</button></div></section>`)
 }
 function quitCheck(){

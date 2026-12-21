@@ -160,15 +160,28 @@ function drawHero(m,t){
  const tech=m.technician
  let x=m.x,y=m.y,aim=tech?m.a:aimAngle()
  let k=m.crouch||0,lean=m.lean||0,L=tech?0:limp(),walk=m.walking,ph=m.stride||0
- let strike=m.swing!=null?clamp((time-m.swing)/.30,0,1):1
- let punch=strike<1&&!m.swingTool,jab=punch?Math.sin(pi*Math.min(1,strike*1.15)):0
- // Melee: knives stab straight out; everything else winds up, whips through a fast arc
- // and recovers. Long tools take both hands and the whole upper body.
- let gear=strike<1&&m.swingTool?meleeGear[m.swingTool.index]:null,stab=gear?.shape==='knife',ease=v=>v*v*(3-2*clamp(v,0,1))
- let sa=!gear||stab?0:strike<.25?-1.15*ease(strike/.25):strike<.6?-1.15+2.3*ease((strike-.25)/.35):1.15*(1-ease((strike-.6)/.4))
- let thrust=stab?Math.sin(pi*Math.min(1,strike*1.2)):0,twoHand=gear&&!stab&&gear.shape!=='blade'
- let armA=gear?(m.arc??aim)+sa:aim
+ const attack=m.attack,elapsed=time-m.swing
+ const strike=attack?clamp(elapsed/attack.duration,0,1):1
+ const gear=strike<1&&m.swingTool?meleeGear[m.swingTool.index]:null
+ const stab=gear?.shape==='knife',twoHand=gear&&!stab&&gear.shape!=='blade'
+ let sa=0,drive=0
+ if(strike<1){
+  // The weapon crosses the aim line exactly when meleeTick resolves contact.
+  const winding=elapsed<attack.impact
+  const u=winding?elapsed/attack.impact:(elapsed-attack.impact)/(attack.duration-attack.impact)
+  const sweep=winding?-Math.sin(pi*u*u):Math.sin(pi*(1-(1-u)**3))
+  sa=attack.profile[2]*sweep*(attack.heavy?1.28:1)
+  drive=winding?u**3:(1-u)**3
+  aim=m.arc
+ }
+ let punch=strike<1&&!gear,jab=punch?drive:0,thrust=stab?drive:0
+ let armA=aim+sa
  let wallA=m.wallA??aim,legA=m.legA??aim
+ const lift=m.vaulting?m.lift||0:0,land=clamp((time-(m.landed??-1))/.21,0,1)
+ const bend=Math.sin(pi*land)
+ if(m.slide)legA=Math.atan2(m.slide.y,m.slide.x)
+ if(m.vaulting)legA=Math.atan2(m.vaulting.y-m.vaulting.from.y,m.vaulting.x-m.vaulting.from.x)
+ k=Math.max(k,.75*bend,.55*lift/13)
  // Torso: faces the aim, but leaning on a wall the back stays flat against it.
  let torsoA=aim+angDiff(wallA+clamp(angDiff(aim,wallA),-.95,.95)*.55,aim)*lean
  torsoA+=walk?Math.sin(ph)*.075*(1-k):0
@@ -183,17 +196,28 @@ function drawHero(m,t){
  let pkX=m.peekX||0,pkY=m.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
  let vx=pkX*visS,vy=pkY*visS,lx=bx+vx*.25,ly=by+vy*.25
  oval(lx+3,ly+5,15+2*k,13-1*k,'#01091389',legA)
+ // The shadow stays on the ground while the knees tuck up.
+ ly-=lift;by-=lift
+ if(strike<1){
+  const reach=drive*attack.profile[3]*(attack.heavy?.65:.36)
+  bx+=Math.cos(aim)*reach;by+=Math.sin(aim)*reach
+ }
  // Legs.
  rot(lx,ly,legA,()=>{
   for(let s of [-1,1]){
    let bad=s>0,amp=walk?8.5*(1-.45*k)*(bad?1-.55*L:1):0
-   let sw=Math.sin(ph)*s,lift=Math.max(0,Math.cos(ph)*s)*(walk?1:0)
+   let sw=Math.sin(ph)*s,footLift=Math.max(0,Math.cos(ph)*s)*(walk?1:0)
    // Standing / walking pose.
-   let hx=-1,hy=s*4.4,fx=sw*amp-(bad?2.5*L:0),fy=s*5.2,kx=(hx+fx)/2+1.2+lift*1.5,ky=s*5.6
+   let hx=-1,hy=s*4.4,fx=sw*amp-(bad?2.5*L:0),fy=s*5.2,kx=(hx+fx)/2+1.2+footLift*1.5,ky=s*5.6
    // Crouched pose: a low duck-walk. Knees alternate front and back with short,
    // quick steps and the feet stay planted behind them; standing still it is a kneel.
    let cs=Math.sin(ph*1.35)*s,cx=walk?6.5+4.5*cs:(s>0?10:3),cy=s*7.6,cfx=cx-7.5+(walk?1.5*Math.max(0,cs):0),cfy=s*8.8
    kx+=(cx-kx)*k;ky+=(cy-ky)*k;fx+=(cfx-fx)*k;fy+=(cfy-fy)*k
+   if(m.slide||lift){
+    const u=m.slide?Math.sin(pi*m.slide.t):lift/13
+    fx+=((m.slide?(s>0?17:6):(s>0?9:-10))-fx)*u
+    kx+=(9-kx)*u;ky+=s*3*u
+   }
    stroke(hx,hy,kx,ky,6.4,ink);stroke(kx,ky,fx,fy,5.4,ink)
    stroke(hx,hy,kx,ky,4.8,pants);stroke(kx,ky,fx,fy,4.0,pants)
    stroke(hx,hy-.4,kx,ky-.4,1.6,pantsHi)

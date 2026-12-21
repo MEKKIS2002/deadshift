@@ -31,6 +31,7 @@ function audioInit(){
  L(.35,.32,.15,2600,780,'noise',.016)
  })
  fieldSamples(sample);reloadSamples();buildRooms()
+ for(const [name,data] of Object.entries(meleePCM))library[name]=decodePCM(data)
  sample('knock',.65,L=>{
  L(0,.29,.48,246,82,'noise',.002,6)
  L(0,.21,.44,168,99,'tone',.004,6)

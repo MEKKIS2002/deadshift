@@ -85,7 +85,7 @@ function loadPace(){
  if(inBase())return 1
  return 1-Math.min(.13,Math.max(0,loadKg()-4)*.012)
 }
-const staminaCosts={melee:12,build:15,vault:18,slide:22}
+const staminaCosts={melee:12,heavy:24,build:15,vault:18,slide:22}
 function exert(action){
  const cost=staminaCosts[action]
  if((p.stamina??100)<cost){say('Need '+cost+' stamina');return false}
@@ -104,20 +104,31 @@ function recoverStamina(dt){
 function startSlide(){
  if(p.h<=0||p.slide||p.vaulting||tearing||spectating()||time<p.nextSlide)return
  const angle=vaultDirection(),x=Math.cos(angle),y=Math.sin(angle)
- if(playerBlocked(p.x+x*3,p.y+y*3)||!exert('slide'))return
+ const blockedAhead=playerBlocked(p.x+x*3,p.y+y*3)
+ if(blockedAhead&&((Math.abs(x)<.01||playerBlocked(p.x+x*3,p.y))&&(Math.abs(y)<.01||playerBlocked(p.x,p.y+y*3))))return
+ if(!exert('slide'))return
  p.slide={x,y,t:0}
  p.nextSlide=time+.65
  playFX('slideCloth',.48,p,.94)
 }
 function advanceSlide(dt){
  const s=p.slide,t=Math.min(1,s.t+dt/.18)
+ // Allow a shallow correction without reversing momentum.
+ if(keys.w||keys.a||keys.s||keys.d){
+  const a=Math.atan2(s.y,s.x),delta=vaultDirection()-a
+  const angle=a+clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-dt*3,dt*3)
+  s.x=Math.cos(angle);s.y=Math.sin(angle)
+ }
  // Ease out across 64 world units. Short collision steps prevent tunneling.
  let distance=64*((1-s.t)**2-(1-t)**2)
  s.t=t
  while(distance>0){
   const d=Math.min(3,distance),x=p.x,y=p.y
   move(s.x*d,s.y*d,true)
-  if((p.x-x)*s.x+(p.y-y)*s.y<.2*d){p.slide=null;return}
+  const u=p.x-x,v=p.y-y,actual=Math.hypot(u,v)
+  if(actual<.08*d){p.slide=null;return}
+  // Follow the wall tangent after a glancing hit.
+  if(actual<d*.99){s.x=u/actual;s.y=v/actual;distance*=.82}
   distance-=d
  }
  if(t>=1)p.slide=null

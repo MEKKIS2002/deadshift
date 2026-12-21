@@ -106,7 +106,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
  if(mode!=='play')return
  if(k==='escape')return pause()
  if(k==='control'){e.preventDefault();return startSlide()}
- if(inBase()){if(k==='v')return swingWeapon();if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
+ if(inBase()){if(k==='v'&&!e.repeat)return swingWeapon(e.shiftKey);if(k==='e'||k==='f')return baseUse();if(k==='r'){p.aimItem=false;reload()}if(k==='1')equip(p.main);if(k==='2')equip(p.side);if(k==='q')equip(p.gun===p.main?p.side:p.main);return}
  if(p.vaulting)return
  if(k===' '){e.preventDefault();let g=interactable();if(!openSill(g)&&p.vault&&vaultSpot())return vaultOver();return vaultWindow(g)}
  if(k==='n'&&rest>0){let bonus=earlyStartBonus();p.cash+=bonus;next();say('Early start  +$ '+bonus);return}
@@ -117,7 +117,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
  if(k==='2')equip(p.side)
  if(k==='x'&&!tearing){p.aimItem=false;dropEquipped()}
  if(k==='t'&&!tearing){let g=interactable();if(g?.wood&&g.leaf>0&&g.leaf<gateMax(g))repairDoor();else if(nvEquipped()){p.nvOff=!p.nvOff;playFX('snap',.3);say(p.nvOff?'Night vision off':'Night vision on')}else{p.torchOff=!p.torchOff;playFX('snap',.28,null,p.torchOff?.82:1.12);say(p.torchOff?'Flashlight off':'Flashlight on')}}
- if(k==='v'&&!e.repeat){tearing=nearbyBarricade();tearTime=0;if(!tearing)swingWeapon()}
+ if(k==='v'&&!e.repeat){if(e.shiftKey)return swingWeapon(true);tearing=nearbyBarricade();tearTime=0;if(!tearing)swingWeapon()}
  if(k==='q')equip(p.gun===p.main?p.side:p.main)
  if(k==='f'&&!tearing)interact(true)
 

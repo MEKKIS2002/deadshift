@@ -177,16 +177,19 @@ function vaultOver(){
  if(v.gate)playFX('drag',.2,p,1.3)
 }
 function advanceVault(dt){
- let v=p.vaulting,t=v.t=Math.min(1,v.t+dt/(v.time||.3)),k=t*t*(3-2*t)
- p.x=v.from.x+(v.x-v.from.x)*k;p.y=v.from.y+(v.y-v.from.y)*k;p.lift=11*Math.sin(pi*t)
+ let v=p.vaulting,t=v.t=Math.min(1,v.t+dt/(v.time||.3)),k=t*t*t*(10+t*(-15+6*t))
+ p.x=v.from.x+(v.x-v.from.x)*k;p.y=v.from.y+(v.y-v.from.y)*k;p.lift=13*16*t*t*(1-t)*(1-t)
  if(t<1)return
  p.vaulting=null;p.lift=0
  if(v.over){
-  if(playerBlocked(v.x,v.y)){Object.assign(p,v.from);return}
+  if(playerBlocked(v.x,v.y)||z.some(m=>m.h>0&&!m.hidden&&dist(m,v)<(m.heavy?30:contactSize[m.k]-4))){
+   Object.assign(p,v.from);return
+  }
+  p.landed=time
   playFX('step',.5,p,.82);shake=Math.max(shake,.8);return
  }
  if(!vaultClear(v)){Object.assign(p,v.from);return}
- clearSillCrowd(v);if(!lab.f0&&p.h>0){p.peace=0;p.h=Math.max(1,p.h-(+p.vault>=3?5:10));p.hit=Math.max(p.hit,.16)}
+ p.landed=time;clearSillCrowd(v);if(!lab.f0&&p.h>0){p.peace=0;p.h=Math.max(1,p.h-(+p.vault>=3?5:10));p.hit=Math.max(p.hit,.16)}
  playFX('step',.62,p,.75);playFX('flesh',.25,p,1.12);shake=Math.max(shake,1.6)
 }
 function climbFrame(m,dt){

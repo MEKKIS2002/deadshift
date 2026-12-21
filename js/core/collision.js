@@ -85,6 +85,12 @@ function slideSlope(dx,dy,free){
 }
 function move(dx,dy,recoil=false){
  if(!dx&&!dy)return
+ // Keep large frame deltas and recoil from skipping narrow collision faces.
+ const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/5)
+ if(steps>1){
+  for(let i=0;i<steps;i++)move(dx/steps,dy/steps,recoil)
+  return
+ }
  if(!recoil)for(let list of [movers,cars])for(let q of list){
  if(q.broken||Math.abs(q.x-p.x)>160||Math.abs(q.y-p.y)>160||!containsBody(frameOf(q),p.x+dx,p.y+dy,11))continue
  let face=bodyFace(q),weight=q.small?3.4:q.kind?2:1.65
@@ -119,6 +125,7 @@ function move(dx,dy,recoil=false){
  }
  if(free(dx,dy)){p.x+=dx;p.y+=dy}
  else if(slideSlope(dx,dy,free))return
+ else if(Math.abs(dy)>Math.abs(dx)&&free(0,dy))p.y+=dy
  else if(dx&&free(dx,0))p.x+=dx
  else if(dy&&free(0,dy))p.y+=dy
 }

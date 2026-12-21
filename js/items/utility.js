@@ -58,16 +58,40 @@ function pushBody(m,dx,dy){
  if(!blocked(q.x,q.y,10)&&clearRoute(m,q)){m.x=q.x;m.y=q.y;return true}
  return false
 }
-function swingWeapon(){
- if(time<p.nextMelee||!exert('melee'))return;p.struck=false
- p.swingTool=p.melee;p.nextMelee=time+1;p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(.32,p.cd)
+// Windup, recovery, sweep (radians), forward reach, shove duration, contact sample.
+const swingProfiles={
+ fist:[.09,.21,.24,10,.21,'boxingpunch1'],
+ knife:[.075,.19,.13,13,.15,'pierce'],
+ blade:[.12,.25,1.22,7,.24,'slash'],
+ axe:[.19,.33,-1.04,9,.31,'slash'],
+ hammer:[.15,.29,-.68,8,.32,'genhit3'],
+ bat:[.14,.27,1.39,6,.33,'boxingpunch2'],
+ plank:[.17,.31,1.12,6,.29,'boxingpunch3'],
+ stick:[.16,.28,1.48,5,.3,'boxingpunch2'],
+ bar:[.13,.28,-.94,7,.28,'genhit3']
+}
+function swingWeapon(heavy=false){
+ if(p.h<=0||p.vaulting||p.slide||time<p.nextMelee||!exert(heavy?'heavy':'melee'))return
+ const gear=p.melee&&meleeGear[p.melee.index],profile=swingProfiles[gear?.shape||'fist']
+ const weight=gear?.name==='Steel maul'?1.32:1
+ const impact=profile[0]*weight+(heavy?.23:0)
+ const duration=impact+profile[1]*weight+(heavy?.15:0)
+ p.attack={heavy,profile,impact,duration}
+ p.struck=false;p.swingTool=p.melee;p.nextMelee=time+duration+(heavy?.58:.42)
+ p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(duration,p.cd)
  p.arc=aimAngle()
- playFX('cloth',.48,null,1.84);fire=false
+ playFX('cloth',heavy?.48:.3,null,1.7/weight,Math.max(0,impact-.11));fire=false
+}
+function strikeSound(attack){
+ const [,,,,,sample]=attack.profile
+ const pitch=attack.heavy?.79:1
+ playFX(sample,attack.heavy?.53:.39,null,pitch)
+ if(sample!=='boxingpunch1')playFX('boxingpunch1',attack.heavy?.36:.18,null,pitch*.91)
 }
 function meleeTick(dt){
- if(p.swing!=null&&time-p.swing>=.09&&!p.struck){
+ if(p.swing!=null&&time-p.swing>=p.attack.impact&&!p.struck){
  p.struck=true
- let hits=0,tool=p.swingTool,gear=tool&&meleeGear[tool.index],force=(gear?.damage||14)*(p.meleeSkill||1)
+ let hits=0,tool=p.swingTool,gear=tool&&meleeGear[tool.index],force=(gear?.damage||14)*(p.meleeSkill||1)*(p.attack.heavy?1.75:1)
 p.peace=0
  for(let g of [...doors,...buses.flatMap(b=>b.panes)])if(g.glass&&!g.h&&dist(p,g)<(gear?.reach||47)+10&&Math.cos(Math.atan2(g.y-p.y,g.x-p.x)-p.arc)>.38&&line(p,g,0,eyeLevel)){g.swingsLeft??=1+Math.floor(rnd(3));damagePane(g,Math.ceil(g.paneHP/g.swingsLeft--));hits++;break}
  for(let q of movers){let face=bodyFace(q,p);if(q.breakable&&!q.broken&&dist(p,face)<(gear?.reach||47)+4&&Math.cos(Math.atan2(face.y-p.y,face.x-p.x)-p.arc)>.25&&line(p,face,0,1)){damageBox(q,force*1.45,face.x,face.y);hits++;break}}
@@ -78,20 +102,25 @@ p.peace=0
  if(m.riot&&m.shield&&!m.trip&&riotFront(m,{v:x,u:y})){
   shieldHit(m,{x:m.x-x*16,y:m.y-y*16},force);hits++;continue
  }
- m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=m.heavy?.065:.27;m.px=x;m.py=y
+ m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=p.attack.profile[4]*(p.attack.heavy?1.36:1)*(m.heavy?.28:1);m.px=x;m.py=y
  hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
  if(m.h>0&&rnd(1)<knockChance())knockDown(m,Math.atan2(y,x))
  }
  if(hits&&tool){
  if((!p.kit.gloves?.save||rnd(100)>=p.kit.gloves.save)&&--tool.uses<=0){if(p.melee===tool)p.melee=null;else{let j=floorGuns.indexOf(tool);if(j>=0)floorGuns.splice(j,1)}
  playFX('break',.55);say(gear.name+' broke')}
- else playFX(['bat','plank','stick'].includes(gear.shape)?'wood1':'clang',.36,null,.82)
  }
- if(hits){impulse(p.arc,4);playFX('crunch',.61);vibration(.5,70)}
+ if(hits){impulse(p.arc,p.attack.heavy?7:4);strikeSound(p.attack);vibration(.5,70)}
  }
  for(let m of z)if(m.shove>0){
- let f=m.shove*dt*1340
- pushBody(m,m.px*f,m.py*f);m.shove-=dt
+ const next=Math.max(0,m.shove-dt)
+ let remaining=670*(m.shove*m.shove-next*next)
+ m.shove=next
+ while(remaining>0){
+  const step=Math.min(3,remaining)
+  if(!pushBody(m,m.px*step,m.py*step)){m.shove=0;break}
+  remaining-=step
+ }
  }
 }
 // Explosions hurt only close to the blast but throw infected around much further out.
