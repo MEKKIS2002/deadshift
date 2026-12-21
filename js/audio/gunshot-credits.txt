@@ -1,0 +1,67 @@
+Deadshift gunshot audio and sampled comparison clips
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Source samples were trimmed, converted to mono PCM16 at 32 kHz, peak normalized
+and faded. Deadshift adjusts pitch and gain, layers some reports and filters
+suppressed shots. These adapted audio assets are shared under CC BY-SA 3.0.
+
+Keys starting ss_ are from Space Wizards, Space Station 14
+https://github.com/space-wizards/space-station-14/tree/master/Resources/Audio/Weapons/Guns/Gunshots
+Remove ss_ and append .ogg for each source file. See attributions.yml there.
+
+CM-SS13 (atreides, c-20r, mateba and mk58 modified by Carrionamita)
+atreides, c-20r, flaregun, mateba, mk58
+https://gitlab.com/cmdevs/colonial-warfare/-/tree/32cb5892413243cc74bb2d11df8e3085f8ef1164/sound/weapons
+
+CEV-Eris, modified by Carrionamita except m41
+batrifle, pistol, rifle2, shotgun, mosin, smg, ltrifle, gun_sentry, estocshot, m41
+https://github.com/discordia-space/CEV-Eris/tree/01f7518e0f8177734a6579aba2bbf76024aa96c4/sound/weapons
+
+tgstation, modified by Carrionamita (revolver)
+https://github.com/tgstation/tgstation/commit/436ba869ebcd0b60b63973fb7562f447ee655205/
+LeMudCrab, modified by Carrionamita (grenade_launcher)
+https://freesound.org/people/LeMudCrab/sounds/163458/
+SuperPhat, modified by Carrionamita (sniper)
+https://freesound.org/people/SuperPhat/sounds/514228/
+
+All other files from tgstation contributors, including Trelus for heavy SMG.
+Replace first underscore with / and append .ogg for the source path under
+https://github.com/tgstation/tgstation/tree/master/sound/items/weapons/gun
+https://github.com/tgstation/tgstation#license
+
+Primary samples in playback order
+P1911 — ss_pistol
+UMP45 — rifle_smg_heavy
+S1897 — ss_shotgun
+Mk14 EBR — ss_batrifle
+M79 — ss_grenade_launcher
+M416 — ss_ltrifle
+DBS — shotgun_shot
+M249 — l6_shot
+AWM — ss_sniper
+AUG A3 — rifle_shot
+FAMAS — ss_m41
+XM-29 Frag — ss_flaregun
+P90 — ss_c-20r
+P92 — ss_mk58
+Desert Eagle — revolver_shot_alt
+Skorpion — ss_smg
+Beretta 93R — pistol_shot_alt
+R45 — ss_revolver
+P18C — pistol_shot
+Sawed-off — shotgun_shot_alt
+Colt Python — revolver_shot
+Five-seveN — ss_rifle2
+Mateba 6 — ss_mateba
+Micro UZI — smg_shot
+S686 — ss_mosin
+Mini14 — ss_estocshot
+AKM — rifle_shot_heavy
+Vector — smg_shot_alt
+The Collector — sniper_shot
+Flight Risk — ss_atreides
+Undertow — smg_shot_suppressed
+Last Light — pistol_shot_suppressed
+Breach Protocol — ss_gun_sentry
+Ground Zero — hmg_hmg

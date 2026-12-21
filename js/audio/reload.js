@@ -1,15 +1,16 @@
 // Embedded so reloads also work with the offline file:// build. No network or
 // asynchronous decoder on the first trigger pull. See reload-credits.txt.
-function reloadSamples(){
- for(const [name,data] of Object.entries(reloadPCM)){
-  const raw=atob(data),buf=ac.createBuffer(1,raw.length/2,32000)
-  const samples=buf.getChannelData(0)
-  for(let n=0;n<samples.length;n++){
-   const bits=raw.charCodeAt(2*n)|(raw.charCodeAt(2*n+1)<<8)
-   samples[n]=((bits<<16)>>16)/32768
-  }
-  library[name]=buf
+function decodePCM(data){
+ const raw=atob(data),buf=ac.createBuffer(1,raw.length/2,32000)
+ const samples=buf.getChannelData(0)
+ for(let n=0;n<samples.length;n++){
+  const bits=raw.charCodeAt(2*n)|(raw.charCodeAt(2*n+1)<<8)
+  samples[n]=(bits<<16>>16)/32768
  }
+ return buf
+}
+function reloadSamples(){
+ for(const [name,data] of Object.entries(reloadPCM))library[name]=decodePCM(data)
 }
 function reloadCues(i,ammo,count){
  const id=frameGun(i),empty=ammo===0,cues=[]

@@ -116,27 +116,7 @@ sample('boom',2.2,L=>{
  L(0,.21,.63,175,54,'tone');L(0,.052,.47,3000,500)
  L(.019,.11,.24,1200,271);L(.051,.18,.21,840,112)
  })
- for(let i=0;i<guns.length;i++){
- let mass=signature(i)?.mass??(i>=firstExtra?extras[i-firstExtra][12]:null)??pistols[i-firstSide]?.[12]??[.7,.54,1.34,.92,1.25,.8,.95,1.14,1.35,.74,.66,1.44,.72][i]
- // Each gun type has its own voice; each model gets its own pitch and echo on top.
- let fam=gunFamilies[i]||'Pistol',R=seeded(i*977+13),pv=.9+R()*.22,tv=.85+R()*.3
- let kind=/Heavy pistol/.test(fam)?'boom':/Shotgun|Scatter/.test(fam)?'shot':/Marksman|Arc rifle/.test(fam)?'sniper':/Heavy energy/.test(fam)?'launch':/Heavy AR/.test(fam)?'lmg':/Assault|volley/i.test(fam)?'rifle':/SMG|Auto/.test(fam)?'smg':'pistol'
- kind={'Sawed-off':'shot','Colt Python':'boom','Beretta 93R':'smg','Mk14 EBR':'sniper'}[guns[i][0]]||kind
- sample('fire'+i,1.4,L=>{
- const tail=(n,start,gap,len,amp,hi=1700,lo=280)=>{for(let j=0;j<n;j++)L(start+j*gap*(.85+R()*.3),len,amp/(1+j*.55),hi*pv,lo,'noise',.009)}
- if(kind==='pistol'){L(0,.03,.85,9000*pv,3000);L(.001,.12,.8,2600*pv,700);L(.003,.16,.5,520*pv,150);L(.002,.1,.5,190*pv,70,'tone');tail(3,.05,.05,.22*tv,.11)}
- else if(kind==='boom'){L(0,.04,.9,7000*pv,1800);L(.001,.3,.95,1800*pv,380);L(.004,.45,.72,320*pv,90);L(.002,.32,.85,118*pv,42,'tone');tail(5,.07,.08,.42*tv,.15,1400,220)}
- else if(kind==='smg'){L(0,.025,.7,10500*pv,4200);L(.001,.08,.72,3400*pv,1100);L(.002,.09,.42,700*pv,240);L(.002,.06,.35,260*pv,110,'tone');tail(2,.04,.04,.12*tv,.09,2200,500)}
- else if(kind==='rifle'){L(0,.035,.9,9800*pv,2900);L(.001,.18,.9,3600*pv,600);L(.004,.28,.62,600*pv,140);L(.002,.18,.72,200*pv,58,'tone');tail(4,.06,.07,.3*tv,.14)}
- else if(kind==='lmg'){L(0,.04,.92,8800*pv,2400);L(.001,.22,.95,2900*pv,500);L(.004,.34,.75,450*pv,110);L(.002,.24,.85,150*pv,45,'tone');tail(4,.06,.07,.35*tv,.16,1500,240)}
- else if(kind==='sniper'){L(0,.05,1,11000*pv,3500);L(.001,.3,.95,2800*pv,420);L(.006,.5,.7,380*pv,80);L(.003,.42,.82,140*pv,40,'tone');tail(7,.1,.09,.55*tv,.17,1300,200)}
- else if(kind==='shot'){L(0,.05,.9,7000*pv,1500);L(.001,.35,1,1500*pv,260);L(.005,.5,.82,260*pv,70);L(.002,.42,.9,95*pv,38,'tone');tail(5,.08,.09,.45*tv,.18,1200,200)
-  if(i===2){L(.46,.05,.32,3000,1500);L(.55,.06,.34,2200,900);L(.56,.04,.2,900,500,'tone')}}
- else{L(0,.02,.3,5000*pv,2000);L(0,.06,.62,1800*pv,300);L(.002,.25,.82,110*pv,50,'tone');L(.01,.5,.32,900,3200,'noise',.08,2);tail(3,.12,.1,.4*tv,.1,900,180)}
- // The odd metallic ring for the electric-era models.
- if(/Arc/.test(fam))L(.006,.25,.16,1500*pv+R()*600,1300,'tone')
- })
- }
+ gunshotSamples()
  for(let k=0;k<3;k++)sample('wood'+k,.85,L=>{
  L(0,.27,.63,900,140);L(.001,.23,.52,186+k*20,87,'tone')
  L(.005,.19,.23,295+k*30,210+k*12,'tone')
@@ -202,7 +182,7 @@ sample('boom',2.2,L=>{
  ambient=ac.createBufferSource();ambient.buffer=library.rain;ambient.loop=true
  ambGain=ac.createGain();ambGain.gain.value=.08;ambient.connect(ambGain).connect(master);ambient.start()
 }
-function playFX(key,volume=1,q=null,pitch=1,wait=0){
+function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
  if(!master||muted||!library[key])return
  let dx=q?q.x-p.x:0,d=q?dist(q,p):0
  const stomp=key==='stomp0'||key==='stomp1',voice=key.startsWith('voice'),cry=key==='scream'
@@ -214,9 +194,9 @@ function playFX(key,volume=1,q=null,pitch=1,wait=0){
  gain.gain.value=stomp?volume*clamp((1550-d)/375,0,1)/(1+(d/620)**1.55):volume/(1+(d/range)**2)
  src.connect(gain)
  const blockedSound=q&&d>50&&!line(p,q,0,eyeLevel)
- if(stomp&&d>470||blockedSound||voice&&d>480){
+ if(suppressed||stomp&&d>470||blockedSound||voice&&d>480){
   const filter=ac.createBiquadFilter()
-  filter.frequency.value=stomp?Math.max(155,530-d*.25):blockedSound?720:Math.max(850,3300-d*2)
+  filter.frequency.value=suppressed?1350:stomp?Math.max(155,530-d*.25):blockedSound?720:Math.max(850,3300-d*2)
   filter.Q.value=.45;gain.connect(filter).connect(pan)
  }else gain.connect(pan)
  pan.connect(master)

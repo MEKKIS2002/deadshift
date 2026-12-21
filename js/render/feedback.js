@@ -387,7 +387,7 @@ function shotEffect(i,spend=1){
    for(let s of [-1,1])mote(gx,gy,a+s*1.55+rnd(.3)-.15,35+rnd(30),4+rnd(3),.16+rnd(.1),0)
   }
  }
- if(quiet){playFX('fire'+i,.14,null,.78+rnd(.04));playFX('snap',.15,null,1.36,.03)}else playFX('fire'+i,heavy?.9:.74,null,.972+rnd(.056))
+ fireAudio(i,quiet)
 
  if(!p.ammo[i])playFX('snap',.29,null,1.35,.08)
  if(!retainsCases(i))ejectCases(i,spend,a)
