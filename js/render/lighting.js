@@ -103,12 +103,23 @@ function atmosphere(t,title){
   if(Math.abs(l.x-p.x)>_lx+r||Math.abs(l.y-p.y)>_ly+r)continue
   let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)
   if(lv<=0)continue
-  if(!title&&(inside(x,y)||inside(p.x,p.y))&&!clearSight(l))continue
+  const room=inside(x,y)
+  if(!title&&(room||inside(p.x,p.y))&&!clearSight(l))continue
   c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
   if(l.post){
    c.save();c.clip(lightShape(l,radius*1.25))
    glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
    continue
+  }
+  if(room&&!title){
+   c.save();c.clip(lightShape(l,radius*1.48))
+   glow(x,y,radius*1.46,col+'2b')
+   glow(x,y,radius*.72,col+'27')
+   if(l.kind!=='ambient'){
+    glow(x,y,42,col+'43')
+    rot(x,y,0,()=>{c.scale(1,.48);glow(0,0,22,col+'92')})
+   }
+   c.restore();continue
   }
   if(l.kind==='ambient'){
    glow(x,y,radius*1.28,col+'32')
@@ -127,6 +138,7 @@ function atmosphere(t,title){
  }
  if(!title)clipView()
  let a=aimAngle()
+ if(!title)torchReturns(a)
  rot(p.x,p.y,a,()=>{
  c.scale(view(),view())
  if(!nvVision()&&!p?.torchOff){
@@ -370,9 +382,51 @@ function shadows(){
  if(_softShadowKey!==lastShadow){
   _softShadowKey=lastShadow
   let r=screenPatch(1800,1044,.5,8)
-  ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(1.5px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
+  ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(2.6px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
  }
  c.save();excludeTripods();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 
 const shells=[]
+
+// Reuse the sight fan for diffuse wall bounce. Ignore depth jumps at doorways,
+// where adjacent samples can belong to opposite sides of the room.
+function torchReturns(a){
+ if(spectating()||nvVision()||p.torchOff)return
+ const focus=aimScale(),down=lampDown(),wide=has('lamp')
+ const reach=(wide?397:305)*view()*focus[0]*(1-.68*down)
+ const cone=(wide?.45:.3)*focus[1]/focus[0],axis=Math.round(a*450/pi)+900
+ const green=has('nv'),soft=green?'#91ffad32':'#ffdda438'
+ c.save()
+ for(let j=-4;j<=4;j++){
+  const i=(axis+Math.round(j*cone*110/pi))%900
+  const x=sightX[i],y=sightY[i],d=Math.hypot(x,y)
+  if(d>=reach||d<6)continue
+  const l=(i+898)%900,r=(i+2)%900
+  const dx=sightX[r]-sightX[l],dy=sightY[r]-sightY[l],length=Math.hypot(dx,dy)
+  if(length>Math.max(6,d*.07)||length<.01)continue
+  const incidence=Math.abs(dy*x-dx*y)/(length*d)
+  c.globalAlpha=(1-d/reach)*(1-j*j/22)*incidence*(1-down)
+  glow(viewX+x,viewY+y,26+d*.23,soft)
+  rot(viewX+x,viewY+y,Math.atan2(dy,dx),()=>{
+   c.scale(1,.28);glow(0,0,13+d*.075,green?'#bcffcb67':'#fff4ce72')
+  })
+ }
+ // The reflection sweeps along intact glass as the aim moves.
+ const u=Math.cos(a),v=Math.sin(a)
+ for(const g of doors){
+  if(!g.glass||g.h||Math.abs(g.x-p.x)>reach+55||Math.abs(g.y-p.y)>reach+55)continue
+  const [tx,ty,nx,ny]=gateAxis(g),dot=u*nx+v*ny
+  if(Math.abs(dot)<.12)continue
+  const d=((g.x-p.x)*nx+(g.y-p.y)*ny)/dot
+  if(d<0||d>reach)continue
+  const offset=(p.x+d*u-g.x)*tx+(p.y+d*v-g.y)*ty,span=g.span||48
+  if(Math.abs(offset)>span+12)continue
+  const pos=clamp(offset,-span+3,span-3)
+  c.globalAlpha=(1-d/reach)*(.35+.65*dot*dot)*clamp((span+12-Math.abs(offset))/15,0,1)
+  rot(g.x+tx*pos,g.y+ty*pos,Math.atan2(ty,tx),()=>{
+   glow(0,0,27,'#98d9ff82');c.scale(1,.25);glow(0,0,18,'#e4faffda');box(-3,-2,6,4,'#f1ffff')
+  })
+ }
+ c.restore()
+}

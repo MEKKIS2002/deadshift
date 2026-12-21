@@ -20,6 +20,7 @@ function world(t){
  if(mapName==='westbridge')westDetails(t)
  else{tide(t);wetStreet(t);drainMotion(t)}
  manholes()
+ if(mode!=='home')drawWreckage(v)
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
   for(let q of roofGlows){
    if(Math.abs(q.x-p.x)>520*v+80||Math.abs(q.y-p.y)>300*v+80)continue

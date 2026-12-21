@@ -69,6 +69,7 @@ function damageBox(q,dmg,hx=q.x,hy=q.y){
  playFX(q.hp<=0?'break':'wood'+Math.floor(rnd(3)),q.hp<=0?.55:.32,q,q.hp<=0?.95:1.1)
  if(q.hp<=0){
   q.broken=true;q.active=false;q.launch=null;q.holder=null
+  if(!inBase())ruins.push({x:q.x-q.rx,y:q.y-q.ry,w:2*q.rx,h:2*q.ry,fragile:{material:q.kind==='case'?'fabric':'wood'}})
   q.vx=q.vy=q.spin=q.pendingTurn=0
   carMask(q,false)
   // Padded footprints overlap. Restore only the surviving neighbours.

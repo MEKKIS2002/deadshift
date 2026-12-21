@@ -280,11 +280,12 @@ function contactFX(b,x,y,gate=null){
  if(lastClank<=0){
  playFX(g?'wood'+Math.floor(rnd(3)):metal?'clang':'masonry',.42*weight,b,1.09-weight*.12);lastClank=.043
  }
- if(!lit(b)||!clearSight(b))return
+ if(lit(b)&&clearSight(b)){
  strikePixels(b.x,b.y,a,metal?3:g?7:4,weight)
  let count=Math.round((metal?3:6)*weight)
  for(let j=0;j<count;j++)mote(b.x,b.y,a+rnd(2.5)-1.25,20+rnd(90),weight*(17+rnd(19)),.26+rnd(.35),metal?1:0)
  for(let j=0;j<2*weight;j++)mote(b.x,b.y,a+rnd(2.95)-1.475,80+rnd(235),.8+rnd(1.3),.1+rnd(.19),metal&&j<4?3:g?7:4)
+ }
  // Keep the visibility probe outside the surface and the chip just inside it.
  let u=x,v=y
  if(g){if(g.v)u=g.x;else v=g.y}
@@ -300,12 +301,12 @@ function contactFX(b,x,y,gate=null){
  let ny=Number(!!highBlocked(u,v+1))-Number(!!highBlocked(u,v-1))
  u+=nx*1.86;v+=ny*1.86
  }
- scuffs.push({x:b.x,y:b.y,u,v,g,wasDoor:g?.wood,changed:g?.changed,car,turn:car?.turn,cx:car?.x,cy:car?.y,art:chipArt(g,metal,a,weight),start:time,life:48})
- if(scuffs.length>96)scuffs.shift()
+ scuffs.push({x:b.x,y:b.y,u,v,g,wasDoor:g?.wood,changed:g?.changed,car,turn:car?.turn,cx:car?.x,cy:car?.y,art:chipArt(g,metal,a,weight),start:time,life:Infinity})
+ if(scuffs.length>1024)scuffs.shift()
 }
 function feedbackTick(dt){
  cameraX*=Math.exp(-dt*27);cameraY*=Math.exp(-dt*27)
- for(let list of [motes,traces,scuffs,splinters,wallBlood]){
+ for(let list of [motes,traces,splinters,wallBlood]){
  let write=0
  for(let f of list)if(time-f.start<(f.life||16))list[write++]=f
  list.length=write

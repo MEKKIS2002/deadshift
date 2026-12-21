@@ -1450,6 +1450,7 @@ function westBridge(offset,reach,empty=false){
 function westGateSeats(x,y,n){
  const R=seeded(x+y),w=n*30
  furnitureRect(x,y,w,26)
+ fragileProp(walls.at(-1),'steel')
  box(x-3,y+3,w+8,29,'#080e1680');box(x,y+8,w,6,'#99a2a1')
  for(let i=0;i<n;i++){
   const u=x+i*30
@@ -2520,6 +2521,8 @@ function westLuggageTrolley(x,y,seed,lootable=false){
  }
 }
 function westCafeTable(tx,ty,variant=0,marble=false){
+ furnitureRect(tx-25,ty-16,50,32)
+ if(!marble)fragileProp(walls.at(-1),'wood')
  box(tx-17,ty-14,36,31,'#050a0f80')
  // Contoured wooden café chairs tucked facing east/west toward the table
  rot(tx-20,ty,-pi/2,()=>stampProp(chairSprite(variant%2?'#445a6a':'#6e4733','wood'),-9,-9))
@@ -2553,7 +2556,6 @@ function westCafeTable(tx,ty,variant=0,marble=false){
   dot(tx+8,ty-6,2.8,'#5990a4');dot(tx+7.5,ty-6.5,1.4,'#a8e0f2')
   dot(tx-7,ty+6,3,'#e6e2d6');dot(tx-7,ty+6,1.6,'#4d2e1c');dot(tx+6,ty+6,3,'#e6e2d6');dot(tx+6,ty+6,1.6,'#4d2e1c')
  }
- furnitureRect(tx-25,ty-16,50,32)
 }
 function westCafeStand(){
  // Reworked Skybrew Café: NW Breakroom + SW Cleaning/Dishroom + Front Espresso Bar + detailed indoor seating + Terrace extension.

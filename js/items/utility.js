@@ -95,6 +95,7 @@ function meleeTick(dt){
 p.peace=0
  for(let g of [...doors,...buses.flatMap(b=>b.panes)])if(g.glass&&!g.h&&dist(p,g)<(gear?.reach||47)+10&&Math.cos(Math.atan2(g.y-p.y,g.x-p.x)-p.arc)>.38&&line(p,g,0,eyeLevel)){g.swingsLeft??=1+Math.floor(rnd(3));damagePane(g,Math.ceil(g.paneHP/g.swingsLeft--));hits++;break}
  for(let q of movers){let face=bodyFace(q,p);if(q.breakable&&!q.broken&&dist(p,face)<(gear?.reach||47)+4&&Math.cos(Math.atan2(face.y-p.y,face.x-p.x)-p.arc)>.25&&line(p,face,0,1)){damageBox(q,force*1.45,face.x,face.y);hits++;break}}
+ if(!hits&&!inBase()&&strikeProp(gear?.reach||47,force))hits++
  for(let m of z){
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
  if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0,m.dummy?1:15)||!clearRoute(p,m))continue
@@ -167,6 +168,10 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  for(let j=0;j<45;j++)mote(a.x,a.y,rnd(2*pi),80+rnd(4*radius),1+rnd(2.5),.25+rnd(.42),j%3?3:4)
  playFX('boom',1,a,.84+rnd(.26));playFX('break',.64,a,.74,.06)
  if(d<600)playFX('subway',.34,null,1.45,.09)
+ if(!inBase())for(const b of fragileList)if(b.fragile.hp>0){
+  const x=clamp(a.x,b.x,b.x+b.w),y=clamp(a.y,b.y,b.y+b.h),d=Math.hypot(x-a.x,y-a.y)
+  if(d<radius&&line(a,{x,y},0,3))damageProp(b,damage*(1-d/radius),x,y)
+ }
  for(let car of cars)if(car!==q&&!car.wreck&&dist(car,a)<radius+22)motorHit(car,damage*.55)
  if(typeof transformers!=='undefined')for(let tr of transformers)if(!tr.dead&&Math.hypot(tr.x+tr.w/2-a.x,tr.y+tr.h/2-a.y)<radius+42)transformerHit(tr.x+tr.w/2,tr.y+tr.h/2,damage*.9,true)
  for(let t of [...cars,...movers])if(t!==q){let d=dist(a,t)||1;if(d<radius){damageBox(t,damage*(1-d/radius),a.x,a.y);let kick=(1-d/radius)*245/d,face=bodyFace(t,a);applyPush(t,face.x,face.y,(t.x-a.x)*kick,(t.y-a.y)*kick)}}

@@ -89,6 +89,7 @@ function sashArt(g){
 function shatter(g){
  if(!g.glass)return
  g.glass=false
+ shardPiles.push(g)
 reportNoise(g,440)
  if(dist(g,p)>720*view())return
  playFX('pane',.82,g,.91+rnd(.16))

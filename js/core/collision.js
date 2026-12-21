@@ -7,11 +7,12 @@ function collision(r){
  // Black furniture and white structures share one collision raster. Structures win overlaps.
  if(mapName==='westbridge')westMask();else marineMask(r)
  if(!r)for(let b of walls)if(b.low)box(b.x,b.y,b.w,b.h,'#000')
- for(let b of walls)if(r||!b.low)box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
+ for(let b of walls)if(!b.fragile&&(r||!b.low))box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
  ctx.lineJoin='round'
  for(let pts of roofs)poly(pts,'#fff',r?'#fff':null,2*r)
  let a=new Uint8Array(X*Y)
  for(let j=0;j<Y;j+=160){let data=ctx.getImageData(0,j,X,Math.min(160,Y-j)).data;for(let i=0;i<data.length/4;i++)a[j*X+i]=data[i*4+3]>128?(r||data[i*4]>127?1:4):0}
+ if(r)for(const b of walls)if(b.fragile)propMask(b,a,r,true)
  ctx=c;return a
 }
 let solids=null,pads=null;const nodes=[]

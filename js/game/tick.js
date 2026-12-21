@@ -60,6 +60,12 @@ for(let b of shots){
  for(let j=0;j<segments&&!b.dead;j++){
  let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
  if(hitTimber(b,x,y)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
+ const furnishingHit=!inBase()&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&4)&&propAt(x,y)
+ if(furnishingHit){
+  damageProp(furnishingHit,power(b.i),x,y)
+  if(b.i===4)explode(b,122,power(b.i))
+  b.dead=true;break
+ }
  let bh=movers.find(q=>q.breakable&&!q.broken&&containsBody(frameOf(q),x,y,2))
  if(bh){damageBox(bh,power(b.i),x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));if(typeof transformerHit==='function')transformerHit(x,y,power(b.i));contactFX(b,x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}

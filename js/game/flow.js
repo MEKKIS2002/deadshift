@@ -24,7 +24,7 @@ function refreshHomes(){
  for(let r of [0,10]){
  ctx.setTransform(1,0,0,1,-x,-y);ctx.clearRect(x,y,w,h)
  if(!r)for(let b of local)if(b.low)box(b.x,b.y,b.w,b.h,'#000')
- for(let b of local)if(r||!b.low)box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
+ for(let b of local)if(!b.fragile&&(r||!b.low))box(b.x-r,b.y-r,b.w+2*r,b.h+2*r,'#fff')
  ctx.lineJoin='round'
  for(let pts of roofs)poly(pts,'#fff',r?'#fff':null,2*r)
  let data=ctx.getImageData(0,0,w,h).data,map=r?pads:solids,k=0
@@ -34,6 +34,7 @@ function refreshHomes(){
  }
  }
  }
+ for(const b of walls)if(b.fragile)propMask(b,pads,10,true)
  mask.width=1;ctx=c
  baseGraph()
  fixtures.splice(0,fixtures.length,...machineSites())
@@ -49,10 +50,11 @@ function resetRunState(){resetLab();lookX=lookY=0;if(typeof eastGridOut!=='undef
 }
 function reset(randomStart=true){resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
  doors.forEach(g=>{if(g.stake){delete g.stake;delete g.code;g.cell=false}g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
+ resetDestruction()
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
  if(mapName==='westbridge')return resetWestbridge()
- if(randomStart&&playedOnce)refreshHomes()
+ if(randomStart&&playedOnce){refreshHomes();resetDestruction()}
  if(randomStart)playedOnce=true
  shuffleMachines();resetSupply();changeSets()
  const startRoutes=randomStart?chooseStart():stationRoutes().routes

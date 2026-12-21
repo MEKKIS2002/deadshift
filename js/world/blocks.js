@@ -72,6 +72,7 @@ bus(4430,1770,false,'#b16134')
 function furnishing(x,y,w,h,kind,face=null){
  if(kind==='desk')searchable(x,y,w,h,'Desk','#705b4e')
  furnitureRect(x,y,w,h)
+ if(kind==="seat")fragileProp(walls.at(-1),"fabric")
  x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h)
  let ang=0,L=w,D=h
  if(face){
@@ -815,6 +816,7 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  }
  if(!placed)return
  furnitureRect(x0,y0,l,m);walls.at(-1).prop=kind
+ if(['coffee','table','sofa'].includes(kind))fragileProp(walls.at(-1),kind==='sofa'?'fabric':'wood')
  let houseWood=['#6a4d3b','#574334','#776048','#4a3b31','#625244'][style]
  const container={wardrobe:'Wardrobe',counter:'Cupboard',desk:'Desk',drawer:'Drawers',vase:'Vase',box:'Box',washer:'Washer',island:'Kitchen island',halltable:'Console drawers',sidetable:'Nightstand'}[kind]
  if(container)searchable(x0,y0,l,m,container,kind==='counter'||kind==='island'?'#8a8d89':kind==='washer'?'#a9b0ae':houseWood)
