@@ -181,6 +181,8 @@ sample('boom',2.2,L=>{
  }
  ambient=ac.createBufferSource();ambient.buffer=library.rain;ambient.loop=true
  ambGain=ac.createGain();ambGain.gain.value=.08;ambient.connect(ambGain).connect(master);ambient.start()
+ ambGain.outdoor=fogBed(fogRainPCM,false)
+ ambGain.indoor=fogBed(fogInsidePCM,true)
 }
 function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
  if(!master||muted||!library[key])return
@@ -291,10 +293,40 @@ function unease(dt){
  }
 }
 
+// Two separate stretches of stereo field audio, with high frequencies
+// attenuated through the walls. Decode once per mixer, outside the frame loop.
+function fogBed(encoded,inside){
+ const raw=atob(encoded),buffer=ac.createBuffer(2,raw.length/4,24000)
+ for(let ch=0;ch<2;ch++){
+  const samples=buffer.getChannelData(ch)
+  for(let i=0,j=ch*2;i<samples.length;i++,j+=4)
+   samples[i]=((raw.charCodeAt(j)|raw.charCodeAt(j+1)<<8)<<16>>16)/32768
+ }
+ const src=ac.createBufferSource(),gain=ac.createGain()
+ src.buffer=buffer;src.loop=true;gain.gain.value=0
+ if(inside){
+  const wall=ac.createBiquadFilter()
+  wall.type='lowpass';wall.frequency.value=1450;wall.Q.value=-4
+  src.connect(wall).connect(gain)
+ }else src.connect(gain)
+ gain.connect(master);src.start()
+ return gain
+}
+function rainTarget(node,value){
+ if(node.targetLevel===value)return
+ node.targetLevel=value
+ node.gain.setTargetAtTime(value,ac.currentTime,.22)
+}
+function mixRain(running,inside,fog,power){
+ const volume=prefs.rain/100
+ rainTarget(ambGain,!running?.012*volume:fog?0:(inside?.043:.175)*power*volume)
+ rainTarget(ambGain.outdoor,fog&&!inside?1.1*power*volume:0)
+ rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
+}
 function acoustics(dt){
  if(!master)return
- let rainLevel=worldRunning()?(inBase()||shelter(p)||inDrain(p)?.043:.175)*rainPower(time):.012
- rainLevel*=prefs.rain/100;if(rainLevel!==ambGain.targetLevel){ambGain.targetLevel=rainLevel;ambGain.gain.setTargetAtTime(rainLevel,ac.currentTime,.22)}
+ const running=worldRunning()
+ mixRain(running,running&&(inBase()||shelter(p)||inDrain(p)),running&&!inBase()&&p.weather?.type===2,running?rainPower(time):0)
  if(!worldRunning())return
  if(!muted)fieldAudio()
  if(!inBase())unease(dt)
