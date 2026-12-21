@@ -311,10 +311,11 @@ function directHit(m,b,zone){
  else if(back)dmg*=1.35
  else if(zone!=='head')dmg*=.72
  }
+ b.hitPart=zone
  if(m.riot){
   if(zone==='shield')return shieldHit(m,b,dmg)
   if(zone==='legs'){m.chill=.5;m.slow=1.6;dmg*=1.25;zone='torso'}
-  else if(riotFront(m,b))dmg*=.65
+  else if(riotFront(m,b)){dmg*=.65;if(zone!=='head')b.hitPart='armor'}
   else if(b.v*Math.cos(m.a)+b.u*Math.sin(m.a)>0)dmg*=1.35
  }
  if(zone==='legs'){
@@ -438,7 +439,7 @@ function onLockedCell(q){
 function backHit(m,x,y,mult=6){
  let dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy)||1
  if((Math.cos(m.a||0)*dx+Math.sin(m.a||0)*dy)/d>-.5)return 1
- burst(m.x,m.y,'#ffd36a',6);marker=Math.max(marker,.12)
+ burst(m.x,m.y,'#ffd36a',6);markStrike('back')
  // Hit from behind: it freezes for a moment before turning around (at most once every 3 s).
  if(time>=(m.nextStartle??-9)){m.startled=time+.6+rnd(.35);m.nextStartle=time+3}
  return mult

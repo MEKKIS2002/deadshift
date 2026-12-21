@@ -2,7 +2,7 @@ const wallBlood=[],wallSplatCache=new Map()
 function resetFeedback(){
  stompAt=-1;stompForce=0
  splinters.length=motes.length=traces.length=scuffs.length=wallBlood.length=0
- cameraX=cameraY=confirmTime=rumbleTime=0;critical=lethal=false
+ cameraX=cameraY=confirmTime=rumbleTime=0;critical=lethal=false;marker=0;hitKind=""
 }
 function vibration(strength,duration){
  if(!prefs.rumble||time<rumbleTime||!document.hasFocus())return
@@ -262,6 +262,14 @@ function hitTimber(b,x,y){
  }
  return false
 }
+function strikePixels(x,y,a,kind,weight=1){
+ // Use the shared bounded particle pool. Metal fans out in long streaks,
+ // concrete throws aggregate, timber throws long splinters.
+ for(let j=0;j<Math.ceil(4*weight);j++){
+  const angle=a+(j%2?1:-1)*(.38+rnd(1.12))
+  mote(x,y,angle,(kind===3?210:80)+rnd(130),1+rnd(1.1),.09+rnd(.13),kind)
+ }
+}
 function contactFX(b,x,y,gate=null){
  let g=gate
  let car=cars.find(q=>containsBody(frameOf(q),x,y,1))
@@ -273,9 +281,10 @@ function contactFX(b,x,y,gate=null){
  playFX(g?'wood'+Math.floor(rnd(3)):metal?'clang':'masonry',.42*weight,b,1.09-weight*.12);lastClank=.043
  }
  if(!lit(b)||!clearSight(b))return
+ strikePixels(b.x,b.y,a,metal?3:g?7:4,weight)
  let count=Math.round((metal?3:6)*weight)
  for(let j=0;j<count;j++)mote(b.x,b.y,a+rnd(2.5)-1.25,20+rnd(90),weight*(17+rnd(19)),.26+rnd(.35),metal?1:0)
- for(let j=0;j<6*weight;j++)mote(b.x,b.y,a+rnd(2.95)-1.475,80+rnd(235),.8+rnd(1.3),.1+rnd(.19),metal&&j<4?3:g?7:4)
+ for(let j=0;j<2*weight;j++)mote(b.x,b.y,a+rnd(2.95)-1.475,80+rnd(235),.8+rnd(1.3),.1+rnd(.19),metal&&j<4?3:g?7:4)
  // Keep the visibility probe outside the surface and the chip just inside it.
  let u=x,v=y
  if(g){if(g.v)u=g.x;else v=g.y}
@@ -303,7 +312,7 @@ function feedbackTick(dt){
  }
 }
 function drawFeedback(){
- c.save();clipView()
+ c.save();if(!inBase())clipView()
 
  for(let f of motes){
  let t=time-f.start,k=t/f.life,d=(1-Math.exp(-t*6))/6
@@ -324,10 +333,10 @@ function drawFeedback(){
  c.globalAlpha=1-k*k;y+=t*t*180
  if(f.kind===3){
  stroke(x,y,x-f.v*.035*(1-k),y-f.u*.035*(1-k),f.size,'#ffb248')
- dot(x,y,f.size*.79,'#fff9cc')
+ box(x-1,y-1,2,2,'#fff9cc')
  }else rot(x,y,t*19+f.u,()=>{
  let w=f.size*(f.kind===7?2.6:1.24)
- poly([[-w,0],[w,-f.size*.42],[w*.42,f.size*.56]],f.kind===7?'#b78b5b':f.v>0?'#aaa699':'#716e67')
+ box(-w,-1,2*w,2,f.kind===7?'#976239':'#77736a');box(-w,-1,w+1,1,f.kind===7?'#e7b574':'#d1ccba')
  })
  }
  }
@@ -340,12 +349,31 @@ function drawFeedback(){
  }
  c.restore()
 }
-function shotEffect(i){
- let heavy=[2,4,8,11,17,20,22].includes(i),a=aimAngle()
+// Revolvers and break actions retain spent cases until the reload completes.
+function retainsCases(i){return [4,17,19,20,22,24].includes(frameGun(i))}
+function ejectCases(i,n,a){
+ const kind=fireProfile(i)[4],short=sidearm(i),port=short?12:17
+ for(let j=0;j<n;j++){
+  const dir=a+(frameGun(i)===12?2.7:1.6)+rnd(.62)-.16+j*.19
+  piece(p.x+port*Math.cos(a),p.y+port*Math.sin(a),dir,62+rnd(57),'shell','#e6bb63',6,kind)
+ }
+}
+function casingArt(f){
+ const hull=f.look==='hull',tube=f.look==='tube',w=hull||tube?5:f.look==='rifle'?4:3
+ const x=-Math.floor(w/2),h=hull||tube?3:2
+ box(x-1,-1,w+1,h+1,'#171818b8')
+ box(x,-1,w,h,hull?'#794f47':tube?'#737570':'#8f7956')
+ box(x,-1,w-1,1,hull?'#a67567':tube?'#a09f95':'#b4a17b')
+ box(x,-1,1,h,'#ae9872')
+ box(x+w-1,-1,1,h,'#554b40')
+ if(f.h>1)box(x,-1,1,1,'#d3c6a9')
+}
+function shotEffect(i,spend=1){
+ const profile=fireProfile(i),heavy=profile[3]>=1.2,a=aimAngle()
  let strength=clamp(Math.sqrt(guns[i][3]*guns[i][5]/32),.7,1.9)
- recordVolley(i);strength*=kickScale(i)*(1.46+.84*p.volleyHeat);p.kick=Math.min(13,3.9*strength+p.kick*.43);let quiet=has('silencer',i)
- p.flareDur=quiet?0:(.046+rnd(.026));p.flare=p.flareDur;p.flareSeed=rnd(100);p.flareScale=(heavy?1.28:sidearm(i)?.82:1)*(.82+rnd(.38));p.barrel=a
- p.twist=(rnd(2)-1)*.034
+ recordVolley(i);strength*=profile[0]*kickScale(i)*(1.46+.84*p.volleyHeat);p.kick=Math.min(13,3.9*strength+p.kick*.43);let quiet=has('silencer',i)
+ p.flareDur=quiet?0:(.038+profile[3]*.021+rnd(.009));p.flare=p.flareDur;p.flareSeed=rnd(100);p.flareScale=profile[3]*(.91+rnd(.18));p.barrel=a
+ p.twist=profile[2]*.46
  impulse(a,2.55*strength);vibration(.29*strength,heavy?79:46)
  shake=Math.max(shake,heavy?1.65:.88)
  let muz=muzzleOrigin(i,a)
@@ -362,13 +390,13 @@ function shotEffect(i){
  if(quiet){playFX('fire'+i,.14,null,.78+rnd(.04));playFX('snap',.15,null,1.36,.03)}else playFX('fire'+i,heavy?.9:.74,null,.972+rnd(.056))
  if(!quiet&&shelter(p))playFX('fire'+i,.135,null,.74,.054)
  if(!p.ammo[i])playFX('snap',.29,null,1.35,.08)
- piece(p.x+9*Math.cos(a),p.y+9*Math.sin(a),a+1.4+rnd(.65),85+rnd(45),'shell','#fcd482',3)
+ if(!retainsCases(i))ejectCases(i,spend,a)
 }
 function impact(m,dead,shot){
  let a=shot?Math.atan2(shot.u,shot.v):Math.atan2(m.y-p.y,m.x-p.x)
  if(clearSight(m)){
  let head=shot?.zone==='head'
- if(marker<.09||dead||head){marker=dead?.21:.128;lethal=dead;critical=head}
+ markStrike(shot?.hitPart||shot?.zone||'torso',dead)
  if((dead||head)&&time>=confirmTime){
  playFX(head?'crunch':'finish',head?.53:.42,null,(head?1.12:.94)+rnd(.12))
  if(dead&&head)playFX('finish',.42,null,1.2,.024)
@@ -388,7 +416,7 @@ function motion(dt,x,y){
  let lowered=keys.shift&&time-(p.shotAt??-9)>.8?1:0
  p.lampDown=(p.lampDown||0)+(lowered-(p.lampDown||0))*Math.min(1,dt*6)
  p.crouch=(p.crouch||0)+((p.slide||keys.shift?1:0)-(p.crouch||0))*Math.min(1,dt*9)
- feedbackTick(dt);p.kick*=Math.exp(-dt*(has("comp")?20:15));p.flare-=dt;marker-=dt;hitAudio-=dt
+ feedbackTick(dt);p.kick*=Math.exp(-dt*fireProfile(p.gun)[1]*(has("comp")?4/3:1));p.flare-=dt;marker-=dt;hitAudio-=dt
  p.walking=d>0
  heroPosture(dt)
  if(d){
@@ -441,7 +469,7 @@ function motion(dt,x,y){
     stain(f.x,f.y,Math.atan2(f.u,f.v),1.5+f.size*(spd>120?1.35:1)*rnd(3.4),form)
     return false
    }
-   if(f.type==='shell'&&!f.landed){f.landed=true;playFX('brass',.092,f,.8+rnd(.36))}
+   if(f.type==='shell'&&!f.landed){f.landed=true;playFX('brass',f.look==='hull'?.047:.088,f,(f.look==='pistol'?1.22:f.look==='rifle'?1:.7)+rnd(.13))}
    if(f.type!=='shell'){
     let first=!f.landed;f.landed=true
     let sz=f.type==='body'?14+rnd(5):f.type==='head'?4.2+rnd(3.5):f.type==='gib'||f.type==='brain'?2.8+rnd(2.6):3.6+rnd(3.6)
@@ -485,13 +513,14 @@ function motion(dt,x,y){
  })
 }
 function debris(){
- for(let q of tracks)if(revealed(q))rot(q.x,q.y,q.a,()=>{
+ for(let q of tracks)if(!inBase()&&revealed(q))rot(q.x,q.y,q.a,()=>{
  c.globalAlpha=q.life*.7;oval(0,0,5,2.5,'#081524')
  if(q.wet){c.strokeStyle='#9cbed1';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,12-9*q.life,8-6*q.life,0,0,2*pi);c.stroke()}
  })
- c.save();clipView();
+ c.save();if(!inBase())clipView();
  let zoom=view()
  for(let f of fragments)if(Math.abs(f.x-p.x)<520*zoom&&Math.abs(f.y-p.y)<320*zoom){
+ if(f.type==='shell'&&f.h>1)box(f.x-1,f.y+1,3,1,'#07090a77')
  if(f.type!=='blood'&&f.type!=='shell'){
   let tiny=f.type==='gib'||f.type==='bone'||f.type==='brain'
   let rw=tiny?3.6:f.type==='head'?6.2:f.type==='body'?11:8.2
@@ -500,19 +529,31 @@ function debris(){
  }
  rot(f.x,f.y-f.h,f.a,()=>{
  c.globalAlpha=f.type==='shell'||f.type==='blood'?Math.min(1,f.life*2):1
- if(f.type==='shell')box(-2,-1,4,2,f.col)
+ if(f.type==='shell')casingArt(f)
  else if(f.type==='blood')oval(0,0,1.7+Math.hypot(f.v,f.u)*.021,1.06*f.size,f.col)
  else remains(f)
  })
  }
  c.restore()
 }
+let hitKind=''
+function markStrike(kind,dead=false){
+ if(marker>.09&&!dead&&(lethal||critical))return
+ hitKind=kind;lethal=dead;critical=kind==='head';marker=dead?.21:.128
+}
 function hitCross(){
  if(marker<=0)return
  let u=marker/(lethal?.21:.128),tone=critical?'#ffce59':lethal?'#ff674a':'#fffbe3'
+ if(hitKind==='shield'||hitKind==='armor')tone='#87dafa'
+ if(hitKind==='legs'&&!lethal)tone='#ffb475'
  for(let j=0;j<4;j++)rot(mouse.x,mouse.y,pi/4+j*pi/2,()=>{
+ if(hitKind==='shield'){
+  c.globalAlpha=Math.min(1,u*3);box(6,-4,2,8,tone);box(8,-2,1,4,'#d9f7ff');return
+ }
+ if(hitKind==='legs'&&!lethal&&j>=2)return
  let x=4+7*u*u,w=lethal?9:6
  c.globalAlpha=Math.min(1,u*3);box(x-1,-2,w+2,4,'#0a0c16bb');box(x,-1,w,2,tone)
+ if(lethal)box(x+w-2,-2,2,4,'#ff674a')
  if(critical)box(x+w+2,-1,3,2,'#fff6bc')
  })
 }

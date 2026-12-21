@@ -8,6 +8,10 @@ function riotFront(m,b){
  return b.v*Math.cos(m.a)+b.u*Math.sin(m.a)<-.5*Math.hypot(b.v,b.u)
 }
 function shieldHit(m,b,dmg){
+ if(b.v!=null&&clearSight(m)){
+  markStrike('shield')
+  strikePixels(b.x,b.y,Math.atan2(-b.u,-b.v),3,1.5)
+ }
  m.shield=Math.max(0,m.shield-dmg)
  burst(b.x,b.y,'#fbd479',m.shield?4:14)
  if(!m.shield||time>=(m.clangAt||0))playFX('clang',m.shield?.32:.7,m,m.shield?1.25:.7)

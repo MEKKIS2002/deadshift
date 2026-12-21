@@ -275,7 +275,10 @@ function drawHero(m,t){
    stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
-  if(!tech&&!tool&&!m.aimItem)rot(gx,gy,ga,()=>heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4]))
+  if(!tech&&!tool&&!m.aimItem)rot(gx,gy,ga,()=>{
+   heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4])
+   if(gun===m.gun&&m.flare>0)drawMuzzleFlash(l+muzzleExtra(gun),0,true)
+  })
   if(m.aimItem)utilityIcon(m.item,14,0,1.15)
   if(th>0&&m.throwing)nadeArt(m.throwing.i,hands['1'][0],hands['1'][1],0,.85)
   for(let s of [-1,1]){
@@ -295,5 +298,5 @@ function drawHero(m,t){
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(),-9,-8);c.imageSmoothingEnabled=smooth
  })
- if(!tech)drawMuzzleFlash(ax,ay)
+
 }

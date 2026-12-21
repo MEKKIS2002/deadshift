@@ -164,31 +164,35 @@ function muzzleOrigin(i,a){
  }
  return {x:ox+cx*d,y:oy+sy*d}
 }
-function drawMuzzleFlash(ox,oy){
+function drawMuzzleFlash(ox,oy,atTip=false){
  if(!(p.flare>0))return
  let dur=p.flareDur||.064,f=clamp(p.flare/dur,0,1),sc=p.flareScale||1
  let R=seeded(Math.floor((p.flareSeed||1)*9973))
  let l=muzzleTipDist(p.gun)
- rot(ox,oy,p.barrel,()=>{
-  let tilt=(R()-.5)*.22,fwd=(10+R()*10)*sc*f,up=(4+R()*5.5)*sc*f,dn=(4+R()*5.5)*sc*f
-  let sideLen=(4.5+R()*4.5)*sc*f,ang1=-.75-R()*.55,ang2=.75+R()*.55
+ rot(ox,oy,atTip?0:p.barrel,()=>{
+  // Pivot around the receiver so the flash follows the barrel through recoil.
+  const pivot=l-gunLength(p.gun)-muzzleExtra(p.gun)
+  if(!atTip){c.translate(pivot,0);c.rotate(p.kick*(p.twist||0));c.translate(l-pivot,0)}
+  const size=sc*Math.sqrt(f),wide=fireProfile(p.gun)[4]==='hull'
+  const len=Math.round((wide?17:23)*size*(.85+.3*R()))
   c.globalCompositeOperation='lighter'
-  glow(l+2,0,(38+R()*18)*sc*f,'#ff8c286e')
-  glow(l+5,0,(14+R()*6)*sc*f,'#ffc966a8')
-  c.rotate(tilt)
-  poly([
-   [l,0],
-   [l+Math.cos(ang1)*sideLen,Math.sin(ang1)*sideLen],
-   [l+3.5,-up*.42],
-   [l+fwd*.55,-up*.55],
-   [l+fwd,0],
-   [l+fwd*.55,dn*.55],
-   [l+3.5,dn*.42],
-   [l+Math.cos(ang2)*sideLen,Math.sin(ang2)*sideLen]
-  ],'#ff9a36')
-  poly([[l,0],[l+3,-up*.34],[l+fwd*.62,0],[l+3,dn*.34]],'#fff1bd')
-  dot(l+2,0,1.6*f,'#fffbe0')
-  for(let k=0;k<2;k++){let sx=l+4+R()*fwd*.9,sy=(R()-.5)*(up+dn)*.7;dot(sx,sy,.8+R()*.6,'#ffd980')}
+  glow(4,0,43*size,'#ff86225c')
+  glow(3,0,16*size,'#ffbf6385')
+  c.globalCompositeOperation='source-over'
+  // Stepped amber fringe, pale core and asymmetric side jets.
+  for(let side of [-1,1]){
+   let reach=Math.round((wide?10:5)*size*(.7+R()*.6))
+   for(let y=1;y<=reach;y+=2){
+    box(1+y,side*y-1,Math.max(2,reach-y+2),2,'#ef712b')
+    if(y<reach*.7)box(2+y,side*y-1,3,2,'#ffe18b')
+   }
+  }
+  for(let x=0;x<len;x+=2){
+   const u=x/len,h=Math.round((wide?6:4)*size*(1-u)*(.62+R()*.6))
+   box(x,-h,2,2*h+1,'#ff902f')
+   if(h)box(x,1-h,2,2*h-1,u<.6?'#fffbd5':'#ffda69')
+  }
+  for(let k=0;k<4;k++)box(5+R()*len,(R()-.5)*16*size,2,1,'#ffcf68')
  })
 }
 const gunTrim=i=>['#ada794','#a4afa5','#ccaf85','#9db6c6'][i%4]

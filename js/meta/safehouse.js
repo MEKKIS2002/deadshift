@@ -564,6 +564,8 @@ function spawnDummies(){
  z=[660,785,910].map(y=>({x:BX+1685,y:BY+y,h:1e6,k:0,s:0,flash:0,slow:0,rise:0,a:pi,dummy:true,total:0}))
 }
 function targetDamage(m,d){
+ markStrike('target')
+ strikePixels(m.x-8,m.y,Math.atan2(p.y-m.y,p.x-m.x),4,.65)
  p.rangeHits++;p.rangeBest=Math.max(p.rangeBest,d);p.rangeDamage+=d
  m.total+=d;m.flash=time+.1
  let last=dummyPops.find(q=>q.m===m&&time-q.t<.065)
@@ -666,8 +668,9 @@ function drawBase(t){
    label('+'+Math.round(q.n),x-5,v,16,'#ffcc64','center')
   }
  }
+ if(!title)debris()
  actor(p,true,t)
- for(let q of traces)stroke(q.x,q.y,q.u,q.v,1,q.col,c)
+ if(!title)drawFeedback()
  drawChips()
  c.restore()
  if(title)return
@@ -685,7 +688,7 @@ function drawBase(t){
  if(p.re>0){box(819,480,123,5,'#17212b');box(819,480,123*clamp(1-p.re/reloadTime(p.gun),0,1),5,'#ffc465')}
  wearHUD()
  if(keys.shift)label('SNEAK',26,520,12,'#a8d4bc')
- if(!spec)drawReticle(p.gun)
+ if(!spec){drawReticle(p.gun);hitCross()}
  if(basePrompt){
   label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
  }
