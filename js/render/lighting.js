@@ -250,7 +250,13 @@ function roomOcclusion(){
  if(r.w>18&&r.h>18)continue
  let hz=r.w>=r.h,len=hz?r.w:r.h,step=22,n=Math.ceil(len/step)
  if(!r.seen||r.seen.length!==n)r.seen=new Float32Array(n)
- let vis=new Uint8Array(n),first=-1,last=-1
+ // Reuse face probes between frames, while still interpolating fades every frame.
+ let vis=r.faceMask
+ if(!vis||vis.length!==n||now>=r.probeDue||Math.abs(p.x-r.probeX)+Math.abs(p.y-r.probeY)>10){
+ r.probeX=p.x;r.probeY=p.y;r.probeDue=now+55+Math.abs(r.x+r.y)%27
+ if(!vis||vis.length!==n)vis=r.faceMask=new Uint8Array(n)
+ else vis.fill(0)
+ let first=-1,last=-1
  for(let k=0;k<n;k++){
   let a=k*step,b=Math.min(len,a+step),x0=hz?r.x+a:r.x,y0=hz?r.y:r.y+a,w0=hz?b-a:r.w,h0=hz?r.h:b-a
   if(Math.abs(x0+w0/2-p.x)>930||Math.abs(y0+h0/2-p.y)>540)continue
@@ -262,6 +268,7 @@ function roomOcclusion(){
   if(vis[k]){if(first<0)first=k;if(last>=0&&k-last>1&&k-last<=6)for(let j=last+1;j<k;j++)vis[j]=1;last=k}
  }
  if(first>=0){for(let j=Math.max(0,first-2);j<first;j++)vis[j]=1;for(let j=last+1;j<=Math.min(n-1,last+2);j++)vis[j]=1}
+ }
  let any=false
  for(let k=0;k<n;k++){let s=r.seen[k];s+=(vis[k]-s)*Math.min(1,fdt*(vis[k]?11:2.8));r.seen[k]=s<.01?0:s;if(r.seen[k])any=true}
  if(!any)continue

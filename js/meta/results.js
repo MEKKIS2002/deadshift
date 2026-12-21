@@ -12,21 +12,31 @@ function gradeColor(g){return {A:'#f2c14e',B:'#5aa6d6',C:'#d6dadb',D:'#e8893a',F
 function runScore(){
  let rows=[]
  let mins=Math.floor(time/60)
- rows.push(['Waves survived',wave+' waves',wave*300])
+ rows.push(['Waves survived',wave+(wave===1?' wave':' waves'),wave*300])
  rows.push([mapName==='westbridge'?'Time in terminal':'Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
  rows.push(['Infected killed',kills+' kills',kills*12])
  let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
- rows.push(['Loot collected','$ '+(p.cash||0)+' · '+p.valuables.length+' valuables · '+(p.sold||0)+' sold',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
+ rows.push(['Loot collected',[p.cash&&'$ '+p.cash,p.valuables.length&&p.valuables.length+' valuables',p.sold&&p.sold+' sold'].filter(Boolean).join(' · ')||'Recovered',Math.round((p.looted||0)*.8+valuables*18+(p.coins||0)*6)])
  let gear=0,parts=0
  for(let i of [p.main,p.side])if(i!=null){gear+=(rarities.indexOf(rarity(i))+1)*260;parts+=p.mods[i].length}
  for(let g of Object.values(p.kit))gear+=g.basic?60:(g.tier+1)*170
  if(p.melee)gear+=(meleeGear[p.melee.index].tier+1)*110
  gear+=parts*55
- rows.push(['Gear carried out',[p.main,p.side].filter(i=>i!=null).map(i=>guns[i][0]).join(' + ')+(parts?' · '+parts+' parts':''),gear])
+ rows.push(['Gear carried out',[p.main,p.side].filter(i=>i!=null).map(i=>guns[i][0]).join(' + ')+(parts?' · '+parts+(parts===1?' part':' parts'):''),gear])
  if(mapName!=='westbridge')rows.push(['Police cells looted',(p.cellsLooted||0)+' cells',(p.cellsLooted||0)*350])
- if(bank.vault)rows.push([mapName==='westbridge'?'Customs vault':'Bank vault',bank.vaultOpen?'Opened · '+(p.vaultCrates||0)+' crates':'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
+ if(bank.vault)rows.push([mapName==='westbridge'?'Customs vault':'Bank vault',bank.vaultOpen?'Opened'+(p.vaultCrates?' · '+p.vaultCrates+' crates':''):'Untouched',(bank.vaultOpen?1200:0)+(p.vaultCrates||0)*220])
  let ranks=Object.values(p.ranks).reduce((a,b)=>a+b,0),built=p.built.reduce((a,l)=>a+l.length,0)
- rows.push(['Upgrades purchased',ranks+' perks · '+built+' parts',(ranks+built)*90])
+ rows.push(['Upgrades purchased',[ranks&&ranks+' perks',built&&built+' parts'].filter(Boolean).join(' · '),(ranks+built)*90])
+ const objectives=[
+  ['Survivor rescued',p.rescues||Number(rescueClose(p.events?.[2])||0),900],
+  ['Military drop recovered',p.airdrops,650],['Roaming horde eliminated',p.hordeCleared,1500],
+  ['Secure rooms unlocked',p.strongrooms?.filter(r=>!r.gate.cell).length,450],
+  ['Sealed cases opened',p.strongrooms?.filter(r=>r.open).length,350],
+  ['Military transport breached',p.breachedA4,900],['Control tower online',p.beacon,700],
+  ['Relay defended',p.relay?.done,1100],['Components recovered',p.components?.reduce((a,n)=>a+n,0),45]
+ ]
+ for(const [title,count,value] of objectives)if(count)rows.push([title,Number(count)===1?'Complete':'× '+Number(count),Number(count)*value])
+ rows=rows.filter(row=>row[2]>0)
  let total=rows.reduce((a,r)=>a+r[2],0)
  return {rows,total,grade:gradeFor(total),exp:Math.floor(total/EXP_PER_POINT),coins:Math.floor(((p.coins||0)+valuables*skill.appraise())*COIN_RATE)}
 }
@@ -36,9 +46,13 @@ function extracted(site=extractSites[2]){
  // The extraction point scales what you take home (boat −50%, west −20%, evac pad +15%).
  r.site=site;r.mult=site.mult;r.exp=Math.round(r.exp*site.mult);r.coins=Math.round(r.coins*site.mult)
  r.kept=[]
- recoverRaidGear(r)
+ bankRoomKeys();recoverRaidGear(r)
  // Rewards are always banked; test runs (admin panel used) only skip the records.
+ // Dailies credit the profile directly. Rescues may have been paid before extraction.
+ const beforeCoins=profile.coins,beforeExp=profile.exp
  bankFacilities(r);evacSurvivor(r)
+ r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*100
+ r.displayExp=r.exp+profile.exp-beforeExp+(p.rescues||0)*20
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
   if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
@@ -70,7 +84,7 @@ function showResults(r){
   if(mode!=='results')return
   if(step<rows.length){
    let row=rows[step++],b=row.querySelector('b'),pts=+b.dataset.pts
-   row.classList.add('show');playFX('snap',.35,null,1.2)
+   row.classList.add('show');row.scrollIntoView({block:'nearest'});playFX('snap',.35,null,1.2)
    count(b,0,pts,520,'',()=>{if(pts)playFX('coin',.4,null,.9+step*.05);row.classList.add('done')})
    count(totalEl,running,running+pts,520);running+=pts
    return setTimeout(next,700)
@@ -82,8 +96,8 @@ function showResults(r){
    setTimeout(()=>{
     if(mode!=='results')return
     let e=layer.querySelector('#rExp'),k=layer.querySelector('#rCoin')
-    e.classList.add('show');count(e.querySelector('b'),0,r.exp,900,'+');playFX('coin',.5,null,1.3)
-    setTimeout(()=>{k.classList.add('show');count(k.querySelector('b'),0,r.coins,900,'+');playFX('coin',.5,null,.8)},350)
+    e.classList.add('show');count(e.querySelector('b'),0,r.displayExp??r.exp,900,'+');playFX('coin',.5,null,1.3)
+    setTimeout(()=>{k.classList.add('show');count(k.querySelector('b'),0,r.displayCoins??r.coins,900,'+');playFX('coin',.5,null,.8)},350)
     setTimeout(()=>layer.querySelector('#toBase')?.classList.add('show'),1300)
    },900)
   },450)

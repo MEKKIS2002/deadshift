@@ -168,7 +168,8 @@ section.results.shake{animation:shake .35s}
 .stamp i{font-style:normal;color:var(--a)}
 @keyframes stampIn{0%{transform:translateX(-3cqw);opacity:0}100%{transform:none;opacity:1}}
 .rTop .k{margin-bottom:.4cqw;animation:fadeUp .5s .4s both}
-.rLeft{display:flex;flex-direction:column;gap:.3cqw}
+.scoreRows,.kept{overflow-y:auto;min-height:0}
+.rLeft{min-height:0;display:flex;flex-direction:column;gap:.3cqw}
 .srow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:.45cqw 1cqw;background:linear-gradient(90deg,#15181b 0 25%,color-mix(in srgb,#15181b 67%,#0f1113) 25% 50%,color-mix(in srgb,#15181b 33%,#0f1113) 50% 75%,#0f1113 75%);border:var(--bw) solid var(--l1);border-left:.22cqw solid var(--l3);opacity:0;transform:translateX(-2cqw)}
 .srow.show{opacity:1;transform:none;transition:transform .3s steps(5),opacity .2s}
 .srow.done{border-left-color:var(--a)}
@@ -462,3 +463,22 @@ p.lost{color:#ff9f8a}
 .radioLibrary p{margin:.1cqw 0;font-size:1.15cqw;color:#a4b7bf}
 #layer .radioLibrary button{font-size:1.25cqw;margin-left:auto;padding:.65cqw;color:#e7be79}
 #layer .radioLibrary button:disabled{opacity:.55}
+
+/* High Stakes field guide */
+.stakes{display:grid;grid-template-columns:3fr 1fr;gap:1cqw;padding:1cqw;flex:1;min-height:0;color:#dee4de}
+.stakes>.stakeCards{width:auto!important;max-width:100%;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:.7cqw;min-width:0}
+.stakes article,.stakes aside{display:flex;flex-direction:column;gap:.44cqw;padding:.85cqw;background:#151e22;border:var(--bw) solid #354246;text-align:left;min-width:0}
+.stakes article{width:auto;border-top:.2cqw solid var(--ink)}
+.stakes header,.stakes aside div{display:flex;justify-content:space-between;align-items:center;gap:.5cqw}
+.stakes small,.stakes em,.stakes aside b{font:1cqw var(--fh);color:#a5b9ba;text-transform:uppercase}
+.stakes em,.stakes aside b{color:#efbd65;white-space:nowrap}
+.stakesArt{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;flex:1;min-height:6cqw;background:radial-gradient(#303e42 1px,transparent 1px) 0 0/.65cqw .65cqw,#101719}
+.stakesArt img{width:92%;height:8cqw;object-fit:contain;image-rendering:pixelated}
+.stakes article b,#layer .stakes strong{color:var(--ink,#ffc366);font:1.65cqw var(--fh);text-transform:uppercase}
+.stakes span,.stakes p{font:1.14cqw/1.18 var(--fb);margin:0;color:#cad5d3}
+.stakes article span{min-height:2.7cqw}
+.stakes article>small{color:#abbab8;font-size:.94cqw}
+.stakes aside{--ink:#ffc366;background:#0d161a;gap:.7cqw;overflow:auto}
+.stakes aside div{padding:.72cqw 0;border-block-start:var(--bw) solid #304145}
+.stakes aside span{flex:1}
+.stakes aside strong:not(:first-child){margin-top:auto}

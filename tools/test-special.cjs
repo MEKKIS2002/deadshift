@@ -13,7 +13,7 @@ async function test(){
   await page.waitForFunction(()=>typeof lab!=='undefined')
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:11,materials:[1,2,1,1,1,1,1]})
+   Object.assign(stores(),{parts:10,ranks:{1:1},materials:[1,2,1,1,1,1,1]})
    facilityPage(1)
   })
   for(let j=0;j<4;j++)await page.locator('.plans button').nth(j).click()

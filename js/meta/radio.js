@@ -44,6 +44,7 @@ function radioLocked(s,i,c){
  return weeklyIds.includes(i)&&i!==c.weekly
 }
 function syncRadio(s,c=radioCycle()){
+ if(!s.ready&&dailyIds.includes(s.active))s.active=null
  if(s.active!=null&&!s.ready&&radioPeriod(s.active,c)!=null&&s.accepted!==radioPeriod(s.active,c))s.active=null
 }
 function radioLegs(s,c){return s.operation?.week===c.week?s.operation.maps:[]}
@@ -62,18 +63,30 @@ function recordObjective(s,i,r){
  }
  s.ready=true;r.kept.push('Report to radio')
 }
-function radioAction(i){
- const s=stores(),a=contracts[i],c=radioCycle()
- syncRadio(s,c)
- if(s.ready&&s.active===i){
+function payRadio(s,i,period){
+ const a=contracts[i],c=radioCycle()
   profile.coins+=a[3]+5*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
-  if(radioPeriod(i,c)!=null){s.paid??={};s.paid[i]=s.accepted}
+  if(radioPeriod(i,c)!=null){s.paid??={};s.paid[i]=period}
   if(i>=9){
    const [plan,id,n]=radioDrops[i-9]
    s.materials[id]+=n;s.patterns??={};s.patterns[plan]=true
   }
+}
+function claimDailies(s,r,c=radioCycle()){
+ for(const i of c.daily){
+  const a=contracts[i]
+  if(radioPaid(s,i,c)||a[1]&&a[1]!==mapName||a[5]()!==null)continue
+  payRadio(s,i,c.day)
+  r.kept.push('Daily · '+a[0]+' +'+(a[3]+5*facilityRank(5,s))+' coins / +'+a[4]+' XP')
+ }
+}
+function radioAction(i){
+ const s=stores(),a=contracts[i],c=radioCycle()
+ syncRadio(s,c)
+ if(s.ready&&s.active===i){
+  payRadio(s,i,s.accepted)
   s.active=null;s.ready=false;playFX('coin',.5)
- }else if(!s.ready&&!radioLocked(s,i,c)&&!radioPaid(s,i,c)){
+ }else if(!dailyIds.includes(i)&&!s.ready&&!radioLocked(s,i,c)&&!radioPaid(s,i,c)){
   s.active=s.active===i?null:i;s.accepted=radioPeriod(i,c)
   if(s.active!=null&&a[1])mapSel=a[1]
  }
@@ -173,10 +186,10 @@ function radioPage(i=null,board=null){
  const rows=ids.map((j,n)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${n+1}</small><span>${contracts[j][0]}</span><em>${j===s.active?s.ready?'CLAIM':'LIVE':radioPaid(s,j,c)?'DONE':radioLocked(s,j,c)?'LOCKED':j===6?'SOS':board===3?'Both maps':callMap(j)}</em></button>`).join('')
  const reset=['Field contracts','Mara’s tapes · '+storyIds.filter(j=>s.done[j]).length+' / 4','Resets daily · 00:00 UTC','Resets Monday · 00:00 UTC'][board]
  const legs=radioLegs(s,claim?{week:s.accepted}:c)
- const hint=['Complete a contract to unlock its facility blueprint. Last Broadcast can be repeated.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','Three assignments per day. Finish each in one raid. Earned rewards survive the reset.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
+ const hint=['Complete a contract to unlock its facility blueprint. Last Broadcast can be repeated.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','All three track automatically alongside your active mission. Extract to bank each completed reward.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
  const reward=radioDrops[i-9],facility=blueprintCalls.indexOf(i)
  const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Filed':'Blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:'Repeatable distress call'
- const action=claim?'Collect reward':closed?'Completed':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
+ const action=claim?'Collect reward':closed?'Completed':board===2?'Auto-claim on extraction':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
  const active=s.active!=null&&!selected?`<button class="tuned" onclick="radioPage(${s.active})">${s.ready?'Claim':'Active'} · ${contracts[s.active][0]} →</button>`:''
  hubFrame('Radio room','Field operations',`<div class="ops frequency band${board}"><div class="calls"><small>${reset}</small>${rows}
  ${board?`<p>${hint}</p>`:''}${active&&!ids.includes(s.active)?active:''}</div>
@@ -186,7 +199,7 @@ function radioPage(i=null,board=null){
  ${board===3?`<div class="legList">${['city','westbridge'].map((m,j)=>`<b>${legs.includes(m)?'✓':'□'} &nbsp; ${j?'Westbridge':'Blackwater'}</b>`).join('')}</div>`:''}
  <div class="payout"><small>${closed?'Reward collected':claim?'Transmission confirmed':'Extract to complete'}</small>
  <p class="radioPlan">${plan}</p><strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
- <button class="go" ${closed||locked||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
+ <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 }
 function radioLibrary(){
  const s=stores()

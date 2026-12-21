@@ -51,7 +51,7 @@ function beginRaidEvent(kind){
   caches.push(q)
   raidAnnounce('Military supplies inbound · orange smoke')
  }else if(kind===1){
-  // Six independent leaders bound formation work and let sections peel off locally.
+  // Subgroups keep formation searches small. Leaders follow a shared column.
   q.members=[];q.packs=[];q.count=roamingSize
   const dx=q.destination.x-q.x,dy=q.destination.y-q.y,len=Math.hypot(dx,dy)
   for(let j=0;j<6;j++){
@@ -66,6 +66,8 @@ function beginRaidEvent(kind){
    q.packs.push(group)
    for(let k=start;k<z.length;k++){
     const m=z[k]
+    const skin=['#999e88','#87897b','#a6a192'][k%3]
+    Object.assign(design(m),{job:-1,skin,shirt:skin,hat:0,hair:'#53534c',style:6,pants:'#464944'})
     m.roamer=true;m.s=group.pace;m.lodSeed=k%3
     q.members.push(m)
    }
@@ -81,6 +83,7 @@ function beginRaidEvent(kind){
 }
 function openMilitaryDrop(q){
  if(q!==p.events?.[0]||q.fall||!caches.includes(q))return
+ p.airdrops=1;signatureDrop(5,.09)
  caches.splice(caches.indexOf(q),1);p.events[0]=null
  const ids=rarities[3].ids,i=ids[Math.floor(rnd(ids.length))]
  for(const item of [{type:'dropped',i,loaded:cap(i),reserve:packs[i]},{type:'component',index:rnd(1)<.5?10:11},treasure(5)]){
@@ -95,6 +98,28 @@ function recruitSurvivor(q){
  raidAnnounce('Stay together · extract for 100 coins and 20 XP')
 }
 function followSurvivor(q,dt){
+ const exit=q.exit||time>=(q.exitRetry||0)&&extractSites.find(s=>dist(q,s)<=15*23)
+ if(exit){
+  if(dist(q,exit)<=exit.r){
+   p.events[2]=null;p.rescues=1
+   profile.coins+=100;profile.exp+=20;saveProfile()
+   raidAnnounce('Survivor evacuated · +100 coins / +20 XP')
+   return
+  }
+  if(!q.exit){
+   q.exit=exit;q.post=exit;q.route=null;q.arrived=false;q.retry=0
+   // Boats and vehicles can occupy the center of an extraction circle.
+   const bearing=Math.atan2(q.y-exit.y,q.x-exit.x)
+   for(const turn of [0,.5,-.5,1,-1,1.5,-1.5,2,-2,3]){
+    const a=bearing+turn
+    const target={x:exit.x+Math.cos(a)*(exit.r-12),y:exit.y+Math.sin(a)*(exit.r-12)}
+    if(!blocked(target.x,target.y,10)&&crewClear(q,target)){q.post=target;break}
+   }
+  }
+  escortStep(q,q,dt*1.8)
+  if(q.route)return
+  q.exit=null;q.post=null;q.planAt=0;q.exitRetry=time+.6
+ }
  const d=dist(p,q)
  if(d<43&&crewClear(q,p)){q.walking=false;q.route=null;turnToward(q,aimAngle(),dt,4);return}
  if(time>=(q.planAt||0)){
@@ -111,6 +136,7 @@ function followSurvivor(q,dt){
 function rescueClose(q){return q?.following&&q.h>0&&dist(p,q)<130&&crewClear(q,p)}
 function evacSurvivor(result){
  const q=p.events?.[2]
+ if(p.rescues){result.kept.push('Survivor evacuated · reward banked');return}
  if(!q?.following)return
  if(!rescueClose(q)){result.kept.push('Survivor left behind');return}
  result.coins+=100;result.exp+=20
@@ -118,7 +144,19 @@ function evacSurvivor(result){
 }
 function marchHorde(m,dt,d){
  const pack=m.group,route=pack?.march
- if(!route||m!==pack.leader||pack.lure)return false
+ if(!pack||m!==pack.leader||d<42)return false
+ if(pack.regroup||pack.strungOut)return true
+ if(pack.ahead){
+  const lead=pack.ahead.leader
+  if(dist(m,lead)<56)return true
+  if(time>=(pack.joinAt||0)){
+   pack.joinAt=time+.22
+   pack.join=crewClear(m,lead)?lead:pack.ahead.trail.find(a=>crewClear(m,a))||rejoin(m,lead)
+  }
+  if(pack.join){m.a=Math.atan2(pack.join.y-m.y,pack.join.x-m.x);steer(m,pack.join,dt,d)}
+  return true
+ }
+ if(!route||pack.lure)return false
  if(time>=route.until||d<195&&line(m,p)){pack.march=null;m.goal=null;return false}
  if(pack.waiting)return true
  if(dist(m,route.goal)<32)[route.goal,route.start]=[route.start,route.goal]
@@ -129,7 +167,7 @@ function marchHorde(m,dt,d){
 function raidEvents(dt){
  if(!wave||p.h<=0)return
  if(!p.events){
-  p.events=[null,null,null];p.eventQueue=[0,1,2];p.nextEvent=time+35+rnd(25)
+  p.events=[null,null,null];p.eventQueue=rnd(1)<.05?[0,1,2]:[1,2];p.nextEvent=time+35+rnd(25)
  }
  if(time>=p.nextEvent&&p.eventQueue.length&&!lab.f5){
   const idx=Math.floor(rnd(p.eventQueue.length))
@@ -147,13 +185,20 @@ function raidEvents(dt){
    if(!leader||m.group?.leader===m&&dist(m,p)<dist(leader,p))leader=m
   }
   if(count){
+   const live=pack.packs.filter(g=>g.leader.h>0)
+   const front=live[0]
+   if(front&&live.some(g=>!g.march))front.march=null
+   for(const [i,g] of live.entries()){
+    g.ahead=live[i-1]
+    g.regroup=!!live[i+1]&&dist(g.leader,live[i+1].leader)>138
+   }
    pack.x=leader.x;pack.y=leader.y;pack.count=count
   }else{
-   p.events[1]=null;putOnFloor({...treasure(5),x:pack.x,y:pack.y})
+   p.hordeCleared=1;p.events[1]=null;putOnFloor({...treasure(5),x:pack.x,y:pack.y})
    raidAnnounce('Pack eliminated · recover the valuables')
   }
  }
- if(civilian?.following){
+ if(civilian?.following&&civilian.h>0){
   crewTrail();followSurvivor(civilian,dt)
  }
 }
@@ -163,17 +208,17 @@ function eventHud(){
  p.events.forEach((q,j)=>{
   if(!q)return
   const col=eventColors[j],d=Math.ceil(dist(p,q)/23)
-  const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?q.count+' LEFT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
+  const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?q.count+' LEFT':q.exit?'RUNNING TO EXIT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
   box(15,y,212,30,'#081015df');box(15,y,3,30,col)
   label(eventNames[j].toUpperCase(),24,y+12,12,col)
-  label(status+' · '+d+' m',24,y+25,11,'#d9e5df')
-  rot(210,y+15,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))
+  label(j===1?status:status+' · '+d+' m',24,y+25,11,'#d9e5df')
+  if(j!==1)rot(210,y+15,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))
   y+=33
  })
 }
 function eventPins(s){
  p.events?.forEach((q,j)=>{
-  if(!q)return
+  if(!q||j===1)return
   const x=q.x*s,y=q.y*s
   dot(x,y,10,'#08121c');dot(x,y,8,eventColors[j]);label(['A','H','S'][j],x,y+4,11,'#08121c','center')
   label(eventNames[j].toUpperCase(),x,y-12,11,eventColors[j],'center')

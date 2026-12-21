@@ -18,9 +18,9 @@ async function test(){
    lab.f0=true;p.nextEvent=Infinity
    const w=p.weather
    if(!w||w.type!==0)throw Error('Missing drizzle')
-   w.next=time;weatherTick(.01)
-   if(w.type!==1)throw Error('No storm')
-   w.strike=time;weatherTick(.01);w.trip=time;weatherTick(.01)
+   changeFront(w,1);weatherTick(.01)
+   if(w.next-time<84||w.type!==1)throw Error('No storm')
+   w.strike=time;weatherTick(.01);if(w.strike-time>10)throw Error('No repeat lightning');w.trip=time;weatherTick(.01)
    if(!gridDown(p.x)||current({x:p.x,y:p.y}))throw Error('Grid still online')
    if(mapName==='city'&&gridDown(p.x+2000))throw Error('Nonlocal outage')
    const saved=bank.power
@@ -41,14 +41,14 @@ async function test(){
    tripGrid(w);restoreGrid()
    if(bank.power)throw Error('Manual shutdown overridden')
    bank.power=saved
-   w.next=time;weatherTick(.01)
+   changeFront(w,2);weatherTick(.01)
    if(w.type!==2)throw Error('Missing fog')
-   w.next=time;weatherTick(.01)
+   changeFront(w,3);weatherTick(.01)
    if(w.type!==3)throw Error('Missing clearing')
    w.rain=.13
    for(let i=0;i<180;i++)weatherTick(1/60)
    if(rainPower(time)!==0)throw Error('Still raining')
-   w.next=time;weatherTick(.01)
+   changeFront(w,0);weatherTick(.01)
    if(rainPower(time)<=0)throw Error('Rain did not return')
   })
   if(process.env.SHOTS){

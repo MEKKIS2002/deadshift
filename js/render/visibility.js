@@ -121,6 +121,7 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
  }
  if(looting){
   if(nearby)consider(nearby)
+  for(const r of p.strongrooms||[])if(!r.gate.cell&&!r.open&&dist(p,r.box)<76&&clearRoute(p,r.box))consider(r.box)
   const survivor=p.events?.[2]
   if(survivor&&!survivor.following)consider(survivor)
   for(const q of caches)if(!q.fall)consider(q)

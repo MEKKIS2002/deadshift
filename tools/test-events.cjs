@@ -65,9 +65,10 @@ async function test(){
      const n=floorGuns.length
      interact(true)
      if(kind===0){
-      if(p.events[0]||floorGuns.length!==n+3)throw Error('Crate contents')
+      const end=floorGuns.length
+      if(p.events[0]||end<n+3||end>n+4)throw Error('Crate contents')
       openMilitaryDrop(q)
-      if(floorGuns.length!==n+3)throw Error('Duplicate crate')
+      if(floorGuns.length!==end)throw Error('Duplicate crate')
      }else{
       if(!q.following)throw Error('No recruit')
       const r={coins:0,exp:0,kept:[]}
@@ -81,7 +82,15 @@ async function test(){
       p.x=spot.x;p.y=spot.y
       for(let j=0;j<30;j++)raidEvents(.04)
       if(dist(q,start)<30||!rescueClose(q))throw Error('Follower movement')
-      p.events[2]=null
+      for(const exit of extractSites){
+       const start=Array.from({length:32},(_,i)=>({x:exit.x+230*Math.cos(i*pi/16),y:exit.y+230*Math.sin(i*pi/16)})).find(a=>!blocked(a.x,a.y,10)&&crewClear(a,exit))
+       if(!start)throw Error('Missing approach '+exit.name)
+       const coins=profile.coins
+       Object.assign(q,start,{exit:null,route:null,arrived:false,exitRetry:0})
+       p.events[2]=q
+       for(let j=0;j<180&&p.events[2];j++)raidEvents(.03)
+       if(p.events[2]||profile.coins!==coins+100)throw Error('Evacuation '+exit.name)
+      }
      }
     },kind)
    }

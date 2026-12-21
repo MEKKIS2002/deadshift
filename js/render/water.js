@@ -172,6 +172,11 @@ function nightStreets(t){
   const a=Math.max(p.x-w,out.left),b=Math.min(p.x+w,out.right)
   if(b>a){
    dc.save();dc.globalCompositeOperation='source-over';dc.fillStyle='#010512de'
+   if(Number.isFinite(out.left)){
+    const fade=dc.createLinearGradient(out.left,0,out.right,0)
+    for(const t of [0,.16,.84,1])fade.addColorStop(t,t===0||t===1?'#01051200':'#010512de')
+    dc.fillStyle=fade
+   }
    dc.fillRect(a,p.y-h,b-a,h*2);dc.restore()
   }
  }

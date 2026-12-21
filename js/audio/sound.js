@@ -135,7 +135,7 @@ sample('boom',2.2,L=>{
  L(.019,.11,.19,1200,777,'tone');L(.031,.14,.13,1940,1380,'tone')
  })
  for(let i=0;i<guns.length;i++){
- let mass=(i>=firstExtra?extras[i-firstExtra][12]:null)??pistols[i-firstSide]?.[12]??[.7,.54,1.34,.92,1.25,.8,.95,1.14,1.35,.74,.66,1.44,.72][i]
+ let mass=signature(i)?.mass??(i>=firstExtra?extras[i-firstExtra][12]:null)??pistols[i-firstSide]?.[12]??[.7,.54,1.34,.92,1.25,.8,.95,1.14,1.35,.74,.66,1.44,.72][i]
  // Each gun type has its own voice; each model gets its own pitch and echo on top.
  let fam=gunFamilies[i]||'Pistol',R=seeded(i*977+13),pv=.9+R()*.22,tv=.85+R()*.3
  let kind=/Heavy pistol/.test(fam)?'boom':/Shotgun|Scatter/.test(fam)?'shot':/Marksman|Arc rifle/.test(fam)?'sniper':/Heavy energy/.test(fam)?'launch':/Heavy AR/.test(fam)?'lmg':/Assault|volley/i.test(fam)?'rifle':/SMG|Auto/.test(fam)?'smg':'pistol'
@@ -287,7 +287,7 @@ function current(l){
 }
 function unease(dt){
  drainAudio()
- if(time>nextStorm&&rainPower(time)>.72){
+ if(!p?.weather&&time>nextStorm&&rainPower(time)>.72){
  stormTime=time;nextStorm=time+23+rnd(29)
  let delay=1.2+rnd(1.8)
  playFX('subway',shelter(p)||inDrain(p)?.24:.54,null,.76,delay)

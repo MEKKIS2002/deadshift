@@ -3931,6 +3931,7 @@ function westSupply({target}){
  target.looted=true
  const tier=rarities.findIndex(r=>r.name==='Epic')
  const ids=rarities[tier].ids,i=ids[Math.floor(rnd(ids.length))]
+ if(target.issue==='weapon')signatureDrop(1,.16)
  const item=target.issue==='weapon'?{type:'dropped',i,loaded:cap(i),reserve:packs[i]}:wearable(target.issue,tier)
  putOnFloor({...dropSpot(),...item,angle:-.24})
  putOnFloor({...dropSpot(),...treasure(4+Math.floor(rnd(2)))})

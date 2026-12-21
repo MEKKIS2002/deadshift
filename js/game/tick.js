@@ -67,7 +67,7 @@ p.peaceSeen=p.peace
  if(!inBase()){companionTick(dt)
 flow();supplyTick(dt);raidEvents(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame+1)%3;for(let m of z){if(m.dummy)continue;if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
  // Far from you and unaware: think every third step with the combined time.
- if(!m.trip&&!m.climb&&!m.flight&&(m.roamer?dist(m,p)>130:!m.tracking&&(Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800))){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
+ if(!m.trip&&!m.climb&&!m.flight&&(m.roamer?dist(m,p)>130:!m.tracking&&(m.precinctSpawn&&dist(m,p)>350||Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800))){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
  chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
 for(let b of shots){
  let sx=b.x,sy=b.y,spd=b.i===4?960:3900,segments=Math.ceil(dt*spd/3)
@@ -110,6 +110,10 @@ function fireRound(i,count,spend,burstPulse){
  if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i);p.shotAt=time;gunReport(has('silencer',i))
  // Follow-up rounds inherit the first round’s bonus without advancing the counter.
  let vol={hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
+ if(signature(i)?.base===20){
+  p.collectorShots=((p.collectorShots||0)+1)%6
+  vol.collector=p.collectorShots===0
+ }
  if(burstPulse===undefined&&vol.fitting?.id==='pulse'){
   vol.fitting.pulls=((vol.fitting.pulls||0)+1)%4
   vol.pulse=vol.fitting.pulls===0

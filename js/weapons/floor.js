@@ -16,15 +16,16 @@ function dropSpot(){
 function leaveWeapon(slot,spot){
  let i=p[slot]
  if(i==null)return
- putOnFloor({...(spot||dropSpot()),type:'dropped',i,fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
- delete p.fits?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
+ putOnFloor({...(spot||dropSpot()),type:'dropped',i,purchased:p.purchased?.[slot],fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
+ delete p.purchased?.[slot];delete p.fits?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
 }
 function dropEquipped(){
  let other=sidearm(p.gun)?p.main:p.side
  if(other==null)return say('Keep one weapon equipped')
  leaveWeapon(slotOf(p.gun));equip(other)
 }
-function installWeapon(i,loaded,reserve,fitting=null){
+function installWeapon(i,loaded,reserve,fitting=null,purchased=false){
+ p.purchased??={};p.purchased[slotOf(i)]=!!purchased
  p.fits??={}
  p.fits[slotOf(i)]=fitting
  const lock=fittingSpec(fitting)
@@ -38,7 +39,7 @@ function recoverWeapon(q){
  if(index<0)return
  floorGuns.splice(index,1)
  leaveWeapon(slotOf(q.i),{x:q.x,y:q.y})
- installWeapon(q.i,q.loaded,q.reserve,q.fitting)
+ installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased)
 }
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
@@ -63,7 +64,8 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  oval(1,3,sidearm(q.i)?14:20,5,'#06091399')
  // Lying on the floor: the same gun model you would hold, slightly larger.
  let l=gunLength(q.i);c.save();c.scale(1.25,1.25);c.translate(-(l-16)/2,0);heldGunArt(q.i,l,gunTrim(q.i),fittingSpec(q.fitting));c.restore()
- if(q.prize)box(-8,10,16,2,rarities[3].color)
+ if(signature(q.i))box(-10,10,20,2,'#ffbd52')
+ else if(q.prize)box(-8,10,16,2,rarities[3].color)
  })
  }
  c.globalAlpha=1

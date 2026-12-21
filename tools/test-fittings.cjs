@@ -17,7 +17,7 @@ async function test(){
   }
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:20,grid:1,stock:[5,1,2],materials:[3,2,1,0,0,0,0,0,0,0,2,2]})
+   Object.assign(stores(),{parts:20,ranks:{1:2},grid:1,stock:[5,1,2],materials:[3,2,1,0,0,0,0,0,0,0,2,2]})
    profile.kit.main=5;facilityPage(1)
   })
   await page.getByText('Weapon fittings',{exact:true}).click()

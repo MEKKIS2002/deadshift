@@ -7,10 +7,10 @@ const frontsByType=[
 ]
 function changeFront(w,type){
  w.type=type
- w.next=time+34+rnd(22)
+ w.next=time+85+rnd(45)
+ w.strike=Infinity;w.repeat=false
  if(type===1){
   w.strike=time+9+rnd(6)
-  nextStorm=w.strike+14+rnd(6)
  }
 }
 function tripGrid(w){
@@ -35,9 +35,10 @@ function gridDown(x){
 }
 function weatherTick(dt){
  if(!wave||inBase())return
- const w=p.weather??={type:0,next:time+18+rnd(12),rain:.36,fog:.06,repeat:false}
+ const w=p.weather??={type:0,next:time+55+rnd(20),rain:.36,fog:.06,repeat:false}
  if(time>=w.next){
-  const type=w.type===0?1:w.type===1?2:w.type===2?3:rnd(1)<.5?0:1
+  const mild=[0,2,3].filter(i=>i!==w.type)
+  const type=w.type!==1&&rnd(1)<.16?1:mild[Math.floor(rnd(mild.length))]
   changeFront(w,type)
  }
  const target=frontsByType[w.type]
@@ -45,36 +46,19 @@ function weatherTick(dt){
  w.fog+=(target.fog-w.fog)*Math.min(1,dt*.21)
  w.exposed=!inDrain(p)&&!shelter(p)
  if(time>=w.strike){
-  w.strike=Infinity
+  w.strike=time+5+rnd(5)
   stormTime=time
   playFX('subway',w.exposed?.6:.27,null,.75,.85)
-  if(!w.repeat||rnd(1)<.7){w.trip=time+.55;w.repeat=true}
+  if(!w.repeat){w.trip=time+.55;w.repeat=true}
  }
  if(time>=w.trip){w.trip=Infinity;tripGrid(w)}
  if(w.out&&time>=w.out.until)restoreGrid()
 }
 function stormHud(){
- const w=p.weather
- if(!w)return
- const down=w.out,ink=down?'#ff956d':'#a9ced8',x=818,y=46
- box(x,y,128,down?32:17,'#07151dd9')
- box(x,y,2,down?32:17,ink)
- // Cloud, stepped bolt, rain streaks and fog bands on the HUD pixel grid.
- if(w.type===3){
-  for(let i=-4;i<=4;i++){
-   const span=Math.round(Math.sqrt(20-i*i))
-   box(x+11-span,y+8+i,span+(i>2?2:0),1,'#ffe5a7')
-  }
-  box(x+15,y+4,1,3,ink);box(x+14,y+5,3,1,ink)
- }else if(w.type===2){
-  for(let i=0;i<3;i++)box(x+5+i%2*3,y+5+i*3,11,1,ink)
- }else{
-  box(x+6,y+6,12,3,ink);box(x+9,y+4,6,2,ink)
-  if(w.type===1){box(x+11,y+8,3,3,'#ffcf70');box(x+9,y+11,4,1,'#ffcf70');box(x+10,y+12,1,3,'#ffcf70')}
-  if(w.type===0)for(let i=0;i<3;i++)box(x+7+i*4,y+10,1,3,ink)
- }
- label(frontsByType[w.type].name,x+23,y+12,11,ink)
- if(down)label((gridDown(p.x)?'GRID DOWN ':'REMOTE OUT ')+Math.ceil(down.until-time)+'s',x+6,y+27,11,ink)
+ const down=p.weather?.out
+ if(!down)return
+ box(818,46,128,17,'#07151dd9')
+ label((gridDown(p.x)?'GRID DOWN ':'REMOTE OUT ')+Math.ceil(down.until-time)+'s',824,58,11,'#ff956d')
 }
 let vaporTile
 function drawWeather(t){

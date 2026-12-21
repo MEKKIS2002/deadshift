@@ -81,6 +81,7 @@ function precinctDraw(t){
  }
 }
 function cellPrompt(g){
+ if(g.stake)return (p.cellKeys.has(g.code)?'Unlock ':'Locked · ')+g.code+' · '+stakeRoom(g.code).name
  if(g.code==='STAFF'){
   let uses=p.staffKeyUses||0
   return p.cellKeys.has('STAFF')?'Swipe keycard ('+uses+(uses===1?' use left':' uses left')+') · Unlock permanently':'Locked · Airport Security Keycard required'
@@ -89,6 +90,7 @@ function cellPrompt(g){
  return p.cellKeys.has(g.code)?'Unlock '+name+' permanently':name+' locked · Key hidden in a desk or cabinet'
 }
 function unlockCell(g){
+ if(g.stake&&g.h)return unlockRoom(stakeRoom(g.code))
  if(!g.h)return
  if(!p.cellKeys.has(g.code)){playFX('iron',.25,g);say(cellPrompt(g));return}
  if(g.code==='STAFF'){
@@ -107,6 +109,7 @@ function keyPickup(q){
  let i=floorGuns.indexOf(q)
  if(i<0)return
  floorGuns.splice(i,1);p.cellKeys.add(q.code)
+ if(stakeRoom(q.code))return takeRoomKey(stakeRoom(q.code))
  if(q.code==='STAFF'){
   p.staffKeyUses=(p.staffKeyUses||0)+(q.uses??1)
   if(q.master)p.hasMasterKey=true
@@ -114,6 +117,12 @@ function keyPickup(q){
  playFX('coin',.48);say(q.code==='STAFF'?(q.master?'Master Keycard (+'+(q.uses??5)+' uses)':'Security Keycard (+'+(q.uses??1)+' use)')+' · Total: '+p.staffKeyUses:q.code==='ARMORY'?'Armory key':'Cell key  /  '+q.code)
 }
 function keyArt(q){
+ if(stakeRoom(q.code))return rot(q.x,q.y,q.angle,()=>{
+  glow(0,0,25,'#fac03966')
+  box(-10,-5,10,10,'#181410');box(-9,-4,8,8,'#c4903e');box(-7,-2,4,4,'#142431')
+  box(-1,-2,13,4,'#8f6127');box(-1,-2,13,2,'#ffe096');box(9,1,2,4,'#efbc5b');box(5,1,2,3,'#efbc5b')
+  box(-11,-7,5,4,'#6ae1da')
+ })
  rot(q.x,q.y,q.angle,()=>{
   if(q.code==='STAFF'){
    const master=!!q.master
@@ -153,6 +162,7 @@ function openCellCache(q){
 
 // Armory lockers: police armour, a long gun, or grenades and plenty of ammo.
 function openArmory(q,f){
+ signatureDrop(4,.08)
  p.armoryLooted=(p.armoryLooted||0)+1
  if(f.cache===4){
  for(let k=0;k<2;k++){let slot=wearSlots[Math.floor(rnd(4))];putOnFloor({...dropSpot(),...(k===0&&rnd(1)<.12?nightVisionHelmet():wearable(slot,rnd(1)<.3?3:2)),angle:rnd(.6)-.3})}

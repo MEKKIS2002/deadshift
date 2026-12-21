@@ -48,7 +48,7 @@ function resetRunState(){resetLab();lookX=lookY=0;if(typeof eastGridOut!=='undef
  z=[];shots=[];fx=[];blood=[];wave=kills=time=rest=left=spawn=ttl=shake=0;destination.x=-10000
 }
 function reset(randomStart=true){resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
- doors.forEach(g=>{g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
+ doors.forEach(g=>{if(g.stake){delete g.stake;delete g.code;g.cell=false}g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
  if(mapName==='westbridge')return resetWestbridge()
@@ -137,7 +137,7 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
  mode=m;fire=false;layer.className=m;layer.innerHTML=html;
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
-function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();play();next()}
+function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();stockStrongrooms();play();next()}
 function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
 if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mouse={x:690,y:167}
  let last=profile.history[0]
@@ -274,7 +274,7 @@ const shortKits={
  22:'silencer veil box quick brace laser lamp scope dot halo matchRound heavyRound control rapid mark22'
 }
 // Shotguns take only shotgun parts.
-const shotguns=[2,6,19,24]
+const shotguns=[2,6,19,24,signatureStart+4]
 // Parts that make no sense on a given model (no silencer on a belt-fed machine gun,
 // no magazines on launchers, nothing that needs a slide on a revolver).
 const revolverBans=['silencer','veil','ext','box','quick']

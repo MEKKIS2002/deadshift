@@ -1,6 +1,6 @@
 let wallOfferStation=null
 function take(i,cost,material='cash',rolled=false){
- if(p[material]<cost||p[slotOf(i)]===i||material==='scrap')return
+ if(rarity(i)===rarities[4]||p[material]<cost||p[slotOf(i)]===i||material==='scrap')return
  if(rolled&&rarities.indexOf(rarity(i))>=2)p.dry=0
  if(!rolled&&wallOfferStation){wallOfferStation.used=true;wallOfferStation=null}
  p[material]-=cost
@@ -218,7 +218,7 @@ function nightPanel(content){
 function crate(q){
  if(!q||q.type!=='crate'||!stations.includes(q))return
  currentCase=q
- let odds=rarities.map((r,i)=>'<div style="--tone:'+r.color+'"><strong>'+caseOdds()[i]+'%</strong>'+r.name+'</div>').join('')
+ let odds=rarities.slice(0,4).map((r,i)=>'<div style="--tone:'+r.color+'"><strong>'+caseOdds()[i]+'%</strong>'+r.name+'</div>').join('')
  screen('crate',nightPanel('<div class="caseStage"><img src="'+caseArt()+'"></div><div class="odds">'+odds+'</div><p>Odds improve with each roll. Taking a rare or better resets the odds. Each roll moves the crate.</p><button class=spin '+(p.cash<175?'disabled':'')+' onclick="roll()">Roll · $175</button> <button onclick="play()">Leave [E]</button>'))
 }
 function roll(){
@@ -229,7 +229,7 @@ function roll(){
  for(let j=0;j<35;j++){
  let i=winner
  if(j!==pick){
- do{i=1+Math.floor(rnd(guns.length-1))}while(i===last||Math.abs(j-pick)<3&&i===winner)
+ do{i=1+Math.floor(rnd(signatureStart-1))}while(rarity(i)===rarities[4]||i===last||Math.abs(j-pick)<3&&i===winner)
  }
  deck.push(ticket(i));last=i
  }

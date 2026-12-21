@@ -8,7 +8,7 @@ const specialPlans=[
 for(const [name,desc,tone] of specialPlans)items.push([name,0,desc,tone])
 function craftSpecial(j){
  const s=stores(),plan=specialPlans[j]
- if(!plan||!hasMaterials(s,plan[3])||s.parts<utilityCost(j))return
+ if(!plan||j%2&&facilityRank(1,s)<1||!hasMaterials(s,plan[3])||s.parts<utilityCost(j))return
  s.parts-=utilityCost(j);spendMaterials(s,plan[3]);s.supplies[j+4]++
  saveProfile();playFX('rack',.4);facilityPage(1)
 }

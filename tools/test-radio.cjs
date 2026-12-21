@@ -51,15 +51,16 @@ async function test(){
   await page.evaluate(()=>{
    const s=stores(),c=radioCycle(),id=c.daily[0]
    radioAction(id)
-   s.ready=true;s.accepted=c.day-1
-   syncRadio(s,c)
-   if(!s.ready||s.active!==id)throw Error('Expired payout')
-   radioAction(id)
-   if(s.paid[id]!==c.day-1||radioPaid(s,id,c))throw Error('Wrong day')
-   radioAction(id);s.ready=true;radioAction(id);radioAction(id)
-   if(s.active!=null||!radioPaid(s,id,c))throw Error('Daily replay')
-   radioAction(c.daily[1]);syncRadio(s,{...c,day:c.day+1})
-   if(s.active!=null)throw Error('Expired daily')
+   if(s.active!=null)throw Error('Daily required acceptance')
+   const r={kept:[]}
+   const previous=mapName
+   mapName=contracts[id][1];kills=25;p.components=components.map(()=>4)
+   claimDailies(s,r,c)
+   if(!radioPaid(s,id,c))throw Error('Automatic daily')
+   const coins=profile.coins
+   claimDailies(s,r,c)
+   if(profile.coins!==coins||radioPaid(s,id,{...c,day:c.day+1}))throw Error('Daily replay')
+   mapName=previous
    radioAction(c.weekly);saveProfile()
   })
   for(const map of ['city','city','westbridge']){

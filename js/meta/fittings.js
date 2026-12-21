@@ -14,6 +14,7 @@ function fittingRecord(i){
 function fittingSpec(record){return record?shopFittings.find(f=>f.id===record.id):null}
 function fixedFitting(i){return fittingSpec(fittingRecord(i))}
 function initFittingStorage(s,kit){
+ s.stockBought??=[];s.stockBought.length=s.stock.length;kit.purchased??={}
  s.stockFits??=[]
  s.stockFits.length=s.stock.length
  kit.fits??={}
@@ -77,13 +78,13 @@ function fittingPanel(s,pending){
   return selector+`<div class="fitConfirm" style="--ink:${f.color}"><img src="${fittingIcon(pending)}"><small>Permanent installation · ${f.slot}</small><b>${f.name} / ${guns[n][0]}</b><p>${f.effect}</p><p>This locks the ${f.slot.toLowerCase()} slot on this ${guns[n][0]} only. Lose the gun and you lose the fitting. ${old?'Replaces '+old[1]+'. ':''}You cannot remove it or choose another workshop fitting.</p><button onclick="facilityPage(1)">Cancel</button> <button onclick="installFitting(${n},${pending})">Install permanently · 4 salvage + 1 ${components[fittingNeeds[pending][0]].name}</button></div>`
  }
  return selector+'<div class="plans fittings">'+shopFittings.map((f,j)=>{
-  const own=f===locked
-  return `<div style="--ink:${f.color}" class="${locked&&!own?'unavailable':''}"><img src="${fittingIcon(j)}"><b>${f.name}</b><small>${f.slot} · ${own?'Installed':'Exclusive'}</small><p>${f.effect}</p><div class="planCost"><span>${locked?own?'Slot locked':'Unavailable':s.grid?recipeCost(s,4,fittingNeeds[j]):'Requires grid 1'}</span><button onclick="facilityPage(1,${j})" ${locked||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])?'disabled':''}>${locked?own?'Permanent':'Locked':'Review'}</button></div></div>`
+  const own=f===locked,needsLevel=j>=2&&facilityRank(1,s)<2
+  return `<div style="--ink:${f.color}" class="${locked&&!own?'unavailable':''}"><img src="${fittingIcon(j)}"><b>${f.name}</b><small>${f.slot} · ${own?'Installed':'Exclusive'}</small><p>${f.effect}</p><div class="planCost"><span>${locked?own?'Slot locked':'Unavailable':needsLevel?'Workshop LV 3':s.grid?recipeCost(s,4,fittingNeeds[j]):'Requires grid 1'}</span><button onclick="facilityPage(1,${j})" ${locked||needsLevel||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])?'disabled':''}>${locked?own?'Permanent':'Locked':'Review'}</button></div></div>`
  }).join('')+'</div>'
 }
 function installFitting(n,j){
  const s=stores(),f=shopFittings[j]
- if(!inBase()||!f||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])||fixedFitting(n)||!equippedFittingGuns().includes(n))return
+ if(!inBase()||!f||j>=2&&facilityRank(1,s)<2||!s.grid||s.parts<4||!hasMaterials(s,fittingNeeds[j])||fixedFitting(n)||!equippedFittingGuns().includes(n))return
  const slot=slotOf(n)
  profile.kit[slot]=n
  profile.kit.fits[slot]={id:f.id}

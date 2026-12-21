@@ -59,7 +59,7 @@ async function test(){
   await page.waitForFunction(()=>typeof upgradePage==='function')
   await page.evaluate(()=>{
    enterBase()
-   if(!facilityNames.every((_,i)=>facilityRank(i)===4))throw Error('Persistence')
+   if(!facilityNames.slice(0,6).every((_,i)=>facilityRank(i)===4))throw Error('Persistence')
    p.x=BX+550;p.y=BY+544
   })
   await page.waitForTimeout(650)

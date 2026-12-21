@@ -80,6 +80,11 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.heavy){c.translate(-3*m.braced+(m.stunned>time?2:0),0);c.rotate(m.stunned>time?.12*Math.sin(time*6):.18*m.braced)}
  if(m.screamer){if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
  c.save();c.scale(.84+.28*down,1.22*r.build);stamp(art.torso,-3,0,0);c.restore()
+ if(m.roamer){
+  oval(-5,0,7,9,skin);box(-9,-6,6,11,'#56443e')
+  for(let y=-5;y<=4;y+=3){box(-9,y,5,1,'#cbc4a4');box(-5,y+1,2,1,'#908977')}
+  box(-7,6,3,2,'#5d3935')
+ }
  if(m.official){box(-3,-2,11,4,'#e9e6dc');box(-2,-1,10,2,'#a01c27');box(7,-1.5,2,3,'#a01c27');box(-7,3,5,4,'#e8dfb8');box(-6,4,3,1,'#4a6a9a');for(let s of [-1,1])box(-6,s*6-1,8,2,'#0f1520')}
  if(m.bankGuard){box(-8,-7,12,14,'#1c2028');box(-2,3,3,3,'#d9b44a')}
 if(m.officer){box(-12,-10,15,20,'#0b1521');box(-11,-8,12,16,'#354454');for(let i=-7;i<8;i+=5){box(-10,i,5,4,'#101e29');box(-10,i,5,1,'#667783')}box(-4,-8,3,16,'#151e29');box(-4,4,3,3,'#f6cc65')}

@@ -103,10 +103,10 @@ function chase(m,dt){
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
- if(p.relay&&attackRelay(m,dt,d))return
+ if((!m.roamer||dist(m,p.relay||p)<42)&&p.relay&&attackRelay(m,dt,d))return
  const civilian=p.events?.[2]
- if(civilian?.following&&attackRelay(m,dt,d,civilian.defense))return
- if(m.group?.march&&marchHorde(m,dt,d))return
+ if(civilian?.following&&(!m.roamer||dist(m,civilian)<42)&&attackRelay(m,dt,d,civilian.defense))return
+ if(m.roamer&&marchHorde(m,dt,d))return
  if(m.screamer&&screamerTick(m,d,dt))return
  if(m.bomber&&typeof westBomberTick==='function'&&westBomberTick(m,d,dt))return
  if(m.precinctHome){precinctLeash(m);if(m.precinctIdle&&!m.tracking&&precinctIdleTick(m,d,dt))return}

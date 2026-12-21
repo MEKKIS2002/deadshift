@@ -18,7 +18,7 @@ async function test(map){
   }
   await page.evaluate(()=>{
    enterBase()
-   Object.assign(stores(),{parts:30,materials:[2,3,6,0,0,0,0,1,1,1],grid:1,clinic:1})
+   Object.assign(stores(),{parts:30,materials:[2,3,6,0,0,0,0,1,1,1],grid:1,clinic:2})
    facilityPage(2)
   })
   const craft=j=>page.locator('.care button').nth(j).click()
@@ -39,7 +39,7 @@ async function test(map){
   await shot('medical-pouch')
   await page.evaluate(id=>deploy(id),map)
   await page.waitForFunction(id=>mapName===id&&wave===1&&time>.2,map,{timeout:60000})
-  assert.deepEqual(await page.evaluate(()=>[p.max,p.heal,p.medic,p.patch,raidCare.some(a=>stores()[a[4]])]),[125,4,1.5,true,false])
+  assert.deepEqual(await page.evaluate(()=>[p.max,p.heal,p.medic,p.patch,raidCare.some(a=>stores()[a[4]])]),[130,4,1.5,true,false])
   await page.keyboard.press('g');await page.mouse.click(700,360)
   assert.equal(await page.evaluate(()=>p.bag[9]),1)
   assert.deepEqual(await page.evaluate(()=>{
@@ -53,10 +53,10 @@ async function test(map){
    p.h=25;use(11);results.push(p.h)
    p.bag[8]=1;use(8);results.push(p.h,carried())
    return results
-  }),[75,false,1,85,100,8,125,90,115,0])
+  }),[75,false,1,85,100,8,130,90,115,0])
   await page.evaluate(id=>{enterBase();deploy(id)},map)
   await page.waitForFunction(id=>mapName===id&&wave===1&&time>.2,map,{timeout:60000})
-  assert.deepEqual(await page.evaluate(()=>[p.max,p.heal,p.medic,p.patch]),[105,0,1,false])
+  assert.deepEqual(await page.evaluate(()=>[p.max,p.heal,p.medic,p.patch]),[110,0,1,false])
   assert.deepEqual(errors,[])
   console.log('Medicine crafting, packing, healing, stacking and next-raid expiry passed')
  }finally{await browser.close()}

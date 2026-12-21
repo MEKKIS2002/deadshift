@@ -27,7 +27,7 @@ async function test(){
    const s=stores()
    s.materials=[4,3,2]
    if(stores().materials.length!==12)throw Error('legacy save')
-   Object.assign(s,{grid:2,parts:27,stock:[5,2,1],stockFits:[{id:shopFittings[0].id},null,null],materials:[4,3,2,6,3,1,5,2,1,2,1,1]})
+   Object.assign(s,{grid:2,ranks:{6:1},parts:27,stock:[5,2,1],stockFits:[{id:shopFittings[0].id},null,null],materials:[4,3,2,6,3,1,5,2,1,2,1,1]})
    profile.kit.main=5
    quartermaster('main');qmPick(5)
   })

@@ -34,6 +34,7 @@ function materialPool(f){
  return []
 }
 function findComponent(f,roll=rnd(1)){
+ rollRoomKey(f)
  const pool=materialPool(f)
  const factor=.70*(mapName==='westbridge'?1.25:1)*(/epic military case/i.test(f.name)?3:/medical case|pharmacy|first.?aid|trauma|server|network bench|medicine cabinet|med rack|armorer bench/i.test(f.name)?1.8:1)
  for(const j of pool){

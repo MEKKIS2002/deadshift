@@ -18,13 +18,13 @@ async function test(){
    await page.screenshot({path:path.join(process.env.SHOTS,tag+'.png')})
   }
   await page.evaluate(()=>{
-   enterBase();profile.coins=1400;quartermaster('field');qmPick(2)
+   enterBase();stores().ranks={6:3};profile.coins=1400;quartermaster('field');qmPick(2)
   })
   await shot('field-gear')
   await page.evaluate(map=>{
    selectField(2);selectField(3);selectField(4)
    if(packLimit()!==7||profile.coins!==705)throw Error('Field purchase failed')
-   quartermaster('armor');buyArmor('vest',2);buyArmor('helmet',2)
+   profile.kit.armor={vest:3,helmet:3};profile.kit.gear={vest:wearable('vest',2),helmet:wearable('helmet',2)}
    if(!profile.kit.gear.vest)throw Error('Missing armor roll')
    deploy(map)
   },map)

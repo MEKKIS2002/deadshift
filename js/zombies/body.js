@@ -286,7 +286,7 @@ function hitZone(m,b){
 function directHit(m,b,zone){
  if(b.i===11)b.blastBudget??={remaining:3}
  if(lab.f3&&!m.dummy)m.h=.001
- let dmg=power(b.i)*(b.vol?.pulse?1.4:1)*(b.i===4?.35:1)*(p.fury&&p.h<p.max*.35?1.25:1)
+ let dmg=power(b.i)*(b.vol?.collector?1.3:1)*(b.vol?.pulse?1.4:1)*(b.i===4?.35:1)*(p.fury&&p.h<p.max*.35?1.25:1)
  // Shotguns: each pellet loses punch with range, but pellets that land together on one
  // target hit far harder. Point blank with the whole pattern is devastating.
  if(shotguns.includes(b.i)&&b.ox!=null){
@@ -324,6 +324,10 @@ function directHit(m,b,zone){
  m.wounded|=zone
  }
  hurt(m,dmg*backHit(m,b.ox??p.x,b.oy??p.y,3),false,b)
+ if(signature(b.i)?.base===7&&m.h>0&&!m.heavy&&!m.dummy&&!m.trip&&!m.climb){
+  const speed=Math.hypot(b.v,b.u)||1
+  m.shove=.105;m.px=b.v/speed;m.py=b.u/speed
+ }
  if(!m.dummy)startTrip(m,true)
 }
 // Only bit 2 of the padded collision map represents movable cover.

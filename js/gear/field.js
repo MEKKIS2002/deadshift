@@ -10,9 +10,11 @@ function rig(){
  return outpost().rig??={pack:0,owned:[true],active:[]}
 }
 function fieldActive(i){return i<3?rig().pack===i:!!rig().active[i]}
+const fieldLevel=[1,2,4,3,4]
+function fieldLocked(i){return !rig().owned[i]&&facilityRank(6)+1<fieldLevel[i]}
 function selectField(i){
  const r=rig(),g=fieldCatalog[i]
- if(!g||i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
+ if(!g||fieldLocked(i)||i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
  if(!r.owned[i]){
   if(!spend(g[1]))return
   r.owned[i]=true
@@ -63,12 +65,12 @@ function fieldMarket(i){
  const r=rig(),g=fieldCatalog[i],owned=r.owned[i],on=fieldActive(i)
  const blocked=i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]
  const image=j=>`<img class="spr" src="${fieldSprite(j).toDataURL()}">`
- const tiles=fieldCatalog.map(([name,cost],j)=>tile(`qmPick(${j})`,i===j,'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j)))
+ const tiles=fieldCatalog.map(([name,cost],j)=>tile(`qmPick(${j})`,i===j,'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j)))
  const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${i<3?'BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
  <div class="dArt" style="--tone:#9bc8b5">${image(i)}</div>
  <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${i<3?bar('Utility slots',(3+g[2])/7,3+g[2]):''}</div>
  <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Moving costs no stamina.'}</p>
- <div class="dBuy"><span class="price">${owned?'OWNED':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${blocked||on&&i<3||!owned&&profile.coins<g[1]?'disabled':''}>${on?i<3?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
+ <div class="dBuy"><span class="price">${owned?'OWNED':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${fieldLocked(i)||blocked||on&&i<3||!owned&&profile.coins<g[1]?'disabled':''}>${fieldLocked(i)?'Requires LV '+fieldLevel[i]:on?i<3?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
  return {tiles,detail}
 }
 function gearKg(g){

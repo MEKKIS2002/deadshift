@@ -81,6 +81,10 @@ for(let type of ['shop','bench','field']){
  }
 }
 function mapPins(s){
+ for(const r of p.strongrooms||[])if(!r.open){
+  const x=r.x*s,y=r.y*s
+  box(x-21,y-9,42,18,'#091418');label(r.code,x,y+4,12,r.uses?'#81eabd':'#efb958','center')
+ }
  for(let q of extractSites){let x=q.x*s,y=q.y*s,open=siteOpen(q);dot(x,y,13,'#08121c');dot(x,y,11,open?q.col:'#5a6268');label(open?'EX':q.beacon&&wave>=q.wave?'ATC':'W'+q.wave,x,y+4,10,'#08121c','center')}
  for(let {q,path} of guide.routes){
  let x=q.x*s,y=q.y*s,[name,col,sym]=info[q.type]

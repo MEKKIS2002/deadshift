@@ -1,5 +1,7 @@
 function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
- let has=id=>!!p?.mods?.[i]?.includes(id)
+ const weapon=i,unique=signature(i)
+ let has=id=>id==='silencer'&&unique?.base===27||!!p?.mods?.[weapon]?.includes(id)
+ i=frameGun(i)
  let fam=gunFamilies[i]||'',side=sidearm(i)
  let ink='#07090b',dark='#1f2326',metal='#33383c',hi='#70777c',poly2='#2b2927',wood='#4e3828',woodHi='#6e5038'
  let shot=/Shot|Scatter/.test(fam),energy=/energy|Arc/.test(fam),heavy=/Heavy|volley/i.test(fam)&&!side,marks=/Marksman/.test(fam)&&!side
@@ -112,12 +114,18 @@ function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
   box(u-1,-3,7,6,ink);box(u,-2,5,4,metal)
   for(let j=0;j<3;j++)box(u+j*2,-2,1,4,fixed.color)
  }
+ if(unique){
+  box(3,-2,side?9:13,1,unique.color)
+  for(let j=0;j<3;j++)box(l-7+j*2,-2,1,4,unique.color)
+  if(i===14){box(l-2,-1,2,2,'#adffe2');glow(l-1,0,6,'#75fbad66')}
+ }
  if(has('buffer'))box(-2,-1.2,3,2.4,'#5a4a36')
  if(has('rapid')||has('race')||has('control'))box(5,1.4,2,1,'#8a8070')
 }
 
 function heldLength(){return gunLength(p.gun)}
 function gunLength(i){
+ i=frameGun(i)
  if(sidearm(i))return ({0:19,13:19,14:24,15:18,16:23,17:23,18:18,19:24,20:26,21:20,22:25})[i]||21
  return ({1:26,2:34,3:36,4:26,5:32,6:26,7:37,8:40,9:27,10:28,11:34,12:25,23:20,24:35,25:33,26:33,27:25})[i]||32
 }

@@ -82,7 +82,7 @@ function updateHorde(group,alive){
  leader=group.leader=alive.reduce((best,m)=>dist(m,old)<dist(best,old)?m:best)
  leader.goal=null;leader.rethink=0;group.trail=[{x:leader.x,y:leader.y}];for(let a of alive)a.follow=null
  }
- if(alive.length===1){leader.group=null;leader.s=group.pace;return}
+ if(alive.length===1){group.strungOut=false;if(!group.roaming)leader.group=null;leader.s=group.pace;return}
  let path=group.trail
  if(dist(leader,path[0])>6)path.unshift({x:leader.x,y:leader.y})
  if(path.length>50)path.pop()
@@ -135,6 +135,7 @@ function updateHorde(group,alive){
  }
  let limit=hordeRules.spacing*Math.sqrt(alive.length)+19
  leader.s=group.pace*clamp((limit-gap)/15,.52,1)*clamp(.35+(time-group.ready)*.55,.35,1)
+ if(group.roaming)group.strungOut=gap>155
  group.waiting=time<group.ready
  group.lure=deployed.find(q=>q.live&&!q.radio&&dist(leader,q)<utilityReach(q)&&line(leader,q)&&clearRoute(leader,q))
 }

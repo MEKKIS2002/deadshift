@@ -28,7 +28,7 @@ function contractStart(){
   if(weeklyIds.includes(id)&&radioLegs(s,{week:s.accepted}).includes(mapName))p.contract=null
   if(p.contract===21)p.relay=relaySite()
  }
- p.max+=5*facilityRank(2,s);p.h=p.max;p.speed*=1+.015*facilityRank(4,s)
+ p.max+=5*facilityRank(2,s);p.h=p.max
  applyCare(s)
  // Older saves can still use purchased standard parts at raid workbenches.
  for(const [n,ids] of Object.entries(s.owned||{})){
@@ -65,6 +65,7 @@ function contractHud(){
 }
 function bankFacilities(r){
  const s=outpost(),parts=Math.max(2,facilityRank(3,s))+Math.floor((p.scrap||0)/10)
+ claimDailies(stores(),r)
  s.parts+=parts
  r.kept.push(parts+' salvage')
  if(p.contract!=null&&s.active===p.contract&&contracts[p.contract][5]()===null){
@@ -332,12 +333,12 @@ function facilityPage(i,pending=null){
  if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
  if(i===4)html=improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
- const tabs=rooms.map((name,j)=>tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
- const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Rested · +'+1.5*facilityRank(4,s)+'% speed'][i]
- const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Rest here between raids for a permanent movement bonus.'][i]
+ const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
+ const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
+ const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
  const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
-  html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j);return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
+  html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j),locked=j%2&&facilityRank(1,s)<1;return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${locked?"Workshop LV 2":recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${locked||s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
  }
  hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,upgradeTab(i)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 
@@ -356,10 +357,11 @@ function storeGun(key){
  if(typeof key==='number'){
   const n=s.stock[key],slot=sidearm(n)?'side':'main',old=k[slot]
   const oldFit=k.fits[slot]??null
+  const bought=k.purchased[slot];k.purchased[slot]=!!s.stockBought[key]
   k[slot]=n;k.fits[slot]=s.stockFits[key]??null
-  if(old==null){s.stock.splice(key,1);s.stockFits.splice(key,1)}
-  else{s.stock[key]=old;s.stockFits[key]=oldFit}
- }else if(k[key]!=null&&s.stock.length<rackSize()){s.stock.push(k[key]);s.stockFits.push(k.fits[key]??null);k.fits[key]=null;k[key]=null}
+  if(old==null){s.stock.splice(key,1);s.stockBought.splice(key,1);s.stockFits.splice(key,1)}
+  else{s.stock[key]=old;s.stockBought[key]=!!bought;s.stockFits[key]=oldFit}
+ }else if(k[key]!=null&&s.stock.length<rackSize()){s.stock.push(k[key]);s.stockBought.push(!!k.purchased[key]);delete k.purchased[key];s.stockFits.push(k.fits[key]??null);k.fits[key]=null;k[key]=null}
  saveProfile();facilityPage(0)
 }
 function craftBase(key){

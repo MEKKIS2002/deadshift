@@ -127,7 +127,7 @@ function paintDispatchVan(){
 
 function baseSpotList(){return [
  {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · choose map',available:insideVan,use:()=>truckPage()},
- {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, armor, supplies, companions',use:()=>quartermaster(0)},
+ {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},

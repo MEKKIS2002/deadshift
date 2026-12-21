@@ -1,5 +1,7 @@
 function compatible(a,i){
  if(!a||fixedFitting(i)?.slot===a[3]||a[0]==='race'&&rarity(i)===rarities[0])return false
+ if(signature(i)?.base===27&&a[3]==='Muzzle')return false
+ i=frameGun(i)
  if(gunBans[i]?.includes(a[0]))return false
  // Silencers are for sidearms only.
  if(a[0]==='silencer'&&!sidearm(i))return false
@@ -9,7 +11,7 @@ function compatible(a,i){
  if(sidearm(i))return a[0]==="stockpile"||shortKits[i].split(' ').includes(a[0])||Array.isArray(a[5])&&a[5].includes(i)&&['slim','pad','fork','iron'].includes(a[0])
  return !a[5]||a[5]==='long'||Array.isArray(a[5])&&a[5].includes(i)
 }
-function has(id,i=p.gun){return p.mods[i].includes(id)}
+function has(id,i=p.gun){return id==='silencer'&&signature(i)?.base===27||p.mods[i].includes(id)}
 function reserveMax(i){return Math.round(packs[i]*(sidearm(i)?Math.max(3,420/packs[i]):1)*tune(i,10)*(1+(sidearm(i)?0:p.kit.vest?.extra||0)/100)*(p.reserveSkill||1))}
 function addReserve(i,n){p.reserve[i]=Math.min(reserveMax(i),p.reserve[i]+n)}
 // Alt-fire (right click): a 3-round burst that spends three rounds, or both barrels at once.
@@ -29,9 +31,10 @@ function softLimit(k,start,floor){
  let span=start-floor
  return floor+span*span/(span+start-k)
 }
-function kickScale(i){return softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
+function kickScale(i){return (signature(i)?.base===5&&!p.walking?.7:1)*softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
 // Original side elevations for the workshop, drawn in local design coordinates.
 function profileFront(i){
+ i=frameGun(i)
  return sidearm(i)?(i===20?252:i===22?274:i===17?318:[14,19].includes(i)?286:[0,16].includes(i)?332:372):([1,6,12,23,27].includes(i)?246:i===8?114:i===3?152:[4,9,10].includes(i)?226:174+i%3*8)
 }
 // Built-in parts so every model has its own silhouette in the workbench and inventory.
@@ -40,6 +43,8 @@ const gunLooks={1:[],2:['nomag','woodfurn','pump'],3:['longbar'],4:['nomag','fat
  13:[],14:['longslide'],15:[],16:['woodgrip'],17:['cyl','woodgrip'],18:[],19:['tri','woodfurn'],20:['cyl','longslide'],21:[],22:['cyl'],
  23:[],24:['tri','nomag','woodfurn'],25:['woodfurn'],26:['woodfurn'],27:[]}
 function assemblyArt(i,real,fixed=fixedFitting(i)){
+ const unique=signature(i)
+ i=frameGun(i)
  let mods=[...new Set([...real,...(gunLooks[i]||[])])]
  const pistol=sidearm(i),has=k=>mods.includes(k)
  const bull=[6,9,10,12].includes(i),woodStock=[2,4,24,25].includes(i),revolver=[17,20,22].includes(i)
@@ -509,6 +514,7 @@ function assemblyArt(i,real,fixed=fixedFitting(i)){
  if(has('pump')){r(front+18,278,150,24,'coat',6);rep(10,j=>line(front+28+j*13,281,front+28+j*13,299,'#2a1d14',2))}
  if(has('carry')){let cx=i===10?345:470,cw=i===10?315:130;r(cx,182,cw,16,'black',4);r(cx+8,187,cw-16,7,'steel');r(cx+2,196,12,30,'black');r(cx+cw-14,196,12,30,'black');if(i===10)r(cx+cw/2-10,196,16,28,'black')}
  if(has('bolt')){r(590,270,26,7,'steel',2);add('<circle cx="618" cy="274" r="9" fill="url(#black)" stroke="#0b0f12" stroke-width="2"/>')}
+ if(unique)signatureFinish(unique,{r,line,shape,screw,rep,add})
  // Rail gear goes on last so built-in shrouds never hide it; on a fat bore it clamps on top, on pistols underbarrel.
  let railShift=has('fatbore')?'translate(0 -44)':pistol?(i===15?'translate(0 16)':revolver||i===19?'translate(0 18)':'translate(0 30)'):''
  group(railShift,()=>{
@@ -554,7 +560,7 @@ function tune(i,k){
 const partById=new Map(parts.map(a=>[a[0],a]))
 function reloadTime(i){return guns[i][6]*(active('Overclock')?1.2:1)/p.quick*softLimit(tune(i,6),.84,.75)}
 let draft,slotName,benchDrafts,compareStock=false
-const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy explosive','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG']
+const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy explosive','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG',...signatures.map(s=>s.family)]
 // Each workbench stocks most parts; every part has a 20% chance to be missing at a given
 // bench (rolled once per bench per raid). Parts you already built for a gun stay available.
 let benchStation=null

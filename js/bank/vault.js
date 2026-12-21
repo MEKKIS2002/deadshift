@@ -148,6 +148,7 @@ document.addEventListener('keydown',e=>{
 function takeNote(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.bankNote=true;bank.noteShown=time;playFX('snap',.32)}
 function takeThumb(q){let i=floorGuns.indexOf(q);if(i<0)return;floorGuns.splice(i,1);p.thumb=true;playFX('flesh',.45);say(mapName==='westbridge'?"Customs official's thumb":"Bank official's thumb")}
 function vaultLoot(q){
+ if(mapName==='city')signatureDrop(0,.14)
  p.vaultCrates=(p.vaultCrates||0)+1
  let f=q.target,keep=()=>{let d=drops.at(-1);if(d){d.life=1e9;d.since=1e9;d.vaultCash=true}}
  let gem=i=>floorGuns.push({...dropSpot(),...treasure(i)})

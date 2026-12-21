@@ -3,11 +3,7 @@ function vendOffer(q,i){
  let [name,cost,desc]=i<4?items[i]:[
  ['First aid',80,'Restore up to 50 HP.'],
  ['Field pack',100,'Adds 30 sidearm rounds and up to 25 primary rounds.'],
- ['Basic vest',145,'Reduces damage by 6%. Lasts for 72 incoming damage.'],
- ['Basic boots',95,'Reduces damage by 1%. Lasts for 304 incoming damage.'],
- ['Basic gloves',90,'Reduces damage by 1%. Lasts for 340 incoming damage.'],
-
-
+ null,null,null,
  ['Drop chance',175+150*l,'Raise the ammo drop chance by 0.5 percentage points per ammo type.'],
  ['Drop amount',175+150*l,'Add 1 round to every ammo drop from infected.'],
  ['Magnet',175+150*l,'Extend automatic pickup range by 16 pixels for cash, scrap and ammo.'],
@@ -15,7 +11,7 @@ function vendOffer(q,i){
  ][i-4]
  let scrap=i===12?[5,9,14][l]:level?l+2:0
  let status=i<4?p.bag[i]+' held':level?'Level '+l+' / '+max:i===4?Math.ceil(p.h)+' / '+p.max+' HP':i===5?'Ammunition':'Equipment'
- let blocked=level&&l>=max?'Max level':i>=6&&i<=8&&p.kit[wearSlots[i-6]]?'Equipped':i===4&&p.h>=p.max?'Full health':!q.stock[i]?'Sold out':i<4&&carried()>=bagSize()?'Bag full':p.cash<cost?'Need cash':p.scrap<scrap?'Need scrap':''
+ let blocked=level&&l>=max?'Max level':i===4&&p.h>=p.max?'Full health':!q.stock[i]?'Sold out':i<4&&carried()>=bagSize()?'Bag full':p.cash<cost?'Need cash':p.scrap<scrap?'Need scrap':''
  return {name,cost,desc,status,level,scrap,blocked}
 }
 function buyVend(q,i){
@@ -28,9 +24,6 @@ function buyVend(q,i){
  if(i<4)p.bag[i]++
  else if(i===4)p.h=Math.min(p.max,p.h+50)
  else if(i===5){grab({kind:'ammo',slot:0,n:30});grab({kind:'ammo',slot:1,n:25})}
- else if(i>=6&&i<=8){let slot=wearSlots[i-6];p.kit[slot]=wearable(slot,0,true)}
-
-
  else p[o.level]++
  return true
 }
