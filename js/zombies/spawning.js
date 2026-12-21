@@ -82,7 +82,6 @@ citySteps.push(()=>{
 // A door closed or rebuilt on top of an infected must not trap it in the frame.
 function unwedge(m){
  let near=doorsNear(m.x-60,m.y-60,m.x+60,m.y+60)
- if(near.length>1&&near!==doors)near=near.slice().sort((a,b)=>doors.indexOf(a)-doors.indexOf(b))
  for(let g of near){
   if(!g.h||g.window||Math.abs(m.x-g.x)>60||Math.abs(m.y-g.y)>60)continue
   let [a,b]=gateLocal(g,m.x,m.y)

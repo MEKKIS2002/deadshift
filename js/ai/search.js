@@ -145,7 +145,7 @@ function infectedSight(m){
 function senseHunts(){
  routeBudget=1
  if(!wave||rest||z.some(m=>m.tracking&&m.h>0))p.huntSince=null;else p.huntSince??=time
- if(time<scanAt&&z.every(m=>m.party||m.sleeping||m.blind))return
+ if(time<scanAt&&z.every(m=>m.party||m.sleeping||m.blind||m.h<=0||m.group&&m.group.leader!==m))return
  scanAt=time+.065
  let groups=assignHunts(),spot,spotters=[],cries=[]
  for(let m of z){

@@ -164,8 +164,6 @@ sample('boom',2.2,L=>{
  L(.15,.13,.11,580,198,'noise',.025)
  })
  sample('splash',.32,L=>{L(.006,.23,.23,1940,730,'noise',.024,4);L(.055,.19,.14,3160,840,'noise',.021,5)})
-sample('snap',.22,L=>{L(0,.04,.56,7800,2250);L(.015,.11,.36,1800,580);L(.028,.06,.18,2300,1700,'tone')})
- sample('rack',.45,L=>{L(0,.23,.31,1600,3400,'noise',.042);L(.114,.08,.67,4400,600);L(.127,.16,.125,900,780,'tone');L(.14,.05,.37,6400,1400)})
  sample('coin',.44,L=>{
   for(let t of [0,.031,.092,.174]){
    L(t,.08,.29,6200,1200)
@@ -233,7 +231,10 @@ function sound(f){
  else if(f===96){playFX('flesh',.72);playFX('voice02',.37,null,1.24)}
  else if(f===210){playFX('wood0',.73);playFX('iron',.43,null,1,.13)}
  else if(f===590)playFX(retainsCases(p.gun)?'latch':'magOut',.55,null,sidearm(p.gun)?1.14:.91)
- else if(f===720){playFX('magIn',.51,null,sidearm(p.gun)?1.14:.89);playFX('rack',.26,null,1.04,.11)}
+ else if(f===720){
+  if(retainsCases(p.gun))playFX('latch',.54,null,.84)
+  else{playFX('magIn',.51,null,sidearm(p.gun)?1.12:.95);playFX('rack',.26,null,1.04,.18)}
+ }
  else if(f===530){playFX('cloth',.4);playFX('latch',.29,null,.87,.085)}
  else{playFX('snap',.4);playFX('coin',.42,null,f/800,.054)}
 }

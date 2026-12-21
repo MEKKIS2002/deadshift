@@ -57,13 +57,15 @@ function spawnHorde(count=hordeSize(wave),origin,kind=hordeVariant()){
 function rejoin(m,leader){
  // Search the visibility graph without modifying the normal chase field.
  let queue=[],seen=new Set()
- for(let q of nodes)if(dist(q,m)<220&&line(m,q)){
+ for(let q of nodesIn(m.x-220,m.y-220,m.x+220,m.y+220))if(dist(q,m)<220&&line(m,q)&&clearRoute(m,q)){
  queue.push([q,q]);seen.add(q)
  }
  for(let [q,first] of queue){
- for(let [n] of q.links){
+ for(let edge of q.links){
+ if(edge.closed||edge.cellClosed)continue
+ const n=edge[0]
  if(seen.has(n)||dist(n,leader)>390)continue
- if(line(n,leader))return first
+ if(line(n,leader)&&clearRoute(n,leader))return first
  seen.add(n);queue.push([n,first])
  }
  }
@@ -77,10 +79,11 @@ function packFrame(dt){
  list.push(m)
  }
  for(let [group,alive] of packs){
-  if(group.roaming){
-   if(group.leader.h>0&&time<group.planAt)continue
-   group.planAt=time+(dist(group.leader,p)>550?.22:.095)
-  }
+  // Followers steer every tick. Formation slots only need replanning after
+  // the leader has moved a few pixels, or immediately on a casualty.
+  if(group.leader.h>0&&group.membersAlive===alive.length&&time<group.planAt)continue
+  group.membersAlive=alive.length
+  group.planAt=time+(group.roaming?(dist(group.leader,p)>550?.22:.095):.045)
   updateHorde(group,alive)
  }
 }

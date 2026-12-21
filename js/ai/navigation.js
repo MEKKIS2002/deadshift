@@ -383,12 +383,12 @@ function flow(){
 // A short, committed detour. Leave the shared pursuit field untouched.
 function flankPath(m){
  let home=inside(p.x,p.y),direct=waypoint(m),d=dist(m,p)
- let gates=doors.filter(g=>g.outer&&!g.cell&&home&&g.x>=home.x-1&&g.y>=home.y-1&&g.x<=home.x+home.w+1&&g.y<=home.y+home.h+1)
+ let gates=home?doors.filter(g=>g.outer&&!g.cell&&g.x>=home.x-1&&g.y>=home.y-1&&g.x<=home.x+home.w+1&&g.y<=home.y+home.h+1):[]
  function crosses(a,b,g){
- let x=g.v?a.x-g.x:a.y-g.y,y=g.v?b.x-g.x:b.y-g.y
+ let [x,along]=gateLocal(g,a.x,a.y),[y,end]=gateLocal(g,b.x,b.y)
  if(x*y>0||x===y)return false
  let u=x/(x-y)
- return Math.abs(g.v?a.y+u*(b.y-a.y)-g.y:a.x+u*(b.x-a.x)-g.x)<(g.span||48)+1
+ return Math.abs(along+u*(end-along))<(g.span||48)+1
  }
  if(gates.length>1&&inside(m.x,m.y)!==home){
  let primary,a=m,b=direct
@@ -398,7 +398,7 @@ function flankPath(m){
  primary??=gates.sort((a,b)=>dist(m,a)-dist(m,b))[0]
  let choices=gates.filter(g=>g!==primary).map(g=>({g,score:dist(m,g)+(g.h?400:0)+rnd(240)})).sort((a,b)=>a.score-b.score)
  for(let {g} of choices.slice(0,2)){
- let offset=s=>({x:g.x+(g.v?s:0),y:g.y+(g.v?0:s)})
+ let offset=s=>gateStep(g,s,0)
  let s=inside(offset(23).x,offset(23).y)===home?23:-23
  let end=offset(-s),enter=offset(s)
  if(!line(end,enter)||blocked(end.x,end.y,10)||blocked(enter.x,enter.y,10))continue
@@ -423,15 +423,28 @@ function flankPath(m){
  return path
  }
  if(n===m){
- for(let q of nodes)if(!q.cellBlocked&&Math.abs(q.x-m.x)<640&&Math.abs(q.y-m.y)<640&&outside(m,q)&&line(m,q)&&cellClear(m,q))offer(q,dist(m,q),r)
+ for(let q of nodesIn(m.x-640,m.y-640,m.x+640,m.y+640))if(!q.cellBlocked&&Math.abs(q.x-m.x)<640&&Math.abs(q.y-m.y)<640&&outside(m,q)&&line(m,q)&&cellClear(m,q))offer(q,dist(m,q),r)
  }else for(let edge of n.links){let [q,w]=edge;if(!edge.closed&&!edge.cellClosed&&cost+w<(best.get(q)??Infinity)&&outside(n,q)&&line(n,q))offer(q,cost+w,r)}
  }
  }
  }
  // Outdoors, prefer a reachable side lane with a different angle of approach.
- let dx=(p.x-m.x)/d,dy=(p.y-m.y)/d,side=rnd(1)<.5?-1:1
+ let dx=(p.x-m.x)/d,dy=(p.y-m.y)/d,side=m.lane<0?-1:1
+ // Split a pursuit across both shoulders. Reserve the less crowded approach,
+ // and only commit if both legs are walkable without a closed gate.
+ if(m.tracking&&d>105&&d<510&&line(m,p)&&clearRoute(m,p)){
+  let pressure=0
+  for(const n of zombiesNear(m.x,m.y))if(n!==m&&n.h>0&&n.flank&&n.detour?.length)pressure+=n.flankSide||0
+  if(pressure)side=-Math.sign(pressure)
+  for(const width of [.39,.24])for(const dir of [side,-side]){
+   const off=Math.min(124,d*width)*dir
+   const q={x:m.x+dx*d*.66-dy*off,y:m.y+dy*d*.66+dx*off}
+   if(blocked(q.x,q.y,10)||!line(m,q)||!line(q,p)||!clearRoute(m,q)||!clearRoute(q,p))continue
+   m.flankSide=dir;return [q]
+  }
+ }
  let best=Infinity,goal=null,base=dist(m,direct)+(direct.cost||0)
- for(let q of nodes){
+ for(let q of nodesIn(m.x-d-360,m.y-d-360,m.x+d+360,m.y+d+360)){
  let x=q.x-m.x,y=q.y-m.y,along=x*dx+y*dy,off=(y*dx-x*dy)*side
  if(along< -40||along>d*.87||Math.abs(off)<Math.min(100,d*.44)||Math.abs(off)>360||!isFinite(q.cost))continue
  let cost=dist(m,q)+q.cost
@@ -452,14 +465,14 @@ function flankWaypoint(m){
  }
  while(m.detour?.length&&dist(m,m.detour[0])<6)m.detour.shift()
  let q=m.detour?.[0]
- if(!q||!line(m,q)||blocked(q.x,q.y,10)){m.flank=false;return}
+ if(!q||!line(m,q)||!cellClear(m,q)||blocked(q.x,q.y,10)){m.flank=false;return}
  return q
 }
 
 function waypoint(m){
  if(line(m,p)&&cellClear(m,p))return p
  let best=Infinity,target=null
- for(let q of nodes){
+ for(let q of nodesIn(m.x-850,m.y-850,m.x+850,m.y+850)){
  if(q.cellBlocked||q.cost>=best||Math.abs(q.x-m.x)>850||Math.abs(q.y-m.y)>850)continue
  let d=dist(m,q)
  if(d<850&&d+q.cost<best&&d>4&&line(m,q)&&cellClear(m,q)){target=q;best=d+q.cost}

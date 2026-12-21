@@ -136,18 +136,38 @@ function loseLeg(m,bit){
 }
 // Aim through the opening before returning to formation on the other side.
 function doorwayLane(m,target){
- if(time>=(m.gateScan||0)){
-  m.gateScan=time+.13;m.passage=null
-  for(const g of doorsNear(m.x-70,m.y-70,m.x+70,m.y+70)){
-   if(g.h||g.window||dist(m,g)>70)continue
-   const [a,b]=gateLocal(g,m.x,m.y),[u]=gateLocal(g,target.x,target.y)
-   if(a*u>=0||Math.abs(b)>(g.span||48)+22)continue
-   const lane=Math.min(10,Math.max(0,(g.span||48)-16))
-   const goal=gateStep(g,Math.sign(u)*23,(m.slot%2?1:-1)*lane)
-   if(!blocked(goal.x,goal.y,10)&&clearRoute(m,goal)){m.passage=goal;break}
+ const pass=m.passage
+ if(pass){
+  const g=pass.door
+  if(!g.h&&!g.window){
+   const across=gateLocal(g,m.x,m.y)[0]*pass.sign
+   if(across<14&&gateLocal(g,target.x,target.y)[0]*pass.sign>0){
+    if(pass.entry&&dist(m,pass.entry)>5&&across< -12)return pass.entry
+    pass.entry=null
+    return pass
+   }
+  }
+  m.passage=null;m.gateScan=0
+ }
+ if(time<(m.gateScan||0))return target
+ m.gateScan=time+.12
+ let closest=Infinity
+ for(const g of doorsNear(m.x-76,m.y-76,m.x+76,m.y+76)){
+  if(g.h||g.window||Math.abs(m.x-g.x)>76||Math.abs(m.y-g.y)>76)continue
+  const [a,b]=gateLocal(g,m.x,m.y),[u,v]=gateLocal(g,target.x,target.y),span=g.span||48
+  if(a*u>=0||Math.abs(a)>=closest||Math.abs(b)>span+25)continue
+  // Ignore adjacent openings when the intended route crosses a different wall.
+  if(Math.abs(b+(v-b)*a/(a-u))>span+18)continue
+  const sign=Math.sign(u),lane=span>=28?((m.slot??(m.lane>0?1:0))%2?11:-11):0
+  for(const offset of lane?[lane,0]:[0]){
+   const exit=gateStep(g,sign*23,offset),entry=gateStep(g,-sign*19,offset)
+   if(blocked(exit.x,exit.y,10)||!clearRoute(m,exit))continue
+   const align=!line(m,exit)
+   if(align&&(Math.abs(a)<12||blocked(entry.x,entry.y,10)||!line(m,entry)||!line(entry,exit)||!clearRoute(m,entry)||!clearRoute(entry,exit)))continue
+   m.passage={...exit,door:g,sign,entry:align?entry:null};closest=Math.abs(a);break
   }
  }
- return m.passage||target
+ return m.passage?.entry||m.passage||target
 }
 
 function fallenPose(g,art,u){

@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
   const result=await page.evaluate(async()=>{
    const rate=32000
    // Render the real mixer without routing the preview to the player's speakers.
-   const offline=ac=new OfflineAudioContext(2,rate*57,rate)
+   const offline=ac=new OfflineAudioContext(2,rate*66,rate)
    audioInit();ambient.stop();master.gain.value=.82;muted=false
    const pos=x=>({x:p.x+x,y:p.y})
    const fire=t=>playFX('fire5',.83,null,1,t)
@@ -40,6 +40,9 @@ const assert=require('node:assert/strict')
    playFX('ventilation',.21,null,1,46)
    playFX('settle',.16,pos(-38),.96,47)
    thunderStrike(355,false,.63,47+355/343)
+   for(const [k,key] of ['boards','tile','street','water'].entries()){
+    for(let n=0;n<4;n++)playFX(key+n,.36,null,1,57.1+k*2.2+n*.45)
+   }
    mapName=oldMap;p=oldP
    const render=offline.startRendering()
    master=null;ac=null;roomReturns.length=0;library={}
@@ -65,7 +68,7 @@ const assert=require('node:assert/strict')
   assert(stats.near>stats.far&&stats.far>.002&&stats.wind>.002&&stats.quiet<.001)
   assert.deepEqual(errors,[])
   if(process.env.SHOTS){
-   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',11,19],['wind-rain',19,28],['near-thunder',28,37],['far-thunder',37,46],['indoor-storm',46,57]]){
+   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',11,19],['wind-rain',19,28],['near-thunder',28,37],['far-thunder',37,46],['indoor-storm',46,57],['footsteps',57,66]]){
     const samples=Buffer.from(pcm,'base64').subarray(a*128000,b*128000)
     const h=Buffer.alloc(44)
     h.write('RIFF');h.writeUInt32LE(samples.length+36,4);h.write('WAVEfmt ',8)

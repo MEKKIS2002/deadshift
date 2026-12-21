@@ -1,9 +1,16 @@
 function clipView(){if(spectating())return;c.translate(viewX,viewY);c.clip(viewPath);c.translate(-viewX,-viewY)}
+// The visibility polygon is a fan of 900 ordered rays. Test only the edge
+// spanning the sample's bearing instead of walking the entire canvas path.
+const sightX=new Float64Array(900),sightY=new Float64Array(900)
+function inSightFan(x,y){
+ const i=Math.floor((Math.atan2(y,x)+2*pi)*(450/pi))%900,j=(i+1)%900
+ return (sightX[j]-sightX[i])*(y-sightY[i])>=(sightY[j]-sightY[i])*(x-sightX[i])
+}
 function glimpse(m){
  if(Math.abs(m.x-p.x)>480*view()||Math.abs(m.y-p.y)>270*view())return false
  let x=m.x-viewX,y=m.y-viewY-(m.lift||0)
  for(let j of [0,-6,6,-11,11])for(let i of [0,-6,6,-11,11]){
- if(i*i+j*j<=160&&sc.isPointInPath(viewPath,x+i,y+j))return true
+ if(i*i+j*j<=160&&inSightFan(x+i,y+j))return true
  }
  return false
 }
@@ -181,6 +188,7 @@ function prepareView(){
  sc.globalCompositeOperation='source-over';sc.fillStyle='#020713';sc.fillRect(0,0,900,522)
  viewPath=new Path2D();viewX=p.x;viewY=p.y
  sc.globalCompositeOperation='destination-out';sc.beginPath()
+ let rayIndex=0
  for(let [u,v] of rays){
  let a=1/(u||1e-9),b=1/(v||1e-9),d=view()*Math.min(Math.abs(570*a),Math.abs(335*b))
  for(let o of obs){
@@ -200,6 +208,7 @@ function prepareView(){
  let x=Math.floor(p.x+u*l),y=Math.floor(p.y+v*l)
  if(x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids[x+OX+(y+OY)*X]&eyeLevel)){d=l;break}
  }
+ sightX[rayIndex]=u*d;sightY[rayIndex++]=v*d
  viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
  }
  viewPath.closePath();sc.closePath();sc.fill()

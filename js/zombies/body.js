@@ -58,7 +58,8 @@ function steer(m,target,dt,d){
  let ux=x/len,uy=y/len,rx=-uy,ry=ux
  let free=target===p,look=design(m),room=free?clamp((d-23)/54,0,1):clamp((len-10)/66,0,.38)
  let side=room*(m.lane*.43+.16*Math.sin(time*1.37+look.phase)),brake=0
- if(!m.group)for(let n of zombiesNear(m.x,m.y)){
+ const passing=m.passage&&(target===m.passage||target===m.passage.entry)
+ if(!m.group&&!passing)for(let n of zombiesNear(m.x,m.y)){
  if(n===m||n.sleeping||n.h<=0||n.flight>0)continue
  let a=m.x-n.x,b=m.y-n.y,r2=a*a+b*b
  if(r2>(m.searching?122*122:82*82))continue
@@ -70,10 +71,11 @@ function steer(m,target,dt,d){
  if(front>0&&Math.abs(cross)<25&&r<38)brake+=.56*(1-r/38)
  }
  side=m.group||m.breachPlan?.home?0:clamp(side,-1.55,1.55)*(free?clamp((d-18)/20,.18,1):room)
- if(m.group&&m.passage&&target===m.passage){
+ if(passing){
+  side=0
   // Yield only to a moving body ahead, never to the queue behind.
   for(const n of zombiesNear(m.x,m.y)){
-   if(n===m||n.h<=0||n.group!==m.group)continue
+   if(n===m||n.h<=0||n.sleeping||n.rise>0)continue
    const ax=n.x-m.x,ay=n.y-m.y,along=ax*ux+ay*uy
    if(along>2&&along<20&&Math.abs(ax*rx+ay*ry)<12){brake=.5;break}
   }
@@ -87,18 +89,20 @@ function steer(m,target,dt,d){
  speed*=1+Math.min(.85,(m.finalAge||0)*.028)
  let step=Math.min(len,speed*dt*(1-Math.min(brake,.53)),free?Math.max(0,d-(m.heavy?32:contactSize[m.k])):Infinity)
  let vx=ux+side*rx,vy=uy+side*ry
- let ahead=Math.min(19,len)
- if(!line(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})||!clearRoute(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})){
-  vx=ux+side*.35*rx;vy=uy+side*.35*ry
-  if(!line(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})||!clearRoute(m,{x:m.x+vx*ahead,y:m.y+vy*ahead})){vx=ux;vy=uy}
+ // A straight course needs only the actual movement check. Probe ahead
+ // when avoiding another body so a sidestep never drives into a door jamb.
+ if(side){
+  const ahead=Math.min(19,len),probe={x:m.x+vx*ahead,y:m.y+vy*ahead}
+  if(!line(m,probe)||!clearRoute(m,probe)){vx=ux;vy=uy}
  }
- let norm=Math.hypot(vx,vy)||1
+ const norm=Math.hypot(vx,vy)||1
  let pos={x:m.x+vx*step/norm,y:m.y+vy*step/norm}
- if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){pos.x=m.x+ux*step;pos.y=m.y+uy*step}
  if(blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){
+  if(side){pos.x=m.x+ux*step;pos.y=m.y+uy*step}
+  if(!side||blocked(pos.x,pos.y,10)||!clearRoute(m,pos)){
   if(!m.slide||time>(m.slideAt||0)){m.slide=rnd(1)<.5?1:-1;m.slideAt=time+.55}
   let base=Math.atan2(uy,ux),look=Math.max(step,10),picked=null,fallback=null
-  angles: for(let ang of [.38,.72,1.08,1.46])for(let sgn of [m.slide,-m.slide]){
+  angles: for(let ang of [.38,.72,1.08,1.46,1.58,1.86])for(let sgn of [m.slide,-m.slide]){
    let a=base+ang*sgn,q={x:m.x+Math.cos(a)*step,y:m.y+Math.sin(a)*step}
    if(blocked(q.x,q.y,10)||!clearRoute(m,q))continue
    fallback??={q,sgn}
@@ -108,6 +112,7 @@ function steer(m,target,dt,d){
   let win=picked||fallback
   if(win){pos=win.q;m.slide=win.sgn;m.slideAt=time+.55}
   if(!clearRoute(m,pos)){m.goal=null;m.rethink=0;return}
+  }
  }
  if(touchesPlayer(m,pos.x,pos.y))return
 
@@ -402,12 +407,32 @@ function leap(m,d,dt){
 }
 // Doors never move: bucket them once so route checks only look at nearby openings.
 let doorGrid=null
+const doorBuckets=new Map(),doorOrder=new Map()
 function doorsNear(x0,y0,x1,y1){
- // integer cell keys (128 units); rebuilt when the houses are rebuilt
- if(!doorGrid){doorGrid=new Map();for(let g of doors){let k=(Math.floor(g.x/128)+512)*4096+Math.floor(g.y/128)+2048;let l=doorGrid.get(k);if(!l)doorGrid.set(k,l=[]);l.push(g)}}
+ // Cache only spatial membership. A door's lock, health and open state stay live.
+ if(!doorGrid){
+  doorGrid=new Map();doorBuckets.clear();doorOrder.clear()
+  for(const g of doors){
+   const k=Math.floor(g.x/128)*4096+Math.floor(g.y/128)
+   doorOrder.set(g,doorOrder.size)
+   if(!doorGrid.has(k))doorGrid.set(k,[])
+   doorGrid.get(k).push(g)
+  }
+ }
  if(x1-x0>900||y1-y0>900)return doors
- let out=[]
- for(let i=Math.floor((x0-60)/128);i<=Math.floor((x1+60)/128);i++)for(let j=Math.floor((y0-60)/128);j<=Math.floor((y1+60)/128);j++){let l=doorGrid.get((i+512)*4096+j+2048);if(l)for(let g of l)out.push(g)}
+ const l=Math.floor((x0-60)/128),r=Math.floor((x1+60)/128)
+ const t=Math.floor((y0-60)/128),b=Math.floor((y1+60)/128)
+ const key=((l*4096+t)*16+r-l)*16+b-t
+ const cached=doorBuckets.get(key)
+ if(cached)return cached
+ const out=[]
+ for(let i=l;i<=r;i++)for(let j=t;j<=b;j++){
+  const list=doorGrid.get(i*4096+j)
+  if(list)for(const g of list)out.push(g)
+ }
+ if(out.length>1)out.sort((a,b)=>doorOrder.get(a)-doorOrder.get(b))
+ if(doorBuckets.size>=4096)doorBuckets.clear()
+ doorBuckets.set(key,out)
  return out
 }
 function clearRoute(a,b,ignore=null){

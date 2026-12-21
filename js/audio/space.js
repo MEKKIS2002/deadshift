@@ -66,37 +66,7 @@ function distressVoice(L,a,r,whimper=false){
 function fieldSamples(sample){
  sample('scream',2.28,distressVoice)
  for(let i=0;i<2;i++)sample('sob'+i,1.26+i*.31,(L,a,r)=>distressVoice(L,a,r,true))
- for(const floor of ['tile','street','boards','water'])for(let n=0;n<3;n++){
-  sample(floor+n,.48,L=>{
-   const hard=floor==='tile',wet=floor==='water',wood=floor==='boards'
-   L(0,.18,.62,hard?1450:620,145+n*13)
-   L(.006,.19,.34,wood?153:106,62+n*3,'tone',.005)
-   L(.063+n*.009,.16,.39,hard?3200:1450,330)
-   if(wood)for(let f of [117,232,371])L(.008,.32,.106,f+n*5,f-4,'tone',.005)
-   for(let j=0;j<(wet?18:7);j++)L(.024+rnd(wet?.22:.12),.045,.13,wet?5100:2700,wet?980:460)
-   if(wet)L(.048,.36,.39,3200,640,'noise',.045,3)
-  })
- }
- sample('slideCloth',.57,L=>{
-  L(0,.39,.6,1380,390,'noise',.05,3);L(.04,.32,.29,4700,950,'noise',.045,3)
-  for(let j=0;j<12;j++)L(rnd(.23),.06,.2,3400,400)
-  L(.2,.2,.46,350,87)
- })
- sample('cloth',.52,L=>{L(0,.34,.42,4100,980,'noise',.042,3);L(.17,.29,.38,2600,440,'noise',.054,4)})
- sample('wrap',.82,L=>{
-  L(.018,.62,.43,5600,1650,'noise',.08,3)
-  for(let j=0;j<27;j++)L(.045+j*.012+rnd(.007),.032,.24,6800,1300)
-  L(.47,.29,.38,720,180)
- })
- sample('zip',.63,L=>{
-  L(0,.57,.33,1000,310,'noise',.025,3)
-  for(let j=0;j<25;j++)L(.04+.36*(j/25)**.76,.025,.32,2600+j*119,630)
-  L(.4,.09,.41,5200,420)
- })
- sample('magOut',.42,L=>{L(0,.05,.65,5900,1150);L(.025,.2,.33,1200,310);L(.075,.26,.46,3400,820,'noise',.047,3);L(.21,.08,.27,4900,1700)})
- sample('magIn',.32,L=>{L(0,.17,.44,2700,860,'noise',.03);L(.088,.15,.76,610,160);L(.095,.12,.68,6300,1230);L(.11,.13,.2,820,715,'tone')})
- sample('latch',.31,L=>{L(0,.085,.67,5100,980);L(.056,.14,.48,1100,230);L(.086,.12,.34,4900,970);L(.06,.19,.1,1270,1220,'tone')})
- sample('canOpen',.74,L=>{L(0,.07,.55,6200,1710);L(.085,.13,.66,3400,690);L(.096,.6,.45,9300,2800,'noise',.014,4)})
+ movementSamples(sample)
  weatherBeds()
  sample('crack',1.37,L=>{
   L(0,.14,.91,9400,1560);L(.009,.42,.88,2800,310)
@@ -117,7 +87,7 @@ function bootSurface(q){
 }
 function bootStep(q,volume,pitch=1){
  if(!master||muted)return
- playFX(bootSurface(q)+Math.floor(rnd(3)),volume,q,pitch)
+ playFX(bootSurface(q)+Math.floor(rnd(5)),volume,q,pitch)
 }
 function audibleInfected(m){
  return m.h>0&&!m.dummy&&!m.sleeping&&!m.rise&&!(m.stalker&&(m.hidden||m.scatter||m.hidePlan))
@@ -235,4 +205,77 @@ function thunderStrike(metres,exposed,side,wait=0){
  }
  layer('crack',.67*near**2,0)
  layer('roll'+Math.floor(rnd(2)),.24+.41*near,.035+.17*(1-near))
+}
+
+// Excite a few short material resonances with the noise buffer's transients.
+// The resonators decay independently instead of playing pitched note sweeps.
+function resonate(a,rate,modes){
+ for(const [freq,decay,level] of modes){
+  const r=Math.exp(-1/(rate*decay)),b=2*r*Math.cos(2*pi*freq/rate)
+  const gain=level*Math.sqrt(1-r)*Math.sin(2*pi*freq/rate)
+  let y=0,last=0
+  for(let j=0;j<a.length;j++){
+   const value=a[j]*gain+b*y-r*r*last
+   last=y;y=value;a[j]+=value
+  }
+ }
+}
+function movementSamples(sample){
+ for(const floor of ['tile','street','boards','water'])for(let n=0;n<5;n++){
+  sample(floor+n,.61,(L,a,r)=>{
+   const hard=floor==='tile',wet=floor==='water',wood=floor==='boards'
+   const heel=.012+rnd(.014),toe=heel+.052+rnd(.052)
+   L(0,.087,.12,1850,780,'noise',.016)
+   L(heel,.19,.53,290,109,'noise',.004,6)
+   L(heel+.004,.088,hard?.51:.28,hard?4900:1750,520,'noise',.002,6)
+   L(toe,.17,.34,780,141,'noise',.006,5)
+   L(toe+.014,.19,.21,2350,660,'noise',.016,4)
+   // Gravel, splashed droplets or a sole dragging as weight comes off.
+   if(wet||floor==='street'){
+    for(let j=0;j<(wet?32:17);j++){
+     const f=1000+rnd(5600)
+     L(heel+rnd(wet?.24:.145),.013+rnd(.046),.035+rnd(.135),f,f*.47,'noise',.001,4)
+    }
+    if(wet)L(.02,.42,.49,3400,770,'noise',.026,3.8)
+   }else L(toe+.057,.21,.14,1670,490,'noise',.026,4)
+   resonate(a,r,wood?[[112,.051,.86],[194,.037,.61],[322,.022,.45]]:hard?[[185,.019,.47],[820,.017,.31],[1740,.011,.19]]:[[96,.018,.27]])
+   if(hard)for(let j=a.length-1;j>=870;j--)a[j]+=.15*a[j-524]+.082*a[j-870]
+  })
+ }
+ function texture(L,start,duration,volume,brightness,count){
+  L(start,duration,volume,brightness,brightness*.3,'noise',duration*.16,3.5)
+  for(let j=0;j<count;j++){
+   const u=rnd(1),f=brightness*(.48+rnd(.91))
+   L(start+u*duration*.83,.009+rnd(.029),volume*(.12+rnd(.45))*Math.sin(pi*u),f,f*.33,'noise',.002)
+  }
+ }
+ function metal(L,t,power){
+  L(t,.053,.48*power,7300,1750,'noise',.0006,7)
+  L(t+.004,.114,.59*power,1220,273,'noise',.002)
+  L(t+.011+rnd(.007),.038,.25*power,4200,1140)
+ }
+ function mechanism(key,duration,build){
+  sample(key,duration,(L,a,r)=>{
+   build(L)
+   resonate(a,r,[[465,.012,.51],[1187,.009,.39],[2773,.016,.44],[4807,.008,.25]])
+  })
+ }
+ mechanism('snap',.19,L=>metal(L,0,.81))
+ mechanism('latch',.42,L=>{metal(L,0,.8);texture(L,.03,.13,.26,1800,16);metal(L,.111,1);L(.124,.19,.38,440,150)})
+ mechanism('magOut',.55,L=>{metal(L,.015,.94);texture(L,.056,.31,.41,2600,26);L(.21,.18,.35,740,140);metal(L,.249,.42)})
+ mechanism('magIn',.49,L=>{texture(L,0,.23,.35,1650,20);L(.142,.22,.7,590,120);metal(L,.146,1.27);metal(L,.191,.41)})
+ mechanism('rack',.48,L=>{metal(L,.003,.54);texture(L,.016,.2,.39,4200,28);metal(L,.103,.86);metal(L,.196,1.25);L(.202,.16,.56,840,165)})
+ sample('slideCloth',.59,L=>{texture(L,0,.49,.56,1880,61);texture(L,.038,.34,.28,5300,28);L(.21,.18,.41,480,90)})
+ sample('cloth',.61,L=>{texture(L,0,.37,.38,3100,25);texture(L,.21,.33,.34,1850,19)})
+ sample('wrap',.92,L=>{texture(L,0,.48,.41,5300,85);texture(L,.32,.32,.27,2950,28);L(.61,.2,.32,860,190)})
+ sample('zip',.69,L=>{
+  texture(L,0,.51,.35,1940,36)
+  let t=.042
+  for(let i=0;i<37;i++){
+   t+=(.016-.008*Math.sin(i*pi/37))*(.78+rnd(.45))
+   L(t,.019,.16+rnd(.22),3800+rnd(1800),1060)
+  }
+  metal(L,t+.026,.66)
+ })
+ mechanism('canOpen',.8,L=>{metal(L,.008,.63);metal(L,.105,1);texture(L,.121,.61,.39,8600,43)})
 }

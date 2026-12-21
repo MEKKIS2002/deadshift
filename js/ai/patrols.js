@@ -8,7 +8,7 @@ function raidPath(start,end,pass=line,limit=900){
  while(i){let k=(i-1)>>1;if(heap[k][1]<=score)break;heap[i]=heap[k];i=k}
  heap[i]=[q,score,d]
  }
- for(let q of nodes)if(!q.cellBlocked&&Math.abs(q.x-start.x)<325&&Math.abs(q.y-start.y)<325&&pass(start,q)&&cellClear(start,q))offer(q,dist(start,q),null)
+ for(let q of nodesIn(start.x-325,start.y-325,start.x+325,start.y+325))if(!q.cellBlocked&&Math.abs(q.x-start.x)<325&&Math.abs(q.y-start.y)<325&&pass(start,q)&&cellClear(start,q))offer(q,dist(start,q),null)
  for(let n=0;heap.length&&n<limit;n++){
  let [q,,d]=heap[0],last=heap.pop()
  if(heap.length){
@@ -105,11 +105,11 @@ function routeTo(m,t){
   routeBudget--;m.routePath=path=raidPath(m,t);m.routeEnd={x:t.x,y:t.y};m.routeAge=time+2.5
  }
  return pick(path)||hop()||t
- function pick(p){for(let i=(p?.length||0)-1;i>=0;i--){let q=p[i];if(dist(m,q)>3&&dist(m,q)<800&&line(m,q))return q}}
+ function pick(p){for(let i=(p?.length||0)-1;i>=0;i--){let q=p[i];if(dist(m,q)>3&&dist(m,q)<800&&line(m,q)&&cellClear(m,q))return q}}
  // No route found: never walk into the wall; take the visible node that gets closest.
  function hop(){
   let best=null,bs=dist(m,t)
-  for(let q of nodes){if(Math.abs(q.x-m.x)>400||Math.abs(q.y-m.y)>400)continue;let d=dist(m,q);if(d<20)continue;let sc=dist(q,t)+d*.3;if(sc<bs&&line(m,q)&&clearRoute(m,q)){bs=sc;best=q}}
+  for(let q of nodesIn(m.x-400,m.y-400,m.x+400,m.y+400)){if(Math.abs(q.x-m.x)>400||Math.abs(q.y-m.y)>400)continue;let d=dist(m,q);if(d<20)continue;let sc=dist(q,t)+d*.3;if(sc<bs&&line(m,q)&&clearRoute(m,q)){bs=sc;best=q}}
   return best
  }
 }

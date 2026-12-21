@@ -13,7 +13,27 @@ function drawZSpr(cv,x,y,a){
  c.drawImage(cv,-cv.width/2,-cv.height/2)
  c.restore()
 }
-function actor(m,hero,t){
+// Reuse the exact layered pose for a few frames in dense crowds. Facing,
+// world movement and shadows stay at display rate. Hits and attacks bypass it.
+const crowdFrames=new WeakMap()
+function crowdPose(m,t){
+ let tile=crowdFrames.get(m)
+ if(!tile){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=96
+  tile={g:canvas.getContext('2d'),until:0}
+  crowdFrames.set(m,tile)
+ }
+ if(t>=tile.until||t<tile.at){
+  const g=tile.g,previous=ctx
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96)
+  g.translate(48,48);g.scale(1.5,1.5);g.rotate(-m.a);g.translate(-Math.round(m.x),-Math.round(m.y))
+  try{ctx=g;actor(m,false,t,g)}finally{ctx=previous}
+  tile.at=t;tile.until=t+.052+.013*Math.sin(design(m).phase)
+ }
+ rot(m.x,m.y,m.a,()=>c.drawImage(tile.g.canvas,-32,-32,64,64))
+}
+function actor(m,hero,t,c=screenInk){
  if(hero){
   // In cover the survivor sits in shadow: leaning on a wall, or crouched right up against
   // a wall, car or crate, he is drawn darker.
@@ -31,7 +51,12 @@ function actor(m,hero,t){
  let chest=hero?'#9e632d':['#354950','#603630','#544136','#503736'][k],cloth=hero?'#d59843':r.shirt,skin=hero?'#c78a61':r.skin
  let offset=hero?0:Math.max(0,m.stagger||0)*37
  let x=m.x+Math.cos(m.impact||0)*offset,y=m.y+Math.sin(m.impact||0)*offset
- oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
+ if(c===screenInk){
+  oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
+  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.trip&&!m.charging&&!m.lift&&
+     !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
+     !(m.flash>0||offset||m.biting>time||t-m.strike<.15)&&dist(m,p)>55)return crowdPose(m,t)
+ }
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
  rot(x,y,hero?m.heading:trip?q.angle:a,()=>{
@@ -83,7 +108,7 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.screamer){if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
  c.save();c.scale(.84+.28*down,1.22*r.build);stamp(art.torso,-3,0,0);c.restore()
  if(m.roamer){
-  oval(-5,0,7,9,skin);box(-9,-6,6,11,'#56443e')
+  oval(-5,0,7,9,skin,0,c);box(-9,-6,6,11,'#56443e')
   for(let y=-5;y<=4;y+=3){box(-9,y,5,1,'#cbc4a4');box(-5,y+1,2,1,'#908977')}
   box(-7,6,3,2,'#5d3935')
  }

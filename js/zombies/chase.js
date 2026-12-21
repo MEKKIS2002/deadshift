@@ -174,7 +174,7 @@ let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&cat
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}
- let target=m.group&&m.group.leader!==m?doorwayLane(m,m.goal):m.goal,dx=target.x-m.x,dy=target.y-m.y
+ let target=gate||m.breachPlan||m.blind?m.goal:doorwayLane(m,m.goal),dx=target.x-m.x,dy=target.y-m.y
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}

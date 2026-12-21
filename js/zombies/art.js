@@ -279,11 +279,11 @@ function infectedArt(r){
  outfitSheets.set(key,art)
  return r.art=art
 }
-function stamp(tile,x,y,a=0,s=1,c=screenInk){
+function stamp(tile,x,y,a=0,s=1,c=ctx){
  c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)
  c.drawImage(tile,-tile.width/6,-tile.height/6,tile.width/3,tile.height/3);c.restore()
 }
-function joint(tile,x,y,u,v,c=screenInk){
+function joint(tile,x,y,u,v,c=ctx){
  let length=Math.hypot(u-x,v-y)
  c.save();c.translate((x+u)*.5,(y+v)*.5);c.rotate(Math.atan2(v-y,u-x))
  c.drawImage(tile,-(length+4)*.625,-6,(length+4)*1.25,12);c.restore()
