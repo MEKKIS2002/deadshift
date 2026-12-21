@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
   const result=await page.evaluate(async()=>{
    const rate=32000
    // Render the real mixer without routing the preview to the player's speakers.
-   const offline=ac=new OfflineAudioContext(2,rate*28,rate)
+   const offline=ac=new OfflineAudioContext(2,rate*57,rate)
    audioInit();ambient.stop();master.gain.value=.82;muted=false
    const pos=x=>({x:p.x+x,y:p.y})
    const fire=t=>playFX('fire5',.83,null,1,t)
@@ -33,10 +33,13 @@ const assert=require('node:assert/strict')
    playFX('rack',.37,null,1,16.07)
    playFX('wrap',.46,null,1,16.75)
    playFX('canOpen',.41,null,1,17.8)
-   playFX('gust',.31,pos(-40),1,19.1)
-   playFX('voice00',.53,pos(43),.77,20)
-   playFX('settle',.26,pos(-36),.89,21.6)
-   playFX('thunder',.53,null,.98,22.65)
+   playFX('gust',.24,null,1,19.1)
+   playFX('rain',.175,null,1,19.1)
+   thunderStrike(155,true,-.72,28+155/343)
+   thunderStrike(955,true,.6,37+955/343)
+   playFX('ventilation',.21,null,1,46)
+   playFX('settle',.16,pos(-38),.96,47)
+   thunderStrike(355,false,.63,47+355/343)
    mapName=oldMap;p=oldP
    const render=offline.startRendering()
    master=null;ac=null;roomReturns.length=0;library={}
@@ -54,14 +57,15 @@ const assert=require('node:assert/strict')
    }
    let str=''
    for(let j=0;j<bytes.length;j+=8192)str+=String.fromCharCode(...bytes.subarray(j,j+8192))
-   return {pcm:btoa(str),peak,tail:rms(4.52,.3),cry:rms(8,.8),left:rms(11.1,.25)/rms(11.1,.25,1),right:rms(13.05,.25,1)/rms(13.05,.25)}
+   return {pcm:btoa(str),peak,near:rms(28.6,.45),far:rms(40,.45),wind:rms(21,2),quiet:rms(37.1,2),tail:rms(4.52,.3),cry:rms(8,.8),left:rms(11.1,.25)/rms(11.1,.25,1),right:rms(13.05,.25,1)/rms(13.05,.25)}
   })
   const {pcm,...stats}=result
   console.log(stats,errors)
   assert(stats.peak<1&&stats.cry>.01&&stats.tail>.00001&&stats.left>2&&stats.right>2)
+  assert(stats.near>stats.far&&stats.far>.002&&stats.wind>.002&&stats.quiet<.001)
   assert.deepEqual(errors,[])
   if(process.env.SHOTS){
-   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',11,19],['ambience',19,28]]){
+   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',11,19],['wind-rain',19,28],['near-thunder',28,37],['far-thunder',37,46],['indoor-storm',46,57]]){
     const samples=Buffer.from(pcm,'base64').subarray(a*128000,b*128000)
     const h=Buffer.alloc(44)
     h.write('RIFF');h.writeUInt32LE(samples.length+36,4);h.write('WAVEfmt ',8)

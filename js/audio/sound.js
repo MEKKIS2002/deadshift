@@ -174,7 +174,6 @@ sample('snap',.22,L=>{L(0,.04,.56,7800,2250);L(.015,.11,.36,1800,580);L(.028,.06
  })
  sample('alarm',.43,L=>{for(let f of [555,725,1110])L(.002,.41,.32,f*.72,f,'tone',.03,.86)})
  sample('siren',2.35,L=>{for(let f of [135,138,270,401])L(0,2.2,.14,f*.65,f,'tone',.26,2.6);L(0,2,.16,240,100,'noise',.12,3)})
- sample('rain',4,(L,a,r)=>{let slow=0,mid=0;for(let j=0;j<a.length;j++){let n=rnd(2)-1;slow+=.016*(n-slow);mid+=.38*(n-mid);a[j]=slow*1.35+mid*.29+n*.078}for(let j=0;j<160;j++)L(rnd(4),.04,.1,5200,1500)})
  for(let k=0;k<5;k++)for(let v=0;v<3;v++){
  let duration=[1.65,.83,1.15,.67,1.05][k]*(.83+v*.14)
  sample('voice'+k+v,duration,(L,a,r)=>{
@@ -283,7 +282,7 @@ function unease(dt){
  if(!p?.weather&&time>nextStorm&&rainPower(time)>.72){
  stormTime=time;nextStorm=time+23+rnd(29)
  let delay=1.2+rnd(1.8)
- playFX('thunder',shelter(p)||inDrain(p)?.24:.54,null,.91,delay)
+ thunderStrike(delay*343,!shelter(p)&&!inDrain(p),rnd(2)-1,delay)
  }
  if(time>=nextAmbience){
  nextAmbience=time+9+rnd(16)
@@ -294,11 +293,11 @@ function unease(dt){
  let gate=doors.filter(g=>g.wood&&g.h&&dist(g,p)<240).sort((a,b)=>dist(a,p)-dist(b,p))[0]
  if(gate){
  for(let j of [0,.26,1.02])playFX('knock',.44,gate,.83+rnd(.12),j)
- }else playFX('inhale',.31,source,.69)
+ }else playFX('settle',.18,source,.91)
  }else if(!room&&l&&rnd(1)<.6){
  brownout={lamp:l,start:time,duration:2.3+rnd(2.7)}
  playFX('grid',.44,l)
- }else playFX(room||rnd(1)<.32?'hinge':'subway',.44,source,.76+rnd(.34))
+ }else if(room)playFX('settle',.19,source,.91)
  }
  if(time>=nextDrag){
  nextDrag=time+.45
@@ -317,7 +316,7 @@ function unease(dt){
 
 function acoustics(dt){
  if(!master)return
- let rainLevel=worldRunning()?(shelter(p)||inDrain(p)?.023:.103)*rainPower(time):.012
+ let rainLevel=worldRunning()?(inBase()||shelter(p)||inDrain(p)?.043:.175)*rainPower(time):.012
  rainLevel*=prefs.rain/100;if(rainLevel!==ambGain.targetLevel){ambGain.targetLevel=rainLevel;ambGain.gain.setTargetAtTime(rainLevel,ac.currentTime,.22)}
  if(!worldRunning())return
  if(!muted)fieldAudio()

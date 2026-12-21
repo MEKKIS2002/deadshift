@@ -48,8 +48,13 @@ function weatherTick(dt){
  if(time>=w.strike){
   w.strike=time+5+rnd(5)
   stormTime=time
-  playFX('thunder',w.exposed?.6:.27,null,.93,.85)
+  const metres=130+rnd(990)
+  w.thunder={at:time+metres/343,metres,side:rnd(2)-1}
   if(!w.repeat){w.trip=time+.55;w.repeat=true}
+ }
+ if(w.thunder&&time>=w.thunder.at){
+  thunderStrike(w.thunder.metres,w.exposed,w.thunder.side)
+  w.thunder=null
  }
  if(time>=w.trip){w.trip=Infinity;tripGrid(w)}
  if(w.out&&time>=w.out.until)restoreGrid()

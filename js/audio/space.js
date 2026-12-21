@@ -97,18 +97,17 @@ function fieldSamples(sample){
  sample('magIn',.32,L=>{L(0,.17,.44,2700,860,'noise',.03);L(.088,.15,.76,610,160);L(.095,.12,.68,6300,1230);L(.11,.13,.2,820,715,'tone')})
  sample('latch',.31,L=>{L(0,.085,.67,5100,980);L(.056,.14,.48,1100,230);L(.086,.12,.34,4900,970);L(.06,.19,.1,1270,1220,'tone')})
  sample('canOpen',.74,L=>{L(0,.07,.55,6200,1710);L(.085,.13,.66,3400,690);L(.096,.6,.45,9300,2800,'noise',.014,4)})
- sample('ventilation',5.6,L=>{
-  L(0,5.5,.66,370,97,'noise',1.1,1.7);L(.12,5.3,.26,2100,590,'noise',1.3,2)
-  for(let j=0;j<8;j++)L(.83+j*.43,.43,.13,440,123,'noise',.11)
+ weatherBeds()
+ sample('crack',1.37,L=>{
+  L(0,.14,.91,9400,1560);L(.009,.42,.88,2800,310)
+  for(let t of [.052,.089,.19,.35])L(t,.83,.52/(1+7*t),3900,259,'noise',.004,6)
  })
- sample('thunder',5.4,L=>{
-  L(0,.37,.68,5200,540);L(.016,1.4,.83,540,82)
-  for(let j=0;j<12;j++)L(.04+j*.23+rnd(.17),2.5,.49/(1+.19*j),230+rnd(290),44+rnd(36),'noise',.03+j*.023,4)
- })
- sample('gust',5,L=>{L(0,4.9,.55,780,140,'noise',.89,2.1);L(.8,3.9,.25,2400,660,'noise',.85,2.8)})
- sample('settle',2.1,L=>{
-  for(let j=0;j<14;j++)L(.07+j*.036+rnd(.032),.17,.27,430+j*50,142)
-  L(.48,.65,.34,210,68);L(.78,.42,.18,540,143)
+ sample('settle',2.9,L=>{
+  for(const t of [0,.071,.24,.93,1.48,1.53]){
+   L(t,.22,.33,1340,182)
+   for(const f of [139,256,477])L(t,.48,.062,f*1.018,f,'tone',.003,7)
+  }
+  L(.36,1.75,.19,560,170,'noise',.42,3)
  })
 }
 function bootSurface(q){
@@ -129,9 +128,9 @@ function fieldAudio(){
   nextAir=time+7+rnd(7)
   const room=roomIndex(p),side=rnd(1)<.5?-1:1
   const q={x:p.x+side*115,y:p.y+48}
-  if(room<0)playFX('gust',.23,q,.87+rnd(.25))
+  if(room<0)playFX('gust',.24,null,.89+rnd(.2))
   else if(inBase()||gridDown(p.x))playFX('settle',.16,q,.72+rnd(.38))
-  else playFX('ventilation',mapName==='westbridge'?.25:.14,q,.87+rnd(.2))
+  else playFX('ventilation',mapName==='westbridge'?.21:.13,null,.94+rnd(.1))
  }
  if(inBase()||time<nextListen)return
  nextListen=time+.1
@@ -157,4 +156,83 @@ function fieldAudio(){
   nextFarCall=time+(far?5+rnd(7):1.5)
   if(far)playFX('voice'+(far.k%5)+Math.floor(rnd(3)),.68,far,.76+rnd(.16))
  }
+}
+
+// Generate diffuse stereo beds once. The low frequencies are shared across
+// channels, with independent air noise and late arrivals at each ear.
+function weatherBeds(){
+ const rate=32000
+ function bed(key,seconds,render){
+  const b=ac.createBuffer(2,seconds*rate,rate)
+  for(let ear=0;ear<2;ear++){
+   const out=b.getChannelData(ear),common=seeded(37+seconds),side=seeded(551+ear*993+seconds)
+   let bass=0,deep=0,air=0,mid=0,low=0
+   for(let j=0;j<out.length;j++){
+    const t=j/rate,n=common()*2-1,s=side()*2-1
+    bass+=.023*(n-bass);deep+=.007*(bass-deep)
+    low+=.031*(s-low);mid+=.106*(s-mid);air+=.44*(s-air)
+    out[j]=render(t,(bass-deep)*10,(mid-low)*6,(air-mid)*2.6,s-air,ear)
+   }
+  }
+  library[key]=b
+ }
+ function swell(t,at,rise,fall){
+  const u=t-at
+  if(u<=0||u>=rise+fall)return 0
+  const k=u<rise?u/rise:1-(u-rise)/fall
+  return k*k*(3-2*k)
+ }
+ bed('gust',8,(t,b,m,a,s,e)=>{
+  const wind=swell(t,0,2.1,5.85)+.68*swell(t,.8+e*.27,.63,1.6)+.79*swell(t,3.42-e*.24,1.4,2.43)
+  return wind*(.081*b+.066*m+.031*a)+.049*a*swell(t,3.8+e*.31,.53,1.21)
+ })
+ bed('ventilation',9,(t,b,m,a,s,e)=>{
+  const fan=Math.sin(2*pi*58*t+.34*Math.sin(t*3)+e*.35)
+  return swell(t,0,1.68,7.31)*(.065*b+.046*m+.013*a+.023*fan)
+ })
+ bed('rain',8,(t,b,m,a,s)=>.039*b+.09*m+.113*a+.083*s)
+ // Drops land at unrelated times and pitches rather than in a rhythmic loop.
+ for(let e=0;e<2;e++){
+  const a=library.rain.getChannelData(e),R=seeded(921+e)
+  for(let k=0;k<680;k++){
+   const start=Math.floor(R()*a.length),len=120+Math.floor(780*R()),amp=.04+.26*R()**4
+   let v=0
+   for(let j=0;j<len;j++){
+    v+=(R()*2-1-v)*.49
+    a[(start+j)%a.length]+=amp*v*(1-j/len)**3
+   }
+  }
+ }
+ for(let i=0;i<2;i++){
+  const R=seeded(926+i*141),roll=new Float32Array(8*rate)
+  // Sum the arrivals from different lengths of the lightning channel.
+  for(let k=0;k<27;k++){
+   const at=k?R()**2*5.5:0,rise=k?.04+R()*.36:.025,fall=.4+R()*1.67
+   const level=(k?.12+R()*.29:.93)*Math.exp(-at*.31)
+   for(let j=Math.floor(at*rate);j<Math.min(roll.length,(at+rise+fall)*rate);j++)
+    roll[j]+=level*swell(j/rate,at,rise,fall)
+  }
+  bed('roll'+i,8,(t,b,m,a,s,e)=>{
+   const env=roll[Math.round(t*rate)],late=roll[Math.max(0,Math.round((t-.089-e*.047)*rate))]
+   return Math.tanh(.26*env*b+.104*late*m+.048*a*env*Math.exp(-1.7*t))*Math.min(1,(8-t)*4)
+  })
+ }
+}
+function thunderStrike(metres,exposed,side,wait=0){
+ if(!master||muted)return
+ const near=clamp(1-metres/1100,0,1),start=ac.currentTime+wait
+ const pan=ac.createStereoPanner(),filter=ac.createBiquadFilter()
+ filter.frequency.value=(exposed?1:.25)*(630+7450*near**3)
+ filter.Q.value=.45
+ filter.connect(pan).connect(master)
+ pan.pan.setValueAtTime(side*.56,start)
+ pan.pan.linearRampToValueAtTime(side*.09,start+2.6)
+ function layer(key,level,offset){
+  const src=ac.createBufferSource(),gain=ac.createGain()
+  src.buffer=library[key];src.playbackRate.value=.93+rnd(.13)
+  gain.gain.value=level*(exposed?1:.54)
+  src.connect(gain).connect(filter);src.start(start+offset)
+ }
+ layer('crack',.67*near**2,0)
+ layer('roll'+Math.floor(rnd(2)),.24+.41*near,.035+.17*(1-near))
 }

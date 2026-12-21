@@ -20,7 +20,11 @@ async function test(){
    if(!w||w.type!==0)throw Error('Missing drizzle')
    changeFront(w,1);weatherTick(.01)
    if(w.next-time<84||w.type!==1)throw Error('No storm')
-   w.strike=time;weatherTick(.01);if(w.strike-time>10)throw Error('No repeat lightning');w.trip=time;weatherTick(.01)
+   w.strike=time;weatherTick(.01)
+   if(!(w.thunder.at>time&&w.thunder.at<time+3.3))throw Error('Invalid thunder delay')
+   w.thunder.at=time;weatherTick(.01)
+   if(w.thunder)throw Error('Thunder played more than once')
+   if(w.strike-time>10)throw Error('No repeat lightning');w.trip=time;weatherTick(.01)
    if(!gridDown(p.x)||current({x:p.x,y:p.y}))throw Error('Grid still online')
    if(mapName==='city'&&gridDown(p.x+2000))throw Error('Nonlocal outage')
    const saved=bank.power
