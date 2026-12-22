@@ -141,15 +141,36 @@ function benchIcon(i,mods,fit=fixedFitting(i)){
  }
  return {src:equippedIcon(i),key}
 }
+// The world sprites have different transparent margins. Fit the visible pixels
+// once per source canvas, leaving the original sprites untouched.
+const raidIcons=new WeakMap()
+function raidIcon(sprite){
+ if(raidIcons.has(sprite))return raidIcons.get(sprite)
+ const {width:w,height:h}=sprite
+ const pixels=sprite.getContext('2d').getImageData(0,0,w,h).data
+ let left=w,top=h,right=-1,bottom=-1
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(pixels[(y*w+x)*4+3]<80)continue
+  left=Math.min(left,x);right=Math.max(right,x)
+  top=Math.min(top,y);bottom=Math.max(bottom,y)
+ }
+ if(right<0)return staticIcon(sprite)
+ const icon=document.createElement('canvas')
+ icon.width=right-left+1;icon.height=bottom-top+1
+ icon.getContext('2d').drawImage(sprite,-left,-top)
+ const src=icon.toDataURL()
+ raidIcons.set(sprite,src)
+ return src
+}
 function packIcon(q){
- if(q.type==='decor')return staticIcon(decorSprite(q.index))
- if(q.type==='component')return componentIcon(q.index)
- if(q.type==='wear')return gearIcon(q).toDataURL()
- if(q.type==='packed')return (q.art!=null?productArt(q.art):utilitySprite(q.slot)).toDataURL()
+ if(q.type==='decor')return raidIcon(decorSprite(q.index))
+ if(q.type==='component')return raidIcon(componentSprite(q.index))
+ if(q.type==='wear')return raidIcon(gearIcon(q))
+ if(q.type==='packed')return raidIcon(q.art!=null?productArt(q.art):utilitySprite(q.slot))
  if(q.type==='dropped')return equippedIcon(q.i)
  let t=document.createElement('canvas');t.width=44;t.height=32;let g=t.getContext('2d')
  function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
- if(q.type==='melee')return meleeIcon(q.index).toDataURL()
+ if(q.type==='melee')return raidIcon(meleeIcon(q.index))
  if(q.type==='note'||q.type==='thumb'){
  c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,44,32)
  if(q.type==='note')stickyNote(22,16,28,-.06);else{c.translate(22,16);c.scale(2,2);thumbArt({x:0,y:0,angle:-.3})}
@@ -171,7 +192,7 @@ function packIcon(q){
   g.imageSmoothingEnabled=false
   g.drawImage(spr,2,0,40,32)
  }
- return t.toDataURL()
+ return raidIcon(t)
 }
 // Valuables fetch 10-50+ coins; weapons, armor and gear fetch poor scrap resale prices at the Night Exchange.
 function sellPrice(n){return Math.round(Math.min(50,Math.max(10,n))*(p.haggle||1))}
@@ -226,7 +247,7 @@ function inventory(trade=false,focus=null){
  function cell(tag,q,name,detail,cost,remove,tint='#a2b1bc',badge=''){
  if(!q)return `<div class="slot vacant"><small>${tag}</small>＋</div>`
  let id=list.push({q,name,detail,cost,remove,tint})-1
- let art=q.type==='fieldGear'?{src:fieldSprite(q.index).toDataURL()}:q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
+ let art=q.type==='fieldGear'?{src:raidIcon(fieldSprite(q.index))}:q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
  return `<div class="slot ${q.type==='component'?'material':''}" tabindex="0" data-id="${id}" draggable="${!!remove&&!trade}" style="--tone:${tint}"><small>${tag}</small><img draggable="false" ${art.key?`data-gun="${art.key}"`:''} src="${art.src}"><b>${name}</b><em>${trade&&cost?cost+' ◈':badge}</em></div>`
  }
  let weapons=['main','side'].map((s,j)=>{

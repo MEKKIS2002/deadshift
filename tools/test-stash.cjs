@@ -35,7 +35,26 @@ async function test(){
   const name=await mat.getAttribute('title')
   await mat.dragTo(page.locator('[data-place="16"]'))
   assert.equal(await page.locator('[data-place="16"]').getAttribute('title'),name)
-  if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'raid-backpack.png')})
+  await page.evaluate(async()=>{
+   const icons=[...layer.querySelectorAll('.locker .slot img')]
+   await Promise.all(icons.map(img=>img.decode()))
+   for(const img of icons){
+    const a=img.getBoundingClientRect(),b=img.parentElement.getBoundingClientRect()
+    if(Math.abs(a.left+a.right-b.left-b.right)>2||Math.abs(a.top+a.bottom-b.top-b.bottom)>2)throw Error('Off-center icon')
+    if(getComputedStyle(img.parentElement).clipPath!=='none')throw Error('Clipped slot')
+   }
+  })
+  if(process.env.SHOTS){
+   await page.evaluate(()=>{
+    window.testKit=[p.bag,p.components,p.kit]
+    p.bag=items.map((_,j)=>Number([0,1,6].includes(j)));p.components=components.map(()=>1)
+    p.kit={...p.kit,vest:armorPiece('vest',2),boots:armorPiece('boots',1),gloves:armorPiece('gloves',2)}
+    inventory()
+   })
+   await page.waitForTimeout(350)
+   await page.screenshot({path:path.join(process.env.SHOTS,'raid-grid.png')})
+   await page.evaluate(()=>{[p.bag,p.components,p.kit]=window.testKit})
+  }
   await page.evaluate(()=>{play();extracted(extractSites[0]);enterBase()})
   await page.reload();await ready()
   await page.evaluate(()=>{enterBase();facilityPage(0)})
