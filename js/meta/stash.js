@@ -121,8 +121,49 @@ function sellGun(key,n){
  profile.coins+=payout
  saveProfile();playFX('coin',.4);stashPage('Weapons')
 }
+// Quantities stay compatible with crafting and old saves. Each copy has its own cell.
+const stockCols=12
+function stockCopies(list){
+ const copies=[],gunsSeen={}
+ for(const a of list){
+  const id=a.category==='Weapons'?'gun'+a.n:a.key
+  const start=gunsSeen[id]||0
+  if(a.category==='Weapons')gunsSeen[id]=start+1
+  const [w,h]=({helmet:[2,2],vest:[3,2],gloves:[1,2],boots:[2,2],main:[4,2],side:[2,1]})[a.slot]||[1,1]
+  for(let i=0;i<(a.count??1);i++)copies.push({...a,w,h,uid:id+'-'+(start+i),key:a.key+(i?'-'+i:'')})
+ }
+ return copies
+}
+function stockLayout(list,saved){
+ const cells=[],layout={}
+ function fits(a,x,y){
+  if(x<0||x+a.w>stockCols||y<0)return false
+  for(let j=y;j<y+a.h;j++)for(let i=x;i<x+a.w;i++){
+   const other=cells[j*stockCols+i]
+   if(other&&other!==a)return false
+  }
+  return true
+ }
+ function place(a,x,y){
+  layout[a.uid]=[x,y]
+  for(let j=y;j<y+a.h;j++)for(let i=x;i<x+a.w;i++)cells[j*stockCols+i]=a
+ }
+ for(const a of list){
+  const pos=saved?.[a.uid]
+  if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isInteger)&&fits(a,...pos))place(a,...pos)
+ }
+ let first=0
+ for(const a of list)if(!layout[a.uid]){
+  while(cells[first])first++
+  let k=first
+  while(!fits(a,k%stockCols,Math.floor(k/stockCols)))k++
+  place(a,k%stockCols,Math.floor(k/stockCols))
+ }
+ return {layout,fits,height:Math.max(8,Math.ceil(cells.length/stockCols)+2)}
+}
 function stashPage(filter='All',selected='',confirmSale=false){
- const s=stores(),kit=profile.kit,rows=[],packed=[]
+ const s=stores(),kit=profile.kit
+ let rows=[],packed=[]
  const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const img=src=>`<img src="${src}">`
  const gun=(n,key,action,disabled=false,fit=fixedFitting(n))=>({
@@ -143,31 +184,31 @@ function stashPage(filter='All',selected='',confirmSale=false){
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
    const load=list===rows,full=load&&(packedCount()>=packLimit()||kit.bag[j]>=supplyMax)
-   list.push({slot:'bag',j,load,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
+   list.push({slot:'bag',j,load,count,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
  components.forEach(({name,color,source,use,tier},j)=>{
   if(!s.materials[j])return
   const full=j===1&&(packedCount()>=packLimit()||kit.bag[3]>=supplyMax)||j===2&&s.patch
-  rows.push({key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+(j===0?'Shard or recycle for '+(4+facilityRank(0,s))+' salvage.':use),
+  rows.push({count:s.materials[j],key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+(j===0?'Shard or recycle for '+(4+facilityRank(0,s))+' salvage.':use),
    action:`useComponent(${j})`,button:j>=3?"View recipe":full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&full})
  })
- const visible=rows.filter(a=>filter==='All'||a.category===filter)
- // Sort the view only. Stock indices also identify fittings and purchase history.
  const categories=['Weapons','Armor','Supplies','Materials']
- const byName=(a,b)=>a.name.localeCompare(b.name)
- visible.sort((a,b)=>stashSort?byName(a,b):categories.indexOf(a.category)-categories.indexOf(b.category)||byName(a,b))
+ const compare=(a,b)=>(stashSort?0:categories.indexOf(a.category)-categories.indexOf(b.category))||a.name.localeCompare(b.name)
+ rows=stockCopies(rows).sort(compare);packed=stockCopies(packed)
+ const {layout,fits,height}=stockLayout(rows,s.stockLayout)
+ const visible=rows.filter(a=>filter==='All'||a.category===filter)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
- const limit=pick?.slot==='bag'?supplyRoom(pick.j,pick.load):0
- const split=limit>1?`<label class="splitQty">Quantity <input type="range" min="1" max="${limit}" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>`:''
+ const stockArea=(a,[x,y])=>(y+1)+' / '+(x+1)+' / span '+a.h+' / span '+a.w
  const armorSale=pick?.category==='Armor',sale=armorSale||pick?.category==='Weapons'
  const offer=armorSale?'Sell · ◈ '+armorRefund(pick.tier):sale&&pick.n?'Sell · ◈ '+gunOffer(pick.key,pick.n):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
   if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot}</small><span>+</span></div>`
-  const drag=!!a.slot&&!a.disabled
-  return `<button ${attrs} draggable="${drag}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.slot==='main'?'long':''}" style="--tone:${a.tone}" onclick="stashPage('${filter}','${a.key}')" title="${a.name}"><small>${a.tag}</small>${a.art}<b>${a.name}</b></button>`
+  const position=(slot?'':'grid-area:'+stockArea(a,layout[a.uid])+';')+(a.category==='Weapons'||a.category==='Armor'?'--gear:'+a.tone:'')
+  const label=a.w>1&&a.h>1||slot&&slot!=='bag'
+  return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}')" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}</button>`
  }
  const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t==='Weapons'?'Armory':t,`stashPage('${t}')`)).join('')
  const nav=upgradeTab(0)+tabBtn(false,'High Stakes','stakeGuide()')+tabBtn(false,'Facilities','facilityPage(1)')+tabBtn(false,'Shop','quartermaster(0)')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
@@ -180,56 +221,96 @@ function stashPage(filter='All',selected='',confirmSale=false){
  <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
  <h3>Field pouch <small>${packedCount()} / ${packLimit()} PACKED</small></h3>
  <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,packLimit()-packedCount())},()=>tile(null,'bag')).join('')}</div>
- <p>${kit.side==null?'P1911 issued at deployment. ':''}Shift-click to move gear or a full stack. Drag to move one.</p></div>
- <div class="stkShelf"><h3>Reserve <button class="sortStock" onclick="stashSort=1-stashSort;stashPage('${filter}','${selected}')">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
+ <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag to arrange. Shift-click to equip or store one item.</p></div>
+ <div class="stkShelf"><h3>Reserve <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
- <div class="stkGrid" data-slot="reserve">${visible.map(a=>tile(a)).join('')||'<p>Drop packed items here to store them.</p>'}</div></div>
- <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<div class="stkHero">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?armorSale?'Sell this armor permanently?':'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
+ <div class="stkGrid" data-slot="reserve"><div class="stockBoard" style="grid-template-rows:repeat(${height},8.333333cqw)">${rows.map(a=>filter==='All'||filter===a.category?tile(a):`<i class="stockHidden" title="Occupied · Show All" style="grid-area:${stockArea(a,layout[a.uid])}"></i>`).join('')}<i class="stockGhost"  hidden></i></div></div></div>
+ <div class="stkInfo" >${pick?`<div class="stkHero ${pick.category==='Materials'?'ingredient':''}">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?armorSale?'Sell this armor permanently?':'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
  ${sale?`<button class="sale" onclick="stashPage('${filter}','${pick.key}',${!confirmSale})">${confirmSale?'Cancel':offer}</button>`:''}
  ${confirmSale?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
- ${split}<button class="go" ${pick.disabled?'disabled':''} onclick="${split?`moveSupply(${pick.j},${pick.load},layer.querySelector('.splitQty input').value,'${filter}')`:pick.action}">${split?(pick.load?'Pack':'Store'):pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
+ <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
  if(selected)root.querySelector('.stkGrid').scrollTop=old
- let source
+ const grid=root.querySelector('.stkGrid'),board=root.querySelector('.stockBoard'),ghost=board.querySelector('.stockGhost')
+ let source,dx,dy
  function clear(){
-  source=null
+  source=null;ghost.hidden=true
   root.querySelectorAll('.valid,.hovered,.lifting').forEach(el=>el.classList.remove('valid','hovered','lifting'))
+ }
+ function transfer(a,pos){
+  const fromBag=packed.includes(a)
+  if(!a.slot||a.disabled)return
+  if(a.slot==='bag'){
+   // Close only the selected copy's gap. Preserve the other copies' positions.
+   if(!fromBag){
+    const last='s'+a.j+'-'+(s.supplies[a.j]-1)
+    if(last!==a.uid)layout[a.uid]=layout[last]
+    delete layout[last]
+   }else if(pos)layout['s'+a.j+'-'+s.supplies[a.j]]=pos
+   s.stockLayout=layout
+   moveSupply(a.j,a.load,1,filter)
+  }else{
+   if(fromBag&&pos){
+    const id=a.category==='Armor'?'a'+a.slot+'-0':'gun'+a.n+'-'+s.stock.filter(n=>n===a.n).length
+    layout[id]=pos;s.stockLayout=layout
+   }
+   if(a.category==='Armor')swapArmor(a.slot)
+   else storeGun(fromBag?a.slot:Number(a.key.slice(1)))
+  }
+  playFX('rack',.26)
  }
  root.addEventListener('click',e=>{
   const key=e.target.closest('[data-key]')?.dataset.key
   const a=key&&[...visible,...packed].find(v=>v.key===key)
   if(!e.shiftKey||!a?.slot||a.disabled)return
-  e.stopPropagation()
-  if(a.slot==='bag')moveSupply(a.j,a.load,Infinity,filter)
-  else if(a.category==='Armor')swapArmor(a.slot)
-  else storeGun(packed.includes(a)?a.slot:Number(key.slice(1)))
-  playFX('rack',.26)
+  e.stopPropagation();transfer(a)
  },true)
+ if(pick?.slot==='bag')root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
+ root.querySelector('.sortStock').onclick=()=>{
+  stashSort=1-stashSort
+  s.stockLayout=stockLayout(rows.slice().sort(compare),{}).layout
+  saveProfile();stashPage(filter)
+ }
  root.ondragstart=e=>{
   const el=e.target.closest('[data-key]')
-  source=el&&[...packed,...rows].find(a=>a.key===el.dataset.key)
-  if(!source?.slot||source.disabled){clear();e.preventDefault();return}
-  e.dataTransfer.effectAllowed='move'
-  e.dataTransfer.setData('text/plain',source.name)
+  source=el&&[...packed,...visible].find(a=>a.key===el.dataset.key)
+  if(!source){clear();e.preventDefault();return}
+  const rect=el.getBoundingClientRect()
+  dx=rows.includes(source)?Math.floor((e.clientX-rect.left)*source.w/rect.width):0
+  dy=rows.includes(source)?Math.floor((e.clientY-rect.top)*source.h/rect.height):0
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',source.name)
   el.classList.add('lifting')
-  const dest=packed.includes(source)?'reserve':source.slot
-  root.querySelectorAll('[data-slot="'+dest+'"]').forEach(q=>q.classList.add('valid'))
+  if(rows.includes(source)&&source.slot&&!source.disabled)
+   root.querySelectorAll('[data-slot="'+source.slot+'"]').forEach(q=>q.classList.add('valid'))
+ }
+ function destination(e){
+  const r=board.getBoundingClientRect(),unit=r.width/stockCols
+  const x=Math.floor((e.clientX-r.left)/unit)-dx,y=Math.floor((e.clientY-r.top)/unit)-dy
+  const ok=fits(source,x,y)&&(!packed.includes(source)||!source.disabled)
+  ghost.hidden=false;ghost.classList.toggle('invalid',!ok)
+  ghost.style.gridArea=stockArea(source,[Math.max(0,Math.min(x,stockCols-source.w)),Math.max(0,y)])
+  return ok?[x,y]:null
  }
  root.ondragend=clear
  root.ondragover=e=>{
+  if(!source)return
+  ghost.hidden=true
   const target=e.target.closest('.valid')
-  root.querySelectorAll('.hovered').forEach(q=>q.classList.remove('hovered'))
-  if(!source||!target)return
-  e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('hovered')
+  root.querySelectorAll('.hovered').forEach(el=>el.classList.remove('hovered'))
+  if(grid.contains(e.target)){
+   if(!destination(e))return
+  }else if(target)target.classList.add('hovered')
+  else return
+  e.preventDefault();e.dataTransfer.dropEffect='move'
  }
  root.ondrop=e=>{
   e.preventDefault()
-  if(!source||!e.target.closest('.valid'))return clear()
-  const a=source,load=rows.includes(a)
+  if(!source)return
+  const a=source,pos=grid.contains(e.target)?destination(e):null
   clear()
-  if(a.slot==='bag')moveSupply(Number(a.key.slice(load?1:2)),load)
-  else if(a.category==='Armor')swapArmor(a.slot)
-  else storeGun(load?Number(a.key.slice(1)):a.slot)
-  playFX('rack',.26)
+  if(pos&&rows.includes(a)){
+   layout[a.uid]=pos;s.stockLayout=layout
+   saveProfile();stashPage(filter,a.key)
+  }else if(pos||e.target.closest('[data-slot]')?.dataset.slot===a.slot&&rows.includes(a))transfer(a,pos)
  }
 }

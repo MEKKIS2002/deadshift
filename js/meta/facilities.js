@@ -20,7 +20,7 @@ function supplyObjective(ids,goal){
 }
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
- p.decorLoot=[]
+ p.decorLoot=[];p.bagLayout={}
  const s=outpost();syncRadio(s)
  const id=s.active
  if(id!=null&&!s.ready&&(!contracts[id][1]||contracts[id][1]===mapName)){
