@@ -416,11 +416,14 @@ function leap(m,d,dt){
  return false
 }
 // Doors never move: bucket them once so route checks only look at nearby openings.
-let doorGrid=null
+let doorGrid=null,indexedDoorCount=-1,indexedDoorMap=null
 const doorBuckets=new Map(),doorOrder=new Map()
 function doorsNear(x0,y0,x1,y1){
  // Cache only spatial membership. A door's lock, health and open state stay live.
- if(!doorGrid){
+ // A casing or dropped magazine can query routes in the safehouse before
+ // deployment builds the raid geometry. Never reuse those empty buckets.
+ if(!doorGrid||indexedDoorCount!==doors.length||indexedDoorMap!==mapName){
+  indexedDoorCount=doors.length;indexedDoorMap=mapName
   doorGrid=new Map();doorBuckets.clear();doorOrder.clear()
   for(const g of doors){
    const k=Math.floor(g.x/128)*4096+Math.floor(g.y/128)

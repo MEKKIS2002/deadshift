@@ -87,11 +87,14 @@ function unwedge(m){
   let [a,b]=gateLocal(g,m.x,m.y)
   if(Math.abs(a)>=11||Math.abs(b)>(g.span||48))continue
   let ref=m.goal||m.source||p,side=Math.sign(a)||Math.sign(gateLocal(g,ref.x,ref.y)[0])||1
-  for(let s of [side,-side]){
-   let q=gateStep(g,s*22,b)
-   if(!blocked(q.x,q.y,10)&&!touchesPlayer(m,q.x,q.y)){m.x=q.x;m.y=q.y;m.goal=null;m.rethink=0;return}
+  // Slide along the same face when the jamb or nearby props block the
+  // direct escape. Never teleport across the leaf to resolve an overlap.
+  for(const offset of [0,8,-8,16,-16,24,-24]){
+   const q=gateStep(g,side*18,clamp(b+offset,-(g.span||48)+4,(g.span||48)-4))
+   if(blocked(q.x,q.y,10)||touchesPlayer(m,q.x,q.y)||!line(m,q,0)||!clearRoute(m,q,g))continue
+   m.x=q.x;m.y=q.y;m.goal=null;m.rethink=0;return
   }
-  return freeZombie(m)
+  m.goal=null;m.rethink=0;return
  }
 }
 function freeZombie(m){
