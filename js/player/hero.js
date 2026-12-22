@@ -246,7 +246,10 @@ function drawHero(m,t){
   if(k>.05&&walk){let cp=Math.sin(ph*1.35);c.translate(0,cp*1.5*k);c.rotate(cp*.07*k);c.scale(1-.025*k*Math.abs(cp),1)}
   c.translate(walk?Math.sin(ph*2)*.5*(1-k):0,0)
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
-  if(!tech&&rig().pack)rot(-13,0,-pi/2,()=>c.drawImage(fieldSprite(rig().pack),-14,-9,28,18))
+  if(!tech){
+   const id=currentPack(),size=12+packSpecs[id][2]
+   rot(-13,0,-pi/2,()=>c.drawImage(fieldSprite(id),-size,-9,size*2,18))
+  }
   else c.drawImage(heroPackSprite(),-19,-11)
   c.imageSmoothingEnabled=smooth
   if(!tech)carriedArt(strike,walk?Math.sin(ph):0)

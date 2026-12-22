@@ -87,12 +87,12 @@ function utilitySprite(i){
  return specialIcons[i]=k
 }
 function tripodPrompt(){
- return carried()>=bagSize()?'Tripod camera · Pouch full':'Pick up tripod camera'
+ return utilityFull()?'Tripod camera · Pouch full':'Pick up tripod camera'
 }
 function recoverTripod(q){
  const index=deployed.indexOf(q)
  if(index<0||q.i!==6)return
- if(carried()>=bagSize())return say('Pouch full')
+ if(utilityFull())return say('Pouch full')
  deployed.splice(index,1)
  p.bag[6]++
  playFX('rack',.35)

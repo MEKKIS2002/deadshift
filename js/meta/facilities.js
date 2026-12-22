@@ -20,6 +20,7 @@ function supplyObjective(ids,goal){
 }
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
+ p.foundPack=null
  p.decorLoot=[];p.bagLayout={}
  const s=outpost();syncRadio(s)
  const id=s.active
@@ -64,6 +65,11 @@ function contractHud(){
  }
 }
 function bankFacilities(r){
+ if(p.foundPack!=null){
+  const id=p.foundPack
+  rig().owned[id]=true;rig().pack=id;p.foundPack=null
+  r.kept.push(fieldCatalog[id][0]+' · Backpack')
+ }
  const s=outpost(),parts=Math.max(2,facilityRank(3,s))+Math.floor((p.scrap||0)/10)
  for(const id of p.decorLoot||[]){
   ;(s.decor??=[]).push({id})

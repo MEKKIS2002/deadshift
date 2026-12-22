@@ -11,7 +11,7 @@ function vendOffer(q,i){
  ][i-4]
  let scrap=i===12?[5,9,14][l]:level?l+2:0
  let status=i<4?p.bag[i]+' held':level?'Level '+l+' / '+max:i===4?Math.ceil(p.h)+' / '+p.max+' HP':i===5?'Ammunition':'Equipment'
- let blocked=level&&l>=max?'Max level':i===4&&p.h>=p.max?'Full health':!q.stock[i]?'Sold out':i<4&&carried()>=bagSize()?'Bag full':p.cash<cost?'Need cash':p.scrap<scrap?'Need scrap':''
+ let blocked=level&&l>=max?'Max level':i===4&&p.h>=p.max?'Full health':!q.stock[i]?'Sold out':i<4&&utilityFull()?'Bag full':p.cash<cost?'Need cash':p.scrap<scrap?'Need scrap':''
  return {name,cost,desc,status,level,scrap,blocked}
 }
 function buyVend(q,i){

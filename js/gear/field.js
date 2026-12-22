@@ -4,22 +4,44 @@ const fieldCatalog=[
  ['Patrol pack',145,2,1.7,'Two extra utility slots. A compact pack for longer patrols.'],
  ['Expedition ruck',325,4,3.2,'Four extra utility slots. Extra capacity adds weight.'],
  ['Filter mask',160,0,.65,'Sealed optics cut smoke obscuration by 65% and reduce fog haze by 40%.'],
- ['Padded liner',210,0,1.15,'Reinforced clothing reduces damage to worn gear by 20%.']
+ ['Padded liner',210,0,1.15,'Reinforced clothing reduces damage to worn gear by 20%.'],
+ ['Pathfinder',0,5,3.6,'Radio harness and reinforced side pockets. Extract wearing it to unlock.'],
+ ['Blacksite',0,6,4.1,'Heavy frame with six additional utility slots. Extract wearing it to unlock.'],
+ ['Courier pack',55,1,1.1,'Waxed canvas with one extra utility slot.']
 ]
+// Stable catalog ID → columns, rows, gun rarity index.
+const packSpecs={0:[5,4,0],7:[5,5,0],1:[6,5,1],2:[6,6,2],5:[7,6,3],6:[8,6,4]}
+function currentPack(){return (!inBase() && p?.foundPack) || rig().pack}
+function packCapacity(id=currentPack()){const [w,h]=packSpecs[id];return w*h}
+function componentCount(){return (p.components||[]).reduce((a,b)=>a+b,0)}
+function packUsed(){return carried()+componentCount()+(p.valuables?.length||0)+(p.decorLoot?.length||0)}
+function packFull(){return packUsed()>=packCapacity()}
+function utilityFull(){return carried()>=bagSize()||packFull()}
+function raidOnly(i){return packSpecs[i]?.[2]>=3}
+function takeBackpack(q){
+ const k=floorGuns.indexOf(q),id=q.index
+ if(k<0||!raidOnly(id))return
+ if(currentPack()===id)return say('Already wearing this pack')
+ if(packUsed()>packCapacity(id)||carried()>3+p.pouch+fieldCatalog[id][2])return say('Unload items first')
+ floorGuns.splice(k,1)
+ if(p.foundPack!=null)putOnFloor({...q,index:p.foundPack})
+ p.foundPack=id
+ playFX('cloth',.5);say(fieldCatalog[id][0]+' equipped · Extract to keep')
+}
 function rig(){
  return outpost().rig??={pack:0,owned:[true],active:[]}
 }
-function fieldActive(i){return i<3?rig().pack===i:!!rig().active[i]}
-const fieldLevel=[1,2,4,3,4]
-function fieldLocked(i){return !rig().owned[i]&&facilityRank(6)+1<fieldLevel[i]}
+function fieldActive(i){return packSpecs[i]?currentPack()===i:!!rig().active[i]}
+const fieldLevel=[1,2,4,3,4,0,0,1]
+function fieldLocked(i){return !rig().owned[i]&&(raidOnly(i)||facilityRank(6)+1<fieldLevel[i])}
 function selectField(i){
  const r=rig(),g=fieldCatalog[i]
- if(!g||fieldLocked(i)||i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
+ if(!inBase()||!g||fieldLocked(i)||packSpecs[i]&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
  if(!r.owned[i]){
   if(!spend(g[1]))return
   r.owned[i]=true
  }
- if(i<3)r.pack=i
+ if(packSpecs[i])r.pack=i
  else r.active[i]=!r.active[i]
  saveProfile();quartermaster()
 }
@@ -45,7 +67,7 @@ function fieldSprite(i){
    for(let y=10;y<31;y+=4)S.box(13,y,18,4,'#687578',1)
    S.rect(21,8,2,24,strap);S.rect(21,10,2,4,trim);return
   }
-  const base=['#797455','#496150','#566476'][i],edge=['#a79a71','#72876d','#85919d'][i]
+  const base=['#797455','#496150','#566476',,, '#536354','#343e49','#895d40'][i],edge=['#a79a71','#72876d','#85919d',,, '#909678','#697584','#bd9160'][i]
   S.box(17,1,10,6,strap,2);S.rect(19,3,6,3,line)
   S.box(10,4,24,30,base,4)
   if(i)for(const x of [4,32]){
@@ -58,32 +80,46 @@ function fieldSprite(i){
   for(const x of [14,27]){
    S.rect(x,4,3,26,strap);S.box(x-1,13,5,5,metal,1);S.rect(x,14,3,2,line)
   }
+  if(i===7)for(let j=0;j<20;j++)S.rect(30-j,9+j,3,2,'#d2b68c')
+  if(i===5){
+   S.rect(6,1,2,16,line);S.box(3,10,8,14,strap,2);S.rect(5,12,4,3,'#91bcb0')
+   for(let y=17;y<23;y+=2)S.rect(5,y,4,1,line)
+   S.box(18,20,8,6,'#443752',1);S.rect(19,22,6,2,'#b399ca')
+  }
+  if(i===6){
+   S.box(4,2,36,9,metal,3);S.box(5,3,34,7,'#515c60',2)
+   for(const x of [9,30]){S.rect(x,2,4,9,line);S.rect(x,6,4,2,trim)}
+   S.box(12,19,20,12,line,2);S.box(13,20,18,9,base,2)
+   for(const x of [15,21,27])S.rect(x,21,2,7,edge)
+   S.rect(19,23,6,3,trim)
+  }
   S.rect(19,9,6,3,strap);S.rect(20,10,4,1,trim)
  })
 }
 function fieldMarket(i){
  const r=rig(),g=fieldCatalog[i],owned=r.owned[i],on=fieldActive(i)
- const blocked=i<3&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]
+ const blocked=packSpecs[i]&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]
  const image=j=>`<img class="spr" src="${fieldSprite(j).toDataURL()}">`
- const tiles=fieldCatalog.map(([name,cost],j)=>tile(`qmPick(${j})`,i===j,'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j)))
- const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${i<3?'BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
+ const tiles=[0,7,1,2,5,6,3,4].map(j=>{const [name,cost]=fieldCatalog[j];return tile(`qmPick(${j})`,i===j,rarities[packSpecs[j]?.[2]]?.color||'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?raidOnly(j)?'RAID ONLY':'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j))})
+ const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${packSpecs[i]?rarities[packSpecs[i][2]].name+' BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
  <div class="dArt" style="--tone:#9bc8b5">${image(i)}</div>
- <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${i<3?bar('Utility slots',(3+g[2])/7,3+g[2]):''}</div>
+ <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${packSpecs[i]?bar('Grid',packCapacity(i)/48,packSpecs[i].slice(0,2).join(' × '))+bar('Utility slots',(3+g[2])/9,3+g[2]):''}</div>
  <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Moving costs no stamina.'}</p>
- <div class="dBuy"><span class="price">${owned?'OWNED':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${fieldLocked(i)||blocked||on&&i<3||!owned&&profile.coins<g[1]?'disabled':''}>${fieldLocked(i)?'Requires LV '+fieldLevel[i]:on?i<3?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
+ <div class="dBuy"><span class="price">${owned?'OWNED':raidOnly(i)?'RAID ONLY':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${fieldLocked(i)||blocked||on&&packSpecs[i]||!owned&&profile.coins<g[1]?'disabled':''}>${fieldLocked(i)?raidOnly(i)?'Find in raid':'Requires LV '+fieldLevel[i]:on?packSpecs[i]?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
  return {tiles,detail}
 }
 function gearKg(g){
  return ({vest:2.6,helmet:.85,boots:.7,gloves:.2}[g.slot]||0)*(1+.16*g.tier)
 }
 function loadKg(){
- let kg=fieldCatalog[rig().pack][3]+carried()*.35+(fieldActive(3)?.65:0)+(fieldActive(4)?1.15:0)
+ let kg=fieldCatalog[currentPack()][3]+carried()*.35+(fieldActive(3)?.65:0)+(fieldActive(4)?1.15:0)
+ kg+=componentCount()*.25+(p.components?.[0]||0)*.7+(p.valuables?.length||0)*.45+(p.decorLoot?.length||0)*1.5
  for(const slot of wearSlots)if(p.kit[slot])kg+=gearKg(p.kit[slot])
  return kg
 }
 function loadPace(){
  if(inBase())return 1
- return 1-Math.min(.13,Math.max(0,loadKg()-4)*.012)
+ return 1-Math.min(.22,Math.max(0,loadKg()-4)*.012)
 }
 const staminaCosts={melee:12,heavy:24,build:15,vault:18,slide:22}
 function exert(action){

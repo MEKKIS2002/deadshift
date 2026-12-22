@@ -1,4 +1,5 @@
 function promptFor(q){
+ if(q.type==='backpack')return 'Equip '+rarities[packSpecs[q.index][2]].name+' '+fieldCatalog[q.index][0]+' · '+packSpecs[q.index].slice(0,2).join('×')+' · Extract to keep'
  if(q.type==='decor')return 'Take '+furnishings[q.index].name+' · Safehouse furniture'
  if(q.type==='component'){
   const a=components[q.index]
@@ -29,6 +30,8 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 function interact(looting=false){
  let q=interactable(looting)
  if(q)p.actAt=time
+ if(q?.type==='backpack')return takeBackpack(q)
+ if((q?.type==='packed'||q?.type==='treasure')&&packFull())return say('Backpack full')
  if(q?.type==='decor')return takeDecor(q)
  if(q?.type==='component')return takeComponent(q)
  if(q?.onUse)return q.onUse(q)

@@ -26,7 +26,7 @@ function bounceDrop(q,dt){
 }
 function grab(q){
  if(q.kind==='utility'){
- if(carried()>=bagSize())return
+ if(utilityFull())return
  p.bag[q.slot]++;revealLoot(q);playFX('snap',.35);return
  }
  if(q.kind==='cash'||q.kind==='scrap'){

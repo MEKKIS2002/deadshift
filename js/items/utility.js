@@ -1,4 +1,4 @@
-function bagSize(){return 3+p.pouch+fieldCatalog[rig().pack][2]}
+function bagSize(){return 3+p.pouch+fieldCatalog[currentPack()][2]}
 function carried(){return p.bag.reduce((a,b)=>a+b,0)}
 
 

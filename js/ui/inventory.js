@@ -201,7 +201,13 @@ function scrapPrice(n){return Math.round(Math.max(1,n)*(p.haggle||1))}
 function arrangeBackpack(list){
  const bag=layer.querySelector('.baggrid'),slots=[...bag.querySelectorAll('[data-id]')]
  const saved=p.bagLayout||{},layout={},used=new Map(),copies={}
- const cols=6
+ const [cols,rows]=packSpecs[currentPack()]
+ bag.style.setProperty('--cols',cols)
+ for(const el of layer.querySelectorAll('.packBelt [data-id]')){
+  const v=list[el.dataset.id]
+  el.title=v.name;el.setAttribute('aria-label',v.name)
+  if(v.q.type==='reserve')el.classList.add('ammoCount')
+ }
  for(const el of slots){
   const v=list[el.dataset.id],q=v.q
   const key=q.type+'-'+(q.index??q.slot??q.code??v.name)
@@ -209,7 +215,7 @@ function arrangeBackpack(list){
   v.uid=key+'-'+copies[key];el.title=v.name;el.setAttribute('aria-label',v.name)
   if(q.type==='reserve')el.classList.add('ammoCount')
   const k=saved[v.uid]
-  if(Number.isInteger(k)&&k>=0&&!used.has(k)){used.set(k,el);layout[v.uid]=k}
+  if(Number.isInteger(k)&&k>=0&&k<cols*rows&&!used.has(k)){used.set(k,el);layout[v.uid]=k}
  }
  let free=0
  for(const el of slots){
@@ -219,7 +225,7 @@ function arrangeBackpack(list){
   used.set(free,el);layout[v.uid]=free
  }
  p.bagLayout=layout
- const count=Math.max(36,Math.ceil((Math.max(0,...used.keys())+2)/cols)*cols)
+ const count=Math.max(cols*rows,slots.length)
  bag.replaceChildren()
  for(let k=0;k<count;k++){
   const el=used.get(k)||document.createElement('div')
@@ -261,9 +267,9 @@ function inventory(trade=false,focus=null){
  return !g?cell(s):cell(s,g,g.name,g.slot==='vest'?`${g.guard}% guard · ${gearKg(g).toFixed(1)} kg · ${Math.ceil(g.life)}/${g.max} HP`:wearLabel(g),scrapPrice(g.basic?1:Math.max(2,(2+2*g.tier)*g.life/g.max)),()=>{delete p.kit[s];checkReserve()},rarities[g.tier].color,Math.ceil(g.life)+' / '+g.max)
  }).join('')
  let m=p.melee,h=m&&meleeGear[m.index]
- let tools=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',scrapPrice(Math.max(1,(2+2*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))+
- p.bag.map((n,i)=>Array.from({length:n},()=>cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],scrapPrice(items[i][0]==='Frag grenade'||items[i][0]==='Medkit'?3:1),()=>{p.bag[i]--;p.aimItem=false},'#a8b0b5')).join('')).join('')+
- [...p.cellKeys].map(code=>stakeRoom(code)?cell('Rare key',{type:'key',code},code,stakeRoom(code).name+' · Extract to keep remaining uses.',0,null,'#efb958',stakeRoom(code).uses+' uses'):cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
+ const melee=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',scrapPrice(Math.max(1,(2+2*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))
+ const utility=p.bag.map((n,i)=>Array.from({length:n},()=>cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],scrapPrice(items[i][0]==='Frag grenade'||items[i][0]==='Medkit'?3:1),()=>{p.bag[i]--;p.aimItem=false},'#a8b0b5')).join('')).join('')
+ const keysHeld=[...p.cellKeys].map(code=>stakeRoom(code)?cell('Rare key',{type:'key',code},code,stakeRoom(code).name+' · Extract to keep remaining uses.',0,null,'#efb958',stakeRoom(code).uses+' uses'):cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
  const decor=(p.decorLoot||[]).map((id,i)=>cell('Furniture',{type:'decor',index:id},furnishings[id].name,'Extract to keep. Place in Safehouse renovations.',0,()=>p.decorLoot.splice(i,1),'#ffc568')).join('')
@@ -271,9 +277,9 @@ function inventory(trade=false,focus=null){
   const a=components[j]
   return Array.from({length:n},()=>cell('',{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,()=>p.components[j]--,'#adb2b5')).join('')
  }).join('')
- const field=[rig().pack,3,4].filter(fieldActive).map(i=>{
+ const field=[currentPack(),3,4].filter(fieldActive).map(i=>{
   const [name,,slots,kg,note]=fieldCatalog[i]
-  return cell(i<3?'Pack':'Protection',{type:'fieldGear',index:i},name,note+' Change at the Quartermaster. Permanent unlock.',0,null,'#92c9b4',kg+' kg')
+  return cell(packSpecs[i]?'Pack':'Protection',{type:'fieldGear',index:i},name,note+(p.foundPack===i?'':' Permanent unlock.'),0,null,'#92c9b4',kg+' kg')
  }).join('')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
@@ -282,8 +288,10 @@ function inventory(trade=false,focus=null){
  let tabs=trade?'Night Exchange':'Inventory'
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
- <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
- <div><h5>02 &nbsp; ${fieldCatalog[rig().pack][0].toUpperCase()} &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${field}${tools}${ammo}${decor}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
+ <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG · −${Math.round(100*(1-loadPace()))}% SPEED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
+ <div><h5>02 &nbsp; ${fieldCatalog[currentPack()][0].toUpperCase()} · ${packUsed()}/${packCapacity()} &nbsp; · &nbsp; ${carried()}/${bagSize()} UTILITY</h5>
+ <div class="baggrid">${utility}${decor}${materials}${goods}</div>
+ <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}

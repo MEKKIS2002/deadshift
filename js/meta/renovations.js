@@ -24,6 +24,7 @@ function rollFurniture(roll=rnd(1)){
  putOnFloor({...dropSpot(),type:'decor',index,w:30,h:30,angle:0})
 }
 function takeDecor(q){
+ if(packFull())return say('Backpack full')
  const i=floorGuns.indexOf(q)
  if(i<0||!furnishings[q.index])return
  floorGuns.splice(i,1);(p.decorLoot??=[]).push(q.index)

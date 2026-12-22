@@ -17,6 +17,10 @@ function refreshLoot(){
  refills.delete(q)
  }
 }
+function rollBackpack(roll=rnd(1)){
+ // Independent per eligible search. Legendary 0.15%, Epic 0.60%.
+ if(roll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0015?6:5,w:34,h:32,angle:0})
+}
 function containerGear(q,supply=false){
  let f=q.target,home=f&&furnitureLoot.includes(f)&&inside(f.x,f.y)?.residential
  let crate=supply||['case','cargo','aid'].includes(f?.kind)||/box|crate/i.test(f?.name||'')
@@ -24,6 +28,7 @@ function containerGear(q,supply=false){
 if(rnd(1)<(police||supply?.086:.036))putOnFloor({...dropSpot(),...treasure()})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
+ rollBackpack()
  let chance=rnd(1),at
  if(police?chance<.115:home&&chance<.02){
  let roll=rnd(1),tier=rarities[police?roll<.025?3:roll<.30?2:roll<.8?1:0:roll<.12?1:0],pool=tier.ids.filter(i=>i!==p.side&&i!==p.main)

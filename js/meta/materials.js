@@ -46,6 +46,7 @@ function findComponent(f,roll=rnd(1)){
  }
 }
 function takeComponent(q){
+ if(packFull())return say('Backpack full')
  const i=floorGuns.indexOf(q),j=q.index,a=components[j]
  if(i<0||!a)return
  floorGuns.splice(i,1)

@@ -563,3 +563,10 @@ p.lost{color:#ff9f8a}
 #layer .locker .rack .slot :is(b,em,small){z-index:1}
 #layer:is(.inventory,.trade) .locker .rack .slot:is(:hover,:focus,.picked){outline:1px solid #a1aaad;outline-offset:-1px}
 #layer:is(.inventory,.trade) .locker .rack .slot.picked{outline:2px solid #deb26a;outline-offset:-2px}
+#layer .locker .rack .baggrid{--cell:min(5cqw,calc(32cqw / var(--cols)));grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--cell);width:min(100%,calc(var(--cols)*var(--cell)));align-content:start}
+#layer .locker .packBelt{display:flex;gap:1px;overflow:auto;scrollbar-width:thin;margin-bottom:.45cqw}
+#layer:is(.inventory,.trade) .locker .rack .packBelt .slot{flex:0 0 4.45cqw;height:4.45cqw;background:#1c272e}
+#layer .locker .packBelt .slot :is(b,small,em){display:none}
+#layer .locker .packBelt .ammoCount b{display:block;left:0;right:0;bottom:.1cqw;font-size:.87cqw;text-align:center}
+#layer .locker .rack .packBelt .slot img{width:90%;height:78%}
+#layer .locker .rack .packBelt .ammoCount img{height:56%}
