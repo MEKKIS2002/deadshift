@@ -1,4 +1,5 @@
 function promptFor(q){
+ if(q.type==='decor')return 'Take '+furnishings[q.index].name+' · Safehouse furniture'
  if(q.type==='component'){
   const a=components[q.index]
   return 'Take '+a.name+' · '+rarities[a.tier].name
@@ -28,6 +29,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 function interact(looting=false){
  let q=interactable(looting)
  if(q)p.actAt=time
+ if(q?.type==='decor')return takeDecor(q)
  if(q?.type==='component')return takeComponent(q)
  if(q?.onUse)return q.onUse(q)
  if(!q&&looting)return

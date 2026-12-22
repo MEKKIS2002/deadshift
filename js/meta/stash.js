@@ -67,12 +67,18 @@ function useComponent(j){
  if(j===2){if(s.patch)return;s.patch=true}
  s.materials[j]--;saveProfile();stashPage('Materials','m'+j)
 }
-function moveSupply(j,pack){
+function supplyRoom(j,pack){
  const bag=profile.kit.bag,stock=stores().supplies
- if(pack?(!stock[j]||packedCount()>=packLimit()||bag[j]>=supplyMax):!bag[j])return
- bag[j]+=pack?1:-1;stock[j]+=pack?-1:1
- saveProfile();stashPage('Supplies','s'+j)
+ return pack?Math.max(0,Math.min(stock[j],packLimit()-packedCount(),supplyMax-bag[j])):bag[j]
 }
+function moveSupply(j,pack,amount=1,filter='Supplies'){
+ const n=Math.min(supplyRoom(j,pack),Math.floor(amount))
+ if(!(n>0))return
+ const delta=pack?n:-n
+ profile.kit.bag[j]+=delta;stores().supplies[j]-=delta
+ saveProfile();stashPage(filter,(stores().supplies[j]&&(!profile.kit.bag[j]||pack)?'s':'ps')+j)
+}
+let stashSort=0
 const componentArt=[]
 function componentIcon(j){return staticIcon(componentSprite(j))}
 function componentSprite(j){
@@ -137,7 +143,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
    const load=list===rows,full=load&&(packedCount()>=packLimit()||kit.bag[j]>=supplyMax)
-   list.push({slot:'bag',key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
+   list.push({slot:'bag',j,load,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
@@ -148,7 +154,13 @@ function stashPage(filter='All',selected='',confirmSale=false){
    action:`useComponent(${j})`,button:j>=3?"View recipe":full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&full})
  })
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
+ // Sort the view only. Stock indices also identify fittings and purchase history.
+ const categories=['Weapons','Armor','Supplies','Materials']
+ const byName=(a,b)=>a.name.localeCompare(b.name)
+ visible.sort((a,b)=>stashSort?byName(a,b):categories.indexOf(a.category)-categories.indexOf(b.category)||byName(a,b))
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
+ const limit=pick?.slot==='bag'?supplyRoom(pick.j,pick.load):0
+ const split=limit>1?`<label class="splitQty">Quantity <input type="range" min="1" max="${limit}" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>`:''
  const armorSale=pick?.category==='Armor',sale=armorSale||pick?.category==='Weapons'
  const offer=armorSale?'Sell · ◈ '+armorRefund(pick.tier):sale&&pick.n?'Sell · ◈ '+gunOffer(pick.key,pick.n):'Discard'
  const tile=(a,slot)=>{
@@ -168,14 +180,14 @@ function stashPage(filter='All',selected='',confirmSale=false){
  <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
  <h3>Field pouch <small>${packedCount()} / ${packLimit()} PACKED</small></h3>
  <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,packLimit()-packedCount())},()=>tile(null,'bag')).join('')}</div>
- <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag gear here or select it to equip.</p></div>
- <div class="stkShelf"><h3>Reserve <small>SAFE ON DEATH &nbsp; / &nbsp; ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
+ <p>${kit.side==null?'P1911 issued at deployment. ':''}Shift-click to move gear or a full stack. Drag to move one.</p></div>
+ <div class="stkShelf"><h3>Reserve <button class="sortStock" onclick="stashSort=1-stashSort;stashPage('${filter}','${selected}')">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
  <div class="stkGrid" data-slot="reserve">${visible.map(a=>tile(a)).join('')||'<p>Drop packed items here to store them.</p>'}</div></div>
  <div class="stkInfo" style="--tone:${pick?.tone||'#99b2ad'}">${pick?`<div class="stkHero">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?armorSale?'Sell this armor permanently?':'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
  ${sale?`<button class="sale" onclick="stashPage('${filter}','${pick.key}',${!confirmSale})">${confirmSale?'Cancel':offer}</button>`:''}
  ${confirmSale?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
- <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
+ ${split}<button class="go" ${pick.disabled?'disabled':''} onclick="${split?`moveSupply(${pick.j},${pick.load},layer.querySelector('.splitQty input').value,'${filter}')`:pick.action}">${split?(pick.load?'Pack':'Store'):pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  let source
@@ -183,6 +195,16 @@ function stashPage(filter='All',selected='',confirmSale=false){
   source=null
   root.querySelectorAll('.valid,.hovered,.lifting').forEach(el=>el.classList.remove('valid','hovered','lifting'))
  }
+ root.addEventListener('click',e=>{
+  const key=e.target.closest('[data-key]')?.dataset.key
+  const a=key&&[...visible,...packed].find(v=>v.key===key)
+  if(!e.shiftKey||!a?.slot||a.disabled)return
+  e.stopPropagation()
+  if(a.slot==='bag')moveSupply(a.j,a.load,Infinity,filter)
+  else if(a.category==='Armor')swapArmor(a.slot)
+  else storeGun(packed.includes(a)?a.slot:Number(key.slice(1)))
+  playFX('rack',.26)
+ },true)
  root.ondragstart=e=>{
   const el=e.target.closest('[data-key]')
   source=el&&[...packed,...rows].find(a=>a.key===el.dataset.key)

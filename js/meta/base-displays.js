@@ -1,7 +1,7 @@
 // The walls and furniture footprints stay in paintBase. This transparent pass
 // changes with the save, without rebuilding the safehouse's collision raster.
 let displayLayer=null,displayDirty=true
-function drawFacilityDisplays(){
+function refreshFacilityDisplays(){
  if(!displayLayer){
   displayLayer=document.createElement('canvas')
   displayLayer.width=960;displayLayer.height=930
@@ -13,8 +13,22 @@ function drawFacilityDisplays(){
    ctx=g;displayDirty=false
    const s=stores()
    paintGunRack(s);paintSupplyShelves(s);paintGaragePower(s);paintRecoveryRooms(s);paintInstallations(s)
+   // Each upgrade extends its bank of task lights. Bake the light into the display cache.
+   const fixtures=[[296,516],[532,489],[1034,1031],[525,880],[690,1022],[1066,250],[731,361]]
+   for(const [i,[x,y]] of fixtures.entries()){
+    const rank=facilityRank(i,s)
+    if(!rank)continue
+    const tint=i===2||i===5?'#93ebdd':'#ffca78'
+    for(let n=0;n<rank;n++){
+     box(x+n*16,y,16,5,'#11191e');box(x+n*16+2,y+1,12,2,tint)
+    }
+    glow(x+rank*8,y+3,36+rank*13,tint+'42')
+   }
   }finally{ctx=old;g.restore()}
  }
+}
+function drawFacilityDisplays(){
+ refreshFacilityDisplays()
  c.drawImage(displayLayer,BX+250,BY+190)
 }
 function rackBeam(x,y,w,tone){

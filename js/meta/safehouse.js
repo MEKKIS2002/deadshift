@@ -132,7 +132,7 @@ function baseSpotList(){return [
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and blueprints',use:()=>radioPage()},
+ {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and rewards',use:()=>radioPage()},
  {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
  {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
@@ -331,6 +331,7 @@ function paintBase(){
  box(1450,550,3,450,'#d0ac56');box(1505,728,200,5,'#c9a23f');box(1505,848,200,5,'#c9a23f') // shooting lanes
 
  // ---- 3. Stepped Brick & Concrete Outer Walls, Interior Walls & Boarded-Up Windows
+ paintHomeFloors(g)
  const dw=(x,y,w,h,home=true,seed=0)=>{bwall(x,y,w,h);walls.push({x,y,w,h,painted:true,home,seed});wallBody(x,y,w,h,home,true,seed)}
  // Helper: horizontal/vertical exterior wall segment with optional boarded-up window opening
  const extH=(x0,y,x1,winX,home=false,seed=1)=>{
@@ -504,13 +505,14 @@ function paintBase(){
    for(let u of [-10,9])box(u,-5,1,10,'#343940')
   }
  })
+ paintRestoration(g)
  // Layered ambient occlusion and lamp falloff.
  let dark=document.createElement('canvas');dark.width=SW;dark.height=SH;let d=dark.getContext('2d')
  d.fillStyle='rgba(3,7,16,.68)';d.fillRect(0,0,SW,SH)
  d.save();d.beginPath();SH_OUTER.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y));d.closePath();d.clip()
- d.clearRect(0,0,SW,SH);d.fillStyle='rgba(4,8,14,.52)';d.fillRect(0,0,SW,SH);d.restore()
+ d.clearRect(0,0,SW,SH);d.fillStyle='rgba(4,8,14,'+[.66,.59,.52,.46][outpost().renovation||0]+')';d.fillRect(0,0,SW,SH);d.restore()
  d.globalCompositeOperation='destination-out'
- for(let [x,y,rad,a] of baseLights){let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ for(let [x,y,rad,a,,type] of baseLights){if(type!=='street'){rad*=[.76,.88,1,1.14][outpost().renovation||0];a*=[.77,.9,1,1][outpost().renovation||0]}let gr=d.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.fillRect(x-rad,y-rad,rad*2,rad*2)}
  g.drawImage(dark,0,0)
  vanRoof.getContext('2d').drawImage(dark,-vanBay.x,-vanBay.y)
  g.globalCompositeOperation='lighter'
@@ -535,8 +537,8 @@ const baseLights=[
 
 // ------------------------------------------------------------------ enter / leave
 function initBaseScene(){
- baseArt??=paintBase()
- if(!maps.safehouse)maps.safehouse={OX:-BX,OY:-BY,X:SW,Y:SH,...rasterMap(SW,SH,[...baseRects].sort((a,b)=>!!b.low-!!a.low))}
+ ensureHomeArt()
+ rebuildHomeGrid()
  useMap('safehouse')
  baseSpots=baseSpotList()
  Object.assign(p,{x:BX+845,y:BY+875,heading:-pi/2,zoom:1})
@@ -627,6 +629,7 @@ function drawBase(t){
   box(BX+690,BY+785,296,210,outpost().paint===1?'#306548':'#284580');c.restore()
  }
  drawFacilityDisplays()
+ drawDecor(c,BX,BY)
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
  // Rear doors fold flat over the existing side rails, leaving both aisles open.

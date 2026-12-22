@@ -49,6 +49,7 @@ function rummage(q){
  if(f.vaultLoot)return vaultLoot(q)
  if(f.empty&&cars.includes(f)){say('Empty');return}
  findComponent(f)
+ rollFurniture()
  let n=rnd(1)
  if(f.police){spill(q,'ammo',15+Math.floor(rnd(11)),0);spill(q,'ammo',19+Math.floor(rnd(13)),1)
   if(rnd(1)<(cars.includes(f)?.04:.02))putOnFloor({...dropSpot(),...nightVisionHelmet(),angle:rnd(.6)-.3})}

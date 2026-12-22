@@ -20,6 +20,7 @@ function supplyObjective(ids,goal){
 }
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
+ p.decorLoot=[]
  const s=outpost();syncRadio(s)
  const id=s.active
  if(id!=null&&!s.ready&&(!contracts[id][1]||contracts[id][1]===mapName)){
@@ -64,6 +65,11 @@ function contractHud(){
 }
 function bankFacilities(r){
  const s=outpost(),parts=Math.max(2,facilityRank(3,s))+Math.floor((p.scrap||0)/10)
+ for(const id of p.decorLoot||[]){
+  ;(s.decor??=[]).push({id})
+  r.kept.push(furnishings[id].name+' · Living quarters')
+ }
+ p.decorLoot=[]
  claimDailies(stores(),r)
  s.parts+=parts
  r.kept.push(parts+' salvage')
@@ -326,7 +332,7 @@ function facilityPage(i,pending=null){
  const improve=()=>row('Facility level '+(facilityRank(i,s)+1)+' / 5',installations[i][facilityRank(i,s)]?.[1]||'All upgrades installed.','upgradePage('+i+')','Upgrades')
  if(i===2)html=clinicPlans(s)+(clinicTab?improve():'')
  if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
- if(i===4)html=improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
+ if(i===4)html=row('Safehouse · '+homeStages[s.renovation||0].name,'Restore every room and arrange recovered furniture.','homeEditor()','Renovate')+improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
  const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
  const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
@@ -335,7 +341,7 @@ function facilityPage(i,pending=null){
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j),locked=j%2&&facilityRank(1,s)<1;return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${locked?"Workshop LV 2":recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${locked||s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain">${i===1&&benchMode===2?blueprintBench(s,nav,pending):`<aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section>` }</div></div>`,upgradeTab(i)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain">${i===1&&benchMode===2?blueprintBench(s,nav,pending):`<aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section>` }</div></div>`,upgradeTab(i)+tabBtn(false,'Safehouse','homeEditor()')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 
 }
 function swapArmor(slot){

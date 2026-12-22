@@ -142,6 +142,7 @@ function benchIcon(i,mods,fit=fixedFitting(i)){
  return {src:equippedIcon(i),key}
 }
 function packIcon(q){
+ if(q.type==='decor')return staticIcon(decorSprite(q.index))
  if(q.type==='component')return componentIcon(q.index)
  if(q.type==='wear')return gearIcon(q).toDataURL()
  if(q.type==='packed')return (q.art!=null?productArt(q.art):utilitySprite(q.slot)).toDataURL()
@@ -199,6 +200,7 @@ function inventory(trade=false,focus=null){
  [...p.cellKeys].map(code=>stakeRoom(code)?cell('Rare key',{type:'key',code},code,stakeRoom(code).name+' · Extract to keep remaining uses.',0,null,'#efb958',stakeRoom(code).uses+' uses'):cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
+ const decor=(p.decorLoot||[]).map((id,i)=>cell('Furniture',{type:'decor',index:id},furnishings[id].name,'Extract to keep. Place in Safehouse renovations.',0,()=>p.decorLoot.splice(i,1),'#ffc568')).join('')
  const materials=(p.components||[]).map((n,j)=>{
   const a=components[j]
   return n?cell('Material · '+rarities[a.tier].name,{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,()=>p.components[j]--,a.color,'×'+n):''
@@ -215,13 +217,13 @@ function inventory(trade=false,focus=null){
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
  <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
- <div><h5>02 &nbsp; ${fieldCatalog[rig().pack][0].toUpperCase()} &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${field}${tools}${ammo}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
+ <div><h5>02 &nbsp; ${fieldCatalog[rig().pack][0].toUpperCase()} &nbsp; / &nbsp; ${carried()} OF ${bagSize()} UTILITY</h5><div class="baggrid">${field}${tools}${ammo}${decor}${materials}${goods}${Array.from({length:Math.max(0,9-(list.length-6))},()=>cell('')).join('')}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
- function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.valuables,[...p.cellKeys]])}
+ function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.decorLoot,p.valuables,[...p.cellKeys]])}
  let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
  if(!trade)refreshPanel=()=>{
   let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+p.coins]
@@ -239,6 +241,16 @@ function inventory(trade=false,focus=null){
  if(v.q.slot==='vest'&&v.q.type==='wear'){
   const g=v.q,max=24+6*g.tier
   details.innerHTML+=`<div style="display:flex;gap:.4cqw;margin-top:.3cqw;font-size:1.15cqw">${plateSet(g).map((hp,j)=>`<div style="flex:1;background:#122029;padding:.36cqw;color:${hp?'#94cce7':'#ff9276'}">P${j+1} · ${hp?Math.ceil(hp)+' / '+max:'BROKEN'}<div style="background:#27363e;margin-top:.2cqw"><div style="background:currentColor;height:.34cqw;width:${100*hp/max}%"></div></div></div>`).join('')}</div>${g.perk||''}`
+ }
+ const stack=v.q.type==='packed'?p.bag[v.q.slot]:v.q.type==='component'?p.components[v.q.index]:0
+ if(!trade&&stack>1){
+  details.insertAdjacentHTML('beforeend',`<label class="splitQty">Split <input type="range" min="1" max="${stack}" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label><button id="dropStack">Drop selected</button>`)
+  details.querySelector('#dropStack').onclick=()=>{
+   if(state!==snapshot())return inventory()
+   const count=Math.min(stack,Number(details.querySelector('.splitQty input').value))
+   for(let n=0;n<count;n++){v.remove();putOnFloor({...v.q,...dropSpot(),angle:-.3})}
+   playFX('snap',.35);inventory()
+  }
  }
  let sb=details.querySelector('#sell'),armed=false
  if(sb)sb.onclick=()=>{if(confirm&&!armed){armed=true;sb.textContent=`Confirm sell ${v.name} (${v.cost} ◈)`;sb.style.background='#7c312c';return}release(i,true)}

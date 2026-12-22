@@ -16,11 +16,11 @@ async function test(){
    await page.waitForFunction(()=>displayLayer&&!displayDirty)
   }
   await ready()
-  const rackPixels=()=>page.evaluate(()=>[...displayLayer.getContext('2d').getImageData(36,61,54,24).data])
+  const rackPixels=()=>page.evaluate(()=>[...displayLayer.getContext('2d').getImageData(36,261,54,24).data])
   const sample=()=>page.evaluate(()=>{
    const g=displayLayer.getContext('2d')
    return [[286,451,54,24],[287,784,57,21],[286,837,40,21],[287,863,29,23],[282,480,220,27],[524,455,96,34],[1039,954,32,67],[685,973,90,44]].map(([x,y,w,h])=>{
-    const a=g.getImageData(x-250,y-390,w,h).data
+    const a=g.getImageData(x-250,y-190,w,h).data
     return a.reduce((v,n)=>Math.imul(v^n,16777619),2166136261)
    })
   })
