@@ -409,7 +409,12 @@ function impact(m,dead,shot){
  shake=Math.max(shake,head?2.2:1.55)
  }
  }
- m.stagger=shot?.zone==="head"?.18:.135;m.impact=a
+ const tier=goreClass(shot,m)
+ m.stagger=[.08,.12,.16,.19][tier]+(shot?.zone==='head'?.035:0)
+ m.recoilScale=(m.heavy?.38:1)*[21,30,35,40][tier]
+ m.hitSide=shot?.zone===1?-1:shot?.zone===2?1:Math.sign(Math.sin(a-m.a))
+ m.impact=a
+ m.wounds=(m.wounds||0)|(shot?.zone===1?1:shot?.zone===2?2:4)
  scatterHit(m,dead,a,shot)
 }
 function motion(dt,x,y){

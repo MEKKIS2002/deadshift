@@ -72,6 +72,8 @@ async function test(){
     const zone=hitZone(walker,bullet)
     if(zone!=='legs')throw Error('Leg hitbox')
     directHit(walker,bullet,zone)
+    if(!walker.limpSide||walker.k===2)throw Error('First light hit should limp')
+    directHit(walker,bullet,zone);directHit(walker,bullet,zone)
     if(walker.k!==2||!(walker.lost&12)||walker.h<=0)throw Error('Leg injury')
     const feeder=spawnOne(false,false,14,{x:p.x+90,y:p.y,street:true})
     p.torchOff=true

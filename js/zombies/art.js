@@ -326,6 +326,8 @@ function drawBody(b,settle){
  knee=7*t;roll=1-.42*t;armLag=9*t;turn+=s*.98*t;reach=5*arc;break
  case 8: slide=1.1*t;impact=9*arc;turn+=s*.55*arc;armLag=arc*7;break
  }
+ turn+=(b.settleTurn||0)*f*f*(3-2*f)
+ if(b.wallHit){slide=Math.min(1,slide);side=0}
  let x=b.x+b.dx*slide-Math.sin(b.a)*side,y=b.y+b.dy*slide+Math.cos(b.a)*side
  // Rhythmic arterial blood spurts from severed neck/shoulder stumps while the corpse collapses!
  if(!settle&&(b.lost&19)&&f<.85&&(time-(b.lastSpurt||0))>.085){
@@ -338,7 +340,7 @@ function drawBody(b,settle){
  }
  if(f===1&&!b.down){
  b.down=true
- stain(x+b.dx*.36,y+b.dy*.36,b.a,11+rnd(9),6+Math.floor(rnd(6)),true)
+ if(!b.wallHit)stain(x+b.dx*.36,y+b.dy*.36,b.a,11+rnd(9),6+Math.floor(rnd(6)),true)
  stain(x,y,b.a,7+rnd(5),15+Math.floor(rnd(3)))
  if(b.lost&16)stain(x+Math.cos(b.a)*11,y+Math.sin(b.a)*11,b.a,8+rnd(5),Math.floor(rnd(6)),true)
  if(b.wallHit)castWallSpatter(x,y,b.a,34,2)
@@ -387,6 +389,8 @@ function drawBody(b,settle){
  }
  ink.save();ink.scale(1,r.build||1);stamp(art.torso,0,0,b.twist*.28*t,.95,ink)
  if(art.gear)stamp(art.gear,2,0,b.twist*.28*t,.95,ink)
+ if(b.wounds&4)oval(-3,2,5,3,'#56101bc4',.32,ink)
+ for(const sign of [-1,1])if(b.wounds&(sign<0?1:2))oval(2,sign*7,3.6,2.2,'#731520',0,ink)
  ink.restore()
  let nx=3+12*t,ny=(v[0]-.5)*5*t
  if(b.lost&16){oval(10,0,4.6,4.8,'#4f0c18',0,ink);oval(10.6,0,3,3.2,'#a8222a',0,ink);oval(10.8,0,1.4,1.4,'#e6d8be',0,ink)}

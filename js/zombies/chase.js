@@ -87,6 +87,7 @@ function chase(m,dt){
  m.lastTarget=m.charging;m.charging=null
  m.recovery=Math.max(0,(m.recovery||0)-dt*(m.huntBuff?1.45:1))
  
+ m.stagger=Math.max(0,(m.stagger||0)-dt);m.flash-=dt;m.slow-=dt
  if(m.h<=0||m.shove>0||m.pushed>time)return
  if(m.rise>0){
  m.rise=Math.max(0,m.rise-dt)
@@ -102,7 +103,6 @@ function chase(m,dt){
  if(m.held){if(time-(m.heldAt??0)>.3){m.held=false;m.lift=0}else return}
  if(!m.flight&&blocked(m.x,m.y,10))freeZombie(m)
  else if(!m.flight&&!m.climb)unwedge(m)
- m.stagger=(m.stagger||0)-dt;m.flash-=dt;m.slow-=dt
  if(m.trip)return tripTick(m,dt)
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}

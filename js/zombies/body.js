@@ -41,7 +41,7 @@ function wavePace(m){
  if(m.k===1&&!m.heavy&&!m.stalker)return w<=20?1+.3*(w-1)/19:w<=50?1.3+.7*(w-20)/30:2
  return 1+.1*Math.min(1,(w-1)/19)
 }
-function mobility(m){return wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
+function mobility(m){return (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 let zGrid=new Map(),zGridAt=-1
@@ -274,8 +274,8 @@ function tripTick(m,dt){
 
 function pose(m,t){
  let r=design(m),k=m.k,scale=r.size*[1,.94,.89,1.12][k]*(m.wind>0?.81:1)*(m.pounce&&m.pounce.t<m.pounce.delay?1-.19*Math.sin(pi*m.pounce.t/m.pounce.delay):1)
- let cycle=stepPhase(m,t,r),g=gaits[r.gait],offset=Math.max(0,m.stagger||0)*37
- return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.045*r.lead,cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
+ let cycle=stepPhase(m,t,r),g=gaits[r.gait],offset=Math.max(0,m.stagger||0)*(m.recoilScale||37)
+ return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.045*(m.hitSide||r.lead),cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
 }
 function hitZone(m,b){
  if(m.dummy)return Math.hypot(b.x-m.x,b.y-m.y)<=16?'torso':null
@@ -316,7 +316,7 @@ function directHit(m,b,zone){
  else if(back)dmg*=1.35
  else if(zone!=='head')dmg*=.72
  }
- b.hitPart=zone
+ b.hitPart=zone;b.legBit=0
  if(m.riot){
   if(zone==='shield')return shieldHit(m,b,dmg)
   if(zone==='legs'){m.chill=.5;m.slow=1.6;dmg*=1.25;zone='torso'}
@@ -326,15 +326,24 @@ function directHit(m,b,zone){
  if(zone==='legs'){
   const side=(b.y-m.y)*Math.cos(m.a)-(b.x-m.x)*Math.sin(m.a)
   dmg*=.48
-  if(m.h>dmg)loseLeg(m,side<0?4:8)
+  b.legBit=side<0?4:8
+  if(m.h>dmg&&!m.dummy){
+   const tier=goreClass(b,m)
+   m.limpSide=side<0?-1:1
+   m.legTrauma=(m.legTrauma||0)+[.38,.56,.82,1][tier]
+   if(m.legTrauma>=1)loseLeg(m,b.legBit)
+  }
   zone='torso'
  }
  b.zone=zone;b.force=dmg
  if(zone==='head')dmg*=2
  else if(zone!=='torso'){
  dmg*=.5
- let gTier=goreClass(b,m),armTear=gTier===3?.95:gTier===2?.65:gTier===1?.38:.16
- if(rnd(1)<(m.heavy?.12:1)*clamp(armTear+((m.wounded&zone)?.15:0),.12,.96)){
+ let gTier=goreClass(b,m),armTear=[.018,.065,.27,.48][gTier]
+ const rolled=b.vol&&(b.vol.armRolls??=new Set())
+ const eligible=!rolled?.has(m)&&limbCount(m.lost)<(gTier>=2?2:1)
+ rolled?.add(m)
+ if(eligible&&rnd(1)<(m.heavy?.12:1)*armTear*((m.wounded&zone)?1.35:1)){
  m.lost|=zone
  let q=pose(m,time),dir=q.angle+(zone===1?-1:1)*pi/2
  let x=q.x+Math.cos(dir)*10,y=q.y+Math.sin(dir)*10
@@ -347,9 +356,10 @@ function directHit(m,b,zone){
  m.wounded|=zone
  }
  hurt(m,dmg*backHit(m,b.ox??p.x,b.oy??p.y,3),false,b)
- if(signature(b.i)?.base===7&&m.h>0&&!m.heavy&&!m.dummy&&!m.trip&&!m.climb){
+ const closeShot=shotguns.includes(b.i)&&goreClass(b,m)===3
+ if((signature(b.i)?.base===7||closeShot||frameGun(b.i)===8)&&m.h>0&&!m.heavy&&!m.dummy&&!m.trip&&!m.climb){
   const speed=Math.hypot(b.v,b.u)||1
-  m.shove=.105;m.px=b.v/speed;m.py=b.u/speed
+  m.shove=Math.max(m.shove||0,closeShot?.174:frameGun(b.i)===8?.142:.105);m.px=b.v/speed;m.py=b.u/speed
  }
  if(!m.dummy)startTrip(m,true)
 }

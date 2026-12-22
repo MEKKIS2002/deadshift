@@ -49,7 +49,7 @@ function actor(m,hero,t,c=screenInk){
  let swing=hero&&!m.walking?0:Math.sin(cycle)
  let trip=!hero&&m.trip,down=trip?.down||0
  let chest=hero?'#9e632d':['#354950','#603630','#544136','#503736'][k],cloth=hero?'#d59843':r.shirt,skin=hero?'#c78a61':r.skin
- let offset=hero?0:Math.max(0,m.stagger||0)*37
+ let offset=hero?0:Math.max(0,m.stagger||0)*(m.recoilScale||37)
  let x=m.x+Math.cos(m.impact||0)*offset,y=m.y+Math.sin(m.impact||0)*offset
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
@@ -60,12 +60,25 @@ function actor(m,hero,t,c=screenInk){
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
  rot(x,y,hero?m.heading:trip?q.angle:a,()=>{
- if(k===2){for(let side of [-1,1]){if(m.clippedLeg&&!(m.lost&(side<0?4:8))){const art=infectedArt(r);joint(art.thigh,-5,side*4,-16,side*6);joint(art.calf,-16,side*6,-25,side*8);stamp(art.boot,-25,side*8,pi);continue}stroke(-6,side*4,-20,side*6+swing*2,6.4,'#141820');stroke(-6,side*4,-20,side*6+swing*2,5,'#30313c');dot(-20,side*6+swing*2,3.1,'#851a24');dot(-20.5,side*6+swing*2,1.1,'#d2c6b0')}return}
+ if(k===2){
+  for(let side of [-1,1]){
+   if(m.clippedLeg&&!(m.lost&(side<0?4:8))){
+    const art=infectedArt(r)
+    joint(art.thigh,-5,side*4,-16,side*6);joint(art.calf,-16,side*6,-25,side*8)
+    stamp(art.boot,-25,side*8,pi);continue
+   }
+   const end=m.clippedLeg?-12:-20,fy=side*6+swing*2
+   stroke(-6,side*4,end,fy,6.4,'#141820');stroke(-6,side*4,end,fy,5,'#30313c')
+   dot(end,fy,3.1,'#851a24');dot(end-.5,fy,1.1,'#d2c6b0')
+  }
+  return
+ }
  c.scale(scale,scale)
  for(let s of [-1,1]){
  if(!hero){
  let art=infectedArt(r),g=gaits[r.gait],drag=s===r.lead?1-g[1]*1.85:1
  let stride=s*swing*9*(1-.4*(m.shamble||0))*g[0]*drag,foot=-6+stride,fy=s*(5+g[2]*8)
+ if(m.limpSide===s){foot=-9+stride*.24;fy+=s*1.9}
  let knee=(foot-4)*.42+4*Math.max(0,s*Math.cos(cycle))
  let kneeY=fy,boot=.23*s
  if(trip){
@@ -107,6 +120,7 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.heavy){c.translate(-3*m.braced+(m.stunned>time?2:0),0);c.rotate(m.stunned>time?.12*Math.sin(time*6):.18*m.braced)}
  if(m.screamer){if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
  c.save();c.scale(.84+.28*down,1.22*r.build);stamp(art.torso,-3,0,0);c.restore()
+ if(m.wounds&4){oval(-4,3,4,2.8,"#54121dbb");box(-6,1,3,2,"#84212b")}
  if(m.roamer){
   oval(-5,0,7,9,skin,0,c);box(-9,-6,6,11,'#56443e')
   for(let y=-5;y<=4;y+=3){box(-9,y,5,1,'#cbc4a4');box(-5,y+1,2,1,'#908977')}
@@ -171,10 +185,14 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
 
 
 
- let swingSide=s===r.lead||(m.lost&(s>0?1:2))
+ const injured=m.wounded|m.lost,arm=s<0?1:2
+ const weak=(injured&arm)&&!(injured&(3-arm))
+ if(weak&&!trip){elbow-=5;reach=reach*.3-4;hy=s*13;hand+=s*.55}
+ let swingSide=!weak&&(s===r.lead||(injured&(3-arm)))
  if(swingSide){elbow+=snap*5-9*pull;reach+=snap*7-pull*14;hy+=s*(pull*7-snap*4)}
  joint(art.sleeve,-2,s*9,elbow,elbowY);joint(art.forearm,elbow,elbowY,reach,hy)
  stamp(art.hand,reach,hy,hand)
+ if(m.wounds&arm)stroke(-2,s*9,elbow,elbowY,2.3,"#63131c")
 if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');stroke(elbow,elbowY,reach,hy,5,'#17202e')}
  if(m.heavy){
  oval(elbow,s*12,4.1,3.6,'#302f31');oval(elbow,s*12-.6,3.5,2.8,'#856d54')

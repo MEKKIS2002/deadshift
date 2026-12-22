@@ -252,6 +252,12 @@ function drawHero(m,t){
    }
    box(-9,-5,2,10,m.civilian?'#8bd7be':'#fff184');box(-12,-4,4,8,ink);box(-11,-3,2,3,'#74d6c8')
   }else if(m.kit?.vest)vestArt(m.kit.vest)
+  if(!tech&&m.splashed&&!inBase()){
+   for(let j=0;j<m.splashed;j++){
+    const u=3-j%3*3,v=(j%2?1:-1)*(5+j)
+    box(u,v,3,2,'#50121bcd');box(u+2,v-1,1,2,'#952532');box(u-2,v+2,1,1,'#61131c')
+   }
+  }
  })
  // Arms, weapon and head lean gently with the torso without separating.
  let pk=pkD>.5,ax=bx+vx*.95,ay=by+vy*.95
