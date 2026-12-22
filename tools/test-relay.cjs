@@ -60,7 +60,7 @@ async function test(){
     for(const t of r.crew)t.h=0
     relayTick(.1)
     if(!r.failed||!relayStatus())throw Error('Team loss counted')
-    r.failed=false;q.h=100;r.elapsed=54.99
+    r.failed=false;q.h=100;r.elapsed=relayDuration-.01
     p.x+=300;relayTick(.05)
     if(r.done)throw Error('Repaired while away')
     p.x-=300;relayTick(.05)

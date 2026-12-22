@@ -17,7 +17,17 @@ async function test(){
    await page.screenshot({path:path.join(process.env.SHOTS,name+'.png')})
   }
   await page.evaluate(()=>{enterBase();radioPage()})
-  await shot('radio-story')
+  await page.evaluate(()=>{
+   const s=stores(),c=radioCycle(),ids=fieldCalls(s,c)
+   if(ids.length>4||!ids.includes(9)||ids.includes(10)||ids.join()===fieldCalls(s,{...c,day:c.day+1}).join())throw Error('Contract rotation')
+   if(document.querySelector('.hTabs').innerText.includes('STORY'))throw Error('Old tab')
+   for(let j=0;j<4;j++){
+    const state={done:Object.fromEntries(storyIds.slice(0,j).map(i=>[i,1]))}
+    if(fieldCalls(state,c).filter(i=>storyIds.includes(i)).join()!==String(9+j))throw Error('Convoy order')
+   }
+   kills=349;if(!contracts[19][5]())throw Error('Early weekly')
+   kills=350;if(contracts[19][5]())throw Error('Weekly count')
+  })
   for(const name of ['Daily','Weekly','Contracts']){
    await page.getByRole('button',{name,exact:true}).click()
    await shot('radio-'+name.toLowerCase())
@@ -25,14 +35,14 @@ async function test(){
   await page.evaluate(()=>{
    const s=stores()
    radioAction(10)
-   if(s.active!=null)throw Error('Story lock')
+   if(s.active!=null)throw Error('Convoy lock')
    radioAction(9)
    deploy('city')
   })
   await page.waitForFunction(()=>mapName==='city'&&wave===1&&time>.1,null,{timeout:60000})
   await page.evaluate(()=>{
    const s=stores()
-   if(p.contract!==9||!contracts[9][5]())throw Error('Story objective')
+   if(p.contract!==9||!contracts[9][5]())throw Error('Convoy objective')
    p.components=[];p.components[6]=2
    extracted(extractSites[0]);enterBase()
    if(!s.ready)throw Error('Missing payout')
@@ -41,7 +51,7 @@ async function test(){
   await page.locator('.payout button').click()
   await page.evaluate(()=>{
    const s=stores()
-   if(!s.patterns[0]||s.done[9]!==1||radioLocked(s,10,radioCycle()))throw Error('Story reward')
+   if(!s.patterns[0]||s.done[9]!==1||radioLocked(s,10,radioCycle()))throw Error('Convoy reward')
    s.materials[3]=1;s.materials[4]=1
    const wire=s.materials[6],parts=s.parts
    printPart(0);printPart(0)
@@ -70,12 +80,12 @@ async function test(){
    await page.waitForFunction(map=>mapName===map&&wave===1&&time>.1,map,{timeout:60000})
    await page.evaluate(map=>{
     const s=stores()
-    kills=45;wave=10;p.components=[5]
+    kills=350;wave=10;p.components=[15]
     if(p.relay){
      const r=p.relay
      if(contracts[21][5]()===null)throw Error('Wave skip')
      p.x=r.x;p.y=r.y+15
-     for(let i=0;i<1600&&!r.done;i++)relayTick(.05)
+     for(let i=0;i<3500&&!r.done;i++)relayTick(.05)
      if(!r.done)throw Error('Repair timer')
     }
     extracted(extractSites[0]);enterBase()
@@ -87,7 +97,7 @@ async function test(){
   await page.locator('.payout button').click()
   assert.equal(await page.evaluate(()=>radioPaid(stores(),radioCycle().weekly,radioCycle())),true)
   assert.deepEqual(errors,[])
-  console.log('Story, blueprint crafting, daily rotation and weekly deployments passed')
+  console.log('Convoy, blueprint crafting, daily rotation and weekly deployments passed')
  }finally{await browser.close()}
 }
 test()

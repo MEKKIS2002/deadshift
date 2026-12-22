@@ -488,3 +488,9 @@ p.lost{color:#ff9f8a}
 .strainGuide small,.strainGuide b{font:1.35cqw var(--fh);text-transform:uppercase;color:var(--tone);letter-spacing:.07em}
 .strainGuide b{font-size:2.6cqw;color:#e8ede6}
 .strainGuide p{font:1.44cqw/1.25 var(--fb);color:#becdc8;margin:.55cqw 0}
+
+.radioLibrary .guide{color:#d7e4e4;margin:0 0 1cqw;font-size:1.32cqw}
+.radioLibrary small{display:block;color:#9fbeca;font-size:1.1cqw}
+.radioLibrary .need{color:#efa88b}
+.radioLibrary .have{color:#8adac3}
+#layer .radioLibrary button{flex:0 0 12cqw}

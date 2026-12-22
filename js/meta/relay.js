@@ -1,4 +1,4 @@
-const relayDuration=55
+const relayDuration=120
 function relaySite(){
  // Scout outward from this raid's spawn. Reject sites with obstructed work positions.
  const sites=[]

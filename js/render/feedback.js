@@ -49,38 +49,32 @@ function chipArt(wood,metal,angle,weight){
  let tile=document.createElement('canvas');tile.width=tile.height=40
  let t=tile.getContext('2d')
  t.translate(20,20);t.scale(2,2)
- let size=(.82+weight*.46)*(.86+rnd(.29)),face=metal?'#9eaebe':wood?'#ad7748':'#807d74'
- function shape(points,color){
- t.beginPath();for(let [x,y] of points)t.lineTo(x,y)
- t.closePath();t.fillStyle=color;t.fill()
+ // Transparent relief keeps the actual surface grain and colour under each dent.
+ const size=(.83+weight*.42)*(.9+rnd(.2))
+ const rim=[],pit=[]
+ function fill(points,color){
+  t.beginPath();for(const [x,y] of points)t.lineTo(x,y)
+  t.closePath();t.fillStyle=color;t.fill()
  }
- let vertices=[],pit=[]
  for(let i=0;i<12;i++){
- let a=angle+(i+rnd(.55))*pi/6,r=size*(1.12+rnd(metal?.45:1.02))
- let x=Math.cos(a),y=Math.sin(a)
- vertices.push([r*x,r*y])
- pit.push([size*x*(.6+rnd(.38)),size*y*(.61+rnd(.3))])
+  const a=angle+(i+rnd(.35))*pi/6,x=Math.cos(a),y=Math.sin(a)
+  const r=size*(1.32+rnd(metal?.24:.68))
+  rim.push([r*x,r*y]);pit.push([size*x*(.68+rnd(.22)),size*y*(.68+rnd(.22))])
  }
- let soot=t.createRadialGradient(0,0,0,0,0,4*size)
- soot.addColorStop(0,'#050608b8');soot.addColorStop(1,'#08090900')
- t.fillStyle=soot;t.fillRect(-10,-10,20,20)
- for(let i=0;i<(wood?7:metal?2:4);i++){
- let a=wood?(i%2)*pi+rnd(.26)-.13:metal?angle+rnd(.4)-.2:rnd(pi*2)
- t.save();t.rotate(a)
- let reach=size*(2+rnd(wood?4:2.6)),k=rnd(2)-1
- shape([[1,k-.64],[reach*.61,k+.12],[reach,k-.46],[reach*.61,k+.54],[1,k+.36]],metal?'#a4bbcca6':'#080909c4')
- if(!metal)shape([[1,k+.31],[reach*.85,k+.18],[2.3,k+.91]],wood?'#bf915eaa':'#9a988955')
- t.restore()
+ for(let i=0;i<(metal?0:wood?5:3);i++){
+  const a=wood?i*pi+rnd(.24)-.12:angle+i*2.1+rnd(.6)
+  t.save();t.rotate(a)
+  fill([[size,0],[2*size,-.34],[size*(2.4+rnd(wood?3:1.4)),.18],[2*size,.16]],'#00000068')
+  t.restore()
  }
- shape(vertices,wood?'#452820':metal?'#252f37':'#383937')
  for(let i=0;i<12;i++){
- let j=(i+1)%12
- t.globalAlpha=.32+rnd(.64)
- shape([vertices[i],vertices[j],pit[j],pit[i]],vertices[i][1]>.2?face:'#121516')
+  const j=(i+1)%12,light=(rim[i][1]+rim[j][1])*.5/size
+  t.globalAlpha=Math.min(.76,.15+Math.abs(light)*(metal?.36:.23))
+  fill([rim[i],rim[j],pit[j],pit[i]],light>0?'#ffffff':'#000000')
  }
  t.globalAlpha=1
- shape(pit,'#040609')
- if(metal)shape([[.4,1],[1.55,.62],[.68,1.59]],'#dde8ef')
+ fill(pit,'#000000d9')
+ if(metal)fill([[0,size],[size,.5*size],[.6*size,1.4*size]],'#ffffff96')
  return tile
 }
 function drawChips(){

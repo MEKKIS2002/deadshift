@@ -36,6 +36,7 @@ function installRoom(i,rank){
 function upgradeTab(i){return tabBtn(false,'Upgrades · LV '+(facilityRank(i)+1),'upgradePage('+i+')')}
 function upgradePage(i){
  const s=stores(),rank=facilityRank(i,s),a=upgradePlan(i,s),call=blueprintCalls[i]
+ const available=i!==6&&fieldCalls(s,radioCycle()).includes(call)
  const menu=facilityNames.map((name,j)=>j===4&&i!==4?"":`<button class="${j===i?'current':''}" onclick="upgradePage(${j})">${name}<span>${facilityRank(j,s)+1} / ${installations[j].length+1}</span></button>`).join('')
  const steps=installations[i].map(([name,effect],j)=>`<div class="${j<rank?'built':j===rank?'next':''}"><small>LV 0${j+2}</small><div><b>${name}</b><p>${effect}</p></div><em>${j<rank?'INSTALLED':j===rank?'NEXT':'LOCKED'}</em></div>`).join('')
  const cost=(n,total,label)=>`<span class="${n>total?'short':''}">${label} <b>${total} / ${n}</b></span>`
@@ -43,6 +44,6 @@ function upgradePage(i){
  hubFrame('Facility upgrades','Engineering',`<div class="buildRooms"><nav><small>BASE SYSTEMS</small>${menu}</nav>
  <article><small>NORTHLINE &nbsp; / &nbsp; INSTALLATION 0${i+1}</small><h2>${facilityNames[i]} <span>LV 0${rank+1}</span></h2>
  <div class="buildScene"><img src="${serviceArt(i===6?1:i)}"></div>
- ${i===6?"":`<button class="blueprint" onclick="radioPage(${call})"><small>LEVEL 5 BLUEPRINT · ${s.done[call]?'FILED':'RADIO'}</small>${contracts[call][0]} →</button>`}</article>
+ ${i===6?"":`<button class="blueprint" ${available?'':'disabled'} onclick="radioPage(${call})"><small>LEVEL 5 BLUEPRINT · ${s.done[call]?'FILED':available?'RADIO':'OFF AIR · ROTATES DAILY'}</small>${contracts[call][0]}${available?' →':''}</button>`}</article>
  <section><small>PERMANENT UPGRADES</small>${steps}<footer>${a?`<div>${price}</div>${a.ids.length?`<p>Find ${components[a.ids[0]].name.toLowerCase()} · ${components[a.ids[0]].source}</p>`:''}<button class="go" ${a.lock?'disabled':''} onclick="installRoom(${i},${rank})">${a.lock||'Install '+a.name+' ▶'}</button>`:'All systems installed'}</footer></section></div>`,tabBtn(false,'Back to '+facilityNames[i],i===6?'quartermaster()':i===5?'radioPage()':'facilityPage('+i+')'))
 }
