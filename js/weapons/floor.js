@@ -31,6 +31,7 @@ function installWeapon(i,loaded,reserve,fitting=null,purchased=false){
  const lock=fittingSpec(fitting)
  if(lock)p.mods[i]=p.mods[i].filter(id=>slotOfPart(id)!==lock.slot)
  reserve+=Math.max(0,loaded-cap(i));loaded=Math.min(loaded,cap(i));let slot=slotOf(i),bank=slot==='main'?'bank':'sideBank'
+ if(p.magOut)delete p.magOut[i]
  p[slot]=i;p.ammo[i]=loaded;p.reserve[i]=Math.min(reserveMax(i),reserve+p[bank]);let overflow=reserve+p[bank]-p.reserve[i];p[bank]=0;if(overflow>0)spill(p,"ammo",overflow,sidearm(i)?0:1);p.re=0
  equip(i)
 }

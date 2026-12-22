@@ -24,10 +24,12 @@ function reloadCues(i,ammo,count,quiet=signature(i)?.base===27){
   add(.76,'shotgun_close',.52)
  }else if(id===2||id===6){
   const n=Math.min(7,count)
-  for(let j=0;j<n;j++)add(.02+j*(empty?.69:.91)/n,'shotgun_insert',.43,.99+.035*(j%3))
+  for(let j=0;j<n;j++)add((j+1)*(empty?.72:.93)/n,'shotgun_insert',.43,.99+.035*(j%3))
   if(empty)add(.72,'shotgun_rack',.42)
  }else if(id===8){
-  add(0,'rifle_bolt_open',.45);add(.2,'batrifle_magout');add(.49,'batrifle_magin');add(.79,'rifle_bolt_closed',.48)
+  if(empty)add(0,'rifle_bolt_open',.45)
+  add(.2,'batrifle_magout');add(.49,'batrifle_magin')
+  if(empty)add(.79,'rifle_bolt_closed',.48)
  }else{
   const family=id===7?'lmg':sidearm(i)?'hpistol':[1,12,23,27].includes(id)?'smg':[3,11,25,26].includes(id)?'batrifle':'ltrifle'
   const pitch=id===14||id===26?.94:1
@@ -40,12 +42,16 @@ function reloadCues(i,ammo,count,quiet=signature(i)?.base===27){
 // Advance on simulation time. Cancelling, swapping or pausing cannot trigger
 // later mechanical sounds from the previous reload.
 function beginReloadAudio(i){
- p.reloadAudio={i,duration:p.re,index:0,cues:reloadCues(i,p.ammo[i],Math.min(cap(i)-p.ammo[i],p.reserve[i]),has('silencer',i))}
+ const count=Math.min(cap(i)-p.ammo[i],p.reserve[i]),empty=!p.ammo[i]
+ const resuming=empty&&!!p.magOut?.[i]
+ const cues=reloadCues(i,p.ammo[i],count,has('silencer',i)).filter(q=>!resuming||!q.key.endsWith('_magout'))
+ p.reloadAudio={i,duration:p.re,index:0,cues,count,empty,resuming,feed:feedType(i)}
  advanceReloadAudio(i)
 }
 function advanceReloadAudio(i){
  const a=p.reloadAudio
  if(!a||a.i!==i)return
+ handlingStep(a)
  while(a.index<a.cues.length&&a.cues[a.index].at<=1-p.re/a.duration){
   const q=a.cues[a.index++]
   playFX(q.key,q.v,null,q.pitch)

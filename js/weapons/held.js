@@ -1,4 +1,4 @@
-function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
+function heldGunArt(i,l,trim,fixed=fixedFitting(i),action=null){
  const weapon=i,unique=signature(i)
  let has=id=>id==='silencer'&&unique?.base===27||!!p?.mods?.[weapon]?.includes(id)
  i=frameGun(i)
@@ -21,12 +21,24 @@ function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
   if(has('link')){ctx.strokeStyle='#5a4a36';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-10,2.5);ctx.quadraticCurveTo(2,7,12,2.5);ctx.stroke()}
  }
  // Side-mounted feed: magazines, drums, SAW boxes, tubes.
- if(i===7){box(4,1.8,7,5,ink);box(5,2.2,5,4,'#4a5232');box(6,1,3,1.5,'#d9ad4e')}
- else if(i===26){box(6,1.2,5,2.6,ink);box(6.5,1.5,4,1.8,'#8c4a2b')}
- else if(has('drum')){dot(7,3.5,4,ink);dot(7,3.5,3.2,'#2d3236');dot(6.4,2.8,1.2,'#5a6166')}
- else if(has('ext')||has('box')){box(4,1,5,has('box')?6:5,ink);box(5,1,3,has('box')?5:4,'#2a2f33')}
+ if(!action?.open&&feedType(i)==='mag'){
+  if(i===7){box(4,1.8,7,5,ink);box(5,2.2,5,4,'#4a5232');box(6,1,3,1.5,'#d9ad4e')}
+  else if(i===26){box(6,1.2,5,2.6,ink);box(6.5,1.5,4,1.8,'#8c4a2b')}
+  else if(has('drum')){dot(7,3.5,4,ink);dot(7,3.5,3.2,'#2d3236');dot(6.4,2.8,1.2,'#5a6166')}
+  else if(has('ext')||has('box')){box(4,1,5,has('box')?6:5,ink);box(5,1,3,has('box')?5:4,'#2a2f33')}
+  else{box(side?1:4,1,side?3:5,3,ink);box(side?2:5,1,side?1:3,2,metal)}
+ }
  if(has('tube')){box(10,1.5,l-16,3,ink);box(11,2,l-18,2,'#3e3a30')}
  if(has('pad'))box(4,1,4,2,'#3a3a36')
+ // Pivot the forward assembly at the breech while the chambers are exposed.
+ const hinge=action?.feed==='hinge'&&action.open
+ if(hinge){
+  const pivot=side?4:i===4?8:12
+  box(side?-4:0,-2,pivot+(side?4:0),5,ink)
+  box(side?-3:0,-1,pivot+(side?3:0),3,side?wood:metal)
+  ctx.save();ctx.translate(pivot,0);ctx.rotate(.42*hinge)
+  ctx.beginPath();ctx.rect(0,-14,70,28);ctx.clip();ctx.translate(-pivot,0)
+ }
  // Receiver, handguard and barrel.
  if(side){
   if(i===19){
@@ -88,6 +100,7 @@ function heldGunArt(i,l,trim,fixed=fixedFitting(i)){
  else if(has('tight')){box(l-1,-1.2,3,2.4,ink);box(l,-.8,2,1.6,'#5a6166')}
  else if(has('fan'))poly([[l-1,-1],[l+4,-2.6],[l+4,2.6],[l-1,1]],'#3a3f43',ink,.6)
  if(has('vent'))for(let j=0;j<3;j++)box(l-9+j*2,-2.2,1,4.4,'#5c6a6e')
+ if(hinge)ctx.restore()
  // Sights ride on top of the receiver.
  if(has('scope')||has('range')||has('scout')){
   let len=has('range')?16:has('scope')?13:10,x0=side?1:2

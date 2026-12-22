@@ -23,15 +23,15 @@ function tick(dt){
  if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
  let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else if(p.slide)advanceSlide(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);if(!inBase()){vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}}
 let i=p.gun,w=guns[i]
- if(p.re>0){p.re=Math.max(0,p.re-dt);advanceReloadAudio(i);if(!p.re){let n=Math.min(cap(i)-p.ammo[i],p.reserve[i]);if(retainsCases(i))ejectCases(i,n,aimAngle());p.ammo[i]+=n;p.reserve[i]-=n}}
- if(!p.aimItem&&!p.ammo[i]){
+ if(p.re>0){p.re=Math.max(0,p.re-dt);advanceReloadAudio(i);if(!p.re){let n=Math.min(cap(i)-p.ammo[i],p.reserve[i]);if(retainsCases(i))ejectCases(i,n,aimAngle());p.ammo[i]+=n;p.reserve[i]-=n;if(p.magOut)delete p.magOut[i]}}
+ if(!p.aimItem&&!p.ammo[i]&&swapProgress()>=1){
  if(p.reserve[i])reload()
  else if(prefs.auto&&fire&&p.cd<=0){
  let other=sidearm(i)?p.main:p.side
  if(other!=null&&(p.ammo[other]||p.reserve[other]))equip(other)
  }
  }
- let ready=!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&time-(p.switched??-9)>=.2
+ let ready=!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&swapProgress()>=1
  // A running burst keeps firing its remaining rounds a few hundredths apart.
  if(p.burst&&(p.burst.i!==i||p.re||!p.ammo[i]||p.burst.left<=0))p.burst=null
  if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1,p.burst.pulse)}

@@ -318,7 +318,11 @@ function drawFeedback(){
  for(let f of motes){
  let t=time-f.start,k=t/f.life,d=(1-Math.exp(-t*6))/6
  let x=f.x+f.v*d,y=f.y+f.u*d
- if(f.kind===6){
+ if(f.kind===8){
+  const size=f.size*(.35+k)
+  c.globalAlpha=.23*(1-k)**2
+  c.drawImage(clouds[0],x-size+Math.sin(f.rot+t*6)*k*5,y-size-t*20,size*2,size*2)
+ }else if(f.kind===6){
  c.globalAlpha=(1-k)*.69
  let lift=8*Math.sin(pi*k)
  stroke(x,y-lift,x-f.v*.017,y-lift-f.u*.017,1,'#bedce5')
@@ -360,6 +364,7 @@ function ejectCases(i,n,a){
  }
 }
 function casingArt(f){
+ if(f.look?.mag)return looseMagazine(f.look.mag,false)
  const hull=f.look==='hull',tube=f.look==='tube',w=hull||tube?5:f.look==='rifle'?4:3
  const x=-Math.floor(w/2),h=hull||tube?3:2
  box(x-1,-1,w+1,h+1,'#171818b8')
@@ -378,6 +383,9 @@ function shotEffect(i,spend=1){
  impulse(a,2.55*strength);vibration(.29*strength,heavy?79:46)
  shake=Math.max(shake,heavy?1.65:.88)
  let muz=muzzleOrigin(i,a)
+ const chain=p.bursts[i].chain
+ if(chain>=5&&delay(i)<.21&&chain%2)
+  mote(muz.x,muz.y,a+rnd(.5)-.25,30,quiet?8:14,.85+rnd(.32),8)
  // Warm gunpowder smoke wisps, kicked-up dust and hot orange muzzle sparks from the barrel tip.
  for(let j=0;j<(quiet?2:heavy?5:3);j++)mote(muz.x,muz.y,a+rnd(1.1)-.55,(quiet?28:48)+rnd(75),6+rnd(6),.22+rnd(.22),0)
  if(!quiet){
@@ -475,7 +483,7 @@ function motion(dt,x,y){
     stain(f.x,f.y,Math.atan2(f.u,f.v),1.5+f.size*(spd>120?1.35:1)*rnd(3.4),form)
     return false
    }
-   if(f.type==='shell'&&!f.landed){f.landed=true;playFX('brass',f.look==='hull'?.047:.088,f,(f.look==='pistol'?1.22:f.look==='rifle'?1:.7)+rnd(.13))}
+   if(f.type==='shell'&&!f.landed){f.landed=true;if(f.look?.mag)playFX('snap',.15,f,.67);else playFX('brass',f.look==='hull'?.047:.088,f,(f.look==='pistol'?1.22:f.look==='rifle'?1:.7)+rnd(.13))}
    if(f.type!=='shell'){
     let first=!f.landed;f.landed=true
     let sz=f.type==='body'?14+rnd(5):f.type==='head'?4.2+rnd(3.5):f.type==='gib'||f.type==='brain'?2.8+rnd(2.6):3.6+rnd(3.6)

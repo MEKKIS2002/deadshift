@@ -113,7 +113,7 @@ function hud(){
  label('/ '+reserve,939,510,15,'#d0d9d4','right')
  box(819,518,120,4,'#374044')
  if(p.re){
-  const progress=clamp(1-p.re/reloadTime(i),0,1)
+  const progress=reloadProgress()
   box(819,518,120*progress,4,lime)
   c.save();c.lineWidth=2;c.strokeStyle=lime;c.beginPath();c.arc(mouse.x,mouse.y,16,-pi/2,progress*pi*2-pi/2);c.stroke();c.restore()
  }else{

@@ -84,6 +84,16 @@ function heroPosture(dt){
  let rate=px||py?11:8
  p.peekX=(p.peekX||0)+(px-(p.peekX||0))*Math.min(1,dt*rate);p.peekY=(p.peekY||0)+(py-(p.peekY||0))*Math.min(1,dt*rate)
  // Low ready while moving without shooting: muzzle drops a little to the side.
+ // Probe the muzzle path only, so a wall behind the player never lowers the gun.
+ let clearance=0
+ if(!fire&&!p.re&&!p.aimItem&&!p.vaulting&&!(p.flare>0)){
+  const length=heldLength()+muzzleExtra(p.gun)+(sidearm(p.gun)?12:5)
+  const u=Math.cos(a),v=Math.sin(a)
+  for(let d=8;d<=length+10;d+=3){
+   if(highBlocked(p.x+u*d,p.y+v*d)){clearance=clamp((length+11-d)/17,0,1);break}
+  }
+ }
+ p.wallReady=(p.wallReady||0)+(clearance-(p.wallReady||0))*(1-Math.exp(-dt*17))
  let low=p.walking&&!keys.shift&&!fire&&!p.re&&time-(p.shotAt??-9)>1.2?1:0
  p.low=(p.low||0)+(low-(p.low||0))*Math.min(1,dt*6)
 }
@@ -264,10 +274,17 @@ function drawHero(m,t){
  rot(ax,ay,armA,()=>{
   let d=torsoA-armA,sh=s=>{let u=-1+2.5*k,v=s*10.6;return [u*Math.cos(d)-v*Math.sin(d),u*Math.sin(d)+v*Math.cos(d)]}
   let tool=strike<1&&m.swingTool
-  let sw=time-(m.switched??-9),gun=tech?0:m.gun,drop=0
-  if(sw<.2){if(sw<.1&&m.swapFrom!=null&&m.ammo[m.swapFrom]!=null){gun=m.swapFrom;drop=sw/.1}else drop=1-(sw-.1)/.1}
+  let sw=tech?1:swapProgress(),gun=tech?0:m.gun,drop=0
+  if(sw<1){
+   if(sw<.4&&m.swapFrom!=null&&m.ammo[m.swapFrom]!=null){gun=m.swapFrom;drop=easeHandling(sw/.4)}
+   else drop=1-easeHandling((sw-.4)/.6)
+  }
   let side=sidearm(gun),l=tech?0:gun===m.gun?heldLength():gunLength(gun),r=m.kick||0
-  let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(m.low||0)*1.5-5*jab,ga=(m.re?-.68:r*(m.twist||0))+1.25*drop+(m.low||0)*.32-.9*jab
+  const reloadTilt=!tech&&m.re?Math.min(easeHandling(reloadProgress()/.12),easeHandling((1-reloadProgress())/.1)):0
+  let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(m.low||0)*1.5-5*jab,ga=(m.re?-.68*reloadTilt:r*(m.twist||0))+1.25*drop+(m.low||0)*.32-.9*jab
+  const wall=tech||m.re||m.flare>0||fire?0:m.wallReady||0
+  gx-=wall*7;ga+=wall*1.12;gy+=wall*3
+  let action=null
   let onGun=(u,v)=>[gx+u*Math.cos(ga)-v*Math.sin(ga),gy+u*Math.sin(ga)+v*Math.cos(ga)]
   let hands
   if(tech){
@@ -279,11 +296,8 @@ function drawHero(m,t){
   else if(m.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
   else{
    let grip=onGun(side?2:3.5,side?.9:1),sup=side?onGun(3,-.9):onGun(Math.min(l*.55,17),-.4)
-   // Reload: the support hand goes to the magazine, down to the belt pouch and back.
-   if(m.re>0){let u=clamp(1-m.re/reloadTime(gun),0,1),mag=onGun(side?3:6,3),belt=[1,9]
-    let f=u<.3?u/.3:u<.65?1:1-(u-.65)/.35,from=u<.3?sup:mag,to=u<.3?mag:belt
-    if(u>=.3&&u<.65){from=mag;to=belt;f=Math.min(1,(u-.3)/.12)}else if(u>=.65){from=sup;to=belt;f=1-(u-.65)/.35}
-    sup=[from[0]+(to[0]-from[0])*f,from[1]+(to[1]-from[1])*f]}
+   action=reloadPose(gun,onGun,sup)
+   if(action)sup=action.pos
    hands={'1':grip,'-1':sup}
    // Jab: the right fist snaps out and back while the left keeps the gun low.
    if(punch){hands['1']=[7+17*jab,4-3*jab];hands['-1']=onGun(side?2.5:3.5,1)}
@@ -306,10 +320,21 @@ function drawHero(m,t){
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
   if(!tech&&!tool&&!m.aimItem)rot(gx,gy,ga,()=>{
-   heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4])
+   heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4],fixedFitting(gun),action)
+   actionArt(gun,action)
    if(gun===m.gun&&m.flare>0)drawMuzzleFlash(l+muzzleExtra(gun),0,true)
   })
   if(m.aimItem)utilityIcon(m.item,14,0,1.15)
+  if(action?.mag||action?.round){
+   const [x,y]=action.pos
+   rot(x,y,-.4+action.t*.75,()=>{
+    if(action.mag)looseMagazine(magazineStyle(gun),action.loaded)
+    else if(action.feed==='cylinder'){
+     dot(0,-3,4,'#232b32')
+     for(let n=0;n<6;n++)dot(Math.cos(n*pi/3)*2,-3+Math.sin(n*pi/3)*2,.9,'#d6ac60')
+    }else{box(-2,-6,4,8,'#231817');box(-1,-5,2,6,'#b74633');box(-2,-1,4,2,'#cca866')}
+   })
+  }
   if(th>0&&m.throwing)nadeArt(m.throwing.i,hands['1'][0],hands['1'][1],0,.85)
   for(let s of [-1,1]){
    let [hx,hy]=hands[s]
