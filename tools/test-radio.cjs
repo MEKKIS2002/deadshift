@@ -16,8 +16,14 @@ async function test(){
    await page.waitForTimeout(350)
    await page.screenshot({path:path.join(process.env.SHOTS,name+'.png')})
   }
-  await page.evaluate(()=>{enterBase();radioPage()})
+  await page.evaluate(()=>{enterBase();facilityPage(1)})
+  await page.getByRole('button',{name:'Blueprints',exact:true}).click()
+  await shot('workshop-empty')
   await page.evaluate(()=>{
+   if(!document.querySelector('.bpEmpty')||document.querySelector('.bpRow'))throw Error('Unearned recipes')
+   printPart(0)
+   radioPage()
+   if(document.querySelector('.hTabs').innerText.includes('BLUEPRINTS'))throw Error('Old library')
    const s=stores(),c=radioCycle(),ids=fieldCalls(s,c)
    if(ids.length>4||!ids.includes(9)||ids.includes(10)||ids.join()===fieldCalls(s,{...c,day:c.day+1}).join())throw Error('Contract rotation')
    if(document.querySelector('.hTabs').innerText.includes('STORY'))throw Error('Old tab')
@@ -57,7 +63,29 @@ async function test(){
    printPart(0);printPart(0)
    if(s.materials[6]!==wire+3||s.parts!==parts-2)throw Error('Craft transaction')
   })
-  await shot('radio-plans')
+  await shot('workshop-crafted')
+  await page.evaluate(()=>{
+   if(document.querySelectorAll('.bpList button').length!==1||!document.querySelector('.bpSheet button:disabled'))throw Error('Recipe gating')
+   const s=stores()
+   for(const i of [10,11,12,13])payRadio(s,i,radioCycle().day)
+   s.materials[1]=3;s.materials[5]=2;s.materials[6]=4;s.parts=12
+   openBlueprint(3)
+  })
+  await shot('workshop-blueprints')
+  await page.locator('.bpSheet button').click()
+  assert.equal(await page.locator('.bpSheet [role=status]').textContent().then(t=>t.includes('Control chip')),true)
+  await page.evaluate(()=>{
+   const s=stores();delete s.paid?.[13]
+   if(new Set(radioPlans.map((_,j)=>blueprintIcon(j))).size!==10)throw Error('Duplicate blueprint art')
+   const saved=s.patterns
+   s.patterns=radioPlans.map(()=>true)
+   for(let j=0;j<10;j++){
+    openBlueprint(j)
+    const button=document.querySelector('.bpSheet button'),rect=button.getBoundingClientRect()
+    if(rect.bottom>innerHeight||rect.right>innerWidth)throw Error('Clipped recipe '+j)
+   }
+   s.patterns=saved
+  })
   await page.evaluate(()=>{
    const s=stores(),c=radioCycle(),id=c.daily[0]
    radioAction(id)

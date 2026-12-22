@@ -85,7 +85,7 @@ let benchMode=0
 // The facility illustrations share the same pixel scale, materials and lighting pass.
 const serviceCache=[]
 function serviceArt(i){
- const state=outpost(),id=benchMode&&fittingGun!=null?fittingGun:profile.kit.main??5
+ const state=outpost(),id=benchMode===1&&fittingGun!=null?fittingGun:profile.kit.main??5
  const mods=state.mods?.[id]||[]
  const key=i===1?portraitKey(id,mods)+':'+!!displayGun(id,mods):i===3?state.grid:i===4?state.paint:i
  if(serviceCache[i]?.key===key)return serviceCache[i].src
@@ -247,7 +247,7 @@ function serviceArt(i){
  slab(46,8,201,90,'#574c40');slab(50,11,193,84,'#373e3c')
  for(let y=15;y<95;y+=5)for(let x=54;x<241;x+=5){r(x,y,2,3,'#646254');r(x,y,2,2,'#161c1c')}
  // Fit the portrait to the pegboard and seat the hooks against its silhouette.
- const n=benchMode&&fittingGun!=null?fittingGun:profile.kit.main??5,gun=displayGun(n,s.mods?.[n])||prizeArt(n,true)
+ const n=benchMode===1&&fittingGun!=null?fittingGun:profile.kit.main??5,gun=displayGun(n,s.mods?.[n])||prizeArt(n,true)
  const scale=Math.min(118/gun.width,41/gun.height)
  const w=Math.round(gun.width*scale),h=Math.round(gun.height*scale)
  const x=122-Math.floor(w/2),y=48-Math.floor(h/2)
@@ -325,7 +325,7 @@ function facilityPage(i,pending=null){
  if(i===0)return stashPage()
  if(i===1){
   if(!benchMode)html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
-  else html=fittingPanel(s,pending)
+  else if(benchMode===1)html=fittingPanel(s,pending)
  }
  const improve=()=>row('Facility level '+(facilityRank(i,s)+1)+' / 5',installations[i][facilityRank(i,s)]?.[1]||'All upgrades installed.','upgradePage('+i+')','Upgrades')
  if(i===2)html=clinicPlans(s)+(clinicTab?improve():'')
@@ -335,11 +335,11 @@ function facilityPage(i,pending=null){
  const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
  const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
  const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab?'Treatments stack and last one raid. They take no pouch space.':'Craft to storage and pack in your pouch. Press G to select, then click to heal.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
- const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
+ const nav=i===2?'<nav>'+['Field medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings','Blueprints'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
   html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j),locked=j%2&&facilityRank(1,s)<1;return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${locked?"Workshop LV 2":recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${locked||s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
  }
- hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain"><aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section></div></div>`,upgradeTab(i)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
+ hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain">${i===1&&benchMode===2?blueprintBench(s,nav,pending):`<aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section>` }</div></div>`,upgradeTab(i)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 
 }
 function swapArmor(slot){
@@ -371,4 +371,73 @@ function craftBase(key){
  else if(key==='patch'){if(s.patch)return;s.patch=true}
  else{if(s[key]>=(key==='grid'?2:s.grid))return;s[key]++}
  s.parts-=cost;saveProfile();facilityPage(page)
+}
+
+let selectedBlueprint=null
+function openBlueprint(j,crafted=false){
+ if(!stores().patterns?.[j]||!radioPlans[j])return
+ benchMode=2;selectedBlueprint=j
+ facilityPage(1,crafted?'crafted':null)
+ document.querySelector('.bpList .on')?.scrollIntoView({block:'nearest'})
+}
+function blueprintBench(s,nav,pending){
+ const owned=radioPlans.map((_,j)=>j).filter(j=>s.patterns?.[j])
+ const ready=j=>s.parts>=2&&hasMaterials(s,radioPlans[j][1])
+ if(!owned.length)return `<aside><div class="stationArt"><img src="${serviceArt(1)}"></div><b>Blueprints</b><p>Earn permanent recipes from Radio Room missions.</p></aside>
+ <section>${nav}<div class="bpEmpty"><small>WORKSHOP &nbsp; / &nbsp; RECIPE BOOK</small><h2>No blueprints yet</h2><p>Look for a Workshop blueprint in a mission’s rewards. Collect the reward after extraction, then return here to craft components. Daily rewards unlock automatically.</p><button onclick="radioPage()">Open Radio Room →</button></div></section>`
+ if(!owned.includes(selectedBlueprint))selectedBlueprint=owned.find(ready)??owned[0]
+ const j=selectedBlueprint,[name,ids,id,n]=radioPlans[j],item=components[id]
+ const list=owned.map(k=>{
+  const [, ,out,qty]=radioPlans[k]
+  return `<button class="${k===j?'on':''}" onclick="openBlueprint(${k})"><img src="${blueprintIcon(k)}"><span>${components[out].name}<small>${ready(k)?'Ready to craft':'Missing materials'}</small></span>×${qty}</button>`
+ }).join('')
+ const row=(label,src,have,need,icon)=>`<div class="bpRow">${icon}<span>${label}<small>${src}</small></span><strong class="${have<need?'short':''}">${have} / ${need}</strong></div>`
+ return `<aside class="bpList"><small>MY RECIPES &nbsp; / &nbsp; ${owned.length}</small>${list}<p>Complete Radio Room missions to learn more recipes.</p></aside>
+ <section>${nav}<div class="bpSheet">
+ <header><img src="${blueprintIcon(j)}"><div><small>${name} &nbsp; / &nbsp; ${s.materials[id]} in storage</small><b>${n} × ${item.name}</b>Used for ${item.use}</div></header>
+ <small>Ingredients <strong>Owned / Needed</strong></small>
+ ${ids.map(k=>row(components[k].name,components[k].source,s.materials[k],1,'<img src="'+componentIcon(k)+'">')).join('')}
+ ${row('Salvage','Extract from a raid to recover salvage.',s.parts,2,'<i>⚙</i>')}
+ <footer><span role="status">${pending==='crafted'?'Stored +'+n+' × '+item.name:'Crafted components go into storage.'}</span><button onclick="printPart(${j})" ${ready(j)?'':'disabled'}>${ready(j)?'Craft '+n+' × '+item.name:'Missing materials'}</button></footer>
+ </div></section>`
+}
+
+// Trace the inventory sprite once per design so the plan matches the finished part.
+const blueprintArt=[]
+function blueprintIcon(j){
+ if(blueprintArt[j])return blueprintArt[j]
+ const [,,id,qty]=radioPlans[j],sprite=componentSprite(id)
+ const paper=document.createElement('canvas');paper.width=72;paper.height=60
+ const g=paper.getContext('2d'),ink='#102238',ice='#d5f6fc',mid='#77c5e2'
+ function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ r(6,6,64,53,'#040a1088');r(2,2,66,54,ink);r(3,3,64,52,'#427797')
+ r(4,4,62,50,'#18466c');r(5,5,60,48,'#12395e')
+ for(let x=6;x<65;x+=5)r(x,5,1,48,'#75c9ec22')
+ for(let y=7;y<53;y+=5)r(5,y,60,1,'#75c9ec22')
+ r(7,8,56,1,mid);r(7,49,56,1,mid)
+ for(let x=8;x<63;x+=4)r(x,6,1,3,mid)
+ r(8,11,1,36,mid);r(6,11,5,1,ice);r(6,46,5,1,ice)
+ const w=sprite.width,h=sprite.height,data=sprite.getContext('2d').getImageData(0,0,w,h).data
+ function shade(x,y){
+  if(x<0||y<0||x>=w||y>=h)return -1
+  const i=(y*w+x)*4
+  return data[i+3]<160?-1:(data[i]+2*data[i+1]+data[i+2])/4
+ }
+ function trace(cx,cy,scale){
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const v=shade(x,y)
+   if(v<0)continue
+   const edge=Math.abs(v-shade(x-1,y))>38||Math.abs(v-shade(x,y-1))>38||
+    shade(x+1,y)<0||shade(x,y+1)<0||shade(x-1,y)<0||shade(x,y-1)<0
+   r(Math.round(cx+(x-w/2)*scale),Math.round(cy+(y-h/2)*scale),Math.ceil(scale),Math.ceil(scale),
+    edge?ice:v>125?mid:(x+y)%5===0?'#538fb2':'#1b4f78')
+  }
+ }
+ if(id===5&&qty===2){trace(28,24,.62);trace(46,34,.62)}
+ else trace(36,29,48/w)
+ // Folded corner, crimped edge and a copper drawing clip.
+ for(let i=0;i<10;i++){r(57+i,45+i,10-i,1,ink);r(57,45+i,10-i,1,'#8cc4d4')}
+ r(11,1,14,5,ink);r(12,1,12,3,'#b46d39');r(13,1,10,1,'#f7c06c')
+ r(11,50,10,2,mid);r(22,50,5,2,mid)
+ return blueprintArt[j]=paper.toDataURL()
 }

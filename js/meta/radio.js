@@ -96,7 +96,7 @@ function printPart(j){
  const s=stores(),plan=radioPlans[j]
  if(!inBase()||!plan||!s.patterns?.[j]||s.parts<2||!hasMaterials(s,plan[1]))return
  spendMaterials(s,plan[1]);s.parts-=2;s.materials[plan[2]]+=plan[3]
- saveProfile();playFX('rack',.4);radioLibrary()
+ saveProfile();playFX('rack',.4);openBlueprint(j,true)
 }
 
 const radioScenes=[]
@@ -173,7 +173,7 @@ function radioScene(board){
  return radioScenes[board]=k.toDataURL()
 }
 function radioTabs(board){
- return [...radioTiers,'Blueprints'].map((t,j)=>!t?'':tabBtn(j===board,t,j===4?'radioLibrary()':'radioPage(null,'+j+')')).join('')
+ return radioTiers.map((t,j)=>!t?'':tabBtn(j===board,t,'radioPage(null,'+j+')')).join('')
 }
 // Keep the next sequential job and any accepted job visible across UTC resets.
 function fieldCalls(s,c){
@@ -200,7 +200,7 @@ function radioPage(i=null,board=null){
  const legs=radioLegs(s,claim?{week:s.accepted}:c)
  const hint=['Claim each convoy reward to reveal the next job. Accepted jobs stay on the board.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','All three track automatically alongside your active mission. Extract to bank each completed reward.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
  const reward=radioDrops[i-9],facility=blueprintCalls.indexOf(i)
- const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Filed':'Blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:'Repeatable distress call'
+ const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Already learned':'Workshop blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:'Repeatable distress call'
  const action=claim?'Collect reward':closed?'Completed':board===2?'Auto-claim on extraction':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
  const active=s.active!=null&&!selected?`<button class="tuned" onclick="radioPage(${s.active})">${s.ready?'Claim':'Active'} · ${contracts[s.active][0]} →</button>`:''
  hubFrame('Radio room','Field operations',`<div class="ops frequency band${board}"><div class="calls"><small>${reset}</small>${rows}
@@ -212,17 +212,4 @@ function radioPage(i=null,board=null){
  <div class="payout"><small>${closed?'Reward collected':claim?'Transmission confirmed':'Extract to complete'}</small>
  <p class="radioPlan">${plan}</p><strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
  <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
-}
-function radioLibrary(){
- const s=stores()
- const cards=radioPlans.map(([name,ids,id,n],j)=>{
-  const known=s.patterns?.[j],source=radioDrops.findIndex(a=>a[0]===j)+9
-  const route=source<13?source:source<19?radioCycle().daily.find(i=>radioDrops[i-9][0]===j):source
-  const future=source<13&&radioLocked(s,source,radioCycle())
-  const waiting=source>=19&&route!==radioCycle().weekly&&!(s.ready&&s.active===source)
-  const origin=future?'Convoy job '+(source-8)+' · Locked':contracts[route][0]
-  return `<div class="${known?'filed':''}"><img src="${componentIcon(id)}"><div><b>${n} × ${components[id].name}</b><small> ${name}</small><p>Costs 2 salvage + ${ids.map(k=>'<span class="'+(s.materials[k]?'have':'need')+'">'+components[k].name+'</span>').join(' + ')}</p><p>Used for ${components[id].use.replace(/\.$/,'')} · Owned ${s.materials[id]||0}</p></div>
-  ${known?`<button onclick="printPart(${j})" ${s.parts<2||!hasMaterials(s,ids)?'disabled':''}>${s.parts<2?'Need salvage':!hasMaterials(s,ids)?'Need parts':'Craft'}</button>`:`<button title="${waiting?'Returns in a future weekly rotation':'Open mission'}" ${waiting||future?'disabled':''} onclick="radioPage(${route})">${origin}${waiting?' · Off air':' →'}</button>`}</div>`
- }).join('')
- hubFrame('Radio room','Field operations',`<div class="radioLibrary"><h3>Component blueprints &nbsp; / &nbsp; ${Object.keys(s.patterns||{}).length} of 10 unlocked &nbsp; · &nbsp; ${s.parts} salvage</h3><p class="guide">Claim a mission reward to unlock its recipe permanently. Craft here to turn one of each listed part and 2 salvage into the item in gold. It goes straight into safehouse storage.</p><div>${cards}</div></div>`,radioTabs(4)+upgradeTab(5))
 }
