@@ -335,7 +335,6 @@ p.lost{color:#ff9f8a}
 #layer .stk .stkItem{position:relative;margin:1px;min-width:0;min-height:0;padding:3px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(150deg,#2b3339,#1b2227);border:1px solid #424b51;color:#cdd4d6}
 #layer .stk .stkItem.vacant{background:#10161a;border:1px solid #303a40}
 #layer .stk .stkItem.ingredient{background:linear-gradient(145deg,#37393b,#252728);border-color:#484b4d}
-.ingredient img,.locker .slot.material img{filter:grayscale(1)}
 .stockBoard .stkItem img{width:92%;height:90%;max-height:13cqw}
 .stockBoard .stkItem b{font-size:1.85cqw}
 .stockGhost{z-index:2;background:#87cbbb44;outline:2px solid #9cd7ca;outline-offset:-2px;pointer-events:none}
