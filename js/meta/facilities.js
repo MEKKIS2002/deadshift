@@ -318,15 +318,11 @@ function serviceArt(i){
  return src
 }
 function facilityPage(i,pending=null){
- const s=stores(),kit=profile.kit
+ const s=stores()
  const row=(title,text,call,action,disabled=false)=>`<div class="recipe"><div><b>${title}</b><p>${text}</p></div><button ${disabled?'disabled':''} onclick="${call}">${action}</button></div>`
- const build=(title,text,key,cost,locked=false)=>row(title,text,`craftBase('${key}')`,locked?(['clinic','bunk'].includes(key)&&s[key]<2?'Needs grid '+(s[key]+1):key==='patch'?'Packed':'At capacity'):cost+' salvage',locked||s.parts<cost)
  let html=''
  if(i===0)return stashPage()
- if(i===1){
-  if(!benchMode)html+=build('Pipe bomb','Craft one for your next raid.','bomb',3,kit.bag[3]>=supplyMax||packedCount()>=packLimit())
-  else if(benchMode===1)html=fittingPanel(s,pending)
- }
+ if(i===1&&benchMode===1)html=fittingPanel(s,pending)
  const improve=()=>row('Facility level '+(facilityRank(i,s)+1)+' / 5',installations[i][facilityRank(i,s)]?.[1]||'All upgrades installed.','upgradePage('+i+')','Upgrades')
  if(i===2)html=clinicPlans(s)+(clinicTab?improve():'')
  if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
@@ -364,10 +360,11 @@ function storeGun(key){
  saveProfile();facilityPage(0)
 }
 function craftBase(key){
- const s=outpost(),[cost,page]=({bomb:[3,1],patch:[2,2],clinic:[6,2],grid:[6,3],bunk:[5,4],paint:[0,4]})[key]
+ const s=outpost(),recipe=({patch:[2,2],clinic:[6,2],grid:[6,3],bunk:[5,4],paint:[0,4]})[key]
+ if(!recipe)return
+ const [cost,page]=recipe
  if(s.parts<cost)return
  if(key==='paint')s.paint=(s.paint+1)%3
- else if(key==='bomb'){if(profile.kit.bag[3]>=supplyMax||packedCount()>=packLimit())return;profile.kit.bag[3]++}
  else if(key==='patch'){if(s.patch)return;s.patch=true}
  else{if(s[key]>=(key==='grid'?2:s.grid))return;s[key]++}
  s.parts-=cost;saveProfile();facilityPage(page)
