@@ -318,16 +318,16 @@ function seekBreach(m,last){
 
 
 function breachTarget(m,t=p){
- if(time<(m.windowCooldown||0)||line(m,t))return
- for(let g of doors)if(g.window&&Math.abs(g.x-m.x)<125&&Math.abs(g.y-m.y)<125){
+ if(time<(m.windowCooldown||0))return
+ for(let g of doorsNear(m.x-104,m.y-104,m.x+104,m.y+104))if(g.window&&!(g.protectedUntil>time)){
  let a=-gateLocal(g,m.x,m.y)[0],b=gateLocal(g,t.x,t.y)[0]
  if(a*b<=0||dist(m,g)>104||!line(m,g,10,15)||!line(g,t,10,15)||time-(m.usedSills?.get(g)??-99)<90)continue
- if(!g.glass||m.breaker||paneCrowd(m,g))return g
+ const u=gateLocal(g,m.x,m.y)[1],v=gateLocal(g,t.x,t.y)[1]
+ if(Math.abs((b*u+a*v)/(a+b))<=(g.span||48)||!g.glass||m.breaker||paneCrowd(m,g))return g
  }
 }
 function enterSash(m,g,a,dt){if(p.vaulting?.g===g)return
  if(g.glass){
- if(!m.breaker&&!paneCrowd(m,g)){m.goal=null;m.rethink=0;return}
  if(charged(m,g,dt)){
  damagePane(g,12)
  if(!g.glass)rallyBreach(g,m)

@@ -245,7 +245,7 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  q.open=time;q.hold=0;m.rise=q.street?0:1;m.source=q;m.a=Math.atan2(p.y-q.y,p.x-q.x);m.infoAt=time+10;m.stray=rnd(1)<.03
  m.flank=!pack&&rnd(1)<.15;design(m);z.push(m);if(rare)makeStalker(m);if(heavy)makeWrecker(m);if(wail)makeScreamer(m)
  const roll=kind==null&&!pack&&!alarm&&!rare&&!heavy&&!wail&&!riot&&k===0?rnd(1):1
- const strain=forced??(roll<.045?1:roll<.125?2:null)
+ const strain=forced??(roll<.015?1:roll<.095?2:null)
  if(strain!=null)makeStrain(m,strain)
  else if(riot)makeRiot(m)
  else if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){

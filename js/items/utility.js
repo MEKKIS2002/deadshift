@@ -143,7 +143,10 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  for(let g of doors){
   if(g.steel||g.cell||dist(a,g)>radius*.85||!line(a,g,0))continue
   if(g.window&&g.glass&&typeof damagePane==='function')damagePane(g,9999)
-  if(g.h>0){g.h=g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time;g.repairAfter=time+4;g.protectedUntil=0;g.reinforced=false;burst(g.x,g.y,'#8a6a48',16);playFX('break',.7,g,.8)}
+  if(g.h>0){
+   // A destroyed leaf leaves a buildable opening, just like a zombie breach.
+   if(g.wood){g.wasDoor=true;g.wood=false}
+   g.h=g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time;g.repairAfter=time+4;g.protectedUntil=0;g.reinforced=false;burst(g.x,g.y,'#8a6a48',16);playFX('break',.7,g,.8)}
  }
  lampRevision++;lastShadow=''
  let hurtR=knock?radius*.55:radius,pushR=knock?radius*1.6:0,reach=Math.max(hurtR,pushR)
