@@ -8,8 +8,15 @@ const homeStages=[
 const furnishings=[
  {name:'Velvet club chair',w:40,h:42},
  {name:'Walnut record console',w:64,h:32},
- {name:'Tiffany lamp table',w:36,h:36},
- {name:'Mosswood planter',w:40,h:40}
+ {name:'Tiffany lamp table',w:36,h:36,light:'#ffbc525e'},
+ {name:'Mosswood planter',w:40,h:40},
+ // Append only. Extracted furniture is saved by catalogue index.
+ {name:'Reef aquarium',w:68,h:34,light:'#50cfe566'},
+ {name:'Billiards table',w:88,h:50},
+ {name:'After Hours pinball',w:42,h:60,light:'#fa536847'},
+ {name:'Inlaid chess table',w:44,h:44},
+ {name:'Upright piano',w:80,h:38},
+ {name:'Field surgeon’s trunk',w:54,h:34}
 ]
 function rollFurniture(roll=rnd(1)){
  if(inBase()||roll>=.0005)return
@@ -55,7 +62,7 @@ function decorSprite(id){
    if(d<=13)r(x+18,y+18,1,1,Math.abs(Math.sin(a))<.17||Math.abs(d-9)<.6?'#46321e':d<9?'#ffdf91':Math.cos(a)>0?'#b95232':'#418d7e')
   }
   disc(18,18,4,'#734826');disc(18,18,2,'#ffeeb3')
- }else{
+ }else if(id===3){
   bevel(4,4,32,32,'#a56845');bevel(7,7,26,26,'#392920')
   for(let i=0;i<23;i++){
    const a=i*2.4
@@ -64,6 +71,61 @@ function decorSprite(id){
     r(x-2,y-2,5,5,'#19352e');r(x-1,y-2,3,3,['#497955','#699450','#9da654'][i%3])
    }
   }
+ }else if(id===4){
+  // Aquarium with slate gravel, eelgrass and two schools of fish.
+  bevel(2,2,64,30,'#407780');bevel(4,4,60,26,'#124052')
+  for(let y=6;y<27;y++)r(6,y,56,1,['#276378','#226077','#20566a','#164f62'][Math.floor((y-6)/6)])
+  for(let n=0;n<44;n++)r(6+n*17%54,23+n*7%5,2,1,['#647f77','#416268','#9e9278'][n%3])
+  for(const x of [10,14,18,49,55,57])for(let j=0;j<9+x%7;j++)r(x+Math.round(2*Math.sin(j*.5)),25-j,2,1,j%3?'#499a79':'#7ab885')
+  for(const [x,y,col] of [[21,12,'#ffab4c'],[37,19,'#ff7747'],[42,10,'#dfdf96']]){
+   r(x-2,y-1,6,3,col);r(x-4,y-1,2,3,col);r(x+2,y,1,1,ink);r(x,y-1,1,3,'#ffedc0')
+  }
+  for(let n=0;n<6;n++)r(29+n%3,8+n*2,1,1,'#9cdee4')
+  r(6,5,55,1,'#9de7ec');r(12,2,44,1,'#64c6d5')
+ }else if(id===5){
+  // Green baize and six recessed pockets.
+  bevel(2,2,84,46,'#80482b');bevel(5,5,78,40,'#194c39');r(8,8,72,33,'#276249')
+  for(const x of [6,44,81])for(const y of [6,43])disc(x,y,3,ink)
+  for(let x=14;x<80;x+=10)r(x,3,1,1,gold)
+  r(24,8,1,33,'#aed5aa55')
+  for(const [x,y,col] of [[28,25,'#eee6ce'],[54,24,'#e6af36'],[59,21,'#972c32'],[59,27,ink],[64,18,'#dca171'],[64,24,'#485698'],[64,30,'#cb4235']]){
+   disc(x,y+1,2,'#112b29');disc(x,y,2,col);r(x-1,y-1,1,1,'#ffffffbb')
+  }
+  for(let n=0;n<53;n++)r(12+n,37-Math.floor(n/7),1,1,n<16?'#744125':'#e0bd89')
+ }else if(id===6){
+  bevel(1,1,40,58,'#692838');bevel(4,3,34,12,'#161b29');bevel(5,16,32,37,'#293245')
+  for(let n=0;n<6;n++){const x=10+4*n;r(x,6,3,5,'#f97442');r(x+1,7,1,3,ink)}
+  for(const [x,y] of [[14,24],[26,24],[20,33]]){
+   disc(x,y,5,ink);disc(x,y,4,'#e7ad59');disc(x,y,3,'#b33249');r(x-1,y-2,2,1,'#ffd9b0')
+  }
+  for(let n=0;n<9;n++)for(const sign of [-1,1])r(20+sign*(n+2),48-(n>>1),2,2,'#ffeca1')
+  for(let n=0;n<8;n++)r(7,19+4*n,2,2,n%2?'#d6517e':'#63e7df')
+  r(33,18,1,32,'#c6d7dd');disc(31,41,2,'#d2e2e2');r(10,54,21,2,gold)
+ }else if(id===7){
+  bevel(2,2,40,40,'#854c2c');bevel(4,4,36,36,gold)
+  for(let x=0;x<8;x++)for(let y=0;y<8;y++){
+   const u=6+4*x,v=6+4*y
+   r(u,v,4,4,(x+y)%2?'#82583b':'#dfbd8b')
+   if(y===0||y===7||y===1&&x%2||y===6&&x%2===0||x===3&&y===3||x===5&&y===4){
+    r(u,v+2,3,2,'#24171388');r(u+1,v,2,3,y<4?ink:'#fff2cf');r(u,v+2,3,1,y<4?'#373035':'#e5dbb6')
+   }
+  }
+ }else if(id===8){
+  bevel(1,1,78,35,'#352422');bevel(4,3,72,14,'#59342a')
+  for(let y=6;y<15;y+=3)r(8,y,64,1,'#865533')
+  r(5,17,70,1,gold);r(6,20,68,13,ink)
+  for(let n=0;n<22;n++){
+   const x=7+n*3
+   r(x,21,2,10,'#e5dab9');r(x,31,2,1,'#978469')
+   if(![2,6].includes(n%7))r(x+1,20,2,7,ink)
+  }
+  for(const x of [30,40]){r(x,5,9,10,'#e1ce99');for(let y=7;y<14;y+=2)r(x+1,y,6,1,'#866d56')}
+ }else if(id===9){
+  bevel(1,1,52,32,'#394638')
+  for(let y=5;y<29;y+=5)r(4,y,46,2,'#263329')
+  for(const x of [6,42]){bevel(x,1,6,32,'#81512f');r(x+1,21,4,6,gold);r(x+2,22,2,3,ink)}
+  bevel(18,8,18,12,'#17241e');r(25,9,4,9,'#c9c8a6');r(22,12,10,3,'#c9c8a6')
+  bevel(20,26,14,5,'#95876a');r(23,28,8,2,ink)
  }
  return decorArt[id]=k
 }
@@ -76,10 +138,11 @@ function paintPiece(g,q){
  const k=decorSprite(q.id)
  g.fillStyle='#06090985';g.fillRect(3-k.width/2,4-k.height/2,k.width,k.height)
  g.drawImage(k,-k.width/2,-k.height/2)
- if(q.id===2){
+ const light=furnishings[q.id].light
+ if(light){
   g.globalCompositeOperation='lighter'
   const pool=g.createRadialGradient(0,0,0,0,0,84)
-  pool.addColorStop(0,'#ffbc525e');pool.addColorStop(1,'#ed853700')
+  pool.addColorStop(0,light);pool.addColorStop(1,light.slice(0,7)+'00')
   g.fillStyle=pool;g.fillRect(-84,-84,168,168)
  }
  g.restore()

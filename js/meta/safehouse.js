@@ -444,14 +444,11 @@ function paintBase(){
  for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
   box(x-36,y-10,72,14,'#0f171b');box(x-36,y-10,2,14,'#e4a54a');label(name,x,y,10,'#f1d7a1','center')
  }
- prop(1014,442,56,22,'halltable','S');plant(1152,556,false)
+ plant(1152,556,false)
 
  // 5d. Living Lounge (Real Deadshift residence furniture!)
  prop(690,785,296,210,'rug','E')
  prop(682,812,38,112,'sofa','E')
- prop(734,846,42,58,'coffee','S')
- prop(802,790,46,24,'tv','S')
- prop(790,718,86,28,'bookcase','S')
  paintSkillDesk()
  // Notice board on wall + tally text
  pixPanel(684,716,40,48,'#755638',{shadow:true,mat:'wood',seed:684716})
@@ -465,7 +462,6 @@ function paintBase(){
  drawFridge(1032,714,30,36,'#9aa4a4')
  prop(1144,714,80,30,'counter','S')
  stampProp(coolerSprite(),1220,766,0)
- prop(1152,794,76,48,'table','S')
  // Stocked kitchen pantry shelving (crates + dry goods tins)
  pixPanel(1248,722,46,88,'#4e3c2a',{shadow:true,mat:'wood',seed:1248})
  for(let y of [728,756,784])cargoCrate(1254,y,34,20,['#7c6244','#4c5a3e','#6a5846'][(y>>4)%3])
