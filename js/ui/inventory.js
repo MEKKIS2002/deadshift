@@ -202,6 +202,13 @@ function arrangeBackpack(list){
  const bag=layer.querySelector('.baggrid'),slots=[...bag.querySelectorAll('[data-id]')]
  const saved=p.bagLayout||{},layout={},used=new Map(),copies={}
  const [cols,rows]=packSpecs[currentPack()]
+ const pockets=Math.min(vestCapacity(),supplyCount())
+ const vestSlots=slots.filter(el=>list[el.dataset.id].q.type==='packed').slice(0,pockets)
+ for(const el of vestSlots){
+  slots.splice(slots.indexOf(el),1)
+  el.title=list[el.dataset.id].name
+  el.setAttribute('aria-label',el.title)
+ }
  bag.style.setProperty('--cols',cols)
  for(const el of layer.querySelectorAll('.packBelt [data-id]')){
   const v=list[el.dataset.id]
@@ -227,6 +234,20 @@ function arrangeBackpack(list){
  p.bagLayout=layout
  const count=Math.max(cols*rows,slots.length)
  bag.replaceChildren()
+ if(vestCapacity()){
+  const heading=document.createElement('div')
+  heading.className='vestLabel'
+  heading.textContent=fieldCatalog[currentVest()][0]+' · '+pockets+'/'+vestCapacity()
+  bag.append(heading)
+  for(let i=0;i<vestCapacity();i++){
+   const el=vestSlots[i]||document.createElement('div')
+   if(!vestSlots[i])el.className='slot vacant'
+   el.classList.add('vestPocket');bag.append(el)
+  }
+  const title=heading.cloneNode()
+  title.textContent='BACKPACK · '+packUsed()+'/'+packCapacity()
+  bag.append(title)
+ }
  for(let k=0;k<count;k++){
   const el=used.get(k)||document.createElement('div')
   if(!used.has(k))el.className='slot vacant'
@@ -277,9 +298,9 @@ function inventory(trade=false,focus=null){
   const a=components[j]
   return Array.from({length:n},()=>cell('',{type:'component',index:j},a.name,a.source+' '+a.use+' Extract to store it at the safehouse.',0,()=>p.components[j]--,'#adb2b5')).join('')
  }).join('')
- const field=[currentPack(),3,4].filter(fieldActive).map(i=>{
+ const field=[currentPack(),currentVest(),3,4].filter(i=>i!=null&&fieldActive(i)).map(i=>{
   const [name,,slots,kg,note]=fieldCatalog[i]
-  return cell(packSpecs[i]?'Pack':'Protection',{type:'fieldGear',index:i},name,note+(p.foundPack===i?'':' Permanent unlock.'),0,null,'#92c9b4',kg+' kg')
+  return cell(vestSpecs[i]?'Utility vest':packSpecs[i]?'Pack':'Protection',{type:'fieldGear',index:i},name,note+(p.foundPack===i||p.foundVest===i?'':' Permanent unlock.'),0,null,'#92c9b4',kg+' kg')
  }).join('')
  let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]

@@ -9,7 +9,7 @@ const installations=[
  [['Breaker panel','Grid 1 opens two gun slots and weapon fittings.',6],['Cooling bank','Grid 2 opens the final two gun slots.',0],['Load regulator','Recover 1 extra salvage per extraction.',1],['Backup inverter','Recover another 1 salvage per extraction.',10]],
  [['Cot & linen','Furnish the bunk corner.',3],['Insulated bunk','Cosmetic room upgrade.',3],['Reading lamp','Cosmetic room upgrade.',6],['Climate control','Cosmetic room upgrade.',11]],
  [['Signal filter','Earn 5 extra coins per contract.',6],['Receiver array','Earn another 5 coins per contract.',1],['Relay console','Earn another 5 coins per contract.',5],['Long-range uplink','Earn another 5 coins per contract.',10]],
- [['Patrol stock','Uncommon weapons and patrol pack.',6],['Specialist stock','Rare weapons and filter mask.',1],['Expedition stock','Epic weapons, expedition ruck and padded liner.',10]]
+ [['Patrol stock','Uncommon weapons, patrol pack and patrol utility vest.',6],['Specialist stock','Rare weapons, rescue utility vest and filter mask.',1],['Expedition stock','Epic weapons, expedition ruck and padded liner.',10]]
 ]
 function facilityRank(i,s=outpost()){
  return Math.max(s.ranks?.[i]||0,legacyRanks[i]?s[legacyRanks[i]]:0)

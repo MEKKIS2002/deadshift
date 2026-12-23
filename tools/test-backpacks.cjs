@@ -21,13 +21,13 @@ const path=require('node:path')
  assert.deepEqual(await page.evaluate(()=>[rig().pack,profile.coins,!!rig().owned[5],!!rig().owned[6]]),[2,875,false,false])
  for(const map of ['city','westbridge']){
   await page.evaluate(map=>{play();deploy(map)},map)
-  await page.waitForFunction(map=>mapName===map&&wave===1&&time>.1,map,{timeout:60000})
+  await page.waitForFunction(map=>typeof mapName!=='undefined'&&mapName===map&&wave===1&&time>.1,map,{timeout:60000})
   const result=await page.evaluate(()=>{
    lab.f0=true
    const check=(test,msg)=>{if(!test)throw Error(msg)}
    const n=floorGuns.length
-   rollBackpack(.0075);check(n===floorGuns.length,'miss')
-   rollBackpack(.0015);check(floorGuns.at(-1).index===5,'epic')
+   rollBackpack(.00751*qualityFactor());check(n===floorGuns.length,'miss')
+   rollBackpack(.00151*qualityFactor());check(floorGuns.at(-1).index===5,'epic')
    takeBackpack(floorGuns.at(-1))
    check(currentPack()===5&&packCapacity()===42,'equip')
    const speed=loadPace()
@@ -36,7 +36,7 @@ const path=require('node:path')
    const item={type:'component',index:1}
    floorGuns.push(item);takeComponent(item);check(floorGuns.pop()===item,'overflow')
    p.components[0]=0
-   rollBackpack(.00149);takeBackpack(floorGuns.at(-1))
+   rollBackpack(.00149*qualityFactor());takeBackpack(floorGuns.at(-1))
    check(floorGuns.at(-1).index===5&&currentPack()===6,'swap')
    p.components=components.map(()=>1);p.bag[0]=2;p.bag[1]=1;inventory()
    return document.querySelectorAll('.baggrid [data-place]').length

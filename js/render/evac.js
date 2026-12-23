@@ -185,26 +185,29 @@ function boardActor(m,x,y,f,t){
 }
 function drawEvac(t){
  const d=p.departure,e=p.extract,ride=p.rescueRide
- const q=d?.site||e?.site||(ride&&t-ride.at<5?ride.site:null)
+ const q=d?.site||e?.site||e?.returning||(ride&&t-ride.at<5?ride.site:null)
  if(!q||dist(q,p)>1100)return
  const type=rideType(q),boat=type==='boat',truck=type==='truck',heli=type==='heli'
  const rescue=ride?.site===q&&t-ride.at<5,age=rescue?t-ride.at:0
- const left=e?.site===q?q.time-e.t:Infinity
+ const left=e?.site===q||e?.returning===q?q.time-e.t:Infinity
  const arrival=Math.min(clamp((left-1.6)/Math.min(q.time*.7,12),0,1),rescue?clamp(1-age/1.7,0,1):1)
  const out=clamp(((d?d.t:!e?.site?age:0)-1.9)/(d?2.7:3.1),0,1)
- const shift=arrival*arrival*890,run=out*out*750
+ const lift=!d&&(e?.site||e?.returning)?e.lift:0
+ const shift=arrival*arrival*890*(1-lift),run=out*out*750
+ // Bank away from the approach path and climb above the pad.
+ const bank=lift*(1-arrival),rise=lift*(heli?780:950)
  const x=boat?q.bx:truck?q.tx:q.x-(heli?0:54),y=boat?q.by:truck?q.ty:q.y-(heli?53:75)
- const vx=x+(boat?0:truck?shift+run:run-shift),vy=y+(boat?shift+run:truck?0:heli?-.36*(shift+run):0)
+ const vx=x+(boat?0:truck?shift+run+rise:run-shift+bank*bank*380),vy=y+(boat?shift+run+rise:truck?0:-rise-(heli?.36*(shift+run):0))
  if(Math.abs(vx-p.x)>480*view()+220||Math.abs(vy-p.y)>270*view()+220)return
  if(boat||truck){
   if(boat)for(let s of [-1,1])for(let j=0;j<22;j++){
    const f=(t*1.6+j/22)%1
-   box(vx+s*(24+f*36),vy+(arrival?1:-1)*(93+f*91),10,3,'#accad570')
+   box(vx+s*(24+f*36),vy+(arrival&&!e?.returning?1:-1)*(93+f*91),10,3,'#accad570')
   }
-  groundTransport(q,t,vx,vy,arrival+out===0)
- }else rot(vx,vy,0,()=>flightArt(type,q,t,arrival+out,arrival>0||out>0))
+  groundTransport(q,t,vx,vy,arrival+out+lift===0)
+ }else rot(vx,vy,-Math.sin(bank*pi*.7)*.94,()=>flightArt(type,q,t,arrival+out+bank,arrival+out+lift>0))
  const dx=boat?x-27:truck?x-69:heli?x+1:x+84,dy=boat||truck?y:y+(heli?23:type==='cargo'?29:19)
- if(boat&&arrival+out===0){
+ if(boat&&arrival+out+lift===0){
   box(x-63,y-11,40,22,'#242d31')
   for(let i=0;i<8;i++)box(x-62+i*5,y-9,4,18,'#9b8969')
  }

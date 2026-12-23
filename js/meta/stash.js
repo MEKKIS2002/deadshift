@@ -14,10 +14,10 @@ function stores(){
  return s
 }
 const rackSize=()=>4+outpost().grid*2
-const packLimit=()=>3+fieldCatalog[rig().pack][2]+(skillLevel('l_pouch')?1:0)
+const packLimit=()=>3+vestCapacity()+fieldCatalog[rig().pack][2]+(skillLevel('l_pouch')?1:0)
 const packedCount=()=>utilityCount(profile.kit.bag)
 const packedTotal=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
-const utilitySpace=()=>Math.min(packLimit()-packedCount(),packCapacity(rig().pack)-packedTotal())
+const utilitySpace=()=>Math.min(packLimit()-packedCount(),packCapacity(rig().pack)+vestCapacity()-packedTotal())
 function armorRefund(level){return level*3}
 function purchasedGun(key){
  return key[0]==='w'?outpost().stockBought?.[+key.slice(1)]:profile.kit.purchased?.[key.slice(1)]
@@ -76,7 +76,7 @@ function useComponent(j){
 }
 function supplyRoom(j,pack){
  const bag=profile.kit.bag,stock=stores().supplies
- return pack?Math.max(0,Math.min(stock[j],j>=firstMedicine?packCapacity(rig().pack)-packedTotal():utilitySpace(),supplyMax-bag[j])):bag[j]
+ return pack?Math.max(0,Math.min(stock[j],j>=firstMedicine?packCapacity(rig().pack)+vestCapacity()-packedTotal():utilitySpace(),supplyMax-bag[j])):bag[j]
 }
 function moveSupply(j,pack,amount=1,filter='Supplies'){
  const n=Math.min(supplyRoom(j,pack),Math.floor(amount))
@@ -191,7 +191,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
    const load=list===rows,full=load&&!supplyRoom(j,true)
-   list.push({slot:'bag',j,load,count,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2]+(j>=firstMedicine?' Backpack · Use from inventory.':''),
+   list.push({slot:'bag',j,load,count,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2]+(j>=firstMedicine?' Use from inventory.':''),
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
@@ -223,10 +223,10 @@ function stashPage(filter='All',selected='',confirmSale=false){
  const bag=packed.filter(a=>a.slot==='bag')
  const old=layer.querySelector('.stkGrid')?.scrollTop||0
  hubFrame('Storage','EQUIPMENT DEPOT',`<div class="stk">
- <div class="stkPack"><h3>Raid loadout <small>AT RISK</small></h3>
+ <div class="stkPack"><h3>Raid loadout <button onclick="ownedField()">Gear</button><small>AT RISK</small></h3>
  <div class="stkArms">${worn('main')}${worn('side')}</div>
  <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
- <h3>Backpack <small>${packedTotal()}/${packCapacity(rig().pack)} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
+ <h3>Backpack ${vestCapacity()?'+ vest':''} <small>${packedTotal()}/${packCapacity(rig().pack)+vestCapacity()} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
  <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
  <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag to arrange. Shift-click to equip or store one item.</p></div>
  <div class="stkShelf"><h3>Reserve <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>

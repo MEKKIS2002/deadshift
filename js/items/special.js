@@ -1,4 +1,11 @@
 // Workshop-only gear. Shop and loot tables use the original four utility IDs.
+const basicUtility=[[[4,6],2],[[3,6],1],[[2],1],[[1,4],3]]
+function craftBasic(j){
+ const s=stores(),plan=basicUtility[j]
+ if(!inBase()||!plan||s.parts<plan[1]||!hasMaterials(s,plan[0]))return
+ spendMaterials(s,plan[0]);s.parts-=plan[1];s.supplies[j]++
+ saveProfile();playFX('rack',.4);facilityPage(1)
+}
 const specialPlans=[
  ['Veil XL','A wider smoke screen. Confuses infected within 195 units for 35 seconds.','#9ad9e9',[2,3],2],
  ['Shard','Burst fragments reach exposed infected beyond the blast, up to 225 units.','#fc9a56',[0,4],3],

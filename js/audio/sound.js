@@ -25,6 +25,14 @@ function audioInit(){
  L(.11,.8,.33,154,44,'noise',.032,4)
  L(.157,.62,.17,89,50,'tone',.055,5)
  })
+ // Dispatch terminal: key bottom-out, case resonance and spring return.
+ sample('terminalKey',.15,L=>{
+  L(0,.014,.9,6900,2100,'noise',.0002,5)
+  L(.002,.042,.44,1800,320,'noise',.0004,6)
+  L(.003,.048,.22,465,305,'tone',.0006,7)
+  L(.048,.024,.46,4600,1800,'noise',.0003,5)
+  L(.05,.041,.12,870,690,'tone',.0005,8)
+ })
  sample('staticBurst',.96,L=>{
  L(.01,.92,.23,3600,1500,'noise',.017,2)
  for(let j=0;j<7;j++)L(j*.115,.088,.22,330+rnd(180),160,'tone',.01,3)

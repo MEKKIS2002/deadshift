@@ -5,7 +5,7 @@ const fieldMedicine=[
  ['Regen gel','Recover 5 HP each second for 10 seconds, even while fighting.','#7adeb2',3],
  ['Pulse shot','Restore 15 HP and gain 30% movement speed for 8 seconds.','#f7bf6d',3],
  ['Rescue kit','Restore 65 HP in one use. Only works at 40% health or lower.','#9acdf5',4],
- ['Compression pad','Stop bleeding and restore 10 HP. Requires an active bleed.','#f39986',1],
+ ['Compression pad','Stop bleeding and restore 10 HP.','#f39986',1],
  ['Field splint','Stabilize a fracture and restore full movement for this raid.','#dfbd82',2],
  ['Antibiotics','Clear infection and restore normal healing.','#8bc7bc',3],
  ['Painkillers','Suppress fracture slowdown for 60 seconds. The fracture remains.','#a8c5ea',2],
@@ -243,14 +243,14 @@ function woundTick(dt){
 function treatWound(j){
  if(j===8||j===9){
   const bandage=j===8
-  if(bandage?!p.bleeding:!p.fracture){say(bandage?'No bleeding':'No fracture');return false}
+  if(!bandage&&!p.fracture){say('No fracture');return false}
   if(bandage)p.bleeding=0
   else{p.fracture=false;p.relief=0;p.h=Math.min(p.max,p.h+10)}
-  playFX('wrap',.35);say(bandage?'Bleeding stopped':'Fracture stabilized')
+  playFX('wrap',.35);say(bandage?'Bandage applied':'Fracture stabilized')
   return true
  }
  const condition=['bleeding','fracture','infected','fracture'][j-4]
- if(!p[condition]){say(['No bleeding','No fracture','No infection','No fracture'][j-4]);return false}
+ if(j!==4&&!p[condition]){say(['No bleeding','No fracture','No infection','No fracture'][j-4]);return false}
  if(j===7){
   if(p.relief){say('Painkillers already active');return false}
   p.relief=60
@@ -260,7 +260,7 @@ function treatWound(j){
   if(j===5)p.relief=0
  }
  playFX('wrap',.46)
- say(['Bleeding stopped','Fracture stabilized','Infection cleared','Pain relief · 60s'][j-4])
+ say(['Compression pad applied','Fracture stabilized','Infection cleared','Pain relief · 60s'][j-4])
  return true
 }
 function woundHUD(){
@@ -286,7 +286,7 @@ function treatmentBlock(j){
  if(j===1&&p.gelTicks)return 'Regen gel already active'
  if(j===2&&p.energy>0)return 'Speed boost already active'
  if(j===3&&p.h>p.max*.4)return 'Use at 40% HP or lower'
- if((j===4||j===8)&&!p.bleeding)return 'No bleeding'
+ if(j===4&&!p.bleeding&&p.h>=p.max)return 'Already at full health'
  if((j===5||j===7||j===9)&&!p.fracture)return 'No fracture'
  if(j===7&&p.relief)return 'Pain relief already active'
  if(j===6&&!p.infected)return 'No infection'

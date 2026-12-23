@@ -19,7 +19,7 @@ const furnishings=[
  {name:'Field surgeon’s trunk',w:54,h:34}
 ]
 function rollFurniture(roll=rnd(1)){
- if(inBase()||roll>=.0005)return
+ if(inBase()||roll>=.0005*qualityFactor())return
  const index=Math.floor(rnd(furnishings.length))
  putOnFloor({...dropSpot(),type:'decor',index,w:30,h:30,angle:0})
 }

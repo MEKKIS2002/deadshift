@@ -1,4 +1,4 @@
-function bagSize(){return 3+p.pouch+fieldCatalog[currentPack()][2]}
+function bagSize(){return 3+p.pouch+fieldCatalog[currentPack()][2]+vestCapacity()}
 function utilityCount(bag){return bag.reduce((n,v,i)=>i<firstMedicine?n+v:n,0)}
 function carried(){return utilityCount(p.bag)}
 function supplyCount(){return p.bag.reduce((a,b)=>a+b,0)}

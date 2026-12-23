@@ -34,7 +34,7 @@ function nightVisionHelmet(){
  return gear
 }
 function wearDrop(police){
- let n=rnd(1),tier=police?(n<.35?0:n<.72?1:n<.925?2:n<.99?3:4):(n<.56?0:n<.85?1:n<.97?2:n<.997?3:4)
+ let n=qualityRoll(),tier=police?(n<.35?0:n<.72?1:n<.925?2:n<.99?3:4):(n<.56?0:n<.85?1:n<.97?2:n<.997?3:4)
  putOnFloor({...dropSpot(),...wearable(wearSlots[Math.floor(rnd(4))],tier),angle:rnd(.8)-.4})
 }
 function takeWear(q){

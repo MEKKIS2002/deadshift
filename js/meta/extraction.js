@@ -1,5 +1,5 @@
 // Runtime side of the extraction points (built in world/extraction.js).
-// Hold a zone for its time; leaving resets it. Loud zones tell every infected on
+// Hold a zone for its time; leaving drains progress at triple speed. Loud zones tell every infected on
 // the map where you are and pull in extra hordes; the boat is quiet.
 function siteOpen(q){return wave>=q.wave&&(!q.beacon||p.beacon)}
 function extractSpawnPoint(q){
@@ -10,28 +10,52 @@ function extractSpawnPoint(q){
  }
  return null
 }
+// Carry velocity through reversals so a brief misstep never teleports the ride.
+function updateFlyoff(e,dt,target){
+ const delta=target-e.lift
+ const speed=Math.sign(delta)*Math.min(.56,Math.sqrt(2*1.5*Math.abs(delta)))
+ e.velocity+=clamp(speed-e.velocity,-1.5*dt,1.5*dt)
+ e.lift=clamp(e.lift+e.velocity*dt,0,1)
+ if((target-e.lift)*delta<=0){e.lift=target;e.velocity=0}
+}
 function extractTick(dt){
  if(!inRun()||p.h<=0){heliLevel(0);return}
- let e=p.extract??={t:0,site:null,horde:0,call:0,runner:0}
+ let e=p.extract??={t:0,site:null,horde:0,call:0,runner:0,lift:0,velocity:0}
  let q=extractSites.find(s=>dist(s,p)<s.r&&siteOpen(s))
  if(!q){
-  if(e.site){e.site=null;e.t=0;say('EXTRACTION ABORTED')}
+  if(e.site){
+   e.returning=e.site;e.site=null;e.blocked=false
+   say('VEHICLE WAVED OFF')
+  }
+  if(e.returning){
+   const route=e.returning
+   e.t=Math.max(0,e.t-3*dt)
+   updateFlyoff(e,dt,1)
+   evacEngine(route,e.t/route.time,e.lift)
+   if(!e.t&&e.lift>=1)e.returning=null
+   return
+  }
   if(p.rescueRide&&time-p.rescueRide.at<5&&dist(p,p.rescueRide.site)<950)evacEngine(p.rescueRide.site,.65)
   else heliLevel(0)
   return
  }
  if(e.site!==q){
-  e.site=q;e.t=0;e.horde=time+3;e.call=0;e.runner=time+1.5
-  say(q.name.toUpperCase()+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
+  if(e.returning!==q||!e.t){
+   e.t=0;e.horde=time+3;e.call=0;e.runner=time+1.5
+   if(e.returning!==q)e.lift=e.velocity=0
+  }
+  e.site=q;e.returning=null
+  say(q.name.toUpperCase()+' · HOLD '+Math.ceil(q.time-e.t)+' s');playFX('staticBurst',.3)
  }
  e.blocked=q.clearRamp&&e.t+dt>=q.time-1.5&&z.some(m=>m.h>0&&!m.hidden&&Math.hypot(m.x-q.x-30,m.y-q.y+56)<65)
- if(!e.blocked)e.t+=dt
+ updateFlyoff(e,dt,0)
+ if(!e.blocked)e.t=Math.min(q.time,e.t+dt)
  const k=Math.min(1,e.t/q.time)
  // The checkpoint reverse alarm carries locally. The fishing boat stays quiet.
  if(q.id==='truck'&&e.t>=q.time-7&&time>=e.call){
   reportNoise(q,540);e.call=time+2.4
  }
- evacEngine(q,k)
+ evacEngine(q,k,e.lift)
  if(q.loud>0&&!lab.f5){
   if(time>=e.call){e.call=time+3.5;reportNoise(p,Infinity,true)}
   if(time>=e.horde){
@@ -41,7 +65,7 @@ function extractTick(dt){
   }
   if(time>=e.runner){e.runner=time+2.6/q.loud;for(let j=0;j<(q.runners||1)&&z.length<280;j++)try{let at=extractSpawnPoint(q);if(at)spawnOne(false,true,1,at)}catch{}}
  }
- if(e.t>=q.time)beginDeparture(q)
+ if(e.t>=q.time&&!e.lift)beginDeparture(q)
 }
 // ------------------------------------------------------------------ drawing
 let fishingBoat=null
@@ -149,7 +173,7 @@ function windsockArt(x,y,t){
 function drawExtraction(t){
  for(let q of extractSites){
   if(Math.abs(q.x-p.x)>1200||Math.abs(q.y-p.y)>850)continue
-  let open=siteOpen(q),held=p.extract?.site===q,k=held?p.extract.t/q.time:0
+  let open=siteOpen(q),held=p.extract?.site===q||p.extract?.returning===q,k=held?p.extract.t/q.time:0
   if(q.id==='truck'&&!p.departure){
    for(let j=0;j<8;j++)box(q.x+24,q.y-28+j*7,6,7,j%2?'#c06042':'#d1c6a0')
   }
@@ -191,6 +215,7 @@ function drawExtraction(t){
 function extractHud(t){
  if(!inRun()||mode!=='play'&&mode!=='atlas')return
  const e=p.extract,q=e?.site
+ if(e?.returning&&e.t>0)label("RETURN TO RESUME · "+Math.ceil(e.t)+"s SAVED",480,86,14,"#ffc66a","center")
  if(q&&mode==='play')label(q.name.toUpperCase()+'  /  '+(e.blocked?'CLEAR THE STAIRS':q.time-e.t<2?'BOARDING': 'INBOUND '+Math.ceil(q.time-e.t)+'s'),480,86,14,q.col,'center')
 }
 

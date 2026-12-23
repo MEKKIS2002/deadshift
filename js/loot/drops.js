@@ -26,7 +26,7 @@ function bounceDrop(q,dt){
 }
 function grab(q){
  if(q.kind==='utility'){
- if((q.slot>=firstMedicine?packFull():utilityFull()))return
+ if((q.slot>=firstMedicine?suppliesFull():utilityFull()))return
  p.bag[q.slot]++;revealLoot(q);playFX('cloth',.13);return
  }
  if(q.kind==='cash'||q.kind==='scrap'){

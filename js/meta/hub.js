@@ -1,9 +1,9 @@
-// Safehouse menus: quartermaster (loadout, supplies, companions), skill tree,
+// Safehouse menus: quartermaster (weapons, field gear, companions), skill tree,
 // the truck (map select), the range locker and the notice board.
 // Also applies the profile (skills, purchased kit, companion) when a run starts.
 const kitPrices={main:[45,90,160,260,400],side:[25,55,100,170,260]}
 const armorSlots=['helmet','vest','gloves','boots']
-const supplyPrices=[12,8,6,25],supplyMax=3
+const supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
  {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
@@ -26,7 +26,7 @@ const bar=(label,v,text)=>`<div class="sbar"><span>${label}</span><i><u style="w
 // ------------------------------------------------------------------ quartermaster
 // Left: categories. Middle: item grid. Right: details of the selected item and the buy button.
 let qmCat='main',qmSel=null
-const qmCats=[['main','Primary weapons'],['side','Sidearms'],['field','Field gear'],['supply','Supplies'],['crew','Companions']]
+const qmCats=[['crew','Companions'],['main','Primary weapons'],['side','Sidearms'],['field','Field gear']]
 let gunScale=null,armorLook={}
 function gunStats(i){
  gunScale??=(()=>{let m={dmg:0,rpm:0,mag:0,rel:0,ctl:0};for(let k=0;k<guns.length;k++){m.dmg=Math.max(m.dmg,power(k)*guns[k][5]);m.rpm=Math.max(m.rpm,60/delay(k));m.mag=Math.max(m.mag,cap(k));m.rel=Math.max(m.rel,1/reloadTime(k));m.ctl=Math.max(m.ctl,1/kickScale(k))}return m})()
@@ -41,7 +41,7 @@ function quartermaster(cat){
  let kit=profile.kit;kit.armor??={}
  let tiles=[],detail=''
  if(qmCat==='main'||qmCat==='side'){
-  let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&rarity(i)!==rarities[4]&&(qmCat==='side')===sidearm(i)),i=>guns[i][0])
+  let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&rarity(i)!==rarities[4]&&(qmCat==='side')===sidearm(i)),i=>guns[i][0]).sort((a,b)=>gunTier(a)-gunTier(b))
   if(!ids.includes(qmSel))qmSel=ids.includes(kit[qmCat])?kit[qmCat]:ids[0]
   const s=stores(),full=s.stock.length>=rackSize()
   tiles=ids.map(i=>tile(`qmPick(${i})`,i===qmSel,rarity(i).color,`<img ${gunImg(i,null)}>`,guns[i][0],gunLocked(i)?'LV '+gunTier(i):'◈ '+gunPrice(i),false))
@@ -51,18 +51,9 @@ function quartermaster(cat){
   <p class="dNote"><b>Armory · ${s.stock.length} / ${rackSize()}</b><br>${full?'Sell or equip a stored gun to make room.':'Purchases go straight to your armory. Equip them in Inventory.'}<br>Resale · ◈ ${Math.floor(gunPrice(i)*.75)} (75%)<br><br>${gunDesc(i)||''}</p>
   <div class="dBuy"><span class="price">◈ ${gunPrice(i)}</span><button class="go" ${gunLocked(i)||full||profile.coins<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">${gunLocked(i)?'Requires LV '+gunTier(i):full?'Armory full':'Purchase'}</button></div>`
  }else if(qmCat==='field'){
-  qmSel??=rig().pack
+  if(qmSel==null||raidOnly(qmSel))qmSel=raidOnly(rig().pack)?0:rig().pack
   const market=fieldMarket(qmSel)
   tiles=market.tiles;detail=market.detail
- }else if(qmCat==='supply'){
-  qmSel??=0
-  tiles=items.slice(0,4).map((a,j)=>tile(`qmPick(${j})`,qmSel===j,a[3],`<img class="pArt" src="${productArt(j).toDataURL()}">`,a[0],'◈ '+supplyPrices[j],false,kit.bag[j]?'×'+kit.bag[j]:''))
-  let j=qmSel,a=items[j]
-  detail=`<div class="dHead" style="--tone:${a[3]}"><small>CONSUMABLE · ONE RAID</small><b>${a[0]}</b></div>
-  <div class="dArt" style="--tone:${a[3]}"><img class="pArt big" src="${productArt(j).toDataURL()}"></div>
-  <div class="dStats">${bar('Packed',packedCount()/packLimit(),packedCount()+' / '+packLimit())}</div>
-  <p class="dNote">${a[2]}<br><br>Unused supplies return to storage on extraction.</p>
-  <div class="dBuy"><span class="price">◈ ${supplyPrices[j]}</span><button class="go" ${kit.bag[j]>=supplyMax||utilitySpace()<=0||profile.coins<supplyPrices[j]?'disabled':''} onclick="buySupply(${j})">Purchase</button></div>`
  }else{
   qmSel??=0
   let crew=profile.crew
@@ -81,7 +72,7 @@ function catNote(id){
  let k=profile.kit
  if(id==='main'||id==='side')return stores().stock.filter(n=>slotOf(n)===id).length+' stored'
  if(id==='field')return fieldCatalog[rig().pack][0]
- if(id==='supply')return k.bag.reduce((a,b)=>a+b,0)+' packed'
+
  return profile.crew.owned.length+' / 3 hired'
 }
 function tile(call,on,tone,art,name,price,owned,count=''){
@@ -101,7 +92,6 @@ function buyKitGun(i){
  saveProfile();playFX('coin',.5);quartermaster()
 }
 
-function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&utilitySpace()>0&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}
 function upgradeCompanion(i,k){if(spend(crewPrices[i][k])){(profile.crew.perks[i]??=[false,false])[k-1]=true;saveProfile()}quartermaster()}
 function equipCompanion(i){profile.crew.equipped=i;saveProfile();playFX('snap',.3);quartermaster()}
@@ -131,7 +121,7 @@ function raidMeter(name,value,tone){
 }
 function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
- let loadout=[fieldCatalog[rig().pack][0],...([3,4].filter(fieldActive).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
+ let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
@@ -150,6 +140,10 @@ function truckPage(){
  <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">${m.open?'DEPLOY ▶':'OFFLINE'}</button></div></aside></div>
  <div class="command">A:\\OPS&gt; ${m.open?'ROUTE '+(m.id==='city'?'BLACKWATER':'WESTBRIDGE'):'AWAITING ROUTE'} ▮ <span>${amount('coin',profile.coins)} &nbsp; ${amount('xp',profile.exp)}</span></div>
  </div><div class="bezel"><i></i> NORTHLINE &nbsp; / &nbsp; NT-04 <span></span></div></section>`)
+ layer.querySelector(".dispatch").addEventListener("click",e=>{
+  const b=e.target.closest("button")
+  if(b)playFX("terminalKey",.32,null,(b.classList.contains("go")?.78:1)+rnd(.08))
+ },true)
 }
 function deploy(id){
  if(!['city','westbridge'].includes(id))return
@@ -214,7 +208,7 @@ function applyProfile(){
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>{
-  const load=Math.min(n,Math.max(0,packCapacity()-supplyCount()),j>=firstMedicine?n:Math.max(0,bagSize()-carried()))
+  const load=Math.min(n,Math.max(0,packCapacity()+vestCapacity()-supplyCount()),j>=firstMedicine?n:Math.max(0,bagSize()-carried()))
   p.bag[j]+=load;stores().supplies[j]+=n-load
  })
  let eq=profile.crew.equipped

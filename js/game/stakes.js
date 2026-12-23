@@ -46,7 +46,7 @@ function stockStrongrooms(){
 }
 function rollRoomKey(f,roll=rnd(1)){
  const favored=f.police||/locker|desk|drawer|cabinet|luggage|suitcase|safe/i.test(f.name)
- if(!p.strongrooms||roll>=(favored ? .055 : .015))return
+ if(!p.strongrooms||roll>=(favored ? .055 : .015)*qualityFactor())return
  const pool=p.strongrooms.filter(r=>r.gate.cell&&!r.uses&&!r.dropped)
  if(!pool.length)return
  const r=pool[Math.floor(rnd(pool.length))]
@@ -73,7 +73,7 @@ function unlockRoom(r){
 function signatureDrop(index,chance,roll=rnd(1)){
  if(!p.signatureRolls||p.signatureRolls.has(index))return false
  p.signatureRolls.add(index)
- if(roll>=chance)return false
+ if(roll>=chance*qualityFactor())return false
  const i=signatureStart+index
  putOnFloor({...dropSpot(),type:'dropped',i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),angle:-.28})
  return true

@@ -61,7 +61,7 @@ function drawFloorGuns(){
  if(q.coke){cokeArt(q);continue}
  if(q.type==='backpack'){
   c.drawImage(fieldSprite(q.index),q.x-19,q.y-16,38,32)
-  box(q.x-10,q.y+16,20,2,rarities[packSpecs[q.index][2]].color);continue
+  box(q.x-10,q.y+16,20,2,rarities[fieldTier(q.index)].color);continue
  }
  if(q.type==='decor'){
   c.drawImage(decorSprite(q.index),q.x-16,q.y-16,32,32);box(q.x-9,q.y+16,18,2,'#ffc568');continue

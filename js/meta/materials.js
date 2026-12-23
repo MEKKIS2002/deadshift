@@ -41,7 +41,7 @@ function findComponent(f,roll=rnd(1)){
  const factor=.70*(mapName==='westbridge'?1.25:1)*(/epic military case/i.test(f.name)?3:/medical case|pharmacy|first.?aid|trauma|server|network bench|medicine cabinet|med rack|armorer bench/i.test(f.name)?1.8:1)
  for(const j of pool){
   const a=components[j]
-  roll-=[.17,.115,.065,.032][a.tier]*factor
+  roll-=[.17,.115,.065,.032][a.tier]*factor*(a.tier?qualityFactor():1)
   if(roll>=0)continue
   putOnFloor({...dropSpot(),type:'component',index:j,angle:rnd(.5)-.25})
   return j

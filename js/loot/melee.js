@@ -1,5 +1,8 @@
+// Scale the probability mass above common. Keep the mix within that pool.
+function qualityFactor(){return mapName==='westbridge'?1.15:mapName==='city'?.70:1}
+function qualityRoll(){return 1-(1-rnd(1))/qualityFactor()}
 function meleeRoll(){
- let n=rnd(1)
+ let n=qualityRoll()
  return 3*(n<.55?0:n<.82?1:n<.94?2:n<.99?3:4)+Math.floor(rnd(3))
 }
 
@@ -18,7 +21,8 @@ function refreshLoot(){
  }
 }
 function rollBackpack(roll=rnd(1)){
- // Independent per eligible search. Legendary 0.15%, Epic 0.60%.
+ // Base rates before destination modifiers.
+ roll/=qualityFactor()
  if(roll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0015?6:5,w:34,h:32,angle:0})
 }
 function containerGear(q,supply=false){
@@ -32,13 +36,15 @@ function containerGear(q,supply=false){
   putOnFloor({...dropSpot(),type:'melee',index,uses:meleeGear[index].life,w:43,h:14,angle:rnd(1.4)-.7})
  }
  const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&inside(f.x,f.y)?.name)
- if(rnd(1)<(office?.18:police||supply?.086:.036))putOnFloor({...dropSpot(),...treasure()})
+ if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure()})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
  rollBackpack()
+ const vestRoll=rnd(1)/qualityFactor()
+ if(vestRoll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:vestRoll<.0015?12:11,w:34,h:32,angle:0})
  let chance=rnd(1),at
  if(police?chance<.115:home&&chance<.02){
- let roll=rnd(1),tier=rarities[police?roll<.025?3:roll<.30?2:roll<.8?1:0:roll<.12?1:0],pool=tier.ids.filter(i=>i!==p.side&&i!==p.main)
+ let roll=rnd(1)/qualityFactor(),tier=rarities[police?roll<.025?3:roll<.30?2:roll<.8?1:0:roll<.12?1:0],pool=tier.ids.filter(i=>i!==p.side&&i!==p.main)
  if(!pool.length)pool=rarities[0].ids.filter(i=>i!==p.main)
  let i=pool[Math.floor(rnd(pool.length))]
  at={type:'dropped',i,loaded:Math.ceil(cap(i)*.55),reserve:Math.ceil(packs[i]*.08)}
@@ -172,7 +178,7 @@ const floorGuns=[],gunTiles=[]
 function placePersistentLoot(q){putOnFloor(q,true,Infinity)}
 function putOnFloor(q,discovery=true,since=wave){
  const heavy=q.type==='dropped'||q.type==='wear'||q.type==='backpack'
- const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?packSpecs[q.index][2]:
+ const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?fieldTier(q.index):
   q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'?q.tier:0
  const spin=Math.sin(q.x*7+q.y*13)
  floorGuns.push({...q,since,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})

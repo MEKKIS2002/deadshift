@@ -20,7 +20,7 @@ function supplyObjective(ids,goal){
 }
 const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
 function contractStart(){
- p.foundPack=null
+ p.foundPack=null;p.foundVest=null
  p.decorLoot=[];p.bagLayout={}
  const s=outpost();syncRadio(s)
  const id=s.active
@@ -65,6 +65,11 @@ function contractHud(){
  }
 }
 function bankFacilities(r){
+ if(p.foundVest!=null){
+  const id=p.foundVest
+  rig().owned[id]=true;rig().vest=id;p.foundVest=null
+  r.kept.push(fieldCatalog[id][0])
+ }
  if(p.foundPack!=null){
   const id=p.foundPack
   rig().owned[id]=true;rig().pack=id;p.foundPack=null
@@ -76,7 +81,7 @@ function bankFacilities(r){
   r.kept.push(furnishings[id].name+' · Living quarters')
  }
  p.decorLoot=[]
- claimDailies(stores(),r)
+ recordDailies(stores(),r)
  s.parts+=parts
  r.kept.push(parts+' salvage')
  if(p.contract!=null&&s.active===p.contract&&contracts[p.contract][5]()===null){
@@ -86,6 +91,7 @@ function bankFacilities(r){
 function dispatchCall(map){
  const s=outpost();syncRadio(s)
  const {active,ready}=s
+ if(dailyIds.some(i=>dailyReady(s,i)))return 'RADIO · DAILY REWARD'
  if(active==null)return 'CONTRACTS'
  if(ready)return 'RADIO · CLAIM REWARD'
  if(weeklyIds.includes(active)&&radioLegs(s,radioCycle()).includes(map))return 'OPERATION · MAP CLEARED'
@@ -342,10 +348,13 @@ function facilityPage(i,pending=null){
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
  const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
  const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
- const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab===1?'Treatments stack and last one raid. They take no pouch space.':'Pack medicine from Storage. In a raid, open Inventory [I], select it and choose Use. Medicine uses backpack space only.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
+ const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab===1?'Treatments stack and last one raid. They take no pouch space.':'Pack medicine from Storage. In a raid, open Inventory [I], select it and choose Use. Medicine fits in your utility vest or backpack.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
  const nav=i===2?'<nav>'+['Field Medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings','Blueprints'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
  if(i===1&&!benchMode){
-  html='<div class="plans">'+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j),locked=j%2&&facilityRank(1,s)<1;return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${locked?"Workshop LV 2":recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${locked||s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
+  html='<div class="plans">'+basicUtility.map(([m,cost],j)=>{
+   const [name,,desc,color]=items[j]
+   return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j))}"><b>${name}</b><small>${s.supplies[j]} stored</small><p>${desc}</p><div class="planCost">${recipeCost(s,cost,m)}<button onclick="craftBasic(${j})" ${s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`
+  }).join('')+specialPlans.map(([name,desc,color,m],j)=>{const cost=utilityCost(j),locked=j%2&&facilityRank(1,s)<1;return `<div style="--ink:${color}"><img src="${staticIcon(utilitySprite(j+4))}"><b>${name}</b><small>${s.supplies[j+4]} stored</small><p>${desc}</p><div class="planCost">${locked?"Workshop LV 2":recipeCost(s,cost,m)}<button onclick="craftSpecial(${j})" ${locked||s.parts<cost||!hasMaterials(s,m)?'disabled':''}>Craft</button></div></div>`}).join('')+'</div>'+html
  }
  hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain">${i===1&&benchMode===2?blueprintBench(s,nav,pending):`<aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section>` }</div></div>`,upgradeTab(i)+tabBtn(false,'Safehouse','homeEditor()')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 

@@ -93,10 +93,14 @@ async function test(){
    const r={kept:[]}
    const previous=mapName
    mapName=contracts[id][1];kills=25;p.components=components.map(()=>4)
-   claimDailies(s,r,c)
-   if(!radioPaid(s,id,c))throw Error('Automatic daily')
+   recordDailies(s,r,c)
+   if(radioPaid(s,id,c)||!dailyReady(s,id))throw Error('Daily not pending')
+   mapName=previous
+   radioAction(id)
+   if(!radioPaid(s,id,c)||dailyReady(s,id))throw Error('Manual daily')
+   mapName=contracts[id][1]
    const coins=profile.coins
-   claimDailies(s,r,c)
+   recordDailies(s,r,c)
    if(profile.coins!==coins||radioPaid(s,id,{...c,day:c.day+1}))throw Error('Daily replay')
    mapName=previous
    radioAction(c.weekly);saveProfile()

@@ -72,18 +72,24 @@ function payRadio(s,i,period){
    s.materials[id]+=n;s.patterns??={};s.patterns[plan]=true
   }
 }
-function claimDailies(s,r,c=radioCycle()){
+function dailyReady(s,i){return dailyIds.includes(i)&&!!s.dailyPending?.[i]?.length}
+function recordDailies(s,r,c=radioCycle()){
+ s.dailyPending??={}
  for(const i of c.daily){
   const a=contracts[i]
-  if(radioPaid(s,i,c)||a[1]&&a[1]!==mapName||a[5]()!==null)continue
-  payRadio(s,i,c.day)
-  r.kept.push('Daily · '+a[0]+' +'+(a[3]+5*facilityRank(5,s))+' coins / +'+a[4]+' XP')
+  if(s.dailyPending[i]?.includes(c.day)||radioPaid(s,i,c)||a[1]&&a[1]!==mapName||a[5]()!==null)continue
+  ;(s.dailyPending[i]??=[]).push(c.day)
+  r.kept.push('Daily · '+a[0]+' · Claim at Radio Room')
  }
 }
 function radioAction(i){
  const s=stores(),a=contracts[i],c=radioCycle()
  syncRadio(s,c)
- if(s.ready&&s.active===i){
+ if(dailyReady(s,i)){
+  if(!inBase())return
+  payRadio(s,i,s.dailyPending[i].shift())
+  playFX('coin',.5)
+ }else if(s.ready&&s.active===i){
   payRadio(s,i,s.accepted)
   s.active=null;s.ready=false;playFX('coin',.5)
  }else if(!dailyIds.includes(i)&&!s.ready&&!radioLocked(s,i,c)&&!radioPaid(s,i,c)){
@@ -173,7 +179,7 @@ function radioScene(board){
  return radioScenes[board]=k.toDataURL()
 }
 function radioTabs(board){
- return radioTiers.map((t,j)=>!t?'':tabBtn(j===board,t,'radioPage(null,'+j+')')).join('')
+ return radioTiers.map((t,j)=>!t?'':tabBtn(j===board,j===2&&dailyIds.some(i=>dailyReady(outpost(),i))?'Daily •':t,'radioPage(null,'+j+')')).join('')
 }
 // Keep the next sequential job and any accepted job visible across UTC resets.
 function fieldCalls(s,c){
@@ -189,19 +195,19 @@ function fieldCalls(s,c){
 function radioPage(i=null,board=null){
  const s=stores(),c=radioCycle()
  syncRadio(s,c)
- if(board==null){i??=s.active;board=radioBoard(i)}
+ if(board==null){i??=s.ready?s.active:dailyIds.find(j=>dailyReady(s,j))??s.active;board=radioBoard(i)}
  if(board===1)board=0
- const ids=[fieldCalls(s,c),null,[...c.daily],[c.weekly]][board]
+ const ids=[fieldCalls(s,c),null,[...new Set([...dailyIds.filter(j=>dailyReady(s,j)),...c.daily])],[c.weekly]][board]
  if(s.ready&&radioBoard(s.active)===board&&!ids.includes(s.active))ids.unshift(s.active)
- if(!ids.includes(i))i=ids.includes(s.active)?s.active:ids.find(j=>!radioPaid(s,j,c)&&!radioLocked(s,j,c))??ids[0]
- const a=contracts[i],selected=s.active===i,closed=radioPaid(s,i,c),claim=selected&&s.ready,locked=!claim&&radioLocked(s,i,c)
- const rows=ids.map((j,n)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${n+1}</small><span>${contracts[j][0]}</span><em>${j===s.active?s.ready?'CLAIM':'LIVE':radioPaid(s,j,c)?'DONE':radioLocked(s,j,c)?'LOCKED':j===6?'SOS':board===3?'Both maps':callMap(j)}</em></button>`).join('')
+ if(!ids.includes(i))i=ids.find(j=>dailyReady(s,j))??(ids.includes(s.active)?s.active:ids.find(j=>!radioPaid(s,j,c)&&!radioLocked(s,j,c))??ids[0])
+ const a=contracts[i],selected=s.active===i,closed=radioPaid(s,i,c),claim=dailyReady(s,i)||selected&&s.ready,locked=!claim&&radioLocked(s,i,c)
+ const rows=ids.map((j,n)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${n+1}</small><span>${contracts[j][0]}</span><em>${dailyReady(s,j)?'CLAIM':j===s.active?s.ready?'CLAIM':'LIVE':radioPaid(s,j,c)?'DONE':radioLocked(s,j,c)?'LOCKED':j===6?'SOS':board===3?'Both maps':callMap(j)}</em></button>`).join('')
  const reset=['Rotates daily · 00:00 UTC',null,'Resets daily · 00:00 UTC','Resets Monday · 00:00 UTC'][board]
- const legs=radioLegs(s,claim?{week:s.accepted}:c)
- const hint=['Claim each convoy reward to reveal the next job. Accepted jobs stay on the board.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','All three track automatically alongside your active mission. Extract to bank each completed reward.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
+ const legs=radioLegs(s,board===3&&claim?{week:s.accepted}:c)
+ const hint=['Claim each convoy reward to reveal the next job. Accepted jobs stay on the board.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','All three track automatically alongside your active mission. Extract, then collect each reward here. Unclaimed rewards carry over.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
  const reward=radioDrops[i-9],facility=blueprintCalls.indexOf(i)
  const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Already learned':'Workshop blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:'Repeatable distress call'
- const action=claim?'Collect reward':closed?'Completed':board===2?'Auto-claim on extraction':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
+ const action=claim?'Collect reward':closed?'Completed':board===2?'Tracking automatically':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
  const active=s.active!=null&&!selected?`<button class="tuned" onclick="radioPage(${s.active})">${s.ready?'Claim':'Active'} · ${contracts[s.active][0]} →</button>`:''
  hubFrame('Radio room','Field operations',`<div class="ops frequency band${board}"><div class="calls"><small>${reset}</small>${rows}
  <p>${hint}</p>${active&&!ids.includes(s.active)?active:''}</div>
@@ -211,5 +217,5 @@ function radioPage(i=null,board=null){
  ${board===3?`<div class="legList">${['city','westbridge'].map((m,j)=>`<b>${legs.includes(m)?'✓':'□'} &nbsp; ${j?'Westbridge':'Blackwater'}</b>`).join('')}</div>`:''}
  <div class="payout"><small>${closed?'Reward collected':claim?'Transmission confirmed':'Extract to complete'}</small>
  <p class="radioPlan">${plan}</p><strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
- <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
+ <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected&&!claim?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 }

@@ -60,7 +60,7 @@ function extracted(site=extractSites[2]){
  r.kept=[]
  bankRoomKeys();recoverRaidGear(r)
  // Rewards are always banked; test runs (admin panel used) only skip the records.
- // Dailies credit the profile directly. Rescues may have been paid before extraction.
+ // Daily rewards wait at the radio. Rescues may have been paid before extraction.
  const beforeCoins=profile.coins,beforeExp=profile.exp
  bankFacilities(r);evacSurvivor(r)
  r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*rescueCoins
