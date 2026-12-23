@@ -20,14 +20,16 @@ const raidCare=[
 ]
 for(const [name,desc,color] of fieldMedicine)items.push([name,0,desc,color])
 let clinicTab=0
-function careLevel(j){return [1,1,2,3,1,1,2,1,1,2][j]}
+function careLevel(j,raid){return (raid?[1,1,2,3]:[1,2,2,3,1,1,1,1,1,2])[j]}
 function medicineArt(j){return careSprite(j<4?j:j+4)}
 function prepareCare(j,raid){
  const s=stores(),plan=(raid?raidCare:fieldMedicine)[j]
- if(!plan||careLevel(j)>facilityRank(2,s)+1||s.parts<plan[3]||(raid?s[plan[4]]:!hasMaterials(s,medicineNeeds[j])))return
+ if(!plan||careLevel(j,raid)>facilityRank(2,s)+1||s.parts<plan[3]||(raid?s[plan[4]]:!hasMaterials(s,medicineNeeds[j])))return
  if(raid)s[plan[4]]=true
  else{spendMaterials(s,medicineNeeds[j]);s.supplies[firstMedicine+j]++}
+ const scroll=document.querySelector('.stationMain>section')?.scrollTop||0
  s.parts-=plan[3];saveProfile();playFX('rack',.4);facilityPage(2)
+ document.querySelector('.stationMain>section').scrollTop=scroll
 }
 function applyCare(s){
  if(s.vital){p.max+=20;p.h=p.max}
@@ -203,12 +205,14 @@ function careSprite(id){
 }
 function clinicPlans(s){
  const raid=clinicTab===1
- const start=clinicTab===2?4:0
- return '<div class="plans care">'+(raid?raidCare:fieldMedicine).slice(start,start?undefined:4).map(([name,desc,color,cost,key],offset)=>{
-  const j=start+offset
-  const ready=raid&&s[key],locked=careLevel(j)>facilityRank(2,s)+1,disabled=locked||ready||s.parts<cost||(!raid&&!hasMaterials(s,medicineNeeds[j]))
+ const plans=raid?raidCare:fieldMedicine
+ const order=plans.map((_,j)=>j)
+ if(!raid)order.sort((a,b)=>plans[a][3]-plans[b][3]||careLevel(a)-careLevel(b))
+ return '<div class="plans care">'+order.map(j=>{
+  const [name,desc,color,cost,key]=plans[j]
+  const ready=raid&&s[key],locked=careLevel(j,raid)>facilityRank(2,s)+1,disabled=locked||ready||s.parts<cost||(!raid&&!hasMaterials(s,medicineNeeds[j]))
   const state=raid?(ready?'Prepared':'Next raid'):s.supplies[firstMedicine+j]+' stored'
-  return `<div style="--ink:${color}"><img src="${staticIcon(raid?careSprite(j+4):medicineArt(j))}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost">${locked?'Infirmary LV '+careLevel(j):ready?'<span>Applies on deployment</span>':recipeCost(s,cost,raid?[]:medicineNeeds[j])}<button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
+  return `<div style="--ink:${color}"><img src="${staticIcon(raid?careSprite(j+4):medicineArt(j))}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost">${locked?cost+' salvage · LV '+careLevel(j,raid):ready?'<span>Applies on deployment</span>':recipeCost(s,cost,raid?[]:medicineNeeds[j])}<button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
  }).join('')+'</div>'
 }
 

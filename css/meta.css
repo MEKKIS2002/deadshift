@@ -578,3 +578,8 @@ p.lost{color:#ff9f8a}
 .station .plans.care:has(>div:nth-child(6)) .planCost{padding-top:.25cqw}
 #layer .locker #useCare{color:#a6e4ca;border-color:#497465;margin-right:.45cqw}
 #layer .locker #careReason{display:block;color:#f3c68a}
+.stationMain section:has(.care){overflow-y:auto;scrollbar-gutter:stable;scrollbar-color:#658c83 #10191b;padding-top:0}
+.stationMain section:has(.care)>nav{position:sticky;top:0;z-index:2;background:#10191b;padding-top:.7cqw}
+.station .plans.care>div{min-height:12cqw}
+.station .plans.care p{padding-right:3.6cqw}
+#layer .stationMain:has(.care){grid-template-rows:minmax(0,1fr);height:0} #layer .stationMain section:has(.care){overflow-y:scroll;min-height:0;max-height:100%}

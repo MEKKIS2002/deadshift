@@ -168,7 +168,7 @@ function heroHandSprite(){
 }
 function drawHero(m,t){
  const tech=m.technician
- let x=m.x,y=m.y,aim=tech?m.a:aimAngle()
+ let x=m.x,y=m.y,aim=m.boardAngle??(tech?m.a:aimAngle())
  let k=m.crouch||0,lean=m.lean||0,L=tech?0:limp(),walk=m.walking,ph=m.stride||0
  const attack=m.attack,elapsed=time-m.swing
  const strike=attack?clamp(elapsed/attack.duration,0,1):1
@@ -202,9 +202,9 @@ function drawHero(m,t){
  jab=Math.max(jab,th>0?1:rel*.8)
  let jacket='#46545e',sleeve='#39454e',pants='#383f47',pantsHi='#4c5560',ink='#0c1014'
  let bx=x-Math.cos(wallA)*2.5*lean,by=y-Math.sin(wallA)*2.5*lean
- // Keep visual body lean subtle and cohesive (max 9.5 px) so torso, head, and legs stay connected.
- let pkX=m.peekX||0,pkY=m.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
- let vx=pkX*visS,vy=pkY*visS,lx=bx+vx*.25,ly=by+vy*.25
+ // Plant the feet partway into the lean and put the hands on the firing line.
+ let pkX=m.peekX||0,pkY=m.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>.5&&!highBlocked(x+pkX,y+pkY)?1:0
+ let vx=pkX*visS,vy=pkY*visS,lx=bx+vx*.42,ly=by+vy*.42
  oval(lx+3,ly+5,15+2*k,13-1*k,'#01091389',legA)
  // The shadow stays on the ground while the knees tuck up.
  ly-=lift;by-=lift
@@ -239,7 +239,7 @@ function drawHero(m,t){
   let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroPelvisSprite(),-6,-9);c.imageSmoothingEnabled=smooth
  })
  // Torso, pack and slung gear. Peeking leans upper body slightly without stretching sprites apart.
- rot(bx+vx*.60,by+vy*.60,torsoA,()=>{
+ rot(bx+vx*.76,by+vy*.76,torsoA,()=>{
   if(L>0){c.rotate(Math.sin(ph)*.08*L*(walk?1:.3));c.translate(0,Math.max(0,Math.sin(ph))*1.4*L)}
   c.translate(3.5*k,0);c.scale(1-.16*k,1-.08*k)
   // Weight shifts from foot to foot: a small sway and twist in each crouched step.
@@ -273,7 +273,7 @@ function drawHero(m,t){
   }
  })
  // Arms, weapon and head lean gently with the torso without separating.
- let pk=pkD>.5,ax=bx+vx*.95,ay=by+vy*.95
+ let pk=!!visS,ax=pk?x+vx:bx,ay=pk?y+vy:by
  rot(ax,ay,armA,()=>{
   let d=torsoA-armA,sh=s=>{let u=-1+2.5*k,v=s*10.6;return [u*Math.cos(d)-v*Math.sin(d),u*Math.sin(d)+v*Math.cos(d)]}
   let tool=strike<1&&m.swingTool
@@ -285,7 +285,8 @@ function drawHero(m,t){
   let side=sidearm(gun),l=tech?0:gun===m.gun?heldLength():gunLength(gun),r=m.kick||0
   const reloadTilt=!tech&&m.re?Math.min(easeHandling(reloadProgress()/.12),easeHandling((1-reloadProgress())/.1)):0
   let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(m.low||0)*1.5-5*jab,ga=(m.re?-.68*reloadTilt:r*(m.twist||0))+1.25*drop+(m.low||0)*.32-.9*jab
-  const wall=tech||m.re||m.flare>0||fire?0:m.wallReady||0
+  if(pk&&!m.re&&sw===1&&!tool){gy=0;ga=0}
+  const wall=pk||tech||m.re||m.flare>0||fire?0:m.wallReady||0
   gx-=wall*7;ga+=wall*1.12;gy+=wall*3
   let action=null
   let onGun=(u,v)=>[gx+u*Math.cos(ga)-v*Math.sin(ga),gy+u*Math.sin(ga)+v*Math.cos(ga)]

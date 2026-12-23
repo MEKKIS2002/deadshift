@@ -5,7 +5,7 @@ const blueprintCalls=[2,1,4,0,3,5]
 const installations=[
  [['Sorting bins','Recycle batteries for 5 salvage.',6],['Strip bench','Recycle batteries for 6 salvage.',4],['Copper separator','Recycle batteries for 7 salvage.',1],['Recovery press','Recycle batteries for 8 salvage.',11]],
  [['Tool rail','Unlock Shard and Echo. Discount Veil XL.',4],['Machinist vise','Unlock Backfeed and Lifeline. Discount Shard.',6],['Optics station','Tripod cameras cost 1 less salvage.',5],['Signal mill','Echo beacons cost 1 less salvage.',11]],
- [['Treatment cot','+5 HP, Pulse shot and Recovery drip.',2],['Cardiac monitor','+5 HP, Rescue kit and Field triage.',7],['IV stand','Gain another 5 maximum HP.',8],['Trauma unit','Gain another 5 maximum HP.',9]],
+ [['Treatment cot','+5 HP, Regen gel, Pulse shot, Trauma splint and Recovery drip.',2],['Cardiac monitor','+5 HP, Rescue kit and Field triage.',7],['IV stand','Gain another 5 maximum HP.',8],['Trauma unit','Gain another 5 maximum HP.',9]],
  [['Breaker panel','Grid 1 opens two gun slots and weapon fittings.',6],['Cooling bank','Grid 2 opens the final two gun slots.',0],['Load regulator','Recover 1 extra salvage per extraction.',1],['Backup inverter','Recover another 1 salvage per extraction.',10]],
  [['Cot & linen','Furnish the bunk corner.',3],['Insulated bunk','Cosmetic room upgrade.',3],['Reading lamp','Cosmetic room upgrade.',6],['Climate control','Cosmetic room upgrade.',11]],
  [['Signal filter','Earn 5 extra coins per contract.',6],['Receiver array','Earn another 5 coins per contract.',1],['Relay console','Earn another 5 coins per contract.',5],['Long-range uplink','Earn another 5 coins per contract.',10]],

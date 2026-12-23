@@ -102,6 +102,7 @@ function followSurvivor(q,dt){
  const exit=q.exit||time>=(q.exitRetry||0)&&extractSites.find(s=>dist(q,s)<=15*23)
  if(exit){
   if(dist(q,exit)<=exit.r){
+   p.rescueRide={person:{...q},site:exit,at:time}
    p.events[2]=null;p.rescues=1
    profile.coins+=rescueCoins;profile.exp+=20;saveProfile()
    raidAnnounce('Survivor evacuated · +' + rescueCoins + ' coins / +20 XP')
@@ -261,7 +262,7 @@ function drawRaidEvents(){
    }
   }
  }
- if(!q||dist(q,p)>650*view()||!clearSight(q))return
+ if(p.departure?.escort||!q||dist(q,p)>650*view()||!clearSight(q))return
  drawHero(q,time)
  box(q.x-27,q.y-34,54,14,'#07191b')
  label(q.following?'ESCORT':'SOS',q.x,q.y-24,11,'#8bf1d5','center')

@@ -3,8 +3,8 @@
 const westX=12000,westY=-3600
 const cityExits=extractSites.slice()
 const westExits=[
- {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Quiet evac truck on east road · −50% XP and coins'},
- {...cityExits[1],name:'Private Jet',x:westX+3090,y:westY+4870},
+ {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Reverse alarm attracts nearby infected · −50% XP and coins'},
+ {...cityExits[1],name:'Private Jet',clearRamp:true,note:'Keep infected away from the stairs · −20% XP and coins',x:westX+3090,y:westY+4870},
  {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9460,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
 ]
 const westSigns=[],westRooms=[],westScreens=[],westDrawers=[],westDetectors=[],westAlarmBeacons=[],westPuddles=[]
@@ -4372,8 +4372,8 @@ function westCheckpoint(){
  // Solid North/South checkpoint side flanks snugged flush against White Extraction Truck (y = 492..548)
  for(const hx of [7560,7594,7628,7662]){placeHesco(hx,404,hx%5);placeHesco(hx,438,(hx+1)%5);placeHesco(hx,572,(hx+2)%5);placeHesco(hx,606,(hx+3)%5)}
  sandbags(7556,470,140,21,20);sandbags(7556,549,140,22,21);westConcreteBarrier(7556,639,140,false)
- // Solid White Box Truck chassis footprint blocking east exit road behind extraction zone (7530, 520)
- furnitureRect(7554,492,146,56)
+ // Stop at the checkpoint arm while the truck reverses into the lane.
+ furnitureRect(7554,492,6,56)
  for(let k=0;k<4;k++)placeHesco(7478,642+k*34,k)
  sandbags(7450,646,24,126,8)
  westConcertinaWire(7506,650,110,true);furnitureRect(7498,640,18,125)

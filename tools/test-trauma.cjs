@@ -14,14 +14,14 @@ const path=require('node:path')
  await page.waitForFunction(()=>typeof enterBase==='function'&&typeof lab!=='undefined')
  await page.evaluate(()=>{
   enterBase();Object.assign(stores(),{parts:30,materials:components.map(()=>5),clinic:2})
-  clinicTab=2;facilityPage(2)
+  clinicTab=0;facilityPage(2)
  })
  await shot('trauma-care')
- for(let j=0;j<6;j++)await page.locator('.care button').nth(j).click()
+ for(let j=0;j<6;j++)await page.locator('.care button[onclick="prepareCare('+(j+4)+',false)"]').click()
  assert.deepEqual(await page.evaluate(()=>stores().supplies.slice(firstMedicine+4)),[1,4,1,1,4,1])
  for(const map of ['city','westbridge']){
   await page.evaluate(map=>{play();deploy(map)},map)
-  await page.waitForFunction(map=>mapName===map&&wave===1&&time>.1,map,{timeout:60000})
+  await page.waitForFunction(map=>typeof mapName!=='undefined'&&mapName===map&&wave===1&&time>.1,map,{timeout:60000})
   console.log(map,await page.evaluate(()=>{
    const anchors=[...ambientIndex().values()].flat()
    const counts={}

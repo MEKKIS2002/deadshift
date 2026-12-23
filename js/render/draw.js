@@ -83,7 +83,11 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  let f=1-b.age/.28;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*.56;glow(b.x,b.y,b.radius*1.6,'#ff933c');c.restore()
  }
  if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
- }if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
+ }
+ if(!title&&!spec)drawEvac(t)
+ if(!p.departure){
+ if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
+ }
  for(let b of shots)if(revealed(b)&&lit(b)){
   if(b.i===4){drawCanister(b);continue}
   rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{let col=['#fff68b','#fff68b','#fff68b','#55eeff','#ff7722','#ffdd87','#d095fa','#ffaa33','#fceecd','#68ecff','#95ef52','#dd8aff','#70edfa'][b.i]||rarity(b.i).color;box(-51,-1,49,2,col+"69");box(-12,-1,14,2,col);glow(0,0,13,col)})
@@ -107,11 +111,13 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  rain(t)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}
+ if(mode==='depart')return
  if(mode==='home')return
  if(spec){label('SPECTATOR · WASD fly · Shift fast · wheel zoom · F2 to exit',480,520,12,'#ffca80','center');return}
  dangerVignette();hud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
 let last=0
 function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);dt*=lab.speed
+ if(mode==='depart')advanceDeparture(dt)
  while(dt>0&&worldRunning()){tick(Math.min(dt,.012));dt-=.012}
- if(refreshPanel)refreshPanel();draw(mode==='home'?now/1000:time);requestAnimationFrame(frame)}
+ if(refreshPanel)refreshPanel();if(mode==='depart')departureFrame();else draw(mode==='home'?now/1000:time);requestAnimationFrame(frame)}
 // Session-only test tools. Never serialize overrides or scores from modified runs.

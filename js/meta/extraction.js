@@ -1,33 +1,6 @@
 // Runtime side of the extraction points (built in world/extraction.js).
 // Hold a zone for its time; leaving resets it. Loud zones tell every infected on
 // the map where you are and pull in extra hordes; the boat is quiet.
-let heli=null
-function heliAudio(){
- if(heli||!ac||!master)return heli
- let out=ac.createGain();out.gain.value=0;out.connect(master)
- let chop=ac.createGain();chop.gain.value=.45;chop.connect(out)
- let lfo=ac.createOscillator(),depth=ac.createGain();lfo.frequency.value=12.4;depth.gain.value=.42;lfo.connect(depth).connect(chop.gain);lfo.start()
- let len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),last=0
- for(let i=0;i<len;i++){last=(last+.03*(Math.random()*2-1))/1.03;d[i]=last*3.2}
- let noise=ac.createBufferSource();noise.buffer=buf;noise.loop=true
- let lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;noise.connect(lp).connect(chop);noise.start()
- let saw=ac.createOscillator();saw.type='sawtooth';saw.frequency.value=48
- let lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=180;let sg=ac.createGain();sg.gain.value=.35
- saw.connect(lp2).connect(sg).connect(chop);saw.start()
- let whine=ac.createOscillator();whine.type='triangle';whine.frequency.value=1400;let wg=ac.createGain();wg.gain.value=.018
- whine.connect(wg).connect(out);whine.start()
- return heli={out,lfo,whine,lp,level:0}
-}
-// The same engine voice: rotor chop for the helicopter, a slow diesel putter for the boat.
-function heliLevel(v,boat=false){
- let h=heliAudio();if(!h)return
- if(Math.abs(h.level-v)<.004&&h.boat===boat)return
- h.out.gain.setTargetAtTime(muted?0:v,ac.currentTime,v>h.level?.7:.45)
- h.lfo.frequency.setTargetAtTime(boat?5.5:11+3*v,ac.currentTime,.6)
- h.lp.frequency.setTargetAtTime(boat?260:520,ac.currentTime,.3)
- h.whine.frequency.setTargetAtTime(boat?90:1200+700*v,ac.currentTime,.6)
- h.level=v;h.boat=boat
-}
 function siteOpen(q){return wave>=q.wave&&(!q.beacon||p.beacon)}
 function extractSpawnPoint(q){
  for(let tries=0;tries<40;tries++){
@@ -43,15 +16,22 @@ function extractTick(dt){
  let q=extractSites.find(s=>dist(s,p)<s.r&&siteOpen(s))
  if(!q){
   if(e.site){e.site=null;e.t=0;say('EXTRACTION ABORTED')}
-  heliLevel(0);return
+  if(p.rescueRide&&time-p.rescueRide.at<5&&dist(p,p.rescueRide.site)<950)evacEngine(p.rescueRide.site,.65)
+  else heliLevel(0)
+  return
  }
  if(e.site!==q){
   e.site=q;e.t=0;e.horde=time+3;e.call=0;e.runner=time+1.5
   say(q.name.toUpperCase()+' · HOLD '+q.time+' s');playFX('staticBurst',.3)
  }
- e.t+=dt
- let k=Math.min(1,e.t/q.time),boat=q.id==='boat'||q.id==='shuttle'||q.id==='truck'
- heliLevel(boat?.05+.25*k:.08+.62*k,boat)
+ e.blocked=q.clearRamp&&e.t+dt>=q.time-1.5&&z.some(m=>m.h>0&&!m.hidden&&Math.hypot(m.x-q.x-30,m.y-q.y+56)<65)
+ if(!e.blocked)e.t+=dt
+ const k=Math.min(1,e.t/q.time)
+ // The checkpoint reverse alarm carries locally. The fishing boat stays quiet.
+ if(q.id==='truck'&&e.t>=q.time-7&&time>=e.call){
+  reportNoise(q,540);e.call=time+2.4
+ }
+ evacEngine(q,k)
  if(q.loud>0&&!lab.f5){
   if(time>=e.call){e.call=time+3.5;reportNoise(p,Infinity,true)}
   if(time>=e.horde){
@@ -61,7 +41,7 @@ function extractTick(dt){
   }
   if(time>=e.runner){e.runner=time+2.6/q.loud;for(let j=0;j<(q.runners||1)&&z.length<280;j++)try{let at=extractSpawnPoint(q);if(at)spawnOne(false,true,1,at)}catch{}}
  }
- if(e.t>=q.time)extracted(q)
+ if(e.t>=q.time)beginDeparture(q)
 }
 // ------------------------------------------------------------------ drawing
 let fishingBoat=null
@@ -170,74 +150,10 @@ function drawExtraction(t){
  for(let q of extractSites){
   if(Math.abs(q.x-p.x)>1200||Math.abs(q.y-p.y)>850)continue
   let open=siteOpen(q),held=p.extract?.site===q,k=held?p.extract.t/q.time:0
-  if(q.id==='boat'){
-   // Tied up along the east side of the pier, bow South, bobbing on harbor swell.
-   let bob=Math.sin(t*1.1)*1.6,roll=Math.sin(t*.8)*.011,bx=q.bx+bob,by=q.by,sm=c.imageSmoothingEnabled
-   // Mooring ropes connecting pier cleats to trawler bow/stern
-   c.save();c.strokeStyle='#b8a478';c.lineWidth=1.5
-   for(let [pyOff,byOff] of [[-76,-73],[76,73]]){
-    c.beginPath();c.moveTo(q.x+28,q.y+pyOff);c.lineTo(bx-36,by+byOff);c.stroke()
-   }
-   c.restore()
-   rot(bx,by,pi/2+roll,()=>{
-    c.imageSmoothingEnabled=false
-    c.drawImage(boatArt(),-123,-54)
-    c.imageSmoothingEnabled=sm
-    // Spinning wheelhouse radar bar & green/red marine navigation lamps
-    rot(39,0,t*3.6,()=>{box(-7,-1,14,2,'#d4dee0');box(-1,-1,2,2,'#262c32')})
-    if(open){
-     let navPulse=.65+.35*Math.sin(t*4)
-     c.save();c.globalCompositeOperation='lighter'
-     glow(42,-26,18,'rgba(68,255,168,'+(0.35*navPulse)+')')
-     glow(42,26,18,'rgba(255,74,56,'+(0.35*navPulse)+')')
-     glow(-18,0,48,'#ffb04a38')
-     c.restore()
-     dot(42,-25,1.8,'#68ffb8');dot(42,25,1.8,'#ff5640')
-    }
-   })
-   c.save();c.globalCompositeOperation='lighter';glow(bx,by-38,52,open?'#ffb04a44':'#ffb04a16');c.restore()
-   dot(bx,by-38,2.2,open?'#ffe8b0':'#6a5a40')
+  if(q.id==='truck'&&!p.departure){
+   for(let j=0;j<8;j++)box(q.x+24,q.y-28+j*7,6,7,j%2?'#c06042':'#d1c6a0')
   }
-  if(q.id==='truck'){
-   // Running White Airport Evac Box Truck with its open rear tailgate backed directly toward the extraction point.
-   let tx=q.tx??(q.x+96),ty=q.ty??q.y,rumble=Math.sin(t*44)*.32,rumbleY=Math.cos(t*37)*.24
-   let haz=((t*2.4)%1)<.45
-   rot(tx+rumble,ty+rumbleY,0,()=>{
-    // Road shadow + 6 cargo tires
-    box(-74,-30,150,62,'#070d1499')
-    for(let d of [-1,1])for(let u of [-52,-18,44]){
-     box(u-12,d*27-5,24,10,'#090f13')
-     for(let i=-10;i<11;i+=4)box(u+i,d*27-4,2,8,'#212925')
-    }
-    // White aluminum cargo box chassis & open West-facing rear bay toward extraction zone
-    box(-72,-26,102,52,'#c7d0d6');box(-71,-25,100,2,'#eef4f7');box(-71,23,100,2,'#6f7b82')
-    box(-68,-21,92,42,'#dfe6ea');box(-68,-14,92,3,'#c84232');box(-68,11,92,3,'#c84232')
-    for(let sx=-60;sx<=18;sx+=18)box(sx,-22,1,44,'#b4bfc6')
-    // Dark recessed interior cargo deck at West tailgate (-x), medical cases & dropped steel boarding ramp
-    box(-72,-20,26,40,'#1f262c');box(-68,-17,18,12,'#4d5c48');box(-68,5,18,12,'#7c6244')
-    box(-80,-18,9,36,'#5b656e');box(-80,-17,2,34,'#e4b448')
-    for(let ry of [-18,13])box(-73,ry,3,5,open?'#ff5238':'#9c2b22')
-    // White box-truck cab, dark tinted windshield, mirrors, grille & headlights facing East (+x)
-    box(30,-23,38,46,'#cfd8de');box(31,-22,36,2,'#f2f7fa');box(64,-24,8,48,'#222c34')
-    for(let i=0;i<6;i++)box(55,-14+5*i,8,2,'#192128')
-    for(const d of [-1,1]){
-     box(34,d*11-8,12,16,'#11212a');box(36,d*11-7,3,12,'#5d8294')
-     box(34,d*25-2,5,4,'#222b33')
-     box(68,d*17-4,4,8,'#ffefbc')
-     if(haz){box(-70,d*22-3,4,5,'#ffae3c');box(28,d*22-2,4,4,'#ffae3c')}
-    }
-    // Glowing Eastbound headlights, rear hazard strobes & warm loading bay floodlight on tailgate
-    c.save();c.globalCompositeOperation='lighter'
-    for(const d of [-1,1]){
-     glow(76,d*17,open?68:44,'#fff0b83a');glow(74,d*17,16,'#fff8dc99')
-     if(haz)glow(-70,d*22,22,'#ff9c2848')
-    }
-    glow(-78,0,open?56:28,open?'#ffc8643c':'#ff94381c')
-    c.restore()
-   })
-   // Continuous diesel exhaust puffing from under-chassis pipe behind cab
-   smoke(tx+18,ty-27,t,['#667078','#4e5860'])
-  }
+  if(p.departure)continue
   // Extraction zone ring and hold progress arc.
   c.save();c.lineWidth=1.5;c.strokeStyle=open?q.col+(held?'dd':'77'):'#9aa4aa44';c.setLineDash(open?[3,7]:[2,10]);c.lineDashOffset=-t*12
   c.beginPath();c.arc(q.x,q.y,q.r,0,pi*2);c.stroke();c.setLineDash([])
@@ -271,8 +187,76 @@ function drawExtraction(t){
   }
  }
 }
-// No screen HUD: the ring around the zone shows the hold time, and the points are on the map.
+// Only show the arrival timer while holding the zone.
 function extractHud(t){
  if(!inRun()||mode!=='play'&&mode!=='atlas')return
-// The progress ring around the zone is the only timer.
+ const e=p.extract,q=e?.site
+ if(q&&mode==='play')label(q.name.toUpperCase()+'  /  '+(e.blocked?'CLEAR THE STAIRS':q.time-e.t<2?'BOARDING': 'INBOUND '+Math.ceil(q.time-e.t)+'s'),480,86,14,q.col,'center')
+}
+
+function groundTransport(q,t,x,y,open){
+  if(q.id==='boat'){
+   // Tied up along the east side of the pier, bow South, bobbing on harbor swell.
+   let bob=Math.sin(t*1.1)*1.6,roll=Math.sin(t*.8)*.011,bx=x+bob,by=y,sm=c.imageSmoothingEnabled
+   rot(bx,by,pi/2+roll,()=>{
+    c.imageSmoothingEnabled=false
+    c.drawImage(boatArt(),-123,-54)
+    c.imageSmoothingEnabled=sm
+    // Spinning wheelhouse radar bar & green/red marine navigation lamps
+    rot(39,0,t*3.6,()=>{box(-7,-1,14,2,'#d4dee0');box(-1,-1,2,2,'#262c32')})
+    if(open){
+     let navPulse=.65+.35*Math.sin(t*4)
+     c.save();c.globalCompositeOperation='lighter'
+     glow(42,-26,18,'rgba(68,255,168,'+(0.35*navPulse)+')')
+     glow(42,26,18,'rgba(255,74,56,'+(0.35*navPulse)+')')
+     glow(-18,0,48,'#ffb04a38')
+     c.restore()
+     dot(42,-25,1.8,'#68ffb8');dot(42,25,1.8,'#ff5640')
+    }
+   })
+   c.save();c.globalCompositeOperation='lighter';glow(bx,by-38,52,open?'#ffb04a44':'#ffb04a16');c.restore()
+   dot(bx,by-38,2.2,open?'#ffe8b0':'#6a5a40')
+  }
+  if(q.id==='truck'){
+   // Running White Airport Evac Box Truck with its open rear tailgate backed directly toward the extraction point.
+   let tx=x,ty=y,rumble=Math.sin(t*44)*.32,rumbleY=Math.cos(t*37)*.24
+   let haz=((t*2.4)%1)<.45
+   rot(tx+rumble,ty+rumbleY,0,()=>{
+    // Road shadow + 6 cargo tires
+    box(-74,-30,150,62,'#070d1499')
+    for(let d of [-1,1])for(let u of [-52,-18,44]){
+     box(u-12,d*27-5,24,10,'#090f13')
+     for(let i=-10;i<11;i+=4)box(u+i,d*27-4,2,8,'#212925')
+    }
+    // White aluminum cargo box chassis & open West-facing rear bay toward extraction zone
+    box(-72,-26,102,52,'#c7d0d6');box(-71,-25,100,2,'#eef4f7');box(-71,23,100,2,'#6f7b82')
+    box(-68,-21,92,42,'#dfe6ea');box(-68,-14,92,3,'#c84232');box(-68,11,92,3,'#c84232')
+    for(let sx=-60;sx<=18;sx+=18)box(sx,-22,1,44,'#b4bfc6')
+    // Dark recessed interior cargo deck at West tailgate (-x), medical cases & dropped steel boarding ramp
+    if(open){
+    box(-72,-20,26,40,'#1f262c');box(-68,-17,18,12,'#4d5c48');box(-68,5,18,12,'#7c6244')
+    box(-80,-18,9,36,'#5b656e');box(-80,-17,2,34,'#e4b448')
+    }else box(-72,-20,4,40,"#586568")
+    for(let ry of [-18,13])box(-73,ry,3,5,open?'#ff5238':'#9c2b22')
+    // White box-truck cab, dark tinted windshield, mirrors, grille & headlights facing East (+x)
+    box(30,-23,38,46,'#cfd8de');box(31,-22,36,2,'#f2f7fa');box(64,-24,8,48,'#222c34')
+    for(let i=0;i<6;i++)box(55,-14+5*i,8,2,'#192128')
+    for(const d of [-1,1]){
+     box(34,d*11-8,12,16,'#11212a');box(36,d*11-7,3,12,'#5d8294')
+     box(34,d*25-2,5,4,'#222b33')
+     box(68,d*17-4,4,8,'#ffefbc')
+     if(haz){box(-70,d*22-3,4,5,'#ffae3c');box(28,d*22-2,4,4,'#ffae3c')}
+    }
+    // Glowing Eastbound headlights, rear hazard strobes & warm loading bay floodlight on tailgate
+    c.save();c.globalCompositeOperation='lighter'
+    for(const d of [-1,1]){
+     glow(76,d*17,open?68:44,'#fff0b83a');glow(74,d*17,16,'#fff8dc99')
+     if(haz)glow(-70,d*22,22,'#ff9c2848')
+    }
+    glow(-78,0,open?56:28,open?'#ffc8643c':'#ff94381c')
+    c.restore()
+   })
+   // Continuous diesel exhaust puffing from under-chassis pipe behind cab
+   smoke(tx+18,ty-27,t,['#667078','#4e5860'])
+  }
 }

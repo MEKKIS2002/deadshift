@@ -74,6 +74,7 @@ function askReload(){askConfirm('Reload the game?','Your current raid on wave '+
 // F1 normally opens the browser's help page in a new window.
 function askHelp(){askConfirm('Open browser help?','F1 opens your browser\'s help page in a new window.','Open help',()=>window.open('https://support.google.com/chrome','_blank'))}
 window.onkeydown=e=>{
+ if(mode==='depart')return
  let reloadKey=e.key==='F5'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'
  if(reloadAsk){e.preventDefault();if(e.key==='Escape')reloadAsk.close(false);else if(e.key==='Enter'||reloadKey||e.key==='F1')reloadAsk.close(true);return}
  if(reloadKey&&runActive()){e.preventDefault();askReload();return}

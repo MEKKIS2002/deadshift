@@ -153,13 +153,13 @@ function muzzleTipDist(i){
  return (sidearm(i)?12:5)+1.5*(p.crouch||0)-p.kick+gunLength(i)+muzzleExtra(i)
 }
 function muzzleOrigin(i,a){
- let pkX=p.peekX||0,pkY=p.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>0?Math.min(1,9.5/pkD):0
+ let pkX=p.peekX||0,pkY=p.peekY||0,pkD=Math.hypot(pkX,pkY)
  let lean=p.lean||0,wallA=p.wallA??a
  // When peeking around cover, fire from the clear peeked sightline so bullets go around the corner instead of hitting the wall.
  let peekShot=pkD>.5&&!highBlocked(p.x+pkX,p.y+pkY)
- let ox=peekShot?p.x+pkX:p.x-Math.cos(wallA)*2.5*lean+pkX*visS*.95
- let oy=peekShot?p.y+pkY:p.y-Math.sin(wallA)*2.5*lean+pkY*visS*.95
- let d=peekShot?Math.min(muzzleTipDist(i),14):muzzleTipDist(i),cx=Math.cos(a),sy=Math.sin(a),last={x:ox,y:oy}
+ let ox=peekShot?p.x+pkX:p.x-Math.cos(wallA)*2.5*lean
+ let oy=peekShot?p.y+pkY:p.y-Math.sin(wallA)*2.5*lean
+ let d=muzzleTipDist(i),cx=Math.cos(a),sy=Math.sin(a),last={x:ox,y:oy}
  for(let s=3;s<=d;s+=3){
   let nx=ox+cx*s,ny=oy+sy*s
   if(highBlocked(nx,ny))return last

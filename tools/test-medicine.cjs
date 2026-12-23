@@ -21,7 +21,7 @@ async function test(map){
    Object.assign(stores(),{parts:30,materials:[2,3,6,0,0,0,0,1,1,1],grid:1,clinic:2})
    facilityPage(2)
   })
-  const craft=j=>page.locator('.care button').nth(j).click()
+  const craft=j=>page.locator('.care button[onclick^="prepareCare('+j+',"]').click()
   for(let j=0;j<4;j++)await craft(j)
   await shot('field-medicine')
   await page.getByText('Raid treatments',{exact:true}).click()

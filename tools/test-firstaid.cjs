@@ -18,7 +18,7 @@ const path=require('node:path')
  assert.deepEqual(await page.evaluate(()=>{
   enterBase()
   const s=stores(),counts=[s.supplies[firstMedicine+8],s.supplies[firstMedicine+5]]
-  s.materials=components.map(()=>5);s.clinic=2;s.parts=15;clinicTab=2
+  s.materials=components.map(()=>5);s.clinic=2;s.parts=15;clinicTab=0
   prepareCare(9,false)
   s.supplies[0]=3
   for(const j of [0,firstMedicine+5,firstMedicine+8,firstMedicine+9])moveSupply(j,true,3)
