@@ -1,0 +1,34 @@
+/* The operator and the two containers use independent grids. */
+#layer:is(.inventory,.trade) .locker .rack{grid-template-columns:31cqw 35cqw 24cqw;gap:1.4cqw;height:42cqw;margin:.35cqw 0}
+.locker .rack>div{min-height:0;min-width:0}
+#layer .locker .rack h5,.caseTitle{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;color:#d3ddd8;font:1.45cqw var(--fh);height:2.9cqw;letter-spacing:.06em}
+.locker .rack h5 span,.caseTitle b{color:#a5b7b8;font:1.18cqw var(--fh);letter-spacing:.03em}
+#layer .locker .rack .plates{grid-template-columns:8cqw 1fr 8cqw;grid-template-rows:repeat(2,8cqw);gap:1cqw 0;padding:1.4cqw .75cqw;background:radial-gradient(ellipse at 50% 45%,#263335bb,#0e1418 70%),#10161a;border:1px solid #29343a}
+.locker .operator{grid-area:1/2/3/3;align-self:center;justify-self:center;position:static;inset:auto;width:10.6cqw;height:19.21cqw;image-rendering:pixelated;filter:drop-shadow(.24cqw .32cqw #080d11)}
+#layer:is(.inventory,.trade) .locker .rack .plates .slot{height:8cqw;border:1px solid #344044}
+#layer .locker .plates .slot[style]::after{content:"";position:absolute;bottom:0;left:0;width:var(--life);height:.2cqw;background:#91ac93}
+#layer .locker .rack .plates .slot :is(b,em){display:none}
+#layer .locker .rack .arms{margin-top:.65cqw;gap:1px}
+#layer:is(.inventory,.trade) .locker .rack .arms .slot{height:8.7cqw}
+#layer .locker .rack .arms .slot img{height:68%;width:86%}
+#layer .locker .rack .arms .slot b{font-size:1.14cqw;color:#e0e6df;left:.6cqw;text-align:left}
+#layer .locker .rack .arms .slot em{font-size:1.1cqw}
+#layer .locker .carry{display:flex;flex-direction:column;gap:.55cqw}
+#layer .locker .rack .baggrid{display:block;max-height:none;min-height:0;overflow:auto;border:0;width:100%;margin:0;background:none;--cell:4.16cqw}
+.caseTitle{gap:.65cqw;background:#161f24;padding:0 .7cqw;border-bottom:1px solid #38454a}
+.caseTitle img{width:2.6cqw;height:2.4cqw;object-fit:contain;image-rendering:pixelated}
+.caseTitle span{flex:1}
+.caseGrid{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-auto-rows:var(--cell);width:max-content;gap:1px;padding:1px;background:#394247;margin-bottom:.6cqw}
+#layer:is(.inventory,.trade) .locker .rack .baggrid .vestPocket{background:#202c2b;box-shadow:inset 0 2px #738a75}
+#layer:is(.inventory,.trade) .locker .rack .vestPocket.vacant{background:#101a19}
+#layer .locker .rack .baggrid .slot:has(em:not(:empty)) img{width:80%;height:76%}
+#layer .locker .rack .baggrid .slot em{right:.18cqw;top:.2cqw;color:#f6bc59;background:none}
+#layer .locker .rack .packBelt{flex:none;margin:0}
+#layer:is(.inventory,.trade) .locker #details{font-size:1.2cqw;line-height:1.28;padding:.9cqw}
+#layer .locker .dropzone{line-height:2.8cqw;color:#99a8a6}
+#layer.drag .locker .dropzone{color:#ffc770}
+.caseRow{display:flex;gap:.55cqw;align-items:flex-start;margin:.4cqw 0 .65cqw}
+.caseRow .caseGrid{margin:0}
+#layer:is(.inventory,.trade) .locker .rack .baggrid .caseArt{flex:0 0 7cqw;height:7.6cqw;background:#182025;border:1px solid #344046}
+#layer .locker .baggrid .caseArt em{display:none}
+#layer .locker .rack .baggrid .caseArt img{height:85%;width:90%}
