@@ -40,7 +40,7 @@ async function test(map){
   await page.evaluate(id=>deploy(id),map)
   await page.waitForFunction(id=>mapName===id&&wave===1&&time>.2,map,{timeout:60000})
   assert.deepEqual(await page.evaluate(()=>[p.max,p.heal,p.medic,p.patch,raidCare.some(a=>stores()[a[4]])]),[130,4,1.5,true,false])
-  await page.keyboard.press('g');await page.mouse.click(700,360)
+  await page.keyboard.press('g');assert.equal(await page.evaluate(()=>!!p.aimItem),false)
   assert.equal(await page.evaluate(()=>p.bag[9]),1)
   assert.deepEqual(await page.evaluate(()=>{
    p.h=40;facilityTick()

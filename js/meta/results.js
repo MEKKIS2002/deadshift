@@ -52,7 +52,7 @@ function extracted(site=extractSites[2]){
  // Dailies credit the profile directly. Rescues may have been paid before extraction.
  const beforeCoins=profile.coins,beforeExp=profile.exp
  bankFacilities(r);evacSurvivor(r)
- r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*100
+ r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*rescueCoins
  r.displayExp=r.exp+profile.exp-beforeExp+(p.rescues||0)*20
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){

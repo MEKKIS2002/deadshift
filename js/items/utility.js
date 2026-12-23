@@ -1,5 +1,7 @@
 function bagSize(){return 3+p.pouch+fieldCatalog[currentPack()][2]}
-function carried(){return p.bag.reduce((a,b)=>a+b,0)}
+function utilityCount(bag){return bag.reduce((n,v,i)=>i<firstMedicine?n+v:n,0)}
+function carried(){return utilityCount(p.bag)}
+function supplyCount(){return p.bag.reduce((a,b)=>a+b,0)}
 
 
 
@@ -16,9 +18,9 @@ function equipUtility(){
  fire=false
  if(!carried())return say('No utility')
  // G brings back the utility you had last; only a second press while holding one cycles on.
- if(!p.aimItem&&p.item>=0&&p.bag[p.item]){p.aimItem=true;p.re=0;playFX('snap',.32);return}
- for(let j=1;j<=p.bag.length;j++){
- let i=(p.item+j)%p.bag.length
+ if(!p.aimItem&&p.item>=0&&p.item<firstMedicine&&p.bag[p.item]){p.aimItem=true;p.re=0;playFX('snap',.32);return}
+ for(let j=1;j<=firstMedicine;j++){
+ let i=(p.item+j)%firstMedicine
  if(p.bag[i]){p.item=i;p.aimItem=true;p.re=0;playFX('snap',.32);return}
  }
 }

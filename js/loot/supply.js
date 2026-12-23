@@ -102,7 +102,7 @@ if(q.ignored&&dist(p,q)>q.ignored)q.ignored=0;if(q.ignored)return true
  }
  if(q.kind==='hp'&&p.h>=p.max)return true
  if(q.vz)bounceDrop(q,dt)
- if(q.kind==='utility'&&utilityFull()){q.pull=0;return true}
+ if(q.kind==='utility'&&(q.slot>=firstMedicine?packFull():utilityFull())){q.pull=0;return true}
  let d=dist(p,q),radius=24+16*p.magnet
 let receiver=q.slot?p.main:p.side
  if(d>radius+12||q.kind==='ammo'&&receiver!=null&&p.reserve[receiver]>=reserveMax(receiver)||!clearRoute(p,q)||!line(p,q,0)||!revealed(q)){q.pull=0;return true}

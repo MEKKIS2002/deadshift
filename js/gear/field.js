@@ -14,7 +14,7 @@ const packSpecs={0:[5,4,0],7:[5,5,0],1:[6,5,1],2:[6,6,2],5:[7,6,3],6:[8,6,4]}
 function currentPack(){return (!inBase() && p?.foundPack) || rig().pack}
 function packCapacity(id=currentPack()){const [w,h]=packSpecs[id];return w*h}
 function componentCount(){return (p.components||[]).reduce((a,b)=>a+b,0)}
-function packUsed(){return carried()+componentCount()+(p.valuables?.length||0)+(p.decorLoot?.length||0)}
+function packUsed(){return supplyCount()+componentCount()+(p.valuables?.length||0)+(p.decorLoot?.length||0)}
 function packFull(){return packUsed()>=packCapacity()}
 function utilityFull(){return carried()>=bagSize()||packFull()}
 function raidOnly(i){return packSpecs[i]?.[2]>=3}
@@ -36,7 +36,7 @@ const fieldLevel=[1,2,4,3,4,0,0,1]
 function fieldLocked(i){return !rig().owned[i]&&(raidOnly(i)||facilityRank(6)+1<fieldLevel[i])}
 function selectField(i){
  const r=rig(),g=fieldCatalog[i]
- if(!inBase()||!g||fieldLocked(i)||packSpecs[i]&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])return
+ if(!inBase()||!g||fieldLocked(i)||packSpecs[i]&&(packedTotal()>packCapacity(i)||packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]))return
  if(!r.owned[i]){
   if(!spend(g[1]))return
   r.owned[i]=true
@@ -98,7 +98,7 @@ function fieldSprite(i){
 }
 function fieldMarket(i){
  const r=rig(),g=fieldCatalog[i],owned=r.owned[i],on=fieldActive(i)
- const blocked=packSpecs[i]&&packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2]
+ const blocked=packSpecs[i]&&(packedTotal()>packCapacity(i)||packedCount()>packLimit()+g[2]-fieldCatalog[r.pack][2])
  const image=j=>`<img class="spr" src="${fieldSprite(j).toDataURL()}">`
  const tiles=[0,7,1,2,5,6,3,4].map(j=>{const [name,cost]=fieldCatalog[j];return tile(`qmPick(${j})`,i===j,rarities[packSpecs[j]?.[2]]?.color||'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?raidOnly(j)?'RAID ONLY':'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j))})
  const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${packSpecs[i]?rarities[packSpecs[i][2]].name+' BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
@@ -112,7 +112,7 @@ function gearKg(g){
  return ({vest:2.6,helmet:.85,boots:.7,gloves:.2}[g.slot]||0)*(1+.16*g.tier)
 }
 function loadKg(){
- let kg=fieldCatalog[currentPack()][3]+carried()*.35+(fieldActive(3)?.65:0)+(fieldActive(4)?1.15:0)
+ let kg=fieldCatalog[currentPack()][3]+supplyCount()*.35+(fieldActive(3)?.65:0)+(fieldActive(4)?1.15:0)
  kg+=componentCount()*.25+(p.components?.[0]||0)*.7+(p.valuables?.length||0)*.45+(p.decorLoot?.length||0)*1.5
  for(const slot of wearSlots)if(p.kit[slot])kg+=gearKg(p.kit[slot])
  return kg

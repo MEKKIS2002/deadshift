@@ -570,3 +570,11 @@ p.lost{color:#ff9f8a}
 #layer .locker .packBelt .ammoCount b{display:block;left:0;right:0;bottom:.1cqw;font-size:.87cqw;text-align:center}
 #layer .locker .rack .packBelt .slot img{width:90%;height:78%}
 #layer .locker .rack .packBelt .ammoCount img{height:56%}
+.station .plans.care:has(>div:nth-child(6)){gap:.5cqw;margin-top:.55cqw}
+.station .plans.care:has(>div:nth-child(6))>div{padding:.55cqw .8cqw}
+.station .plans.care:has(>div:nth-child(6)) p{font-size:1.28cqw;margin:.35cqw 0 .45cqw}
+.station .plans.care:has(>div:nth-child(6)) small{margin:0}
+.station .plans.care:has(>div:nth-child(6)) img{width:4.7cqw;top:0}
+.station .plans.care:has(>div:nth-child(6)) .planCost{padding-top:.25cqw}
+#layer .locker #useCare{color:#a6e4ca;border-color:#497465;margin-right:.45cqw}
+#layer .locker #careReason{display:block;color:#f3c68a}

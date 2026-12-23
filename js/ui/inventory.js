@@ -268,7 +268,7 @@ function inventory(trade=false,focus=null){
  }).join('')
  let m=p.melee,h=m&&meleeGear[m.index]
  const melee=(m?cell('Melee',m,h.name,rarities[h.tier].name+' · '+h.damage+' damage · '+h.reach+' reach · '+m.uses+' uses left',scrapPrice(Math.max(1,(2+2*h.tier)*m.uses/h.life)),()=>p.melee=null,rarities[h.tier].color,m.uses):cell('Melee'))
- const utility=p.bag.map((n,i)=>Array.from({length:n},()=>cell('Utility',{type:'packed',slot:i},items[i][0],items[i][2],scrapPrice(items[i][0]==='Frag grenade'||items[i][0]==='Medkit'?3:1),()=>{p.bag[i]--;p.aimItem=false},'#a8b0b5')).join('')).join('')
+ const utility=p.bag.map((n,i)=>Array.from({length:n},()=>cell(i>=firstMedicine?'Medicine':'Utility',{type:'packed',slot:i},items[i][0],items[i][2],scrapPrice(items[i][0]==='Frag grenade'||items[i][0]==='Medkit'?3:1),()=>{p.bag[i]--;p.aimItem=false},'#a8b0b5')).join('')).join('')
  const keysHeld=[...p.cellKeys].map(code=>stakeRoom(code)?cell('Rare key',{type:'key',code},code,stakeRoom(code).name+' · Extract to keep remaining uses.',0,null,'#efb958',stakeRoom(code).uses+' uses'):cell(code==='STAFF'?(p.hasMasterKey?'Master':'Pass'):'Cell',{type:'key',code},code==='STAFF'?(p.hasMasterKey?'Master Keycard':'Security Keycard'):code==='ARMORY'?'Armory key':'Key '+code,code==='STAFF'?'Stackable airport RFID pass ('+(p.staffKeyUses||0)+' uses left). Normal keycards add +1 use; Master Keycards found in staff areas add +5 uses.':code==='ARMORY'?'Unlocks the police armory.':'Unlocks police holding cell '+code+'.',0,()=>{p.cellKeys.delete(code);if(code==='STAFF'){p.staffKeyUses=0;p.hasMasterKey=false}},code==='STAFF'?(p.hasMasterKey?'#f2c45a':'#6ed8ff'):'#e4b96a',code==='STAFF'?(p.staffKeyUses||0)+' uses':'')).join('')+
  (p.bankNote&&!bank.vaultOpen?cell('Note',{type:'note'},'Sticky note','A yellow sticky note from a bank cabinet. Scribbled on it in pen: <b style="font-family:\'Segoe Print\',\'Comic Sans MS\',cursive;font-size:1.6cqw;color:#2a3a8a">'+bank.code+'</b>',0,null,'#f0d75e'):'')+
  (p.thumb&&!bank.vaultOpen?cell('Bank',{type:'thumb'},"Official's thumb",'Cut from the bank official. His print still opens the vault scanner.',0,null,'#c9a7a0'):'')
@@ -316,6 +316,16 @@ function inventory(trade=false,focus=null){
  if(v.q.slot==='vest'&&v.q.type==='wear'){
   const g=v.q,max=24+6*g.tier
   details.innerHTML+=`<div style="display:flex;gap:.4cqw;margin-top:.3cqw;font-size:1.15cqw">${plateSet(g).map((hp,j)=>`<div style="flex:1;background:#122029;padding:.36cqw;color:${hp?'#94cce7':'#ff9276'}">P${j+1} · ${hp?Math.ceil(hp)+' / '+max:'BROKEN'}<div style="background:#27363e;margin-top:.2cqw"><div style="background:currentColor;height:.34cqw;width:${100*hp/max}%"></div></div></div>`).join('')}</div>${g.perk||''}`
+ }
+ if(!trade&&v.q.type==='packed'&&v.q.slot>=firstMedicine){
+  const id=v.q.slot
+  details.insertAdjacentHTML('beforeend','<button id="useCare">Use '+v.name+'</button><span id="careReason"></span>')
+  details.querySelector('#useCare').onclick=()=>{
+   if(!p.bag[id]||state!==snapshot())return inventory()
+   if(!useMedicine(id)){details.querySelector('#careReason').textContent=notice;return}
+   if(!lab.f2)p.bag[id]--
+   inventory()
+  }
  }
  if(!trade&&['packed','component'].includes(v.q.type)){
   details.insertAdjacentHTML('beforeend','<button id="dropOne">Drop item</button>')

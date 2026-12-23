@@ -24,8 +24,8 @@ function scheduleHordes(){
  }
  }
 }
-const waveBreakSeconds=35
-function earlyStartBonus(){return Math.ceil(25*clamp(rest/waveBreakSeconds,0,1))}
+function waveBreakSeconds(){return 35+wave}
+function earlyStartBonus(){return Math.ceil(25*clamp(rest/waveBreakSeconds(),0,1))}
 function belowWaveThreshold(number,total,alive){
  // Integer comparisons keep the exact 10% and 5% boundaries exclusive.
  return number>20?alive*20<total:alive<10||alive*10<total

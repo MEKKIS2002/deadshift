@@ -73,9 +73,11 @@ async function test(){
       if(!q.following)throw Error('No recruit')
       const r={coins:0,exp:0,kept:[]}
       evacSurvivor(r)
-      if(r.coins!==100||r.exp!==20)throw Error('No rescue bonus')
+      if(r.coins!==40||r.exp!==20)throw Error('No rescue bonus')
+      evacSurvivor(r);if(r.coins!==40||p.events[2])throw Error('Duplicate rescue')
+      p.events[2]=q
       p.x+=300;evacSurvivor(r);p.x-=300
-      if(r.coins!==100)throw Error('Distant rescue')
+      if(r.coins!==40)throw Error('Distant rescue')
       const start={x:q.x,y:q.y}
       const spot=Array.from({length:16},(_,i)=>({x:q.x+Math.cos(i*pi/8)*90,y:q.y+Math.sin(i*pi/8)*90})).find(a=>crewClear(q,a))
       if(!spot)throw Error('No walking route')
@@ -89,7 +91,7 @@ async function test(){
        Object.assign(q,start,{exit:null,route:null,arrived:false,exitRetry:0})
        p.events[2]=q
        for(let j=0;j<180&&p.events[2];j++)raidEvents(.03)
-       if(p.events[2]||profile.coins!==coins+100)throw Error('Evacuation '+exit.name)
+       if(p.events[2]||profile.coins!==coins+40)throw Error('Evacuation '+exit.name)
       }
      }
     },kind)

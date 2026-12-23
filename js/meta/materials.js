@@ -13,7 +13,7 @@ const components=[
  ['Control chip',3,'Server racks, security desks, kiosks and military cases.','Fourth pulse or Lifeline'],
  ['Servo motor',3,'Workbenches, toolboxes, freight and military cases.','Cold front or Backfeed']
 ].map(([name,tier,source,use])=>({name,tier,source,use,color:rarities[tier].color}))
-const medicineNeeds=[[2],[2,7],[8],[2,9],[3],[3,4],[7,8],[7]]
+const medicineNeeds=[[2],[2,7],[8],[2,9],[3],[3,4],[7,8],[7],[3],[2,4,9]]
 const fittingNeeds=[[10],[11],[11],[10]]
 // Each search rolls once. Specialist caches have better odds than general storage.
 function materialPool(f){

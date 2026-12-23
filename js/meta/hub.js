@@ -62,7 +62,7 @@ function quartermaster(cat){
   <div class="dArt" style="--tone:${a[3]}"><img class="pArt big" src="${productArt(j).toDataURL()}"></div>
   <div class="dStats">${bar('Packed',packedCount()/packLimit(),packedCount()+' / '+packLimit())}</div>
   <p class="dNote">${a[2]}<br><br>Unused supplies return to storage on extraction.</p>
-  <div class="dBuy"><span class="price">◈ ${supplyPrices[j]}</span><button class="go" ${kit.bag[j]>=supplyMax||packedCount()>=packLimit()||profile.coins<supplyPrices[j]?'disabled':''} onclick="buySupply(${j})">Purchase</button></div>`
+  <div class="dBuy"><span class="price">◈ ${supplyPrices[j]}</span><button class="go" ${kit.bag[j]>=supplyMax||utilitySpace()<=0||profile.coins<supplyPrices[j]?'disabled':''} onclick="buySupply(${j})">Purchase</button></div>`
  }else{
   qmSel??=0
   let crew=profile.crew
@@ -101,7 +101,7 @@ function buyKitGun(i){
  saveProfile();playFX('coin',.5);quartermaster()
 }
 
-function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&packedCount()<packLimit()&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
+function buySupply(j){if(j<4&&profile.kit.bag[j]<supplyMax&&utilitySpace()>0&&spend(supplyPrices[j]))profile.kit.bag[j]++;saveProfile();quartermaster()}
 function hireCompanion(i){if(spend(crewPrices[i][0])){profile.crew.owned.push(i);profile.crew.perks[i]=[false,false];if(profile.crew.equipped==null)profile.crew.equipped=i;saveProfile()}quartermaster()}
 function upgradeCompanion(i,k){if(spend(crewPrices[i][k])){(profile.crew.perks[i]??=[false,false])[k-1]=true;saveProfile()}quartermaster()}
 function equipCompanion(i){profile.crew.equipped=i;saveProfile();playFX('snap',.3);quartermaster()}
@@ -214,7 +214,7 @@ function applyProfile(){
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>{
-  const load=Math.min(n,Math.max(0,bagSize()-carried()))
+  const load=Math.min(n,Math.max(0,packCapacity()-supplyCount()),j>=firstMedicine?n:Math.max(0,bagSize()-carried()))
   p.bag[j]+=load;stores().supplies[j]+=n-load
  })
  let eq=profile.crew.equipped

@@ -1,5 +1,6 @@
 // Raid-local state disappears with the player on deployment, death or return home.
 const roamingHearing=230,roamingPace=.7,roamingSize=120
+const rescueCoins=40
 const eventNames=['Military airdrop','Roaming horde','Survivor rescue']
 const eventColors=['#ffc365','#fc846c','#78ead1']
 function eventLocation(kind){
@@ -95,15 +96,15 @@ function recruitSurvivor(q){
  if(q!==p.events?.[2]||!q.h||q.following)return
  q.following=true;q.crouch=0;q.type='escort'
  q.defense={crew:[q],civilian:true}
- raidAnnounce('Stay together · extract for 100 coins and 20 XP')
+ raidAnnounce('Stay together · extract for ' + rescueCoins + ' coins and 20 XP')
 }
 function followSurvivor(q,dt){
  const exit=q.exit||time>=(q.exitRetry||0)&&extractSites.find(s=>dist(q,s)<=15*23)
  if(exit){
   if(dist(q,exit)<=exit.r){
    p.events[2]=null;p.rescues=1
-   profile.coins+=100;profile.exp+=20;saveProfile()
-   raidAnnounce('Survivor evacuated · +100 coins / +20 XP')
+   profile.coins+=rescueCoins;profile.exp+=20;saveProfile()
+   raidAnnounce('Survivor evacuated · +' + rescueCoins + ' coins / +20 XP')
    return
   }
   if(!q.exit){
@@ -139,8 +140,9 @@ function evacSurvivor(result){
  if(p.rescues){result.kept.push('Survivor evacuated · reward banked');return}
  if(!q?.following)return
  if(!rescueClose(q)){result.kept.push('Survivor left behind');return}
- result.coins+=100;result.exp+=20
- result.kept.push('Survivor rescued · +100 coins / +20 XP')
+ p.events[2]=null
+ result.coins+=rescueCoins;result.exp+=20
+ result.kept.push('Survivor rescued · +' + rescueCoins + ' coins / +20 XP')
 }
 function marchHorde(m,dt,d){
  const pack=m.group,route=pack?.march

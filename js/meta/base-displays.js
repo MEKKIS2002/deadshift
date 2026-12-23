@@ -101,8 +101,9 @@ function paintSupplyShelves(s){
  for(let i=0;i<4;i++){
   const x=287+i%2*61,y=784+Math.floor(i/2)*27,num=s.supplies[i]
   box(x+58,y,2,22,'#485457')
-  if(s.supplies[firstMedicine+i]){
-   const ids=[i,i+4,firstMedicine+i].filter(id=>s.supplies[id])
+  const meds=fieldMedicine.map((_,j)=>firstMedicine+j).filter(id=>(id-firstMedicine)%4===i&&s.supplies[id])
+  if(meds.length){
+   const ids=[i,i+4,...meds].filter(id=>s.supplies[id])
    const width=Math.floor(58/ids.length)
    ids.forEach((id,j)=>{
     const left=x+j*width

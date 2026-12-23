@@ -5,12 +5,19 @@ function stores(){
  s.armor??={};s.gear??={};s.supplies??=[0,0,0,0];s.materials??=[0,0,0]
  while(s.materials.length<components.length)s.materials.push(0)
  while(s.supplies.length<items.length)s.supplies.push(0)
+ if(profile.starterMedicine){
+  s.supplies[firstMedicine+8]+=3
+  s.supplies[firstMedicine+5]+=3
+  delete profile.starterMedicine
+ }
  while(profile.kit.bag.length<items.length)profile.kit.bag.push(0)
  return s
 }
 const rackSize=()=>4+outpost().grid*2
 const packLimit=()=>3+fieldCatalog[rig().pack][2]+(skillLevel('l_pouch')?1:0)
-const packedCount=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
+const packedCount=()=>utilityCount(profile.kit.bag)
+const packedTotal=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
+const utilitySpace=()=>Math.min(packLimit()-packedCount(),packCapacity(rig().pack)-packedTotal())
 function armorRefund(level){return level*3}
 function purchasedGun(key){
  return key[0]==='w'?outpost().stockBought?.[+key.slice(1)]:profile.kit.purchased?.[key.slice(1)]
@@ -63,13 +70,13 @@ function useComponent(j){
  const s=stores()
  if(!s.materials[j])return
  if(j===0)s.parts+=4+facilityRank(0,s)
- if(j===1){if(profile.kit.bag[3]>=supplyMax||packedCount()>=packLimit())return;profile.kit.bag[3]++}
+ if(j===1){if(profile.kit.bag[3]>=supplyMax||utilitySpace()<=0)return;profile.kit.bag[3]++}
  if(j===2){if(s.patch)return;s.patch=true}
  s.materials[j]--;saveProfile();stashPage('Materials','m'+j)
 }
 function supplyRoom(j,pack){
  const bag=profile.kit.bag,stock=stores().supplies
- return pack?Math.max(0,Math.min(stock[j],packLimit()-packedCount(),supplyMax-bag[j])):bag[j]
+ return pack?Math.max(0,Math.min(stock[j],j>=firstMedicine?packCapacity(rig().pack)-packedTotal():utilitySpace(),supplyMax-bag[j])):bag[j]
 }
 function moveSupply(j,pack,amount=1,filter='Supplies'){
  const n=Math.min(supplyRoom(j,pack),Math.floor(amount))
@@ -183,14 +190,14 @@ function stashPage(filter='All',selected='',confirmSale=false){
  }
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
-   const load=list===rows,full=load&&(packedCount()>=packLimit()||kit.bag[j]>=supplyMax)
-   list.push({slot:'bag',j,load,count,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2],
+   const load=list===rows,full=load&&!supplyRoom(j,true)
+   list.push({slot:'bag',j,load,count,key:(load?'s':'ps')+j,category:'Supplies',name,tone,tag:'× '+count,art:img(utilitySprite(j).toDataURL()),note:items[j][2]+(j>=firstMedicine?' Backpack · Use from inventory.':''),
     action:`moveSupply(${j},${load})`,button:full?'Bag full':load?'Pack one':'Store one',disabled:full})
   }
  })
  components.forEach(({name,color,source,use,tier},j)=>{
   if(!s.materials[j])return
-  const full=j===1&&(packedCount()>=packLimit()||kit.bag[3]>=supplyMax)||j===2&&s.patch
+  const full=j===1&&(utilitySpace()<=0||kit.bag[3]>=supplyMax)||j===2&&s.patch
   rows.push({count:s.materials[j],key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+(j===0?'Shard or recycle for '+(4+facilityRank(0,s))+' salvage.':use),
    action:`useComponent(${j})`,button:j>=3?"View recipe":full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&full})
  })
@@ -219,8 +226,8 @@ function stashPage(filter='All',selected='',confirmSale=false){
  <div class="stkPack"><h3>Raid loadout <small>AT RISK</small></h3>
  <div class="stkArms">${worn('main')}${worn('side')}</div>
  <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
- <h3>Field pouch <small>${packedCount()} / ${packLimit()} PACKED</small></h3>
- <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,packLimit()-packedCount())},()=>tile(null,'bag')).join('')}</div>
+ <h3>Backpack <small>${packedTotal()}/${packCapacity(rig().pack)} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
+ <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
  <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag to arrange. Shift-click to equip or store one item.</p></div>
  <div class="stkShelf"><h3>Reserve <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>

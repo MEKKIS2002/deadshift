@@ -66,7 +66,10 @@ async function test(){
    if(!found)throw Error('No approach')
    const coins=profile.coins
    for(let j=0;j<150&&p.events[2];j++)raidEvents(.03)
-   if(p.events[2]||!p.rescues||profile.coins!==coins+100)throw Error('Auto evacuation')
+   if(p.events[2]||!p.rescues||profile.coins!==coins+40)throw Error('Auto evacuation')
+   const paid={kept:[],coins:0,exp:0}
+   evacSurvivor(paid)
+   if(paid.coins||paid.exp||profile.coins!==coins+40)throw Error('Duplicate rescue')
    p.mods[5]=['ext']
    installWeapon(14,1,1)
    extracted(extractSites[0])

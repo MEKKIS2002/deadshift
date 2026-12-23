@@ -10,7 +10,7 @@ function freshProfile(){
 // ever damaged, and the browser is asked not to evict the site's storage.
 let profile=(()=>{
  for(let key of [PROFILE_KEY,PROFILE_KEY+'Backup'])try{let saved=JSON.parse(localStorage[key]||'null');if(saved&&typeof saved==='object')return Object.assign(freshProfile(),saved)}catch{}
- return freshProfile()
+ return {...freshProfile(),starterMedicine:true}
 })()
 try{navigator.storage?.persist?.()}catch{}
 function saveProfile(){

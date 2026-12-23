@@ -97,7 +97,7 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
    // Once queued, a new alarm or a waking sleeper cannot cancel the break.
    if((rest-=dt)<=0)next()
   }else if(waveCleared()){
-   rest=waveBreakSeconds;repairWave();refillSupply();if(wave%5===0)setDeal(null)
+   rest=waveBreakSeconds();repairWave();refillSupply();if(wave%5===0)setDeal(null)
    p.cash+=45
    if(wave%2===0)queue.push(false)
    if(wave%5===0)queue.push(true)

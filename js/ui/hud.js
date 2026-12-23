@@ -94,7 +94,7 @@ function hud(){
  if(rest>0){
   label('NEXT IN '+Math.ceil(rest)+'s',391,29,15,'#f4f6e5')
   label('[N] START +$'+earlyStartBonus(),569,29,12,'#ffd17c','right')
-  box(382,38,196*rest/waveBreakSeconds,2,'#edb962')
+  box(382,38,196*rest/waveBreakSeconds(),2,'#edb962')
  }else label('WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center')
  box(21,501,14,4,tone);box(26,496,4,14,tone)
  label(Math.max(0,Math.ceil(p.h)),43,510,20,tone)

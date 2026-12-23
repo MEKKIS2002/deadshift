@@ -25,12 +25,12 @@ async function test(){
     p.h=64;p.stamina=18;p.lastExertion=time
     p.ammo[p.gun]=map==='city'?2:0
     p.bag=items.map((_,i)=>Number(map==='city'||i<4));p.item=0
-    rest=35
+    rest=waveBreakSeconds()
     if(map==='westbridge')westFuse=5
     say('Supply stations restocked')
    },map)
    await shot('minimal-'+map)
-   assert.equal(await page.evaluate(()=>{rest=35;return earlyStartBonus()}),25)
+   assert.equal(await page.evaluate(()=>{rest=waveBreakSeconds();return earlyStartBonus()}),25)
    await page.keyboard.press('n')
    await page.waitForFunction(()=>wave===2)
    assert.deepEqual(errors,[])
