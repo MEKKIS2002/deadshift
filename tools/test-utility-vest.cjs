@@ -14,12 +14,12 @@ const path=require('node:path')
  await page.waitForFunction(()=>typeof enterBase==='function'&&typeof lab!=='undefined')
  await page.evaluate(()=>{enterBase()})
  await page.evaluate(()=>{
-  profile.coins=3000
+  profile.coins=3000000
   const s=stores()
   s.ranks={6:3};s.materials=components.map(()=>8);s.parts=40
   quartermaster('field');selectField(10);qmPick(10)
   if(vestCapacity()!==8||rig().pack!==0)throw Error('vest')
-  if(layer.querySelector('.cats button').textContent.indexOf('Companions')<0||layer.querySelectorAll('.cats button').length!==4)throw Error('categories')
+  if(layer.querySelector('.qmRail button[onclick^="quartermaster"]').textContent.indexOf('Companions')<0||layer.querySelectorAll('.qmRail button[onclick^="quartermaster"]').length!==4)throw Error('categories')
   for(let i of [5,6,11,12])if(layer.textContent.includes(fieldCatalog[i][0]))throw Error('raid only')
  })
  await shot('utility-vest-shop')
@@ -69,7 +69,21 @@ const path=require('node:path')
    p.components=components.map(()=>1)
    p.bleeding=0;p.h=p.max-20
    if(treatmentBlock(4)||!treatWound(4)||p.h!==p.max-10||treatmentBlock(8)||!treatWound(8))throw Error('medicine')
+   for(const slot of armorSlots)p.kit[slot]=wearable(slot,2)
+   const gun=guns.findIndex((g,i)=>i>0&&slotOf(i)==='main')
+   installWeapon(gun,cap(gun),90)
+   p.valuables=[treasure(7),treasure(10),treasure(18)]
+   for(const id of [8,9,10,11,12]){
+    p.foundVest=id;inventory()
+    if(layer.querySelectorAll('.vestPocket').length!==vestSpecs[id])throw Error('pockets')
+   }
+   p.foundVest=10;inventory()
+  })
+  await page.locator('[data-pocket="0"]').dragTo(page.locator('[data-pocket="3"]'))
+  await page.evaluate(()=>{
+   if(p.pocketLayout['0-1']!==3)throw Error('vest drag')
    inventory()
+   if(layer.querySelector('[data-pocket="3"]').dataset.pocketKey!=='0-1')throw Error('pocket persistence')
   })
   await shot('utility-'+map)
   await page.evaluate(()=>{

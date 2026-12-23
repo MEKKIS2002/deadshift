@@ -57,7 +57,7 @@ function quartermaster(cat){
  }else{
   qmSel??=0
   let crew=profile.crew
-  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+money(crewPrices[i][0]),crew.owned.includes(i)))
+  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+money(crewPrices[i][0]),crew.owned.includes(i),"",row[0][2]))
   let i=qmSel,row=recruits[i],owned=crew.owned.includes(i),perks=crew.perks[i]||[false,false],eq=crew.equipped===i,tone=['#ffc378','#74dfd5','#adc7ff'][i]
   detail=`<div class="dHead" style="--tone:${tone}"><small>${['RETRIEVER','AIR SUPPORT','ENGINEER'][i]} · COMPANION</small><b>${row[0][0]}</b></div>
   <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
@@ -65,8 +65,27 @@ function quartermaster(cat){
   <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${money(crewPrices[i][k])}</button>`}</div>`).join('')}</div>
   <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${money(crewPrices[i][0])}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
- let side=qmCats.map(([id,name])=>`<button class="${qmCat===id?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')
- hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`,tabBtn(false,'Market','openMarket()')+upgradeTab(6)+tabBtn(false,"Inventory","stashPage()")+tabBtn(false,"Armory","stashPage('Weapons')"))
+ const prev=layer.querySelector('.qmCatalog[data-cat="'+qmCat+'"] .grid')?.scrollTop||0
+ const title=qmCats.find(([id])=>id===qmCat)[1]
+ quarterFrame(false,`<div class="qmCatalog" data-cat="${qmCat}"><div class="qmHeading">${title}<small>${tiles.length} ITEMS</small></div><div class="grid">${tiles.join('')}</div></div><aside class="detail">${detail}</aside>`)
+ layer.querySelector('.qmCatalog .grid').scrollTop=prev
+}
+function quarterFrame(selling,body){
+ const tabs=tabBtn(!selling,'Shop','quartermaster()')+tabBtn(selling,'Market','openMarket()')+tabBtn(false,'Inventory','stashPage()')+tabBtn(false,'Armory',"stashPage('Weapons')")+upgradeTab(6)
+ hubFrame('Quartermaster','Base supply',`<div class="qmDesk"><div class="mxTape"></div><nav class="qmRail"></nav>${body}</div>`,tabs)
+ quarterSummary(selling)
+}
+function quarterSummary(selling,at=Date.now()){
+ const stock=marketBook().stock
+ const items=tradeGoods.map(g=>({...g,qty:stock[g.id]||0,move:marketMove(g.id,at)}))
+ const count=items.reduce((n,g)=>n+g.qty,0)
+ const value=items.reduce((n,g)=>n+marketQuote(g.id,g.qty,at).total,0)
+ const next=new Date((Math.floor(at/marketPeriod)+1)*marketPeriod).toISOString().slice(11,16)
+ layer.querySelector('.qmDesk .mxTape').innerHTML=`<div>ARMORY <b>${stores().stock.length} / ${rackSize()}</b></div><div>VALUABLES <b>${count}</b></div><div>SELL VALUE <b class="mxGold">◈ ${money(value)}</b></div><div>ADVANCING <b class="mxGreen">${items.filter(g=>g.move>0).length}</b></div><div>DECLINING <b class="mxRed">${items.filter(g=>g.move<0).length}</b></div><div>NEXT QUOTE <b>${next} UTC</b></div>`
+ const movers=items.sort((a,b)=>Math.abs(b.move)-Math.abs(a.move)||a.id-b.id).slice(0,3)
+ layer.querySelector('.qmRail').innerHTML=`<h5>01 &nbsp; SHOP</h5>${qmCats.map(([id,name])=>`<button class="${!selling&&id===qmCat?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')}
+ <h5>02 &nbsp; MARKET</h5><button class="${selling?'on':''}" onclick="openMarket()">Valuables<small>${count} in storage</small></button>
+ <h5>TOP MOVERS</h5>${movers.map(g=>`<button class="qmMover" onclick="openMarket(${g.id})"><img src="${marketArt(g)}"><span>${g.name}</span><b class="${g.move<0?'mxRed':'mxGreen'}">${g.move>0?'+':''}${g.move}%</b></button>`).join('')}`
 }
 function catNote(id){
  let k=profile.kit
@@ -75,8 +94,8 @@ function catNote(id){
 
  return profile.crew.owned.length+' / 3 hired'
 }
-function tile(call,on,tone,art,name,price,owned,count=''){
- return `<button class="tile ${on?'on':''} ${owned?'owned':''}" style="--tone:${tone}" onclick="${call}"><span class="tName">${name}</span>${count?`<span class="tCount">${count}</span>`:''}<span class="tArt">${art}</span><span class="tPrice">${price}</span></button>`
+function tile(call,on,tone,art,name,price,owned,count='',role=''){
+ return `<button class="tile ${on?'on':''} ${owned?'owned':''}" style="--tone:${tone}" onclick="${call}"><span class="tName">${name}</span>${count?`<span class="tCount">${count}</span>`:''}<span class="tArt">${art}</span>${role?`<span class="crewRole">${role}</span>`:""}<span class="tPrice">${price}</span></button>`
 }
 function qmPick(id){qmSel=id;playFX('snap',.2,null,1.4);quartermaster()}
 function spend(n){if(profile.coins<n)return false;profile.coins-=n;playFX('coin',.5);saveProfile();return true}

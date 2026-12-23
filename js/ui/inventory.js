@@ -233,36 +233,63 @@ function arrangeBackpack(list){
  p.bagLayout=layout
  const count=Math.max(cols*rows,slots.length)
  bag.replaceChildren()
- if(vestCapacity()){
-  const heading=document.createElement('div')
-  heading.className='vestLabel'
-  heading.textContent=fieldCatalog[currentVest()][0]+' · '+pockets+'/'+vestCapacity()
-  bag.append(heading)
-  for(let i=0;i<vestCapacity();i++){
-   const el=vestSlots[i]||document.createElement('div')
-   if(!vestSlots[i])el.className='slot vacant'
-   el.classList.add('vestPocket');bag.append(el)
-  }
-  const title=heading.cloneNode()
-  title.textContent='BACKPACK · '+packUsed()+'/'+packCapacity()
-  bag.append(title)
+ const cap=vestCapacity()
+ const section=(index,n,max)=>{
+  const title=document.createElement('div')
+  title.className='caseTitle'
+  title.innerHTML=`<span>${fieldCatalog[index][0]}</span><b>${n} / ${max}</b>`
+  const grid=document.createElement('div')
+  grid.className='caseGrid'
+  const row=document.createElement('div')
+  row.className='caseRow'
+  const gear=[...layer.querySelectorAll('.packBelt [data-id]')].find(el=>list[el.dataset.id].q.type==='fieldGear'&&list[el.dataset.id].q.index===index)
+  if(gear){gear.classList.add('caseArt');row.append(gear)}
+  row.append(grid)
+  row.style.setProperty('--cell',Math.min(4.45,26.2/(vestSpecs[index]?(max<=6?max:max/2):cols))+'cqw')
+  bag.append(title,row)
+  return grid
  }
+ if(cap){
+  const rigGrid=section(currentVest(),pockets,cap)
+  rigGrid.style.setProperty('--cols',cap<=6?cap:cap/2)
+  const positions=p.pocketLayout||{},placed=new Map(),keys={}
+  p.pocketLayout={}
+  for(const el of vestSlots){
+   const id=list[el.dataset.id].q.slot
+   const key=id+'-'+(keys[id]=(keys[id]||0)+1)
+   el.dataset.pocketKey=key
+   const at=positions[key]
+   if(at>=0&&at<cap&&!placed.has(at))placed.set(at,el)
+  }
+  const pinned=new Set(placed.values()),pending=vestSlots.filter(el=>!pinned.has(el))
+  for(let i=0;i<cap;i++){
+   const el=placed.get(i)||pending.shift()||document.createElement('div')
+   if(!el.dataset.id)el.className='slot vacant'
+   else p.pocketLayout[el.dataset.pocketKey]=i
+   el.dataset.pocket=i
+   el.classList.add('vestPocket');rigGrid.append(el)
+  }
+ }
+ const packGrid=section(currentPack(),packUsed(),packCapacity())
  for(let k=0;k<count;k++){
   const el=used.get(k)||document.createElement('div')
   if(!used.has(k))el.className='slot vacant'
-  el.dataset.place=k;bag.append(el)
+  el.dataset.place=k;packGrid.append(el)
  }
  return (i,target)=>{
-  const el=target.closest('[data-place]'),v=list[i]
-  if(!v?.uid||!el)return
-  const other=list[el.dataset.id],prev=bag.scrollTop
-  if(other)layout[other.uid]=layout[v.uid]
-  layout[v.uid]=Number(el.dataset.place)
-  // Swap the live nodes without replacing their drag handlers.
-  const from=bag.querySelector('[data-id="'+i+'"]'),spacer=document.createComment('')
+  const from=bag.querySelector('[data-id="'+i+'"]')
+  if(!from)return
+  const pocket=from.dataset.pocket!=null,attr=pocket?'pocket':'place'
+  const el=target.closest('[data-'+attr+']')
+  if(!el||from===el)return
+  const prev=bag.scrollTop,spacer=document.createComment('')
+  const save=pocket?p.pocketLayout:layout
+  const key=node=>pocket?node.dataset.pocketKey:list[node.dataset.id]?.uid
+  if(key(el))save[key(el)]=Number(from.dataset[attr])
+  save[key(from)]=Number(el.dataset[attr])
   if(el!==from){
-   const old=from.dataset.place
-   from.dataset.place=el.dataset.place;el.dataset.place=old
+   const old=from.dataset[attr]
+   from.dataset[attr]=el.dataset[attr];el.dataset[attr]=old
    from.replaceWith(spacer);el.replaceWith(from);spacer.replaceWith(el)
   }
   bag.scrollTop=prev
@@ -308,15 +335,17 @@ function inventory(trade=false,focus=null){
  let tabs=trade?'Night Exchange':'Inventory'
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
- <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG · −${Math.round(100*(1-loadPace()*woundPace()))}% SPEED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
- <div><h5>02 &nbsp; ${fieldCatalog[currentPack()][0].toUpperCase()} · ${packUsed()}/${packCapacity()} &nbsp; · &nbsp; ${carried()}/${bagSize()} UTILITY</h5>
+ <div class="rack"><div class="outfit"><h5>Loadout <span>${loadKg().toFixed(1)} KG &nbsp; −${Math.round(100*(1-loadPace()*woundPace()))}% SPD</span></h5>
+ <div class="plates"><canvas class="operator" width="64" height="116"></canvas>${armor}</div>
+ <div class="arms">${weapons}</div></div>
+ <div class="carry">
  <div class="baggrid">${utility}${decor}${materials}${goods}</div>
  <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
- <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
- ${trade?'<div class="note">NIGHT EXCHANGE<br>Valuables pay full base price. Extract to bank your coins.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
+ <div><h5>${trade?'Sale':'Inspect'}</h5><div id="details"></div>
+ ${trade?'<div class="note">NIGHT EXCHANGE<br>Valuables pay full base price. Extract to bank your coins.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
- <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
+ <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DROP ITEM'}</div></div>`)
  function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.decorLoot,p.valuables,[...p.cellKeys]])}
  let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
  if(!trade)refreshPanel=()=>{
@@ -324,6 +353,12 @@ function inventory(trade=false,focus=null){
   fields.forEach((s,i)=>{if(rail[i].textContent!==s)rail[i].textContent=s})
   if(drag<0&&state!==snapshot())inventory()
   let gps=layer.querySelector('#gps');if(gps)drawGps(gps)
+ }
+ drawOperator(layer.querySelector('.operator'))
+ for(const node of layer.querySelectorAll('.plates [data-id],.arms [data-id]')){
+  const v=list[node.dataset.id]
+  node.title=v.name
+  if(v.q.type==='wear')node.style.setProperty('--life',100*v.q.life/v.q.max+'%')
  }
  const rearrange=arrangeBackpack(list)
  let locked=false,details=layer.querySelector('#details'),drag=-1

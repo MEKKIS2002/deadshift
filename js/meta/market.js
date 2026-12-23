@@ -60,12 +60,12 @@ function trendLine(id,at,large=false){
  const path=values.map((n,j)=>Math.round(w*j/N)+','+Math.round(h/2-n*(h-6)/80)).join(' ')
  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="0,${h} ${path} ${w},${h}" fill="${ink}" opacity=".09"/><path d="M0 ${h/2}H${w}" stroke="#455457" stroke-dasharray="3 4"/><polyline points="${path}" stroke="${ink}" stroke-width="1.7" fill="none"/><circle cx="${w-2}" cy="${path.split(',').pop()}" r="2.5" fill="${ink}"/></svg>`
 }
-function openMarket(){
+function openMarket(id){
  if(!inBase())return
  const book=marketBook(),stock=book.stock,owned=g=>stock[g.id]||0
- let basket={},selected=tradeGoods.find(owned)?.id??3,filter='all',status='',sort='owned'
+ let basket={},selected=id??tradeGoods.find(owned)?.id??3,filter='all',status='',sort='owned'
  const fmt=n=>n.toLocaleString('en-US')
- hubFrame('Market','Quartermaster', '<div class="exchange"></div>',tabBtn(false,'Shop','quartermaster()')+tabBtn(true,'Market','openMarket()')+tabBtn(false,'Storage','stashPage()'))
+ quarterFrame(true,'<div class="exchange"></div>')
  const root=layer.querySelector('.exchange')
  function paint(){
   const at=Date.now(),scroll=root.querySelector('.mxList')?.scrollTop||0
@@ -74,12 +74,9 @@ function openMarket(){
   const percent=n=>`<span class="${n<0?'mxRed':'mxGreen'}">${n>0?'+':''}${n}%</span>`
   const shown=rows.filter(a=>filter==='all'||(filter==='held'?owned(a):a.move>0))
   shown.sort((a,b)=>sort==='price'?b.now-a.now:sort==='move'?b.move-a.move:owned(b)-owned(a)||a.id-b.id)
-  const next=new Date((Math.floor(at/marketPeriod)+1)*marketPeriod).toISOString().slice(11,16)
-  const total=rows.reduce((sum,a)=>sum+owned(a),0)
-  const value=rows.reduce((sum,a)=>sum+marketQuote(a.id,owned(a),at).total,0)
+  quarterSummary(true,at)
   const change=a=>a.pressure?`<small>−${a.pressure}% supply</small>`:''
-  root.innerHTML=`<div class="mxTape"><div>IN STORAGE <b>${fmt(total)}</b></div><div>SELL VALUE <b class="mxGold">◈ ${fmt(value)}</b></div><div>ADVANCING <b class="mxGreen">${rows.filter(a=>a.move>0).length}</b></div><div>DECLINING <b class="mxRed">${rows.filter(a=>a.move<0).length}</b></div><div>NEXT QUOTE <b>${next} UTC</b></div></div>
-  <div class="mxLeft"><div class="mxFilters">${[['all','All items'],['held','Owned'],['gain','Above base']].map(([k,v])=>`<button data-filter="${k}" class="${filter===k?'chosen':''}">${v}</button>`).join('')}<button data-action="bulk">Select all shown</button></div>
+  root.innerHTML=`<div class="mxLeft"><div class="mxFilters">${[['all','All items'],['held','Owned'],['gain','Above base']].map(([k,v])=>`<button data-filter="${k}" class="${filter===k?'chosen':''}">${v}</button>`).join('')}<button data-action="bulk">Select all shown</button></div>
   <div class="mxRow mxLabels"><span></span><span>VALUABLE</span><button data-sort="owned">HELD</button><button data-sort="price">BID</button><button data-sort="move">MARKET</button><span>72 H</span></div>
   <div class="mxList">${shown.map(a=>`<div class="mxRow ${a.id===selected?'viewing':''}" data-row="${a.id}">
   <button class="mxCheck" aria-label="Select all ${a.name}" data-pick="${a.id}" ${owned(a)?'':'disabled'}>${basket[a.id]?basket[a.id]===owned(a)?'✓':'−':''}</button>
