@@ -76,11 +76,34 @@ function careSprite(id){
   for(let j=-n;j<=n;j++){const u=Math.round(Math.sqrt(n*n-j*j));r(x-u,y+j,2*u+1,1,c)}
  }
  if(id===12){
-  panel(7,25,32,12,'#d5c6a8')
-  for(let x=8;x<35;x+=3)r(x,26,1,9,'#968972')
-  for(let x=22;x<42;x++){disk(x,22,14,ink);disk(x,22,13,x%3?'#c0b497':'#a69981')}
-  disk(41,22,12,white);disk(41,22,9,'#9c8e76');disk(41,22,8,'#e5d6b9')
-  disk(41,22,5,grey);disk(41,22,3,ink);r(20,12,14,2,'#fff3d6')
+  // Folded, frayed end of the gauze behind the roll.
+  for(let x=14;x<57;x++){
+   const y=30+Math.round(2*Math.sin((x-18)/5)),h=11-(x%3===0?1:0)
+   r(x,y-2,1,h+5,ink);r(x,y,1,h,x<40?'#948c7b':'#dfd9c2')
+   r(x,y,1,2,'#fff6db');r(x,y+h-2,1,2,'#ada58e')
+   for(let j=3;j<9;j+=3)if((x+j)%3===0)r(x,y+j,1,1,'#afa990')
+  }
+  for(let j=0;j<4;j++)r(55,31+j*3,2+j%2,1,white)
+  // Foreshortened gauze cylinder with a printed first-aid sleeve.
+  for(let x=3;x<=49;x++)for(let y=3;y<=40;y++){
+   const u=Math.max(0,Math.min(22,Math.round(x-15+(y-26)*.19)))
+   const v=y-26+Math.round(u*.38),d=Math.hypot((x-15-u)*1.18,v)
+   if(d>14.6)continue
+   let col=v<-10?'#d7ceba':v<-6?'#fff9df':v<2?'#ede7d1':v<7?'#c8bfa7':'#948d7e'
+   if(u<7||u>21){
+    if((x+2*y)%5===0)col=v<0?'#d8d1b9':'#a69f8c'
+   }else if(u===7||u===21)col='#897e6e'
+   else if(Math.abs(u-14)<=2&&Math.abs(v+3)<=5||Math.abs(u-14)<=5&&Math.abs(v+3)<=2)col=v<-4?'#d76b52':'#aa4035'
+   r(x,y,1,1,d>12.8?ink:col)
+  }
+  // Layered cut edge and the shadow inside the cardboard core.
+  for(let x=4;x<=26;x++)for(let y=13;y<=39;y++){
+   const d=Math.hypot((x-15)*1.18,y-26)
+   if(d>13)continue
+   const col=d>12?'#736e64':d<4?ink:d<5.6?'#857967':d<7?'#f0e5ca':
+    d<8||d>9.5&&d<10.6?'#afa791':y<26?'#fff4d7':'#d8cfb5'
+   r(x,y,1,1,col)
+  }
  }else if(id===13){
   panel(14,3,32,41,'#365554')
   for(const x of [16,39])panel(x,4,5,38,'#93a3a1')
