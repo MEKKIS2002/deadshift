@@ -1,0 +1,24 @@
+Deadshift footstep recordings (footstep-samples.js)
+Source and original attribution manifest
+https://github.com/space-wizards/space-station-14/tree/master/Resources/Audio/Effects/Footsteps
+https://github.com/space-wizards/space-station-14/blob/master/Resources/Audio/Effects/Footsteps/attributions.yml
+
+Each source set uses files 1–3, indexed 0–2 in game. Deadshift adaptations
+include mono conversion, 32 kHz resampling, filtering, trimming, fades and
+gain adjustments. Adaptations retain each source's license.
+
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+wood (boards), floor (street), catwalk (metal) — tgstation, modified by mirrorcult
+https://github.com/tgstation/tgstation/commit/208edbc1b216c4bc2150eab59e864bc69398ba5b
+tile — CEV-Eris, modified by mirrorcult
+https://github.com/discordia-space/CEV-Eris/commit/7eea4067b19a4aa271878173b1906047702bfdf3
+water — Citadel-Station-13-RP
+https://github.com/Citadel-Station-13/Citadel-Station-13-RP/tree/b7392a25f826d038d35309cf36875f2066c3eb05/sound/effects/footstep
+
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+grass1 and grass2 — D001447733, split by mirrorcult
+https://freesound.org/people/D001447733/sounds/464609/
+
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+grass3 — jevans27, split/modified by mirrorcult
+https://freesound.org/people/jevans27/sounds/563529/

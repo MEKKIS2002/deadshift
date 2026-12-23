@@ -8,7 +8,7 @@ function feedType(i){
 }
 function raiseTime(i){
  const id=frameGun(i)
- const base=sidearm(i)?.15:[7,8,11,4].includes(id)?.31:[1,12,23,27].includes(id)?.19:.23
+ const base=sidearm(i)?.22:[7,8,11,4].includes(id)?.40:[1,12,23,27].includes(id)?.27:.31
  return base+(1-mobilityFactor(i))*.35
 }
 function swapProgress(){

@@ -92,16 +92,29 @@ function fieldSamples(sample){
  })
 }
 function bootSurface(q){
- if(inBase())return q.x>BX+1315?'tile':'boards'
+ if(inBase())return q===p&&insideVan()?'metal':q.x>BX+1315?'tile':'boards'
+ if(mapName==='westbridge'){
+  const u=q.x-westX,v=q.y-westY
+  for(const {x,y,end,len,tx,ty} of westWalks){
+   const d=(u-x)*tx+(v-y)*ty,h=Math.abs((v-y)*tx-(u-x)*ty)
+   if(d>=end&&d<=len-end&&h>=4&&h<=46)return 'metal'
+  }
+  for(const a of westCatwalks)if(u>=a.x&&u<=a.x+a.w&&v>=a.y&&v<=a.y+a.h)return 'metal'
+ }else if(mapName==='city'){
+  if(flooded(q))return 'water'
+  const x=q.x-park.x,y=q.y-park.y
+  if(x>0&&y>0&&x<park.w&&y<park.h)
+   return Math.hypot(x-900,y-660)<192||park.pathDistance(x,y)<26?'street':'grass'
+ }
  const room=shelter(q)
- if(room)return room.residential?'boards':'tile'
- return mapName==='city'&&flooded(q)?'water':'street'
+ return room?(room.residential?'boards':'tile'):'street'
 }
+const playerStepGain=.037
 function bootStep(q,volume,pitch=1){
  if(!master||muted)return
  const floor=bootSurface(q)
- q.lastBoot=((q.lastBoot||0)+1+Math.floor(rnd(4)))%5
- playFX(floor+q.lastBoot,volume*(q===p?.46:.65),q,pitch*(floor==='tile'?.89:.96))
+ q.lastBoot=((q.lastBoot??0)+1+Math.floor(rnd(2)))%3
+ playFX(floor+q.lastBoot,volume*(q===p?1:.46),q,pitch)
 }
 function audibleInfected(m){
  return m.h>0&&!m.dummy&&!m.sleeping&&!m.rise&&!(m.stalker&&(m.hidden||m.scatter||m.hidePlan))
@@ -235,27 +248,8 @@ function resonate(a,rate,modes){
  }
 }
 function movementSamples(sample){
- for(const floor of ['tile','street','boards','water'])for(let n=0;n<5;n++){
-  sample(floor+n,.61,(L,a,r)=>{
-   const hard=floor==='tile',wet=floor==='water',wood=floor==='boards'
-   const heel=.012+rnd(.014),toe=heel+.052+rnd(.052)
-   L(0,.087,.12,1850,780,'noise',.016)
-   L(heel,.19,.53,290,109,'noise',.004,6)
-   L(heel+.004,.088,hard?.23:.17,hard?2700:1500,520,'noise',.002,6)
-   L(toe,.19,.27,610,141,'noise',.006,5)
-   L(toe+.014,.19,.14,1680,530,'noise',.016,4)
-   // Gravel, splashed droplets or a sole dragging as weight comes off.
-   if(wet||floor==='street'){
-    for(let j=0;j<(wet?32:17);j++){
-     const f=1000+rnd(5600)
-     L(heel+rnd(wet?.24:.145),.013+rnd(.046),.035+rnd(.135),f,f*.47,'noise',.001,4)
-    }
-    if(wet)L(.02,.42,.49,3400,770,'noise',.026,3.8)
-   }else L(toe+.057,.21,.14,1670,490,'noise',.026,4)
-   resonate(a,r,wood?[[112,.051,.86],[194,.037,.61],[322,.022,.45]]:hard?[[185,.019,.47],[820,.017,.31],[1740,.011,.19]]:[[96,.018,.27]])
-   if(hard)L(toe+.02,.11,.08,1060,425,'noise',.012,4)
-  })
- }
+ // Predecode once, including in offline builds. No synthesis per stride.
+ for(const [key,data] of Object.entries(footstepPCM))library[key]=decodePCM(data)
  function texture(L,start,duration,volume,brightness,count){
   L(start,duration,volume,brightness,brightness*.3,'noise',duration*.16,3.5)
   for(let j=0;j<count;j++){

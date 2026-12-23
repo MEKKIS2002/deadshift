@@ -879,6 +879,7 @@ function memorialPark(){
   return out
  }
  const paths=park.paths=rawPaths.map(rp=>sampleSpline(rp,9))
+ park.pathDistance=distToPaths
  function distToPaths(u,v,skipPath=null){
   let best=Infinity
   for(let path of paths){

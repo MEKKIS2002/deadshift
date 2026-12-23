@@ -31,7 +31,7 @@ const assert=require('node:assert/strict')
    let offset=0
    try{
     playFX=(key,v,q,rate,t=0,...args)=>original(key,v,q,rate,offset+t,...args)
-    for(let n=0;n<4;n++){offset=13.6+n*.4;bootStep(p,.15)}
+    for(let n=0;n<4;n++){offset=13.6+n*.4;bootStep(p,playerStepGain)}
     offset=15.3;searchAudio({...p,name:'Locker'})
     offset=16.1;searchAudio({...p,name:'Luggage'})
     offset=17.1;swapAudio(0,3,raiseTime(3))
@@ -44,8 +44,8 @@ const assert=require('node:assert/strict')
    playFX('ventilation',.21,null,1,46)
    playFX('settle',.16,pos(-38),.96,47)
    thunderStrike(355,false,.63,47+355/343)
-   for(const [k,key] of ['boards','tile','street','water'].entries()){
-    for(let n=0;n<4;n++)playFX(key+n,.069,null,1,57.1+k*2.2+n*.45)
+   for(const [k,key] of ['boards','tile','street','grass','metal','water'].entries()){
+    for(let n=0;n<3;n++)playFX(key+n,playerStepGain,null,1,57.1+k*1.5+n*.41)
    }
    mapName=oldMap;p=oldP
    const render=offline.startRendering()

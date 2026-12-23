@@ -437,9 +437,9 @@ function motion(dt,x,y){
  let pile=underfoot(p.x,p.y)
  if(pile){
  let pick=((p.lastSquish??0)+1+Math.floor(rnd(3)))%4
- p.lastSquish=pick;playFX('remnant'+pick,.091+Math.min(pile,4)*.007,null,.94+rnd(.12)-.025*Math.min(4,pile))
- }else bootStep(p,.15,.94+rnd(.12))
- if(!inBase()&&!shelter(p)&&rainPower(time)>.3&&!pile)playFX('splash',.028,null,.84+rnd(.16))
+ p.lastSquish=pick;playFX('remnant'+pick,.037+Math.min(pile,4)*.003,null,.94+rnd(.12)-.025*Math.min(4,pile))
+ }else bootStep(p,playerStepGain,.97+rnd(.06))
+ if(!inBase()&&!shelter(p)&&rainPower(time)>.3&&!pile&&!flooded(p))playFX('splash',.009,null,.84+rnd(.16))
  }
  }
  }
