@@ -18,7 +18,7 @@ const packLimit=()=>3+vestCapacity()+fieldCatalog[rig().pack][2]+(skillLevel('l_
 const packedCount=()=>utilityCount(profile.kit.bag)
 const packedTotal=()=>profile.kit.bag.reduce((a,b)=>a+b,0)
 const utilitySpace=()=>Math.min(packLimit()-packedCount(),packCapacity(rig().pack)+vestCapacity()-packedTotal())
-function armorRefund(level){return level*3}
+function armorRefund(level){return coinsFromLegacy(level*3)}
 function purchasedGun(key){
  return key[0]==='w'?outpost().stockBought?.[+key.slice(1)]:profile.kit.purchased?.[key.slice(1)]
 }
@@ -209,7 +209,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
  const stockArea=(a,[x,y])=>(y+1)+' / '+(x+1)+' / span '+a.h+' / span '+a.w
  const armorSale=pick?.category==='Armor',sale=armorSale||pick?.category==='Weapons'
- const offer=armorSale?'Sell · ◈ '+armorRefund(pick.tier):sale&&pick.n?'Sell · ◈ '+gunOffer(pick.key,pick.n):'Discard'
+ const offer=armorSale?'Sell · ◈ '+money(armorRefund(pick.tier)):sale&&pick.n?'Sell · ◈ '+money(gunOffer(pick.key,pick.n)):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
   if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot}</small><span>+</span></div>`

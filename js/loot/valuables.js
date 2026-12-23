@@ -11,7 +11,7 @@ const tradeGoods=[
  ['First edition',34,'Collectibles',2],['Tin locomotive',23,'Collectibles',1],
  ['Moonphase watch',340,'Watches',4],['Imperial egg',520,'Collectibles',4],
  ['Pink diamond',680,'Jewelry',4],['Cocaine brick',34,'Contraband',2]
-].map(([name,price,category,tier],id)=>({name,price,category,tier,id}))
+].map(([name,price,category,tier],id)=>({name,price:coinsFromLegacy(price),category,tier,id}))
 const valuableNames=tradeGoods.map(g=>g.name)
 function treasure(i=rollValuable()){
  const g=tradeGoods[i]

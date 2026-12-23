@@ -124,9 +124,9 @@ function labPanel(note=''){
  row(values('melee',meleeGear.map(q=>rarities[q.tier].name+' · '+q.name),lab.melee??0),btn('blade','Equip'))+
  '<small>'+(p.melee?meleeGear[p.melee.index].name+' · '+p.melee.uses+' uses left':'No melee weapon')+'</small>'+
  '<hr>'+title('Valuables · '+p.valuables.length+' held')+
- row(values('valuable',valuableNames.map((n,k)=>n+' · '+treasure(k).price+' coins'),lab.valuable??0))+
+ row(values('valuable',valuableNames,lab.valuable??0))+
  row('<span>Quantity</span>',num('quantity',lab.quantity??1,1,50),btn('value','Give'),btn('collection','One of each'))+
- '<hr>'+title('Night Exchange')+row(btn('tradeTest','Open market',0,'wide'),btn('credit','+50,000 coins',0,'wide'))+
+ '<hr>'+title('Night Exchange')+row(btn('tradeTest','Open market',0,'wide'),btn('credit','+50,000,000 coins',0,'wide'))+
  '<hr>'+title('Keys & access')+row(btn('keys','Give all keys & master card',0,'wide'),'<b>'+p.cellKeys.size+' keys · '+(p.staffKeyUses||0)+' card uses</b>')+
  (mapName==='westbridge'?row(btn('westKey','+1 Security card',1,'wide'),btn('westKey','+5 Master card',5,'wide'),btn('westC4','Give C4',0,'wide'+(p.westC4?' on':''),!!p.westC4)):'')
  }else if(tab===5){
@@ -229,7 +229,7 @@ function testRun(cmd,j){
  case 'value':for(let k=0;k<lab.quantity;k++)p.valuables.push(treasure(lab.valuable))
  msg='Added '+lab.quantity+' × '+valuableNames[lab.valuable];break
  case 'collection':valuableNames.forEach((_,k)=>p.valuables.push(treasure(k)));msg='Added all valuables';break
- case 'credit':p.coins+=50000;msg='Added 50,000 coins';break
+ case 'credit':p.coins+=coinsFromLegacy(50000);msg='Added 50,000,000 coins';break
  case 'tradeTest':return inventory(true)
  case 'keys':
  for(let g of doors)if(g.cell&&g.h){p.cellKeys.add(g.code);if(g.code==='STAFF'){p.staffKeyUses=Math.max(p.staffKeyUses||0,5);p.hasMasterKey=true}}

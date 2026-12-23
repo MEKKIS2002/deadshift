@@ -84,10 +84,10 @@ function openMarket(){
   <div class="mxList">${shown.map(a=>`<div class="mxRow ${a.id===selected?'viewing':''}" data-row="${a.id}">
   <button class="mxCheck" aria-label="Select all ${a.name}" data-pick="${a.id}" ${owned(a)?'':'disabled'}>${basket[a.id]?basket[a.id]===owned(a)?'✓':'−':''}</button>
   <button class="mxName" data-view="${a.id}"><img src="${marketArt(a)}"><span>${a.name}<small>${a.category}</small></span></button>
-  <b>${owned(a)||'—'}</b><b class="mxGold">${a.now}${change(a)}</b>${percent(a.move)}${trendLine(a.id,at)}</div>`).join('')||'<p>No matching valuables</p>'}</div></div>
-  <aside class="mxRight"><div class="mxFocus"><img src="${marketArt(g)}"><div><small style="color:${rarities[g.tier].color}">${rarities[g.tier].name} / ${g.category}</small><strong>${g.name}</strong><b class="mxGold">◈ ${g.now}</b> &nbsp; ${percent(g.move)}</div></div>
-  <div class="mxChart"><small>MARKET VS BASE &nbsp; / &nbsp; 7 DAYS</small>${trendLine(selected,at,true)}<div><span>7D AGO</span><span>BASE ${g.price}</span><span>NOW</span></div></div>
-  <div class="mxStats"><span>Supply discount <b>${g.pressure}%</b></span><span>Bid after sale <b>◈ ${g.next}</b></span></div>
+  <b>${owned(a)||'—'}</b><b class="mxGold">${fmt(a.now)}${change(a)}</b>${percent(a.move)}${trendLine(a.id,at)}</div>`).join('')||'<p>No matching valuables</p>'}</div></div>
+  <aside class="mxRight"><div class="mxFocus"><img src="${marketArt(g)}"><div><small style="color:${rarities[g.tier].color}">${rarities[g.tier].name} / ${g.category}</small><strong>${g.name}</strong><b class="mxGold">◈ ${fmt(g.now)}</b> &nbsp; ${percent(g.move)}</div></div>
+  <div class="mxChart"><small>MARKET VS BASE &nbsp; / &nbsp; 7 DAYS</small>${trendLine(selected,at,true)}<div><span>7D AGO</span><span>BASE ${fmt(g.price)}</span><span>NOW</span></div></div>
+  <div class="mxStats"><span>Supply discount <b>${g.pressure}%</b></span><span>Bid after sale <b>◈ ${fmt(g.next)}</b></span></div>
   <div class="mxQty"><button data-action="minus" ${qty?'':'disabled'}>−</button><b>${qty} / ${owned(g)}</b><button data-action="plus" ${qty<owned(g)?'':'disabled'}>+</button><button data-action="max" ${owned(g)?'':'disabled'}>Max</button></div>
   <p>Each copy sold lowers its next bid. Demand recovers over 72 hours.${skill.appraise()>1?' Appraiser adds 10%.':''}</p>
   <div class="mxOrder"><div><small>${status||'ORDER · '+order.lines.length+' TYPES'}</small><button data-action="clear">Clear</button></div>

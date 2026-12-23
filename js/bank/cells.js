@@ -32,7 +32,7 @@ function stockCells(){
  for(let r of [...P.dark.w,...P.dark.e]){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
 }
 function roomOf(f){return precinct.rooms.reduce((a,b)=>dist(a,f)<dist(b,f)?a:b).name}
-function cokeBrick(){return {type:'treasure',name:'Cocaine brick',coke:true,color:'#f2f2ec',angle:rnd(1)-.5,price:34}}
+function cokeBrick(){return {type:'treasure',name:'Cocaine brick',coke:true,color:'#f2f2ec',angle:rnd(1)-.5,price:tradeGoods[21].price}}
 function setPrecinctPower(side,on){
  const P=precinct;if(P.power[side]===on)return
  P.power[side]=on

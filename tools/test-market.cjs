@@ -15,6 +15,11 @@ const path=require('node:path')
  await page.evaluate(()=>{enterBase()})
  await page.evaluate(()=>{
   const check=(b,m)=>{if(!b)throw Error(m)}
+  const legacy=restoreProfile({coins:123})
+  check(legacy.coins===123000&&restoreProfile(legacy).coins===123000,'one-time migration')
+  check(crewPrices[0][0]===300000&&fieldCatalog[1][1]===145000&&kitPrices.main[0]===45000,'shop')
+  check(armorRefund(2)===6000&&rescueCoins===40000&&contracts[21][3]===300000,'earnings')
+  check(cokeBrick().price===34000&&treasure(20).price===680000,'valuables')
   const at=Date.UTC(2026,10,23),id=7
   let shocks=0
   for(let i=0;i<10000;i++){
@@ -74,9 +79,19 @@ const path=require('node:path')
   })
   await shot('market-loot-'+map)
   await page.evaluate(()=>{
+   const item=()=>[...layer.querySelectorAll('.baggrid .slot')].find(el=>el.textContent.includes('Field watch'))
+   const badge=item().querySelector('em')
+   if(/\d/.test(badge.textContent)||!(badge.querySelector('svg')||badge.textContent.includes('◈')))throw Error('raid price')
+   inventory(true)
+   item().click()
+   if(!/^Sell at base price[ ◈]*$/.test(layer.querySelector('#sell').textContent))throw Error('trade price')
+   const balance=profile.coins
+   layer.querySelector('#sell').click()
+   if(p.coins!==18000||p.valuables.length!==14||marketBook().fills.length)throw Error('yacht sale')
    play();lab.speed=1
    const n=marketBook().stock[20]||0
    extracted(extractSites[0])
+   if(profile.coins!==balance+18000||marketBook().stock[6])throw Error('yacht payout')
    if(marketBook().stock[20]!==n+1||JSON.parse(localStorage[PROFILE_KEY]).exchange.stock[20]!==n+1)throw Error('storage')
    enterBase()
   })

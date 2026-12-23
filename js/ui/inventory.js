@@ -194,9 +194,8 @@ function packIcon(q){
  }
  return raidIcon(t)
 }
-// Valuables fetch 10-50+ coins; weapons, armor and gear fetch poor scrap resale prices at the Night Exchange.
-function sellPrice(n){return Math.round(Math.min(50,Math.max(10,n))*(p.haggle||1))}
-function scrapPrice(n){return Math.round(Math.max(1,n)*(p.haggle||1))}
+// The yacht pays face value. Haggler affects ordinary equipment sales.
+function scrapPrice(n){return coinsFromLegacy(Math.max(1,n)*(p.haggle||1))}
 // Keep backpack positions for this raid. Equipment and the drop zone stay separate.
 function arrangeBackpack(list){
  const bag=layer.querySelector('.baggrid'),slots=[...bag.querySelectorAll('[data-id]')]
@@ -275,7 +274,7 @@ function inventory(trade=false,focus=null){
  if(!q)return `<div class="slot vacant"><small>${tag}</small>＋</div>`
  let id=list.push({q,name,detail,cost,remove,tint})-1
  let art=q.type==='fieldGear'?{src:raidIcon(fieldSprite(q.index))}:q.type==='dropped'&&p.mods[q.i]?benchIcon(q.i,p.mods[q.i]):{src:packIcon(q)}
- return `<div class="slot ${q.type==='component'?'material':''}" tabindex="0" data-id="${id}" draggable="${!!remove&&!trade}" style="--tone:${tint}"><small>${tag}</small><img draggable="false" ${art.key?`data-gun="${art.key}"`:''} src="${art.src}"><b>${name}</b><em>${trade&&cost?cost+' ◈':badge}</em></div>`
+ return `<div class="slot ${q.type==='component'?'material':''}" tabindex="0" data-id="${id}" draggable="${!!remove&&!trade}" style="--tone:${tint}"><small>${tag}</small><img draggable="false" ${art.key?`data-gun="${art.key}"`:''} src="${art.src}"><b>${name}</b><em>${trade&&cost&&q.type!=='treasure'?money(cost)+' ◈':badge}</em></div>`
  }
  let weapons=['main','side'].map((s,j)=>{
  let i=p[s],tag=j?'Sidearm':'Primary'
@@ -302,7 +301,7 @@ function inventory(trade=false,focus=null){
   const [name,,slots,kg,note]=fieldCatalog[i]
   return cell(vestSpecs[i]?'Utility vest':packSpecs[i]?'Pack':'Protection',{type:'fieldGear',index:i},name,note+(p.foundPack===i||p.foundVest===i?'':' Permanent unlock.'),0,null,'#92c9b4',kg+' kg')
  }).join('')
- let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins. Extract to keep it for the Quartermaster market.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
+ let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Extract to store this valuable at the Quartermaster market.',q.price,()=>p.valuables.splice(i,1),q.color,'◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
  }).join('')
@@ -315,13 +314,13 @@ function inventory(trade=false,focus=null){
  <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>
  ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
  <div><h5>03 &nbsp; ${trade?'SALE':'ITEM DETAILS'}</h5><div id="details"></div>
- ${trade?'<div class="note">NIGHT EXCHANGE<br>Coins you earn here are banked when you extract.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
+ ${trade?'<div class="note">NIGHT EXCHANGE<br>Valuables pay full base price. Extract to bank your coins.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>04 &nbsp; GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DRAG HERE OR OUTSIDE THE PANEL TO DROP'}</div></div>`)
  function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.decorLoot,p.valuables,[...p.cellKeys]])}
  let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
  if(!trade)refreshPanel=()=>{
-  let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+p.coins]
+  let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+money(p.coins)]
   fields.forEach((s,i)=>{if(rail[i].textContent!==s)rail[i].textContent=s})
   if(drag<0&&state!==snapshot())inventory()
   let gps=layer.querySelector('#gps');if(gps)drawGps(gps)
@@ -333,7 +332,7 @@ function inventory(trade=false,focus=null){
  if(!v)return
  let fix=!trade&&v.q.type==='wear'&&p.kit[v.q.slot]===v.q&&v.q.life<v.q.max?repairCost(v.q):0
  let confirm=v.q.type==='dropped'
- details.innerHTML=`${trade&&v.cost?`<button id="sell">Sell for ${v.cost} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
+ details.innerHTML=`${trade&&v.cost?`<button id="sell">${v.q.type==='treasure'?'Sell at base price':'Sell for '+money(v.cost)} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
  if(v.q.slot==='vest'&&v.q.type==='wear'){
   const g=v.q,max=24+6*g.tier
   details.innerHTML+=`<div style="display:flex;gap:.4cqw;margin-top:.3cqw;font-size:1.15cqw">${plateSet(g).map((hp,j)=>`<div style="flex:1;background:#122029;padding:.36cqw;color:${hp?'#94cce7':'#ff9276'}">P${j+1} · ${hp?Math.ceil(hp)+' / '+max:'BROKEN'}<div style="background:#27363e;margin-top:.2cqw"><div style="background:currentColor;height:.34cqw;width:${100*hp/max}%"></div></div></div>`).join('')}</div>${g.perk||''}`
@@ -352,7 +351,7 @@ function inventory(trade=false,focus=null){
   details.querySelector('#dropOne').onclick=()=>release(i,false)
  }
  let sb=details.querySelector('#sell'),armed=false
- if(sb)sb.onclick=()=>{if(confirm&&!armed){armed=true;sb.textContent=`Confirm sell ${v.name} (${v.cost} ◈)`;sb.style.background='#7c312c';return}release(i,true)}
+ if(sb)sb.onclick=()=>{if(confirm&&!armed){armed=true;sb.textContent=`Confirm sell ${v.name} (${money(v.cost)} ◈)`;sb.style.background='#7c312c';return}release(i,true)}
  if(details.querySelector('#fix'))details.querySelector('#fix').onclick=()=>{repairWear(v.q);inventory(false,v.q)}
  }
  function release(i,sale){
@@ -364,7 +363,7 @@ function inventory(trade=false,focus=null){
   delete p.bagLayout[last]
  }
  v.remove()
- if(sale){p.coins+=v.cost;p.sold=(p.sold||0)+1}
+ if(sale){if(v.q.type==='treasure')p.yachtCoins=(p.yachtCoins||0)+v.cost;p.coins+=v.cost;p.sold=(p.sold||0)+1}
  else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.ignored=36+16*p.magnet}
  else putOnFloor({...v.q,...dropSpot(),angle:-.3},false)
  playFX('snap',.35);inventory(trade)
@@ -397,5 +396,5 @@ const recruits=[
  [['Scout',6500,'A dog that retrieves nearby cash, scrap, ammo and healing.'],['Dig',5200,'Finds a needed supply every 40–85 seconds.'],['Scent',3000,'Expands collection range from 130 to 225.']],
  [['Kite',9500,'A hovering escort that fires at visible infected.'],['Decoy',7200,'Drops a short, non-explosive lure near a crowd.'],['Overdrive',5800,'Reduces shot interval from 1.3 to 0.85 seconds.']],
  [['Axle',8000,'Wheeled builder. Patrols rooms and slowly repairs nearby doors and barricades.'],['Bulwark',8500,'Protects one nearby barricade for 60 seconds. Three-minute cooldown.'],['Restoration',6900,'Occasionally rebuilds a destroyed door nearby.']]
-]
+].map(row=>row.map(([name,cost,desc])=>[name,coinsFromLegacy(cost),desc]))
 const teamImages=[]

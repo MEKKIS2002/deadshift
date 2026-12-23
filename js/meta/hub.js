@@ -1,10 +1,10 @@
 // Safehouse menus: quartermaster (weapons, field gear, companions), skill tree,
 // the truck (map select), the range locker and the notice board.
 // Also applies the profile (skills, purchased kit, companion) when a run starts.
-const kitPrices={main:[45,90,160,260,400],side:[25,55,100,170,260]}
+const kitPrices={main:[45,90,160,260,400].map(coinsFromLegacy),side:[25,55,100,170,260].map(coinsFromLegacy)}
 const armorSlots=['helmet','vest','gloves','boots']
 const supplyMax=3
-const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
+const crewPrices=[[300,150,110],[420,180,140],[380,160,170]].map(row=>row.map(coinsFromLegacy))
 const raidMaps=[
  {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',open:true},
  {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',open:true},
@@ -44,12 +44,12 @@ function quartermaster(cat){
   let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&rarity(i)!==rarities[4]&&(qmCat==='side')===sidearm(i)),i=>guns[i][0]).sort((a,b)=>gunTier(a)-gunTier(b))
   if(!ids.includes(qmSel))qmSel=ids.includes(kit[qmCat])?kit[qmCat]:ids[0]
   const s=stores(),full=s.stock.length>=rackSize()
-  tiles=ids.map(i=>tile(`qmPick(${i})`,i===qmSel,rarity(i).color,`<img ${gunImg(i,null)}>`,guns[i][0],gunLocked(i)?'LV '+gunTier(i):'◈ '+gunPrice(i),false))
+  tiles=ids.map(i=>tile(`qmPick(${i})`,i===qmSel,rarity(i).color,`<img ${gunImg(i,null)}>`,guns[i][0],gunLocked(i)?'LV '+gunTier(i):'◈ '+money(gunPrice(i)),false))
   let i=qmSel,r=rarity(i)
   detail=`<div class="dHead" style="--tone:${r.color}"><small>${r.name.toUpperCase()} · ${qmCat==='side'?'SIDEARM':'PRIMARY'}</small><b>${guns[i][0]}</b></div>
   <div class="dArt" style="--tone:${r.color}"><img ${gunImg(i,null)}></div><div class="dStats">${gunStats(i)}</div>
-  <p class="dNote"><b>Armory · ${s.stock.length} / ${rackSize()}</b><br>${full?'Sell or equip a stored gun to make room.':'Purchases go straight to your armory. Equip them in Inventory.'}<br>Resale · ◈ ${Math.floor(gunPrice(i)*.75)} (75%)<br><br>${gunDesc(i)||''}</p>
-  <div class="dBuy"><span class="price">◈ ${gunPrice(i)}</span><button class="go" ${gunLocked(i)||full||profile.coins<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">${gunLocked(i)?'Requires LV '+gunTier(i):full?'Armory full':'Purchase'}</button></div>`
+  <p class="dNote"><b>Armory · ${s.stock.length} / ${rackSize()}</b><br>${full?'Sell or equip a stored gun to make room.':'Purchases go straight to your armory. Equip them in Inventory.'}<br>Resale · ◈ ${money(Math.floor(gunPrice(i)*.75))} (75%)<br><br>${gunDesc(i)||''}</p>
+  <div class="dBuy"><span class="price">◈ ${money(gunPrice(i))}</span><button class="go" ${gunLocked(i)||full||profile.coins<gunPrice(i)?'disabled':''} onclick="buyKitGun(${i})">${gunLocked(i)?'Requires LV '+gunTier(i):full?'Armory full':'Purchase'}</button></div>`
  }else if(qmCat==='field'){
   if(qmSel==null||raidOnly(qmSel))qmSel=raidOnly(rig().pack)?0:rig().pack
   const market=fieldMarket(qmSel)
@@ -57,13 +57,13 @@ function quartermaster(cat){
  }else{
   qmSel??=0
   let crew=profile.crew
-  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+crewPrices[i][0],crew.owned.includes(i)))
+  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+money(crewPrices[i][0]),crew.owned.includes(i)))
   let i=qmSel,row=recruits[i],owned=crew.owned.includes(i),perks=crew.perks[i]||[false,false],eq=crew.equipped===i,tone=['#ffc378','#74dfd5','#adc7ff'][i]
   detail=`<div class="dHead" style="--tone:${tone}"><small>${['RETRIEVER','AIR SUPPORT','ENGINEER'][i]} · COMPANION</small><b>${row[0][0]}</b></div>
   <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
   <p class="dNote">${row[0][2]}</p>
-  <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${crewPrices[i][k]}</button>`}</div>`).join('')}</div>
-  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
+  <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${money(crewPrices[i][k])}</button>`}</div>`).join('')}</div>
+  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${money(crewPrices[i][0])}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
  let side=qmCats.map(([id,name])=>`<button class="${qmCat===id?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')
  hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`,tabBtn(false,'Market','openMarket()')+upgradeTab(6)+tabBtn(false,"Inventory","stashPage()")+tabBtn(false,"Armory","stashPage('Weapons')"))

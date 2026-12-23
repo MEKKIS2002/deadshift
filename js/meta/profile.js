@@ -2,14 +2,19 @@
 // Coins buy starting gear, consumables and companions in the safehouse;
 // exp buys skills in the four skill trees.
 const PROFILE_KEY='deadshiftProfile'
+function restoreProfile(data){
+ const saved=Object.assign(freshProfile(),data)
+ if(!data.coinVersion)saved.coins=coinsFromLegacy(saved.coins)
+ return saved
+}
 function freshProfile(){
- return {coins:0,exp:0,skills:{},crew:{owned:[],perks:{},equipped:null},
+ return {coinVersion:1,coins:0,exp:0,skills:{},crew:{owned:[],perks:{},equipped:null},
  kit:{main:null,side:null,helmet:0,vest:0,bag:[0,0,0,0]},runs:0,extractions:0,bestScore:0,bestGrade:null,history:[]}
 }
 // The profile is saved on every change. A second copy is kept in case the main one is
 // ever damaged, and the browser is asked not to evict the site's storage.
 let profile=(()=>{
- for(let key of [PROFILE_KEY,PROFILE_KEY+'Backup'])try{let saved=JSON.parse(localStorage[key]||'null');if(saved&&typeof saved==='object')return Object.assign(freshProfile(),saved)}catch{}
+ for(let key of [PROFILE_KEY,PROFILE_KEY+'Backup'])try{let saved=JSON.parse(localStorage[key]||'null');if(saved&&typeof saved==='object')return restoreProfile(saved)}catch{}
  return {...freshProfile(),starterMedicine:true}
 })()
 try{navigator.storage?.persist?.()}catch{}
@@ -25,7 +30,7 @@ if(profile.activeRun){profile.activeRun=false;profile.runs++;interruptedRun=true
 function exportSave(){return btoa(unescape(encodeURIComponent(JSON.stringify(profile))))}
 function importSave(code){
  try{let data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!data||typeof data!=='object'||!('coins' in data))return false
-  profile=Object.assign(freshProfile(),data,{activeRun:false});saveProfile();return true}catch{return false}
+  profile=restoreProfile({...data,activeRun:false});saveProfile();return true}catch{return false}
 }
 
 // ---------------------------------------------------------------- skill trees
