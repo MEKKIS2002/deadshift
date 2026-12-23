@@ -397,10 +397,8 @@ function bagHud(raised){
  label('V',x,517,10,rarities[t.tier].color);c.save();c.imageSmoothingEnabled=false;c.drawImage(meleeIcon(p.melee.index),x+10,498,35,24);c.restore()
  box(x+11,521,32,3,'#263033');box(x+11,521,32*f,3,f<.25?'#f98b62':rarities[t.tier].color)
  }
- if(p.gelTicks)label('REGEN  '+p.gelTicks+'s',162,442,12,'#7adeb2')
- if(p.aimItem)label(items[p.item][0],162,481,12,lime)
- if(p.energy>0)label('SPEED +30%  '+Math.ceil(p.energy)+'s',raised||x>690?162:Math.max(162,x+10),p.aimItem?462:480,12,lime)
- c.restore()
+ if(p.gelTicks)box(21,522,120*clamp(p.gelTicks/10,0,1),2,'#7adeb2')
+ if(p.energy>0)box(21,526,120*clamp(p.energy/10,0,1),2,lime)
 }
 // Each machine replenishes sold units independently.
 const stockRows={shop:[0,1,2,3,4,5],field:[0,1,2,3,4,9,10,11,12]}

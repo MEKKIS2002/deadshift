@@ -6,10 +6,10 @@ const armorSlots=['helmet','vest','gloves','boots']
 const supplyMax=3
 const crewPrices=[[300,150,110],[420,180,140],[380,160,170]]
 const raidMaps=[
- {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',text:'Downtown, the harbour, the precinct and the bank. Three ways out: the quiet Fishing Boat (wave 2), West Landing (wave 7) and the Evac Pad in the north-east (wave 13).',open:true},
- {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',text:'Find C4 in police evidence to breach the military transport at A4. Expect a horde. Cross the skybridge for duty-free and B1.',open:true},
- {id:'isle',name:'Harbor Isle',sub:'Container port',text:'Cranes, ships and a fog that never lifts.',open:false},
- {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',text:'Three floors, one generator and a lot of dark stores.',open:false}
+ {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',open:true},
+ {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',open:true},
+ {id:'isle',name:'Harbor Isle',sub:'Container port',open:false},
+ {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',open:false}
 ]
 const money=n=>Math.round(n).toLocaleString('en-US')
 function byName(list,name){return list.slice().sort((a,b)=>name(a).localeCompare(name(b)))}
@@ -130,7 +130,7 @@ function truckPage(){
  <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong><button onclick="radioPage()">${dispatchCall(m.id)}</button><button onclick="facilityPage(0)">LOADOUT</button><button onclick="play()">ESC · EXIT</button></header>
  <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
- <div class="mapCap"><b>${m.name}</b><span>${m.text}</span></div>
+ <div class="mapCap"><b>${m.name}</b></div>
  <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>

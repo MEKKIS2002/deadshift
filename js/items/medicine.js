@@ -266,9 +266,9 @@ function treatWound(j){
 function woundHUD(){
  if(inBase())return
  let y=426
- if(p.bleeding){label('BLEED '+Math.ceil(p.bleeding)+'s  /  BANDAGE OR WRAP',22,y,11,'#ff9385');y-=15}
- if(p.fracture){label(p.relief?'FRACTURE  /  RELIEF '+Math.ceil(p.relief)+'s':'FRACTURE  /  SPLINT',22,y,11,'#f4cb85');y-=15}
- if(p.infected)label('INFECTION  /  ANTIBIOTICS',22,y,11,'#a9dba7')
+ if(p.bleeding){label('BLEED '+Math.ceil(p.bleeding)+'s',22,y,11,'#ff9385');y-=15}
+ if(p.fracture){label(p.relief?'FRACTURE  /  RELIEF '+Math.ceil(p.relief)+'s':'FRACTURE',22,y,11,'#f4cb85');y-=15}
+ if(p.infected)label('INFECTION',22,y,11,'#a9dba7')
 }
 function medicalDrop(f,supply,roll=rnd(1)){
  const medical=f?.ambulance||f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic/i.test(f?.name||'')
@@ -314,6 +314,6 @@ function treatmentTick(dt){
 function treatmentHUD(){
  const a=p.treatment
  if(!a)return
- label(items[a.id][0]+' · '+(a.duration-a.elapsed).toFixed(1)+' s',480,394,14,'#e8efdc','center')
+ c.drawImage(medicineArt(a.id-firstMedicine),468,373,24,24)
  box(421,401,118,3,'#142123');box(421,401,118*a.elapsed/a.duration,3,'#98dbbd')
 }

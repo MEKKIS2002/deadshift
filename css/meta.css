@@ -245,7 +245,7 @@ p.lost{color:#ff9f8a}
 .dispatch .raidMeter i:not(.filled){background:#325848}
 .dispatch .mapView{display:flex;flex-direction:column;align-items:stretch;background:#04130f}
 .dispatch .mapCap{position:static;padding:1.2cqw 1.4cqw}
-.dispatch .mapCap b{font-size:2.35cqw;line-height:1;margin-bottom:.55cqw}
+.dispatch .mapCap b{font-size:2.35cqw;line-height:1}
 .dispatch .mapCap span{font-size:1.29cqw;line-height:1.12}
 .mapScan{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#0c3025}
 .mapScan img{position:absolute;inset:0;image-rendering:auto;filter:grayscale(1) brightness(1.23) contrast(1.05);mix-blend-mode:luminosity}

@@ -211,10 +211,11 @@ function eventHud(){
  p.events.forEach((q,j)=>{
   if(!q)return
   const col=eventColors[j],d=Math.ceil(dist(p,q)/23)
-  const status=j===0?(q.fall?'ETA '+Math.ceil(q.fall)+'s':'LANDED'):j===1?'ON THE MOVE':q.exit?'RUNNING TO EXIT':q.following?(rescueClose(q)?'ESCORTING':'WAIT FOR THEM'):'NEEDS HELP'
-  label(eventNames[j].toUpperCase(),24,y+12,12,col)
-  label(j===1?status:status+' · '+d+' m',24,y+25,11,'#d9e5df')
-  if(j!==1)rot(210,y+15,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))
+  if(j===1)return
+  if(j===0){box(22,y,14,12,col);box(28,y,2,12,'#142127');box(22,y+4,14,2,'#142127')}
+  else{dot(29,y+2,3,col);box(24,y+6,10,7,col)}
+  label(d+'m',43,y+11,11,col)
+  rot(92,y+6,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))
   y+=33
  })
 }
@@ -264,8 +265,7 @@ function drawRaidEvents(){
  }
  if(p.departure?.escort||!q||dist(q,p)>650*view()||!clearSight(q))return
  drawHero(q,time)
- box(q.x-27,q.y-34,54,14,'#07191b')
- label(q.following?'ESCORT':'SOS',q.x,q.y-24,11,'#8bf1d5','center')
+ if(!q.following)label('!',q.x,q.y-24,14,'#ffbf73','center')
  box(q.x-20,q.y+18,40,4,'#0d1822');box(q.x-19,q.y+19,38*q.h/100,2,q.h>35?'#79eac6':'#ff7457')
  if(!q.following){
   glow(q.x+17,q.y+9,43,'#ff653866')

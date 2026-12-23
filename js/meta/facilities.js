@@ -56,9 +56,9 @@ function facilityTick(){
 function contractHud(){
  if(p.contract==null)return
  if(p.contract===21)relayHud()
- const a=contracts[p.contract]
- label(a[0].toUpperCase(),22,86,12,'#efba59')
- label(a[5]()??(p.contract===3?'Extract without firing':'Extract · objective met'),22,101,12,'#cbecdf')
+ if(contracts[p.contract][5]()===null){
+  stroke(23,86,27,90,2,'#7ee4b0');stroke(27,90,35,80,2,'#7ee4b0')
+ }
  if(p.contract===4)for(const q of p.badges)if(!q.taken&&dist(p,q)<440&&clearSight(q)){
   const x=480-lookX+(q.x-viewX)/view(),y=270-lookY+(q.y-viewY)/view()
   box(x-10,y-18,20,12,'#141819');label('ID',x,y-8,11,'#ffda78','center')

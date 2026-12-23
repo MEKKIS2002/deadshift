@@ -46,6 +46,13 @@ const path=require('node:path')
   radioAction(id)
   if(paid===cash||profile.coins!==paid||!stores().ready)throw Error('duplicate or blocked daily')
   truckPage();layer.querySelector('.mapRow').click()
+ })
+ for(const id of ['city','westbridge']){
+  await page.evaluate(id=>{mapSel=id;truckPage()},id)
+  assert.equal(await page.locator('.mapCap').innerText().then(t=>t.toLowerCase()),id==='city'?'blackwater':'westbridge international airport')
+  await shot('dispatch-'+id)
+ }
+ await page.evaluate(()=>{
   stashPage()
  })
  await shot('utility-loadout')
@@ -90,6 +97,14 @@ const path=require('node:path')
    extractTick(.01);p.extract.t=q.time-1
    p.y=q.y-q.r-6;p.zoom=p.manualZoom=1
    for(let j=0;j<62;j++)extractTick(.01)
+  })
+  await page.evaluate(()=>{
+   const original=label,seen=[]
+   try{
+    label=(txt,...args)=>{seen.push(String(txt));original(txt,...args)}
+    say('POPUP TEST');draw(time)
+   }finally{label=original}
+   if(seen.some(t=>/POPUP TEST|RETURN TO RESUME|LEFT ZONE|INBOUND|WAVED OFF/.test(t)))throw Error('HUD popup')
   })
   await shot('flyoff-'+map)
   await page.evaluate(()=>{

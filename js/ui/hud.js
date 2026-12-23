@@ -76,6 +76,12 @@ function hurtPace(){
  let h=p.h,slow=h<=10?.3:h<=30?.1+(30-h)*.01:h<40?(40-h)*.01:0
  return (1-slow)*(1-.28*limp()*Math.max(0,Math.sin(p.stride||0)))
 }
+function keyCue(key,x,y,tone='#e1e8df'){
+ const w=key.length>1?38:18
+ box(x-w/2,y-9,w,18,'#0b151bce')
+ box(x-w/2,y+8,w,2,tone)
+ label(key,x,y+4,12,tone,'center')
+}
 function hud(){
  if(mode==='atlas'){radar();wallet();return}
  if(lab.used)label('F2 / TEST'+(lab.f0?' · GOD':'')+(lab.f4?' · FROZEN':'')+(lab.f5?' · SPAWNS OFF':''),16,26,11,'#ffca80')
@@ -86,14 +92,17 @@ function hud(){
  const breach=mapName==='westbridge'&&westFuse>0
  if(breach){
   box(349,80,262*westFuse/5,3,'#ff633c')
-  label('C4   /   '+Math.ceil(westFuse)+' s    MOVE AWAY',480,72,20,'#ff9a65','center')
+  label('C4   '+Math.ceil(westFuse),480,72,20,'#ff9a65','center')
  }
- if(mapName==='westbridge'&&p.westC4)label('C4   /   GATE A4',21,(lab.used?47:29)+(p.cellKeys.size?17:0),14,'#ffbd52')
- if(p.cellKeys.size)label('KEY  '+[...p.cellKeys].map(c=>c==='STAFF'?(p.hasMasterKey?'MASTER KEYCARD':'SECURITY PASS')+' ('+(p.staffKeyUses||0)+' '+(p.staffKeyUses===1?'USE':'USES')+')':c).join('  '),21,lab.used?47:29,12,p.cellKeys.has('STAFF')&&p.hasMasterKey?'#f4d062':'#ebc770')
- // Keep urgent warnings clear of the wave timer and transient messages.
+ if(mapName==='westbridge'&&p.westC4)label('C4',21,66,14,'#ffbd52')
+ if(p.cellKeys.size){
+  c.strokeStyle='#ebc770';c.lineWidth=2;c.beginPath();c.arc(26,45,4,0,2*pi);c.stroke()
+  box(30,44,10,2,'#ebc770');box(37,46,2,3,'#ebc770')
+  label(p.cellKeys.size,44,49,12,'#ebc770')
+ }
  if(rest>0){
-  label('NEXT IN '+Math.ceil(rest)+'s',391,29,15,'#f4f6e5')
-  label('[N] START +$'+earlyStartBonus(),569,29,12,'#ffd17c','right')
+  label(Math.ceil(rest)+'s',391,29,15,'#f4f6e5')
+  label('[N] +$'+earlyStartBonus(),569,29,12,'#ffd17c','right')
   box(382,38,196*rest/waveBreakSeconds(),2,'#edb962')
  }else label('WAVE '+String(wave).padStart(2,'0'),480,30,17,'#f4f6e5','center')
  box(21,501,14,4,tone);box(26,496,4,14,tone)
@@ -104,11 +113,8 @@ function hud(){
  woundHUD();treatmentHUD()
  const ammo=p.ammo[i],reserve=p.reserve[i],capacity=cap(i),low=ammo<=Math.ceil(capacity*.2)
  const ink=low?'#ff996f':rarity(i).color
- const hint=p.re?'RELOADING':!ammo?(reserve?'[R] RELOAD':p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'):low?'LOW AMMO':''
  label(guns[i][0],939,486,12,rarity(i).color,'right')
- if(hint){
-  label(hint,939,465,12,p.re?lime:'#ff996f','right')
- }
+ if(!ammo&&!p.re&&(reserve||p.side!=null&&p.main!=null))keyCue(reserve?'R':'Q',925,461,'#ff996f')
  if(pin)routeArrow()
  label(ammo,882,513,26,ink,'right')
  label('/ '+reserve,939,510,15,'#d0d9d4','right')
@@ -121,22 +127,23 @@ function hud(){
   box(819,518,120*clamp(ammo/capacity,0,1),4,ink)
   for(let j=1;j<Math.min(capacity,12);j++)box(819+120*j/Math.min(capacity,12),518,1,4,'#071014')
  }
- wallet();showFinds();bankHUD()
- let gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot();bagHud(q||gate||find)
- if(q||gate||find||hop){
- let parts=[]
- if(find&&!tearing)parts.push('[F] '+promptFor(find))
- if(find?.type!=="wear"&&q&&!tearing&&!(q.reinforced&&q.h>=gateMax(q)))parts.push('[E] '+promptFor(q))
- if(find?.type!=="wear"&&openSill(q)&&!tearing&&!p.vaulting)parts.push('[Space] Vault -10 HP')
- else if(hop)parts.push('[Space] Vault '+(hop.gate?'barricade':'over'))
- if(find?.type!=="wear"&&gate)parts.push('Hold [V] Dismantle'+(refund(gate)?' +$ '+refund(gate):''))
- const msg=parts.join('   '),width=textSprite(msg,12,'#fff').w,w=Math.min(634,width+20)
- if(tearing)box(480-w/2,517,w*tearTime,3,lime)
- c.save();c.translate(480,509);if(width>w-20)c.scale((w-20)/width,1)
- label(msg,0,0,12,find?.type==='component'?components[find.index].color:find?.type==='wear'?rarities[find.tier].color:find?.type==='melee'?rarities[meleeGear[find.index].tier].color:'#f5f6de','center')
- c.restore();comparison(find||q)
+ wallet()
+ const gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot()
+ bagHud(q||gate||find)
+ if(tearing){
+  box(426,517,108,3,'#364144');box(426,517,108*tearTime,3,lime)
+ }else{
+  const cues=[]
+  if(find)cues.push('F')
+  if(find?.type!=='wear'&&q&&!(q.reinforced&&q.h>=gateMax(q)))cues.push('E')
+  if(q?.wood&&q.leaf<gateMax(q))cues.push('T')
+  if(q?.type==='wall')label('$'+q.price,480,488,12,'#ffc978','center')
+  else if(q?.wood&&q.leaf<gateMax(q))label('$'+doorPrice(q),480,488,12,'#ffc978','center')
+  else if(q&&q.h!=null&&!q.type&&!q.wood&&!q.steel&&!q.cell&&!q.reinforced)label('$'+price(q),480,488,12,'#ffc978','center')
+  if(find?.type!=='wear'&&(hop||openSill(q)&&!p.vaulting))cues.push('Space')
+  if(find?.type!=='wear'&&gate)cues.push('V')
+  cues.forEach((key,j)=>keyCue(key,480+(j-(cues.length-1)/2)*44,507,key==='F'?'#ffda89':'#e1e8df'))
  }
- if(ttl>0)label(notice,480,breach?99:56,12,'#f7f6e8','center')
  c.restore()
  drawReticle(i)
 }

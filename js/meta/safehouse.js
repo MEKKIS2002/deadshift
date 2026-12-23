@@ -680,17 +680,17 @@ function drawBase(t){
  label(amount('coin',profile.coins),700,42,18,TONE.coin);label(amount('xp',profile.exp),820,42,18,TONE.xp)
  if(p.x>BX+1315&&p.y>BY+520){
   label('HITS '+p.rangeHits+'     DMG '+Math.round(p.rangeDamage)+'     BEST '+Math.round(p.rangeBest)+'     AVG '+Math.round(p.rangeDamage/Math.max(1,p.rangeHits)),480,39,15,'#a0e3c4','center')
- }else if(dailyIds.some(i=>dailyReady(outpost(),i)))label('RADIO · DAILY REWARD READY',480,39,16,'#f1c06a','center')
- else if(outpost().active!=null)label(outpost().ready?'RADIO · CLAIM REWARD':contracts[outpost().active][0].toUpperCase(),480,39,16,'#f1c06a','center')
+ }else if(outpost().ready||dailyIds.some(i=>dailyReady(outpost(),i))){
+  box(120,26,14,10,'#eac071');box(122,28,10,6,'#2d3332');dot(132,25,3,'#ff9552')
+ }
  label(guns[p.gun][0].toUpperCase(),942,506,11,'#cbd5e0','right')
  label(p.ammo[p.gun]+' / '+(p.ammo[p.gun]===Infinity?'∞':p.reserve[p.gun]),942,526,15,'#f2b33d','right')
- if(ttl>0){c.save();c.globalAlpha=Math.min(1,ttl*2);label(notice,480,110,22,'#f8f6e2','center');c.restore()}
  if(p.re>0){box(819,480,123,5,'#17212b');box(819,480,123*reloadProgress(),5,'#ffc465')}
  wearHUD()
- if(keys.shift)label('SNEAK',26,520,12,'#a8d4bc')
+
  if(!spec){drawReticle(p.gun);hitCross()}
  if(basePrompt){
-  label('[E] '+basePrompt.label.toUpperCase(),480,478,12,'#f8f6e2','center')
+  keyCue('E',480,478)
  }
  c.restore()
 }

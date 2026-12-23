@@ -83,7 +83,7 @@ function wearHUD(){
   const wait=Math.ceil(p.lastExertion+staminaDelay()-time)
   if(!inBase()){
    label('STA '+Math.floor(p.stamina),22,446,11,'#deebe5')
-   label(wait>0?'REST '+wait+'s':'REGEN',140,446,11,wait>0?'#edbf81':'#8acbb7','right')
+   label(wait>0?wait+'s':'+',140,446,11,wait>0?'#edbf81':'#8acbb7','right')
   }else if(wait>0)label(wait+'s',116,460,10,'#edbf81')
   const span=inBase()?90:118
   box(22,455,span,3,'#0b1219');box(22,455,span*p.stamina/100,3,p.stamina<25?'#ed955f':'#8acbb7')

@@ -181,9 +181,13 @@ function drawExtraction(t){
   // Extraction zone ring and hold progress arc.
   c.save();c.lineWidth=1.5;c.strokeStyle=open?q.col+(held?'dd':'77'):'#9aa4aa44';c.setLineDash(open?[3,7]:[2,10]);c.lineDashOffset=-t*12
   c.beginPath();c.arc(q.x,q.y,q.r,0,pi*2);c.stroke();c.setLineDash([])
-  if(held){c.strokeStyle=q.col;c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,q.r+5,-pi/2,-pi/2+pi*2*k);c.stroke()}
+  if(held){c.strokeStyle=p.extract.returning?'#ef9757':p.extract.blocked?'#ff6850':q.col;c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,q.r+5,-pi/2,-pi/2+pi*2*k);c.stroke()}
   c.restore()
-  if(!open){label(q.beacon&&!p.beacon?'ACTIVATE BEACON AT ATC':'OPENS WAVE '+q.wave,q.x,q.y+4,11,'#b8c2c688','center');continue}
+  if(!open){
+   box(q.x-6,q.y-3,12,10,'#909ca5');box(q.x-4,q.y-9,8,6,'#909ca5');box(q.x-2,q.y-7,4,4,'#17232a')
+   label(q.beacon&&!p.beacon?'ATC':q.wave,q.x,q.y+20,11,'#b8c2c6','center')
+   continue
+  }
   if(q.id==='west'){
    let R=q.r+36
    windsockArt(q.x-R+88,q.y-R+6,t)
@@ -213,12 +217,21 @@ function drawExtraction(t){
 }
 // Only show the arrival timer while holding the zone.
 function extractHud(t){
- if(!inRun()||mode!=='play'&&mode!=='atlas')return
- const e=p.extract,q=e?.site
- if(e?.returning&&e.t>0)label("RETURN TO RESUME · "+Math.ceil(e.t)+"s SAVED",480,86,14,"#ffc66a","center")
- if(q&&mode==='play')label(q.name.toUpperCase()+'  /  '+(e.blocked?'CLEAR THE STAIRS':q.time-e.t<2?'BOARDING': 'INBOUND '+Math.ceil(q.time-e.t)+'s'),480,86,14,q.col,'center')
+ if(mode!=='play')return
+ const e=p.extract,q=e?.site||e?.returning
+ if(!q||!e.t)return
+ const color=e.blocked?'#ff6850':e.returning?'#ef9757':q.col
+ c.save();c.lineWidth=3
+ for(const [fraction,ink] of [[1,'#142127'],[e.t/q.time,color]]){
+  c.beginPath();c.arc(480,62,14,-pi/2,2*pi*fraction-pi/2);c.strokeStyle=ink;c.stroke()
+ }
+ if(e.blocked)label('!',480,67,16,color,'center')
+ else{
+  const s=e.returning?1:-1
+  for(const d of [-1,1])stroke(480+5*d,62-s*2,480,62+s*3,2,color)
+ }
+ c.restore()
 }
-
 function groundTransport(q,t,x,y,open){
   if(q.id==='boat'){
    // Tied up along the east side of the pier, bow South, bobbing on harbor swell.
