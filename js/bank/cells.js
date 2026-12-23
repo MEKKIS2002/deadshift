@@ -19,15 +19,15 @@ function stockCells(){
  let prize=doors.find(g=>g.cell&&g.code==='C02')
  if(prize){
  let tier=rarities[3].ids.filter(sidearm),i=tier[Math.floor(rnd(tier.length))]
- floorGuns.push({type:'dropped',x:prize.x-4,y:prize.y-118,angle:-.36,i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),prize:true})
+ placePersistentLoot({type:'dropped',x:prize.x-4,y:prize.y-118,angle:-.36,i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),prize:true})
  }
  // Evidence: 500-1200 in cash stacks and a few bricks of cocaine left on the counters.
  let spots=P.evidence.slice().sort(()=>rnd(1)-.5),cash=500+Math.floor(rnd(701)),stacks=3+Math.floor(rnd(2))
  for(let k=0;k<stacks;k++){
  let s=spots.pop(),n=k<stacks-1?Math.round(cash/stacks/10)*10:cash-Math.round(cash/stacks/10)*10*(stacks-1)
- floorGuns.push({type:'evidenceCash',n,x:s.x,y:s.y,angle:rnd(.6)-.3})
+ placePersistentLoot({type:'evidenceCash',n,x:s.x,y:s.y,angle:rnd(.6)-.3})
  }
- for(let k=2+Math.floor(rnd(3));k>0&&spots.length;k--){let s=spots.pop();floorGuns.push({...cokeBrick(),x:s.x,y:s.y})}
+ for(let k=2+Math.floor(rnd(3));k>0&&spots.length;k--){let s=spots.pop();placePersistentLoot({...cokeBrick(),x:s.x,y:s.y})}
  P.power={w:true,e:true}
  for(let r of [...P.dark.w,...P.dark.e]){let i=unlit.indexOf(r);if(i>=0)unlit.splice(i,1)}
 }

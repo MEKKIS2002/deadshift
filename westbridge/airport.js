@@ -1311,7 +1311,7 @@ function westBomberTick(m,d,dt){
 }
 function westSecurityDrop(m){
  if(!m.security||rnd(1)>=.10)return
- floorGuns.push({type:'key',code:'STAFF',uses:1,x:m.x,y:m.y,angle:rnd(pi)})
+ placePersistentLoot({type:'key',code:'STAFF',uses:1,x:m.x,y:m.y,angle:rnd(pi)})
 }
 function isWestStaffContainer(f){
  const x=f.x-westX,y=f.y-westY
@@ -1321,7 +1321,7 @@ function isWestStaffContainer(f){
 function westStaffLoot(f){
  if(!f||!isWestStaffContainer(f)||rnd(1)>=.06)return
  const s=dropSpot()
- floorGuns.push({type:'key',code:'STAFF',uses:5,master:true,x:s.x,y:s.y,angle:rnd(pi)-.5})
+ placePersistentLoot({type:'key',code:'STAFF',uses:5,master:true,x:s.x,y:s.y,angle:rnd(pi)-.5})
 }
 function westAutoDoors(dt){
  for(const g of doors){
@@ -3465,7 +3465,7 @@ function westDecor(){
  westPlace(2250,-4580,()=>{
   bus(4510,5110,false,'#936332')
   // Physics drop-off cars parked clear of the protruding vestibule walls, sliding doors & crosswalk
-  for(const [cx,cy] of [[3415,5322],[3690,5036],[3940,5162],[5085,5322]])car(cx,cy,false,'#586377')
+  for(const [cx,cy] of [[3415,5322],[3690,5036],[3940,5162],[5085,5322]])car(cx,cy,false,cx===3690?'#c9cfc3':'#586377',cx===3690)
 
   for(let x of [3350,3650,4790,5110])for(let i=0;i<4;i++)trafficCone(x+i*33,4895)
  })

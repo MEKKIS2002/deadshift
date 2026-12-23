@@ -38,6 +38,10 @@ const path=require('node:path')
   await page.locator('.baggrid [title="'+name+'"]').first().click()
   if(name==='Bandage')await shot('inventory-bandage')
   await page.locator('#useCare').click()
+  if(await page.evaluate(()=>!!p.treatment)){
+   if(name==="Trauma splint")await shot("splint-action")
+   await page.evaluate(()=>{treatmentTick(5);inventory()})
+  }
  }
  await use('Bandage')
  assert.deepEqual(await page.evaluate(()=>[p.h,!!p.bleeding,carried(),packUsed()]),[61,false,3,9])

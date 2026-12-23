@@ -6,8 +6,19 @@
 const EXP_PER_POINT=320
 // Share of sales and valuables that turns into banked coins.
 const COIN_RATE=.6
-const grades=[['F-',0],['F',800],['F+',1500],['D-',2300],['D',3200],['D+',4200],['C-',5400],['C',6800],['C+',8400],['B-',10200],['B',12200],['B+',14500],['A-',17000],['A',20000],['A+',24000]]
-function gradeFor(score){let g=grades[0][0];for(let [n,s] of grades)if(score>=s)g=n;return g}
+// Grade requirements are independent of XP and the extraction site's payout.
+const grades=[['F-',0,1],['F',800,1],['F+',1500,1],['D-',2300,1],['D',3200,1],['D+',4200,1],
+ ['C-',5800,2],['C',7600,3],['C+',9800,5],['B-',13000,7],['B',16500,9],['B+',20500,12],
+ ['A-',25500,15],['A',31500,18],['A+',39000,22]]
+function gradeFor(score,round=wave){
+ let grade='F-'
+ for(const [name,min,gate] of grades)if(score>=min&&round>=gate)grade=name
+ return grade
+}
+function nextGradeHint(r){
+ const next=grades[grades.findIndex(([name])=>name===r.grade)+1]
+ return next?'Next grade '+next[0]+' · Wave '+next[2]+' · '+next[1].toLocaleString()+' pts':'Maximum grade'
+}
 function gradeColor(g){return {A:'#f2c14e',B:'#5aa6d6',C:'#d6dadb',D:'#e8893a',F:'#e0533c'}[g[0]]}
 function runScore(){
  let rows=[]
@@ -71,7 +82,7 @@ function showResults(r){
  <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><div class="grade" id="grade"></div></div>
  <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP and coins</div>
- <div class="kept">${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
+ <div class="kept"><b>${nextGradeHint(r)}</b><br>${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
  <div class="rewards"><div class="reward" id="rExp"><small>XP</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)

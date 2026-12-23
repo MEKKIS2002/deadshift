@@ -16,7 +16,7 @@ function dropSpot(){
 function leaveWeapon(slot,spot){
  let i=p[slot]
  if(i==null)return
- putOnFloor({...(spot||dropSpot()),type:'dropped',i,purchased:p.purchased?.[slot],fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85})
+ putOnFloor({...(spot||dropSpot()),type:'dropped',i,purchased:p.purchased?.[slot],fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85},false)
  delete p.purchased?.[slot];delete p.fits?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
 }
 function dropEquipped(){
@@ -44,7 +44,21 @@ function recoverWeapon(q){
 }
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
-if(q.coke){cokeArt(q);continue}
+ const flight=q.flight
+ if(flight){
+  const elapsed=time-flight.start
+  if(elapsed>=.48)delete q.flight
+  else{
+   const hop=elapsed<.26?0:elapsed<.40?1:2
+   const u=hop===0?elapsed/.26:hop===1?(elapsed-.26)/.14:(elapsed-.40)/.08
+   const lift=4*u*(1-u)*flight.height*[1,.28,.075][hop]
+   oval(q.x,q.y+4,9+lift*.21,3,'#03090f65')
+   c.save();c.translate(q.x+flight.spin*4*(1-elapsed/.48),q.y-lift)
+   c.rotate(flight.spin*(1-elapsed/.48)**2);c.translate(-q.x,-q.y)
+  }
+ }
+ try{
+ if(q.coke){cokeArt(q);continue}
  if(q.type==='backpack'){
   c.drawImage(fieldSprite(q.index),q.x-19,q.y-16,38,32)
   box(q.x-10,q.y+16,20,2,rarities[packSpecs[q.index][2]].color);continue
@@ -75,6 +89,7 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  if(signature(q.i))box(-10,10,20,2,'#ffbd52')
  else if(q.prize)box(-8,10,16,2,rarities[3].color)
  })
+ }finally{if(q.flight)c.restore()}
  }
  c.globalAlpha=1
 }

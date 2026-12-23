@@ -20,19 +20,19 @@ function tick(dt){
  if(!lx&&Math.abs(lookX)<.05)lookX=0
  if(!ly&&Math.abs(lookY)<.05)lookY=0
  meleeTick(dt);shake=Math.max(0,shake-dt*27);p.hit-=dt;p.cd=p.cd>0?p.cd-dt:0
- let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=woundPace()*loadPace()*dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
+ let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),step=(p.treatment?.splint?.15:p.treatment?.55:1)*woundPace()*loadPace()*dt*.85*p.speed*(1+(p.kit.boots?.speed||0)/100)*(1-(1-mobilityFactor(p.gun))*(p.loadSkill||1))*(keys.shift?.48*(p.sneakSkill||1):1)*footingSpeed()*(p.energy>0?1.3:1)*(active("Iron hide")?.93:1)*(lab.f0?1:hurtPace())/(Math.hypot(dx,dy)||1)
  if(spectating()){let f=dt*700*spectate.zoom*(keys.shift?3:1)/(Math.hypot(dx,dy)||1);spectate.x+=dx*f;spectate.y+=dy*f;dx=dy=0;fire=false}
  let oldX=p.x,oldY=p.y;if(p.vaulting)advanceVault(dt);else if(p.slide)advanceSlide(dt);else move(dx*step,dy*step);p.velX=(p.x-oldX)/Math.max(dt,1e-3);p.velY=(p.y-oldY)/Math.max(dt,1e-3);motion(dt,oldX,oldY);recoilStep(dt);dismantleTick(dt);if(!inBase()){vehicleTick(dt);for(let g of doors){g.hot-=dt;g.thud-=dt}}
 let i=p.gun,w=guns[i]
  if(p.re>0){p.re=Math.max(0,p.re-dt);advanceReloadAudio(i);if(!p.re){let n=Math.min(cap(i)-p.ammo[i],p.reserve[i]);if(retainsCases(i))ejectCases(i,n,aimAngle());p.ammo[i]+=n;p.reserve[i]-=n;if(p.magOut)delete p.magOut[i]}}
- if(!p.aimItem&&!p.ammo[i]&&swapProgress()>=1){
+ if(!p.treatment&&!p.aimItem&&!p.ammo[i]&&swapProgress()>=1){
  if(p.reserve[i])reload()
  else if(prefs.auto&&fire&&p.cd<=0){
  let other=sidearm(i)?p.main:p.side
  if(other!=null&&(p.ammo[other]||p.reserve[other]))equip(other)
  }
  }
- let ready=!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&swapProgress()>=1
+ let ready=!p.treatment&&!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&swapProgress()>=1
  // A running burst keeps firing its remaining rounds a few hundredths apart.
  if(p.burst&&(p.burst.i!==i||p.re||!p.ammo[i]||p.burst.left<=0))p.burst=null
  if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1,p.burst.pulse)}
@@ -92,6 +92,7 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
  shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100);z=z.filter(m=>m.h>0)
  fx=fx.filter(f=>{f.x+=f.v*dt;f.y+=f.u*dt;return(f.t-=dt)>0})
  if(!worldRunning())return
+ treatmentTick(dt)
  if(!lab.f5&&wave&&!inBase()){
   if(rest>0){
    // Once queued, a new alarm or a waking sleeper cannot cancel the break.

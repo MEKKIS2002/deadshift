@@ -78,6 +78,7 @@ function swingWeapon(heavy=false){
  const weight=gear?.name==='Steel maul'?1.32:1
  const impact=profile[0]*weight+(heavy?.23:0)
  const duration=impact+profile[1]*weight+(heavy?.15:0)
+ stopTreatment()
  p.attack={heavy,profile,impact,duration}
  p.struck=false;p.swingTool=p.melee;p.nextMelee=time+duration+(heavy?.58:.42)
  p.swing=time;p.re=0;p.aimItem=false;p.cd=Math.max(duration,p.cd)
@@ -388,7 +389,7 @@ function bagHud(raised){
   if(x>=767){x=162;c.translate(0,-31)}
  }
  p.bag.forEach((n,i)=>{
- if(n){nextSlot();if(i===p.item)box(x+5,524,42,2,p.aimItem?lime:'#b8d6e6');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
+ if(n&&i<firstMedicine){nextSlot();if(i===p.item)box(x+5,524,42,2,p.aimItem?lime:'#b8d6e6');label('G',x,517,10,'#dbe4e8');utilityIcon(i,x+17,513,.92);label('×'+n,x+27,517,11);x+=55}
  })
  if(p.melee){
  nextSlot()

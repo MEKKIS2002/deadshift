@@ -27,7 +27,7 @@ function searches(){
  }
  for(let q of cars)if(!q.looted&&!q.wreck&&(q.x-p.x)**2+(q.y-p.y)**2<10000){
  let a=carFace(q,true)
- if(dist(a,p)<42)choices.push({...a,type:'search',name:q.police?'Patrol trunk':'Trunk',target:q})
+ if(dist(a,p)<42)choices.push({...a,type:'search',name:q.ambulance?'Ambulance':q.police?'Patrol trunk':'Trunk',target:q})
  }
  return choices
 }
@@ -44,10 +44,10 @@ function rummage(q){
  if(f.looted)return
  if(f.cache)return openCellCache(q)
  f.travel=null;f.looted=true;f.openedAt=time;f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi);searchAudio(f)
- if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();floorGuns.push({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}
- if(f.key){let s=dropSpot();floorGuns.push({type:'key',code:f.key,x:s.x,y:s.y,angle:-.4,w:30,h:19});f.key=null;playFX('coin',.3)}
+ if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();placePersistentLoot({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}
+ if(f.key){let s=dropSpot();placePersistentLoot({type:'key',code:f.key,x:s.x,y:s.y,angle:-.4,w:30,h:19});f.key=null;playFX('coin',.3)}
  if(f.vaultLoot)return vaultLoot(q)
- if(f.empty&&cars.includes(f)){say('Empty');return}
+ if(f.empty&&!f.ambulance&&cars.includes(f)){say('Empty');return}
  findComponent(f)
  rollFurniture()
  let n=rnd(1)

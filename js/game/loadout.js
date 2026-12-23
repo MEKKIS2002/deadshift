@@ -7,6 +7,7 @@ function utilityDrop(q,chance,enemy=false){
 
 function equip(i){
  p.aimItem=false; if(i==null||p.ammo[i]==null||i===p.gun)return
+ stopTreatment()
  if(p.bursts?.[p.gun])p.bursts[p.gun].push=0;p.manualZoom=null;p.swapFrom=p.gun;p.flare=p.kick=0;p.gun=i;p.burst=null;p.altQueued=null;cancelReload();p.swapDuration=raiseTime(i);p.switched=time;swapAudio(p.swapFrom,i,p.swapDuration)
 }
 let wheelTime=-1
@@ -133,6 +134,7 @@ window.onblur=()=>{shiftHeld=false;if(worldRunning())pause()}
 cv.onpointermove=e=>{if(mode!=='play')return;let r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*960/r.width;mouse.y=(e.clientY-r.top)*540/r.height}
 cv.onpointerdown=e=>{
  if(mode!=='play'||keys.tab||p.vaulting)return
+ stopTreatment()
  cv.onpointermove(e)
  if(e.button===2){if(!p.aimItem&&altFire[p.gun]!=null){p.altQueued=time;return}return sendItem(true)}
  if(e.button!==0)return

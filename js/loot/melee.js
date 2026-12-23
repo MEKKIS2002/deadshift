@@ -26,7 +26,13 @@ function containerGear(q,supply=false){
  let f=q.target,home=f&&furnitureLoot.includes(f)&&inside(f.x,f.y)?.residential
  let crate=supply||['case','cargo','aid'].includes(f?.kind)||/box|crate/i.test(f?.name||'')
  let police=f?.police
-if(rnd(1)<(police||supply?.086:.036))putOnFloor({...dropSpot(),...treasure()})
+ const garage=f&&(/garage|body shop|workshop|maintenance/i.test(inside(f.x,f.y)?.name)||/toolbox|workbench|tool chest/i.test(f.name))
+ if(garage&&rnd(1)<.14){
+  const roll=rnd(1),index=roll<.60?2:roll<.93?5:6
+  putOnFloor({...dropSpot(),type:'melee',index,uses:meleeGear[index].life,w:43,h:14,angle:rnd(1.4)-.7})
+ }
+ const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&inside(f.x,f.y)?.name)
+ if(rnd(1)<(office?.18:police||supply?.086:.036))putOnFloor({...dropSpot(),...treasure()})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
  rollBackpack()
@@ -46,7 +52,7 @@ function takeMelee(q){
  let n=floorGuns.indexOf(q)
  if(n<0)return
  floorGuns.splice(n,1)
- if(p.melee)putOnFloor({...p.melee,x:q.x,y:q.y,angle:q.angle+.4})
+ if(p.melee)putOnFloor({...p.melee,x:q.x,y:q.y,angle:q.angle+.4},false)
  p.melee=q;playFX('rack',.42)
 }
 const meleeSprites=new Map()
@@ -162,7 +168,21 @@ function meleeArt(index,x,y,scale,angle=0){
 }
 
 const floorGuns=[],gunTiles=[]
-function putOnFloor(q){floorGuns.push({...q,since:wave})}
+// Keys and objective loot must survive the regular three-wave cleanup.
+function placePersistentLoot(q){putOnFloor(q,true,Infinity)}
+function putOnFloor(q,discovery=true,since=wave){
+ const heavy=q.type==='dropped'||q.type==='wear'||q.type==='backpack'
+ const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?packSpecs[q.index][2]:
+  q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'?q.tier:0
+ const spin=Math.sin(q.x*7+q.y*13)
+ floorGuns.push({...q,since,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})
+ if(discovery&&tier>=2&&dist(q,p)<145&&time>=(p.nextFindSound||0)){
+  p.nextFindSound=time+.65
+  playFX('iron',.14,q,.84,.24)
+  playFX('brass',.17,q,1.08,.32)
+  if(tier>=3)playFX('ltrifle_magin',.16,q,.92,.43)
+ }
+}
 const valuableNames=['Silver crown','Old compass','Amber brooch','Gold watch','Ruby seal','Star sapphire']
 const valuableSprites=new Map()
 function valuableSprite(q){

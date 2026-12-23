@@ -101,7 +101,7 @@ function officialIdle(m,d,dt){
 function bankThumb(m){
  if(bank.thumbDropped)return
  bank.thumbDropped=true
- floorGuns.push({type:'thumb',x:m.x,y:m.y,angle:rnd(pi),w:20,h:14})
+ placePersistentLoot({type:'thumb',x:m.x,y:m.y,angle:rnd(pi),w:20,h:14})
 }
 function bankGatePrompt(g){
  if(g.vault){
@@ -151,7 +151,7 @@ function vaultLoot(q){
  if(mapName==='city')signatureDrop(0,.14)
  p.vaultCrates=(p.vaultCrates||0)+1
  let f=q.target,keep=()=>{let d=drops.at(-1);if(d){d.life=1e9;d.since=1e9;d.vaultCash=true}}
- let gem=i=>floorGuns.push({...dropSpot(),...treasure(i)})
+ let gem=i=>placePersistentLoot({...dropSpot(),...treasure(i)})
  // The whole vault holds $1500-2500 in cash, shared out between its containers.
  bank.cash??=1500+Math.floor(rnd(1001))
  let share={'Cash pallet':.3,'Gold bars':.15,'Coin sacks':.15,'Deposit boxes':.1}[f.name]||0

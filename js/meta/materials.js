@@ -18,6 +18,8 @@ const fittingNeeds=[[10],[11],[11],[10]]
 // Each search rolls once. Specialist caches have better odds than general storage.
 function materialPool(f){
  const name=f.name||''
+ if(f.ambulance)return [2,7,8,9]
+ if(/garage|body shop|workshop|maintenance/i.test(inside(f.x,f.y)?.name))return [4,6,11,0]
  if(cars.includes(f))return f.police?[0,6,9,5]:[0,6,4]
  if(/epic military case/i.test(name))return [10,11,5,9]
  if(/trauma|first.?aid|medical case|pharmacy|med rack|medicine cabinet|medical cabinet/i.test(name))return [2,7,8,9]

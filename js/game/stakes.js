@@ -76,7 +76,7 @@ function signatureDrop(index,chance,roll=rnd(1)){
  if(roll>=chance)return false
  const i=signatureStart+index
  putOnFloor({...dropSpot(),type:'dropped',i,loaded:cap(i),reserve:Math.ceil(packs[i]*.4),angle:-.28})
- playFX('coin',.68);return true
+ return true
 }
 function openStrongroom(r){
  if(r.gate.cell||r.open||dist(p,r.box)>76||!clearRoute(p,r.box))return

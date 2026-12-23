@@ -29,7 +29,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 }
 function interact(looting=false){
  let q=interactable(looting)
- if(q)p.actAt=time
+ if(q){stopTreatment();p.actAt=time}
  if(q?.type==='backpack')return takeBackpack(q)
  if((q?.type==='packed'||q?.type==='treasure')&&packFull())return say('Backpack full')
  if(q?.type==='decor')return takeDecor(q)

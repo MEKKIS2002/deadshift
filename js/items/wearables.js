@@ -42,7 +42,7 @@ function takeWear(q){
  if(i===-1)return
  let old=p.kit[q.slot]
  floorGuns.splice(i,1)
- if(old)putOnFloor({...old,x:q.x,y:q.y,angle:q.angle})
+ if(old)putOnFloor({...old,x:q.x,y:q.y,angle:q.angle},false)
  p.kit[q.slot]=q;if(q.nv)p.nvOff=false;checkReserve();playFX('cloth',.42);playFX('latch',.26,null,1.17,.18)
  say(wearLabel(q))
 }
@@ -53,6 +53,7 @@ function checkReserve(){
  if(excess>0){p.reserve[i]-=excess;spill(p,'ammo',excess,1)}
 }
 function absorbHit(n){
+ if(n>0)stopTreatment()
 p.peace=0
  // A single insert catches part of each hit until it cracks. Damage carries
  // through to the wearer, never to the next plate in the same hit.

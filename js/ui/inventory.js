@@ -319,12 +319,11 @@ function inventory(trade=false,focus=null){
  }
  if(!trade&&v.q.type==='packed'&&v.q.slot>=firstMedicine){
   const id=v.q.slot
-  details.insertAdjacentHTML('beforeend','<button id="useCare">Use '+v.name+'</button><span id="careReason"></span>')
+  details.insertAdjacentHTML('beforeend','<button id="useCare">Use · '+treatmentTimes[id-firstMedicine]+'s</button><span id="careReason"></span>')
   details.querySelector('#useCare').onclick=()=>{
    if(!p.bag[id]||state!==snapshot())return inventory()
-   if(!useMedicine(id)){details.querySelector('#careReason').textContent=notice;return}
-   if(!lab.f2)p.bag[id]--
-   inventory()
+   const reason=startTreatment(id)
+   if(reason)details.querySelector('#careReason').textContent=reason
   }
  }
  if(!trade&&['packed','component'].includes(v.q.type)){
@@ -346,7 +345,7 @@ function inventory(trade=false,focus=null){
  v.remove()
  if(sale){p.coins+=v.cost;p.sold=(p.sold||0)+1}
  else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.ignored=36+16*p.magnet}
- else putOnFloor({...v.q,...dropSpot(),angle:-.3})
+ else putOnFloor({...v.q,...dropSpot(),angle:-.3},false)
  playFX('snap',.35);inventory(trade)
  }
  for(let e of layer.querySelectorAll('[data-id]')){

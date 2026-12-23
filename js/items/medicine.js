@@ -267,8 +267,49 @@ function woundHUD(){
  if(p.infected)label('INFECTION  /  ANTIBIOTICS',22,y,11,'#a9dba7')
 }
 function medicalDrop(f,supply,roll=rnd(1)){
- const medical=f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic/i.test(f?.name||'')
- if(roll>=(medical?.65:supply?.25:.025))return
+ const medical=f?.ambulance||f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic/i.test(f?.name||'')
+ if(roll>=(f?.ambulance?1:medical?.65:supply?.25:.025))return
  const j=[0,8,8,4,5,5,6,7,9][Math.floor(rnd(9))]
  putOnFloor({...dropSpot(),type:'packed',slot:firstMedicine+j,angle:0,w:24,h:22})
+}
+
+// Reserve the action, never the item. Revalidate before consuming it because
+// passive healing or a closing wound can change eligibility during treatment.
+const treatmentTimes=[1.8,1.6,1.1,3.4,1.5,3,1.4,1.1,2.1,3.3]
+function treatmentBlock(j){
+ if(p.treatment||p.slide||p.vaulting||p.throwing||p.burst||p.h<=0)return 'Finish your current action'
+ if(j<4&&p.h>=p.max&&!(j===0&&p.bleeding))return 'Already at full health'
+ if(j===1&&p.gelTicks)return 'Regen gel already active'
+ if(j===2&&p.energy>0)return 'Speed boost already active'
+ if(j===3&&p.h>p.max*.4)return 'Use at 40% HP or lower'
+ if((j===4||j===8)&&!p.bleeding)return 'No bleeding'
+ if((j===5||j===7||j===9)&&!p.fracture)return 'No fracture'
+ if(j===7&&p.relief)return 'Pain relief already active'
+ if(j===6&&!p.infected)return 'No infection'
+}
+function startTreatment(id){
+ const j=id-firstMedicine,reason=treatmentBlock(j)
+ if(reason||!p.bag[id]||!treatmentTimes[j])return reason||'Unavailable'
+ cancelReload();p.aimItem=false;p.altQueued=null;fire=false
+ p.treatment={id,j,elapsed:0,duration:treatmentTimes[j],splint:j===5||j===9,oral:j===6||j===7}
+ play();playFX('cloth',.16)
+}
+function stopTreatment(){
+ if(p.treatment){p.treatment=null;say('Treatment interrupted · Item kept')}
+}
+function treatmentTick(dt){
+ const a=p.treatment
+ if(!a)return
+ if(p.slide||p.vaulting||p.re||p.aimItem||fire||p.throwing||!p.bag[a.id]||p.h<=0)return stopTreatment()
+ a.elapsed+=dt
+ if(a.elapsed>=a.duration){
+  p.treatment=null
+  if(useMedicine(a.id)&&!lab.f2)p.bag[a.id]--
+ }
+}
+function treatmentHUD(){
+ const a=p.treatment
+ if(!a)return
+ label(items[a.id][0]+' · '+(a.duration-a.elapsed).toFixed(1)+' s',480,394,14,'#e8efdc','center')
+ box(421,401,118,3,'#142123');box(421,401,118*a.elapsed/a.duration,3,'#98dbbd')
 }

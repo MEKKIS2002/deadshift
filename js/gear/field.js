@@ -24,7 +24,7 @@ function takeBackpack(q){
  if(currentPack()===id)return say('Already wearing this pack')
  if(packUsed()>packCapacity(id)||carried()>3+p.pouch+fieldCatalog[id][2])return say('Unload items first')
  floorGuns.splice(k,1)
- if(p.foundPack!=null)putOnFloor({...q,index:p.foundPack})
+ if(p.foundPack!=null)putOnFloor({...q,index:p.foundPack},false)
  p.foundPack=id
  playFX('cloth',.5);say(fieldCatalog[id][0]+' equipped · Extract to keep')
 }

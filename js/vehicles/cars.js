@@ -1,5 +1,5 @@
-function car(x,y,v,color){
- let q={x,y,ox:x,oy:y,v,color,model:cars.length%4,rx:v?23:51,ry:v?51:23}
+function car(x,y,v,color,ambulance=false){
+ let q={x,y,ox:x,oy:y,v,ambulance,color,model:ambulance?2:cars.length%4,rx:v?23:51,ry:v?51:23}
  cars.push(q)
 }
 // Cars are painted into a per-car sprite that is only repainted when the car's
@@ -47,6 +47,15 @@ function motorPaint(q,baking){
  for(let s of [-1,1])for(let a of [-17,7])box(a,s*19,6,1,'#a6b4ba')
  for(let j=0;j<44;j++)box((j*73+q.ox)%86-43,(j*17+q.oy)%36-18,2,1,'#12171f48')
  if(k===3||q.hp<640)for(let j=0;j<7;j++)rot(17,-6,j*.9,()=>box(0,0,5+j%3,1,'#acbac594'))
+ if(q.ambulance&&!burn){
+  box(-44,-19,55,38,'#454d50');box(-43,-18,53,36,'#ced2c7')
+  for(const side of [-1,1]){
+   box(-43,side*15-2,53,4,'#a5382c')
+   box(6,side*10-5,5,10,'#132431');box(7,side*10-4,3,8,'#459abd')
+  }
+  box(-23,-10,7,20,'#b43c2d');box(-30,-3,21,7,'#b43c2d')
+  for(let y=-8;y<=8;y+=4)box(-40,y,6,2,'#697478')
+ }
  if(q.looted&&!burn){
  let l=14*openness(q)
  box(-50,-16,l,32,'#101319');box(-48,-13,l*.7,26,'#27262c')

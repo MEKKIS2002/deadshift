@@ -295,6 +295,10 @@ function drawHero(m,t){
    const reach=m.repairing?Math.sin(t*7+m.index)*3:0
    hands=m.arrived?{'1':[17+reach,5],'-1':[16-reach,-5]}:{'1':[7-swing,11],'-1':[7+swing,-11]}
    if(m.repairing){box(17+reach,4,9,2,'#bdcbd0');box(16+reach,3,5,4,'#d87a39')}
+  }else if(m.treatment){
+   const a=m.treatment,u=a.elapsed/a.duration,cycle=Math.sin(u*pi*6)
+   const reach=a.oral?16-10*Math.sin(pi*u):a.splint?10+cycle*4:15+cycle*2
+   hands={'1':[reach,3+cycle*2],'-1':[a.splint?11:15,a.splint?8:-4]}
   }else if(tool){let gx2=stab?8+13*thrust:9;hands=twoHand?{'1':[gx2,1.8],'-1':[gx2-3.5,-.4]}:{'1':[gx2,1.8],'-1':[3,-8]};meleeArt(m.swingTool.index,gx2+1+(gear.reach-32)/2,1.5,(gear.reach-32)/40)}
   else if(m.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
   else{
@@ -322,7 +326,21 @@ function drawHero(m,t){
    stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
-  if(!tech&&!tool&&!m.aimItem)rot(gx,gy,ga,()=>{
+  if(m.treatment){
+   const a=m.treatment,[x,y]=hands['1']
+   if(a.splint){
+    box(4,5,15,5,'#bf9567');box(4,5,15,1,'#e4c798')
+    for(const u of [6,14])box(u,4,2,7,'#434d51')
+   }else if(a.oral){
+    box(x-2,y-6,5,8,'#b37943');box(x-2,y-7,5,2,'#f3efdb')
+   }else if(a.j===2||a.j===1){
+    box(x-1,y-10,3,11,'#acd8d1');box(x,y-12,1,3,'#bbb')
+   }else{
+    stroke(14,-4,x,y,4,'#dcd6bd')
+    dot(x,y-3,4,'#fff3d9');dot(x,y-3,1.6,'#544638')
+   }
+  }
+  if(!tech&&!tool&&!m.aimItem&&!m.treatment)rot(gx,gy,ga,()=>{
    heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4],fixedFitting(gun),action)
    actionArt(gun,action)
    if(gun===m.gun&&m.flare>0)drawMuzzleFlash(l+muzzleExtra(gun),0,true)

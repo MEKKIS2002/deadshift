@@ -72,7 +72,8 @@ function lootEdges(){
  else edge(t,48,68)
  }
  for(const t of deployed)if(t.i===6)edge(t,30,30)
- for(let t of floorGuns)edge(t,t.type==="component"?24:t.type==="treasure"?16:46,22,t.angle)
+ const target=nearestGroundItem()
+ if(target)edge(target,target.w||(target.type==='dropped'?46:24),target.h||22,target.angle)
 edge(broker,132,24)
  for(let t of drops)if(!t.toss)edge({x:t.x,y:t.y-(t.height||0)},20,13,t.angle)
  c.restore()
@@ -92,21 +93,23 @@ edge(broker,132,24)
 
 
 
+function nearestGroundItem(){
+ const cursor=aimWorld()
+ let nearest=Infinity,nearby=null
+ function pickup(q){
+  if(dist(q,p)>=52)return
+  const d=dist(q,cursor)
+  if(d>=nearest||!aimed(q)||!(q.onUse===recoverTripod?clearSight(q):inSight(q))||!clearRoute(p,q))return
+  nearest=d;nearby=q
+ }
+ for(const q of floorGuns)pickup(q)
+ for(const q of deployed)if(q.i===6)pickup(q)
+ return nearby
+}
 function interactable(looting=false){
 if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))return broker
- let nearby=null,range=52
- if(looting)for(let q of floorGuns){
- let d=dist(q,p)
- if(aimed(q)&&d<range&&inSight(q)&&clearRoute(p,q)){nearby=q;range=d}
- }
- // The lamp lights its own base even in a blackout. Still require direct access.
- if(looting)for(const q of deployed){
-  if(q.i!==6||dist(p,q)>=52||!aimed(q)||!clearSight(q)||!clearRoute(p,q))continue
-  if(!nearby||aimDistance(q)<aimDistance(nearby)||
-     (aimDistance(q)===aimDistance(nearby)&&dist(p,q)<dist(p,nearby)))nearby=q
- }
- if(nearby?.onUse===recoverTripod)return nearby
- if(nearby&&range<24)return nearby
+ const nearby=looting?nearestGroundItem():null
+ if(nearby&&(dist(nearby,aimWorld())<=13||nearby.onUse===recoverTripod))return nearby
  // Measure to the cabinet face, so a nearby doorway cannot steal focus.
  let machine=!looting&&stations.find(q=>machineLocations[q.type]&&Math.abs(q.x-p.x)<36&&p.y>=q.y+34&&dist(q,p)<89&&aimed(q)&&inSight(q))
  if(machine)return machine
