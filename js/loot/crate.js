@@ -219,7 +219,7 @@ function crate(q){
  if(!q||q.type!=='crate'||!stations.includes(q))return
  currentCase=q
  let odds=rarities.slice(0,4).map((r,i)=>'<div style="--tone:'+r.color+'"><strong>'+caseOdds()[i]+'%</strong>'+r.name+'</div>').join('')
- screen('crate',nightPanel('<div class="caseStage"><img src="'+caseArt()+'"></div><div class="odds">'+odds+'</div><p>Odds improve with each roll. Taking a rare or better resets the odds. Each roll moves the crate.</p><button class=spin '+(p.cash<175?'disabled':'')+' onclick="roll()">Roll · $175</button> <button onclick="play()">Leave [E]</button>'))
+ screen('crate',nightPanel('<div class="caseStage"><img src="'+caseArt()+'"></div><div class="odds">'+odds+'</div><p>Odds improve with each roll. Taking a rare or better resets the odds. Each roll moves the crate.</p><button class=spin '+(p.cash<175?'disabled':'')+' onclick="roll()">Open · $175</button> <button onclick="play()">Leave [E]</button>'))
 }
 function roll(){
  let before={...currentCase}
@@ -233,21 +233,43 @@ function roll(){
  }
  deck.push(ticket(i));last=i
  }
- screen('rolling',nightPanel('<div class="reel"><div class="belt">'+deck.join('')+'</div></div><div class="receipt"><button>Skip [Space]</button></div>'))
- let belt=layer.querySelector('.belt'),slip=layer.querySelector('.receipt'),start=performance.now(),finish=pick+.5+rnd(.56)-.28,prev=-1
- sound(720)
- slip.querySelector("button").onclick=()=>spin(start+4200)
+ screen('rolling',nightPanel('<div class="reel"><div class="crateLift"><img src="'+caseArt()+'"></div><div class="belt">'+deck.join('')+'</div></div><div class="receipt"><button>Skip [Space]</button></div>'))
+ let belt=layer.querySelector('.belt'),slip=layer.querySelector('.receipt'),start=performance.now(),finish=pick+.5,prev=-1
+ const reel=layer.querySelector('.reel')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ playFX('iron',.22,null,.88)
+ if(!reduced){playFX('latch',.28,null,.91,.13);playFX('tumble',.34,null,.84,.31)}
+ slip.querySelector("button").onclick=()=>spin(start+4500)
  function spin(now){
  if(mode!=='rolling'||!belt.isConnected)return
- let t=clamp((now-start)/4100,0,1),x=2.5+(finish-2.5)*(1-Math.pow(1-t,3.25))
+ let t=reduced?1:clamp((now-start-440)/3420,0,1),x=2.5+(finish-2.5)*(1-Math.pow(1-t,3.25))
  belt.style.transform='translateX('+(-x*100/deck.length)+'%)'
- if(Math.floor(x)!==prev){prev=Math.floor(x);playFX('snap',.29,null,1.38-.55*t)}
+ if(Math.floor(x)!==prev){
+  if(prev>=0&&t<1)playFX('snap',.09+.12*t,null,1.25-.45*t)
+  prev=Math.floor(x)
+ }
  if(t<1){requestAnimationFrame(spin);return}
- let w=guns[winner]
- belt.children[pick].classList.add('won')
- layer.querySelector('.reel').classList.add('stopped')
- sound(910)
- slip.innerHTML='<p>'+badge(winner)+' · '+w[0]+' &nbsp; / &nbsp; '+power(winner).toFixed(1)+(w[5]>1?' × '+w[5]:'')+' DMG · '+cap(winner)+' MAG · '+(1/delay(winner)).toFixed(1)+' shots/sec<br>'+gunDesc(winner)+' · '+swapText(winner)+'</p><button class=spin onclick="take('+winner+',0)">Take weapon</button> <button onclick="play()">Leave [E]</button>'
+ const w=guns[winner],tier=rarities.indexOf(rarity(winner))
+ reel.classList.add('stopped')
+ reel.style.setProperty('--reward',rarity(winner).color)
+ // Reuse the winning card's decoded weapon art. No second draw on skip.
+ const art=belt.children[pick].querySelector('img')
+ reel.innerHTML='<div class="prize"><strong>'+rarity(winner).name+'</strong><b>'+w[0]+'</b></div>'
+ const prize=reel.firstChild
+ prize.insertBefore(art,prize.lastChild)
+ if(!reduced){
+  for(let k=0;k<12+tier*6;k++){
+   const spark=document.createElement('i'),a=k*2.4
+   spark.style.cssText='--x:'+Math.cos(a)*(13+k%19)+'cqw;--y:'+Math.sin(a)*(4+k%9)+'cqw;animation-delay:'+k%5*22+'ms'
+   prize.append(spark)
+  }
+  vibration(.25+.1*tier,70)
+ }
+ playFX('tumble',.36,null,.82)
+ playFX('iron',.25,null,.84,.04)
+ playFX('ltrifle_magin',.18,null,.96,.14)
+ if(tier>=2)playFX('brass',.18,null,1.16,.29)
+ slip.innerHTML='<p><strong>'+power(winner).toFixed(1)+(w[5]>1?' × '+w[5]:'')+' DMG &nbsp; · &nbsp; '+cap(winner)+' MAG &nbsp; · &nbsp; '+(1/delay(winner)).toFixed(1)+' shots/sec</strong><br>'+gunDesc(winner)+' · '+swapText(winner)+'</p><button class=spin onclick="take('+winner+',0, &quot;cash&quot;,true)">Take weapon</button> <button onclick="play()">Leave [E]</button>'
  mode='offer'
  }
  spin(start)

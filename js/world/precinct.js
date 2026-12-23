@@ -184,7 +184,7 @@ function drawTreeCanopies(){
   if(Math.abs(t.x-p.x)>vw||Math.abs(t.y-p.y)>vh)continue
   let near=Math.hypot(t.x-p.x,t.y-p.y)<44
   if(near){c.save();c.globalAlpha=.56}
-  c.drawImage(t.spr,Math.round(t.x-t.spr.width/2),Math.round(t.y-t.spr.height/2))
+  c.drawImage(t.spr,Math.round(t.x-t.spr.width/2+(1.2+2*(p.weather?.rain||0))*Math.sin(time*1.8+t.x*.013)),Math.round(t.y-t.spr.height/2))
   if(near)c.restore()
   // Occasional falling leaf drifting down from canopy branches
   if(ldt>0&&fallingLeaves.length<28&&rnd(1)<ldt*(t.species==='autumn'?.78:t.species==='bare'?.25:t.species==='pine'?.16:.42)){

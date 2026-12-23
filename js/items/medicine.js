@@ -1,10 +1,14 @@
 // Append after workshop gear so legacy pouch and reserve IDs stay stable.
 const firstMedicine=items.length
 const fieldMedicine=[
- ['Quick wrap','Restore 25 HP immediately. Save it for a scrape or a short break in combat.','#f59c91',1],
+ ['Quick wrap','Stop bleeding and restore 25 HP.','#f59c91',1],
  ['Regen gel','Recover 5 HP each second for 10 seconds, even while fighting.','#7adeb2',3],
  ['Pulse shot','Restore 15 HP and gain 30% movement speed for 8 seconds.','#f7bf6d',3],
- ['Rescue kit','Restore 65 HP in one use. Only works at 40% health or lower.','#9acdf5',4]
+ ['Rescue kit','Restore 65 HP in one use. Only works at 40% health or lower.','#9acdf5',4],
+ ['Compression pad','Stop bleeding and restore 10 HP. Requires an active bleed.','#f39986',1],
+ ['Field splint','Stabilize a fracture and restore full movement for this raid.','#dfbd82',2],
+ ['Antibiotics','Clear infection and restore normal healing.','#8bc7bc',3],
+ ['Painkillers','Suppress fracture slowdown for 60 seconds. The fracture remains.','#a8c5ea',2]
 ]
 const raidCare=[
  ['Trauma dressing','Automatically restore 35 HP once when health falls below 40%.','#ffab9e',2,'patch'],
@@ -14,9 +18,11 @@ const raidCare=[
 ]
 for(const [name,desc,color] of fieldMedicine)items.push([name,0,desc,color])
 let clinicTab=0
+function careLevel(j){return [1,1,2,3,1,1,2,1][j]}
+function medicineArt(j){return careSprite(j<4?j:j+4)}
 function prepareCare(j,raid){
  const s=stores(),plan=(raid?raidCare:fieldMedicine)[j]
- if(!plan||j>facilityRank(2,s)+1||s.parts<plan[3]||(raid?s[plan[4]]:!hasMaterials(s,medicineNeeds[j])))return
+ if(!plan||careLevel(j)>facilityRank(2,s)+1||s.parts<plan[3]||(raid?s[plan[4]]:!hasMaterials(s,medicineNeeds[j])))return
  if(raid)s[plan[4]]=true
  else{spendMaterials(s,medicineNeeds[j]);s.supplies[firstMedicine+j]++}
  s.parts-=plan[3];saveProfile();playFX('rack',.4);facilityPage(2)
@@ -30,8 +36,10 @@ function applyCare(s){
 }
 function useMedicine(i){
  if(p.h<=0)return false
- if(p.h>=p.max){say('Already at full health');return false}
  const j=i-firstMedicine
+ if(j>=4)return treatWound(j)
+ if(p.h>=p.max&&!(j===0&&p.bleeding)){say('Already at full health');return false}
+ if(j===0)p.bleeding=0
  if(j===1&&p.gelTicks){say('Regen gel already active');return false}
  if(j===2&&p.energy>0){say('Speed boost already active');return false}
  if(j===3&&p.h>p.max*.4){say('Rescue kit · Use at 40% HP or lower');return false}
@@ -56,7 +64,7 @@ function careSprite(id){
  const k=document.createElement('canvas');k.width=60;k.height=48
  const g=k.getContext('2d'),ink='#0b141c',white='#e2dac1',grey='#8e9993',red='#a0463c',steel='#546774'
  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
- const tone=(id<4?fieldMedicine[id]:raidCare[id-4])[2]
+ const tone=(id<4?fieldMedicine[id]:id<8?raidCare[id-4]:fieldMedicine[id-4])[2]
  function panel(x,y,w,h,c){
   r(x-1,y-1,w+2,h+3,ink);r(x,y,w,h,c);r(x,y,w,1,'#ffffff77')
   r(x+1,y+1,2,h-2,'#ffffff38');r(x+w-4,y,4,h,'#08131f44');r(x,y+h-2,w,2,'#141b2844')
@@ -65,7 +73,26 @@ function careSprite(id){
  function disk(x,y,n,c){
   for(let j=-n;j<=n;j++){const u=Math.round(Math.sqrt(n*n-j*j));r(x-u,y+j,2*u+1,1,c)}
  }
- if(id===0){
+ if(id===8){
+  panel(6,10,47,29,'#76837c');panel(10,12,39,24,white)
+  for(let x=7;x<53;x+=3){r(x,10,1,3,steel);r(x,36,1,3,steel)}
+  r(11,14,7,20,red);cross(32,23,2,red);r(41,17,5,2,grey);r(41,21,4,1,grey)
+ }else if(id===9){
+  for(const x of [14,31]){
+   panel(x,4,13,39,'#b0743c');r(x+3,6,2,34,'#edc68b');r(x+9,8,1,29,'#835127')
+  }
+  for(const y of [9,29]){panel(10,y,38,8,'#63716c');panel(24,y,10,8,grey);r(26,y+2,6,4,ink);r(29,y+2,2,4,white)}
+ }else if(id===10){
+  panel(12,4,34,39,'#98a8ab')
+  for(let x of [16,31])for(let y of [8,19,30]){
+   panel(x,y,11,7,white);r(x,y,6,7,'#287970');r(x+1,y+1,4,1,tone)
+  }
+ }else if(id===11){
+  panel(14,10,26,32,'#a25d22');panel(13,5,28,8,white)
+  for(let x=15;x<40;x+=3)r(x,6,1,6,grey)
+  r(15,19,24,16,white);r(15,20,24,3,'#527ea2');cross(26,29,1,red)
+  for(let x of [41,49]){disk(x,38,5,ink);disk(x,37,4,white);r(x-3,37,7,1,grey)}
+ }else if(id===0){
   // Loose, folded gauze end under the roll.
   for(let x=4;x<=39;x++){
    const y=32+Math.round(2*Math.sin((x-7)/5)),h=8+(x%5===0?1:0)
@@ -140,9 +167,64 @@ function careSprite(id){
 }
 function clinicPlans(s){
  const raid=clinicTab===1
- return '<div class="plans care">'+(raid?raidCare:fieldMedicine).map(([name,desc,color,cost,key],j)=>{
-  const ready=raid&&s[key],locked=j>facilityRank(2,s)+1,disabled=locked||ready||s.parts<cost||(!raid&&!hasMaterials(s,medicineNeeds[j]))
+ const start=clinicTab===2?4:0
+ return '<div class="plans care">'+(raid?raidCare:fieldMedicine).slice(start,start+4).map(([name,desc,color,cost,key],offset)=>{
+  const j=start+offset
+  const ready=raid&&s[key],locked=careLevel(j)>facilityRank(2,s)+1,disabled=locked||ready||s.parts<cost||(!raid&&!hasMaterials(s,medicineNeeds[j]))
   const state=raid?(ready?'Prepared':'Next raid'):s.supplies[firstMedicine+j]+' stored'
-  return `<div style="--ink:${color}"><img src="${staticIcon(careSprite(j+(raid?4:0)))}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost">${locked?'Infirmary LV '+j:ready?'<span>Applies on deployment</span>':recipeCost(s,cost,raid?[]:medicineNeeds[j])}<button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
+  return `<div style="--ink:${color}"><img src="${staticIcon(raid?careSprite(j+4):medicineArt(j))}"><b>${name}</b><small>${state}</small><p>${desc}</p><div class="planCost">${locked?'Infirmary LV '+careLevel(j):ready?'<span>Applies on deployment</span>':recipeCost(s,cost,raid?[]:medicineNeeds[j])}<button onclick="prepareCare(${j},${raid})" ${disabled?'disabled':''}>${ready?'Ready':raid?'Prepare':'Craft'}</button></div></div>`
  }).join('')+'</div>'
+}
+
+// Conditions live on the raid player. Only a hit that reaches flesh can wound.
+function rollWound(m,damage,roll=rnd(1)){
+ if(inBase()||damage<=0||p.h<=0)return
+ if(roll<(m.carrier?.35:.025)){
+  if(!p.infected)say('Infection · Find antibiotics')
+  p.infected=true
+ }else if(roll<(.025+(m.heavy?.30:damage>=18?.10:.025))){
+  if(!p.fracture)say('Fracture · Splint or painkillers')
+  p.fracture=true
+ }else if(roll<(m.carrier?.50:m.heavy?.46:.22)){
+  if(!p.bleeding)say('Bleeding · Quick wrap or compression pad')
+  p.bleeding=30
+ }
+}
+function woundPace(){return p.fracture&&!p.relief?.8:1}
+function woundTick(dt){
+ if(inBase()||p.h<=0)return
+ p.relief=Math.max(0,(p.relief||0)-dt)
+ if(!p.bleeding||lab.f0)return
+ // Blood loss stops at critical health, avoiding unavoidable off-screen deaths.
+ const lost=Math.min(dt,p.bleeding)
+ p.bleeding=Math.max(0,p.bleeding-lost)
+ if(p.h>1)p.h=Math.max(1,p.h-lost*.6)
+}
+function treatWound(j){
+ const condition=['bleeding','fracture','infected','fracture'][j-4]
+ if(!p[condition]){say(['No bleeding','No fracture','No infection','No fracture'][j-4]);return false}
+ if(j===7){
+  if(p.relief){say('Painkillers already active');return false}
+  p.relief=60
+ }else{
+  p[condition]=0
+  if(j===4)p.h=Math.min(p.max,p.h+10)
+  if(j===5)p.relief=0
+ }
+ playFX('wrap',.46)
+ say(['Bleeding stopped','Fracture stabilized','Infection cleared','Pain relief · 60s'][j-4])
+ return true
+}
+function woundHUD(){
+ if(inBase())return
+ let y=426
+ if(p.bleeding){label('BLEED '+Math.ceil(p.bleeding)+'s  /  WRAP OR PAD',22,y,11,'#ff9385');y-=15}
+ if(p.fracture){label(p.relief?'FRACTURE  /  RELIEF '+Math.ceil(p.relief)+'s':'FRACTURE  /  SPLINT',22,y,11,'#f4cb85');y-=15}
+ if(p.infected)label('INFECTION  /  ANTIBIOTICS',22,y,11,'#a9dba7')
+}
+function medicalDrop(f,supply,roll=rnd(1)){
+ const medical=f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic/i.test(f?.name||'')
+ if(roll>=(medical?.65:supply?.25:.025))return
+ const j=[0,0,4,5,6,7][Math.floor(rnd(6))]
+ putOnFloor({...dropSpot(),type:'packed',slot:firstMedicine+j,angle:0,w:24,h:22})
 }

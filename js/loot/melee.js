@@ -22,6 +22,7 @@ function rollBackpack(roll=rnd(1)){
  if(roll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0015?6:5,w:34,h:32,angle:0})
 }
 function containerGear(q,supply=false){
+ medicalDrop(q.target,supply)
  let f=q.target,home=f&&furnitureLoot.includes(f)&&inside(f.x,f.y)?.residential
  let crate=supply||['case','cargo','aid'].includes(f?.kind)||/box|crate/i.test(f?.name||'')
  let police=f?.police

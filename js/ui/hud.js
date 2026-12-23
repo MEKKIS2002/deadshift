@@ -101,6 +101,7 @@ function hud(){
  label('/ '+p.max,141,508,12,'#b4c1bd','right')
  box(21,517,120,4,'#364144');box(21,517,120*clamp(p.h/p.max,0,1),4,tone)
  wearHUD()
+ woundHUD()
  const ammo=p.ammo[i],reserve=p.reserve[i],capacity=cap(i),low=ammo<=Math.ceil(capacity*.2)
  const ink=low?'#ff996f':rarity(i).color
  const hint=p.re?'RELOADING':!ammo?(reserve?'[R] RELOAD':p.side!=null&&p.main!=null?'[Q] SWAP':'EMPTY'):low?'LOW AMMO':''

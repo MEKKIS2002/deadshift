@@ -42,6 +42,7 @@ function draw(t){
  drawContainers()}
  c.save()
  if(!title&&!spec)clipObservers()
+ if(!title)ambientScene()
  for(let m of z){
  if(!title&&(Math.abs(m.x-p.x)>525*view()||Math.abs(m.y-p.y)>327*view())){m.visible=false;continue}
  m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))

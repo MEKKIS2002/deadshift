@@ -288,7 +288,7 @@ function inventory(trade=false,focus=null){
  let tabs=trade?'Night Exchange':'Inventory'
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
- <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG · −${Math.round(100*(1-loadPace()))}% SPEED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
+ <div class="rack"><div><h5>01 &nbsp; EQUIPPED · ${loadKg().toFixed(1)} KG · −${Math.round(100*(1-loadPace()*woundPace()))}% SPEED</h5><div class="arms">${weapons}</div><div class="plates">${armor}</div></div>
  <div><h5>02 &nbsp; ${fieldCatalog[currentPack()][0].toUpperCase()} · ${packUsed()}/${packCapacity()} &nbsp; · &nbsp; ${carried()}/${bagSize()} UTILITY</h5>
  <div class="baggrid">${utility}${decor}${materials}${goods}</div>
  <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>

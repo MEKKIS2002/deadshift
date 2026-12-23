@@ -194,3 +194,22 @@
 .askBox button:hover{border-color:var(--a)}
 .assembly .choice.gone{opacity:.38;cursor:not-allowed}
 .assembly .choice.gone span{color:#ff927d}
+
+/* Night Crate — hinge, mechanical travel and a single weapon inspection. */
+#layer .night .caseStage{background:radial-gradient(ellipse at center,#ad78372e,transparent 63%)}
+#layer .night .caseStage img{image-rendering:pixelated;filter:drop-shadow(0 .6cqw .2cqw #0009)}
+#layer .night .crateLift{position:absolute;inset:0;background:#110f0c;z-index:3;display:grid;place-items:center;animation:lidFade .53s both}
+.crateLift img{height:13cqw;transform-origin:50% 0;animation:unlatch .49s both;image-rendering:pixelated}
+@keyframes unlatch{30%{transform:translateY(.35cqw)}45%{transform:translateY(-.25cqw)}100%{transform:perspective(32cqw) rotateX(85deg) translateY(-1cqw);filter:brightness(1.5)}}
+@keyframes lidFade{65%{opacity:1}100%{opacity:0;visibility:hidden}}
+#layer .night .reel.stopped{padding:0;border-color:color-mix(in srgb,var(--reward) 55%,#191610)}
+#layer .night .reel.stopped:before,#layer .night .reel.stopped:after{display:none}
+#layer .night .prize{height:100%;display:grid;justify-items:center;grid-template-rows:2.8cqw 10.6cqw 3cqw;align-items:center;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse,color-mix(in srgb,var(--reward) 23%,#10100f),#090908 74%);animation:prizeHit .42s ease-out}
+.prize strong{font-size:1.5cqw;letter-spacing:.29em;color:var(--reward);text-transform:uppercase}
+.prize b{font-size:2.35cqw;color:#ffedcd;letter-spacing:.065em}
+.prize img{width:38cqw;height:100%;filter:drop-shadow(0 .5cqw 0 #0009);animation:weaponLift .45s ease-out}
+.prize i{position:absolute;top:50%;left:50%;width:.38cqw;height:.16cqw;background:var(--reward);animation:brassSpark .7s both}
+@keyframes brassSpark{from{opacity:0}15%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+@keyframes prizeHit{0%{filter:brightness(1.65)}20%{transform:translateY(.26cqw)}45%{transform:translateY(-.12cqw)}}
+@keyframes weaponLift{0%{transform:scale(.62);opacity:0}60%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#layer .night *{animation:none!important}}

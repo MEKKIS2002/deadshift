@@ -40,7 +40,7 @@ function charged(m,target,dt){
  return true
 }
 function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}damageFromZombie(m)}
-function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&p.hit<=0){p.hit=.55+p.guard;p.h-=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0&&p.secondWind){p.secondWind=false;p.h=30;p.hit=1.2;say('SECOND WIND')}if(p.h<=0)end()}return}
+function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&p.hit<=0){p.hit=.55+p.guard;const injury=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);p.h-=injury;rollWound(m,injury);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0&&p.secondWind){p.secondWind=false;p.h=30;p.hit=1.2;say('SECOND WIND')}if(p.h<=0)end()}return}
 // Wrecker throw: grab a nearby walker, hold it up for half a second, then hurl it
 // at where you are about to be. The thrown infected survives and gets back up.
 function tryThrow(m,d,dt){

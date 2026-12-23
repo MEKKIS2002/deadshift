@@ -56,7 +56,7 @@ function openBox(q){
  unseal(q,'supply');loot.splice(index,1)
  for(let j=0;j<2;j++){spill(q,'cash',65);spill(q,'scrap',2)}
  spill(q,'ammo',14+Math.floor(rnd(11)),p.main!=null&&rnd(1)<.64?1:0)
- containerGear(q,true);queueRefill(q,true);utilityDrop(q,.02);sound(670);fillBoxes(5)
+ containerGear(q,true);queueRefill(q,true);utilityDrop(q,.02);searchAudio({...q,name:'Locker'});fillBoxes(5)
 }
 function spawnAmmo(){
  for(let j=0;j<180;j++){
@@ -119,7 +119,7 @@ function collect(q){
  let a=120,b=p.main==null?75:Math.ceil(2.5*Math.max(18,Math.round(packs[p.main]*.3)))
  if(p.main!=null)b=Math.min(b,reserveMax(p.main)-p.reserve[p.main])
  spill(q,'ammo',b,1);spill(q,'ammo',Math.min(a,roomFor({slot:0})),0)
- unseal(q,'ammo');caches.splice(caches.indexOf(q),1);sound(810,.16,'triangle')
+ unseal(q,'ammo');caches.splice(caches.indexOf(q),1);searchAudio({...q,name:'Locker'})
 
 
 

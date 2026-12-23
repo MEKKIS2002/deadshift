@@ -2,7 +2,7 @@
 // from creating a separate reverberator for every bullet.
 const roomReturns=[]
 function buildRooms(){
- for(const [length,early,level] of [[.64,[.012,.019,.034,.047],.28],[1.85,[.033,.057,.082,.113],.38]]){
+ for(const [length,early,level] of [[.34,[.009,.015,.023,.032],.105],[2.05,[.033,.057,.082,.113],.51]]){
   const ir=ac.createBuffer(2,Math.ceil(length*ac.sampleRate),ac.sampleRate)
   for(let ch=0;ch<2;ch++){
    const a=ir.getChannelData(ch),R=seeded(170+ch+ir.length)
@@ -28,7 +28,18 @@ function roomIndex(q){
  if(inBase())return 0
  if(inDrain(q))return 1
  const room=shelter(q)
- return !room?-1:room.w*room.h>240000?1:0
+ if(!room)return -1
+ if(room.residential||!(room.w*room.h>185000)||Math.min(room.w,room.h)<300)return 0
+ // Check actual space around the listener so partitions inside a terminal
+ // or station damp the tail. Cache the probes across automatic bursts.
+ if(q.acousticRoom===room&&time<q.acousticUntil&&Math.hypot(q.x-q.ax,q.y-q.ay)<50)return q.acousticKind
+ let open=0
+ for(let k=0;k<8;k++){
+  const a=k*pi/4
+  if(line(q,{x:q.x+Math.cos(a)*190,y:q.y+Math.sin(a)*190},0,eyeLevel))open++
+ }
+ q.acousticRoom=room;q.acousticUntil=time+.4;q.ax=q.x;q.ay=q.y
+ return q.acousticKind=open>=5?1:0
 }
 function sourcePan(dx,d){return clamp(dx/Math.max(65,d)*.91,-.91,.91)}
 
@@ -82,12 +93,15 @@ function fieldSamples(sample){
 }
 function bootSurface(q){
  if(inBase())return q.x>BX+1315?'tile':'boards'
- if(shelter(q))return 'tile'
+ const room=shelter(q)
+ if(room)return room.residential?'boards':'tile'
  return mapName==='city'&&flooded(q)?'water':'street'
 }
 function bootStep(q,volume,pitch=1){
  if(!master||muted)return
- playFX(bootSurface(q)+Math.floor(rnd(5)),volume,q,pitch)
+ const floor=bootSurface(q)
+ q.lastBoot=((q.lastBoot||0)+1+Math.floor(rnd(4)))%5
+ playFX(floor+q.lastBoot,volume*(q===p?.46:.65),q,pitch*(floor==='tile'?.89:.96))
 }
 function audibleInfected(m){
  return m.h>0&&!m.dummy&&!m.sleeping&&!m.rise&&!(m.stalker&&(m.hidden||m.scatter||m.hidePlan))
@@ -227,9 +241,9 @@ function movementSamples(sample){
    const heel=.012+rnd(.014),toe=heel+.052+rnd(.052)
    L(0,.087,.12,1850,780,'noise',.016)
    L(heel,.19,.53,290,109,'noise',.004,6)
-   L(heel+.004,.088,hard?.51:.28,hard?4900:1750,520,'noise',.002,6)
-   L(toe,.17,.34,780,141,'noise',.006,5)
-   L(toe+.014,.19,.21,2350,660,'noise',.016,4)
+   L(heel+.004,.088,hard?.23:.17,hard?2700:1500,520,'noise',.002,6)
+   L(toe,.19,.27,610,141,'noise',.006,5)
+   L(toe+.014,.19,.14,1680,530,'noise',.016,4)
    // Gravel, splashed droplets or a sole dragging as weight comes off.
    if(wet||floor==='street'){
     for(let j=0;j<(wet?32:17);j++){
@@ -239,7 +253,7 @@ function movementSamples(sample){
     if(wet)L(.02,.42,.49,3400,770,'noise',.026,3.8)
    }else L(toe+.057,.21,.14,1670,490,'noise',.026,4)
    resonate(a,r,wood?[[112,.051,.86],[194,.037,.61],[322,.022,.45]]:hard?[[185,.019,.47],[820,.017,.31],[1740,.011,.19]]:[[96,.018,.27]])
-   if(hard)for(let j=a.length-1;j>=870;j--)a[j]+=.15*a[j-524]+.082*a[j-870]
+   if(hard)L(toe+.02,.11,.08,1060,425,'noise',.012,4)
   })
  }
  function texture(L,start,duration,volume,brightness,count){
@@ -276,4 +290,20 @@ function movementSamples(sample){
   metal(L,t+.026,.66)
  })
  mechanism('canOpen',.8,L=>{metal(L,.008,.63);metal(L,.105,1);texture(L,.121,.61,.39,8600,43)})
+}
+
+// Short recordings of the hardware settling under fabric, without a full
+// reload or a chambering sound when changing weapons.
+function swapAudio(from,to,duration){
+ const side=sidearm(to)
+ playFX('cloth',.14,null,sidearm(from)?1.36:1.08)
+ playFX(sidearm(from)?'hpistol_magout':'ltrifle_magout',.075,null,.84)
+ playFX(side?'hpistol_magin':'ltrifle_magin',side?.095:.12,null,side?1.12:.89,duration*.64)
+}
+function searchAudio(f){
+ const metal=/locker|toolbox|washer|cooler|trunk|safe|cabinet/i.test(f.name)
+ const bag=/bag|case|luggage|pack/i.test(f.name)
+ playFX(metal?'latch':bag?'zip':'drag',metal?.135:bag?.14:.09,f,.79+rnd(.13))
+ playFX('cloth',.11,f,.88+rnd(.2),.11)
+ if(metal)playFX('iron',.047,f,.74,.18)
 }

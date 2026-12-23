@@ -13,7 +13,7 @@ const components=[
  ['Control chip',3,'Server racks, security desks, kiosks and military cases.','Fourth pulse or Lifeline'],
  ['Servo motor',3,'Workbenches, toolboxes, freight and military cases.','Cold front or Backfeed']
 ].map(([name,tier,source,use])=>({name,tier,source,use,color:rarities[tier].color}))
-const medicineNeeds=[[2],[2,7],[8],[2,9]]
+const medicineNeeds=[[2],[2,7],[8],[2,9],[3],[3,4],[7,8],[7]]
 const fittingNeeds=[[10],[11],[11],[10]]
 // Each search rolls once. Specialist caches have better odds than general storage.
 function materialPool(f){
@@ -52,7 +52,7 @@ function takeComponent(q){
  floorGuns.splice(i,1)
  p.components??=[]
  p.components[j]=(p.components[j]||0)+1
- playFX('snap',.4);say('+1 '+a.name+' · Extract to keep')
+ playFX('cloth',.14);say('+1 '+a.name+' · Extract to keep')
 }
 function hasMaterials(s,ids){return ids.every(j=>s.materials[j]>0)}
 function spendMaterials(s,ids){for(const j of ids)s.materials[j]--}

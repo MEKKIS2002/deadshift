@@ -7,7 +7,7 @@ function utilityDrop(q,chance,enemy=false){
 
 function equip(i){
  p.aimItem=false; if(i==null||p.ammo[i]==null||i===p.gun)return
- if(p.bursts?.[p.gun])p.bursts[p.gun].push=0;p.manualZoom=null;p.swapFrom=p.gun;p.flare=p.kick=0;p.gun=i;p.burst=null;p.altQueued=null;cancelReload();p.swapDuration=raiseTime(i);p.switched=time;sound(530)
+ if(p.bursts?.[p.gun])p.bursts[p.gun].push=0;p.manualZoom=null;p.swapFrom=p.gun;p.flare=p.kick=0;p.gun=i;p.burst=null;p.altQueued=null;cancelReload();p.swapDuration=raiseTime(i);p.switched=time;swapAudio(p.swapFrom,i,p.swapDuration)
 }
 let wheelTime=-1
 cv.addEventListener('wheel',e=>{

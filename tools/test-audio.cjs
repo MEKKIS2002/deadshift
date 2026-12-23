@@ -18,7 +18,7 @@ const assert=require('node:assert/strict')
    const pos=x=>({x:p.x+x,y:p.y})
    const fire=t=>playFX('fire5',.83,null,1,t)
    const oldMap=mapName,oldP=p
-   p={x:-500,y:-500};mapName='city'
+   p={x:-500,y:-500,mods:guns.map(()=>[]),fits:{}};mapName='city'
    fire(.2)
    mapName='safehouse';fire(1.9)
    p.y=2100;p.x=100;mapName='city';fire(3.6)
@@ -26,13 +26,17 @@ const assert=require('node:assert/strict')
    playFX('scream',.81,pos(28),1,7.6)
    mapName='safehouse'
    for(let k=0;k<6;k++)playFX('tile'+k%3,.42,pos(-48+k*19),1,11.1+k*.39)
-   playFX('slideCloth',.42,null,1,13.6)
-   playFX('zip',.45,null,1,14.35)
-   playFX('ltrifle_magout',.53,null,1,15.22)
-   playFX('ltrifle_magin',.53,null,1,15.94)
-   playFX('ltrifle_cock',.37,null,1,16.26)
-   playFX('wrap',.46,null,1,16.75)
-   playFX('canOpen',.41,null,1,17.8)
+   // Schedule the actual in-game cues into one offline preview.
+   const original=playFX
+   let offset=0
+   try{
+    playFX=(key,v,q,rate,t=0,...args)=>original(key,v,q,rate,offset+t,...args)
+    for(let n=0;n<4;n++){offset=13.6+n*.4;bootStep(p,.15)}
+    offset=15.3;searchAudio({...p,name:'Locker'})
+    offset=16.1;searchAudio({...p,name:'Luggage'})
+    offset=17.1;swapAudio(0,3,raiseTime(3))
+    offset=18.1;swapAudio(3,0,raiseTime(0))
+   }finally{playFX=original}
    playFX('gust',.24,null,1,19.1)
    playFX('rain',.175,null,1,19.1)
    thunderStrike(155,true,-.72,28+155/343)
@@ -41,7 +45,7 @@ const assert=require('node:assert/strict')
    playFX('settle',.16,pos(-38),.96,47)
    thunderStrike(355,false,.63,47+355/343)
    for(const [k,key] of ['boards','tile','street','water'].entries()){
-    for(let n=0;n<4;n++)playFX(key+n,.36,null,1,57.1+k*2.2+n*.45)
+    for(let n=0;n<4;n++)playFX(key+n,.069,null,1,57.1+k*2.2+n*.45)
    }
    mapName=oldMap;p=oldP
    const render=offline.startRendering()
@@ -68,7 +72,7 @@ const assert=require('node:assert/strict')
   assert(stats.near>stats.far&&stats.far>.002&&stats.wind>.002&&stats.quiet<.001)
   assert.deepEqual(errors,[])
   if(process.env.SHOTS){
-   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',11,19],['wind-rain',19,28],['near-thunder',28,37],['far-thunder',37,46],['indoor-storm',46,57],['footsteps',57,66]]){
+   for(const [name,a,b] of [['rooms',0,5.9],['screamer',5.9,11],['actions',13.55,19],['wind-rain',19,28],['near-thunder',28,37],['far-thunder',37,46],['indoor-storm',46,57],['footsteps',57,66]]){
     const samples=Buffer.from(pcm,'base64').subarray(a*128000,b*128000)
     const h=Buffer.alloc(44)
     h.write('RIFF');h.writeUInt32LE(samples.length+36,4);h.write('WAVEfmt ',8)

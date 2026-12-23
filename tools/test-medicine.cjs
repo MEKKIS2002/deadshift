@@ -31,11 +31,11 @@ async function test(map){
   assert.deepEqual(await page.evaluate(()=>{
    prepareCare(0,true)
    const s=stores()
-   return [s.parts,s.materials[2],s.supplies.slice(firstMedicine)]
+   return [s.parts,s.materials[2],s.supplies.slice(firstMedicine,firstMedicine+4)]
   }),[5,3,[1,1,1,1]])
   await page.getByText('Pack supplies →',{exact:true}).click()
   for(const j of [10,11,9])await page.locator('[data-key="s'+j+'"]').dragTo(page.locator('.stkBag'))
-  assert.deepEqual(await page.evaluate(()=>profile.kit.bag.slice(firstMedicine)),[0,1,1,1])
+  assert.deepEqual(await page.evaluate(()=>profile.kit.bag.slice(firstMedicine,firstMedicine+4)),[0,1,1,1])
   await shot('medical-pouch')
   await page.evaluate(id=>deploy(id),map)
   await page.waitForFunction(id=>mapName===id&&wave===1&&time>.2,map,{timeout:60000})

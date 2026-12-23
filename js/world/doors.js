@@ -199,7 +199,7 @@ function drawAutoDoor(g){
 function barricade(g,showHealth=true){
  if(g.auto)return drawAutoDoor(g)
  if(g.steel)return steelArt(g)
- if(g.window){sashArt(g);if(!g.h)return}
+ if(g.window){sashArt(g);curtainEdges(g);if(!g.h)return}
  if(g.wood||g.cell)return drawDoor(g)
  let ratio=g.h/gateMax(g),sign=Math.sin(g.x*37+g.y)>0?1:-1
  if(!g.h){

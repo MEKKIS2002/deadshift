@@ -27,7 +27,7 @@ function bounceDrop(q,dt){
 function grab(q){
  if(q.kind==='utility'){
  if(utilityFull())return
- p.bag[q.slot]++;revealLoot(q);playFX('snap',.35);return
+ p.bag[q.slot]++;revealLoot(q);playFX('cloth',.13);return
  }
  if(q.kind==='cash'||q.kind==='scrap'){
  let last=p.receipts[q.kind]
@@ -40,7 +40,7 @@ function grab(q){
  else if(!q.slot&&p.side==null)p.sideBank+=q.n
  else addReserve(q.slot?p.main:p.side,Math.round(q.n*(p.ammoSkill||1)))
  if(q.fromContainer)revealLoot({...q,n:Math.round(q.n*10)/10})
- playFX(q.kind==='cash'?'coin':'snap',.24)
+ playFX(q.kind==='cash'?'coin':'snap',.095)
 }
 function itemSprite(q){
  if(q.kind==='utility')return utilityIcon(q.slot,0,0,1.08)
