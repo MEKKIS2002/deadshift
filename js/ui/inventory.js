@@ -302,7 +302,7 @@ function inventory(trade=false,focus=null){
   const [name,,slots,kg,note]=fieldCatalog[i]
   return cell(vestSpecs[i]?'Utility vest':packSpecs[i]?'Pack':'Protection',{type:'fieldGear',index:i},name,note+(p.foundPack===i||p.foundVest===i?'':' Permanent unlock.'),0,null,'#92c9b4',kg+' kg')
  }).join('')
- let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins, or bring it out: extraction pays half.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
+ let goods=p.valuables.map((q,i)=>cell('Valuable',q,q.name,'Collector’s item. Sell at the Night Exchange for '+sellPrice(q.price)+' coins. Extract to keep it for the Quartermaster market.',sellPrice(q.price),()=>p.valuables.splice(i,1),q.color,sellPrice(q.price)+' ◈')).join('')
  let ammo=['main','side'].map((s,j)=>{let i=p[s],bank=j?'sideBank':'bank',n=i==null?p[bank]:p.reserve[i]
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
  }).join('')

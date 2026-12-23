@@ -61,7 +61,7 @@ const skillTrees=[
   {id:'l_scrap',name:'Salvager',text:'+10% scrap picked up',max:5,cost:[20,35,55,80,110],req:['l_search',1]},
   {id:'l_haggle',name:'Haggler',text:'+10% coins when selling',max:5,cost:[30,50,75,105,140],req:['l_cash',2]},
   {id:'l_pouch',name:'Deep pouch',text:'Permanent: carry one more utility item',max:1,cost:[180],req:['l_scrap',2],perm:true},
-  {id:'l_appraise',name:'Appraiser',text:'Permanent: valuables keep 75% of their value at extraction',max:1,cost:[280],req:['l_haggle',2],perm:true}]}
+  {id:'l_appraise',name:'Appraiser',text:'Permanent +10% to Quartermaster market bids',max:1,cost:[280],req:['l_haggle',2],perm:true}]}
 ]
 const skillById=new Map(skillTrees.flatMap(t=>t.skills.map(s=>[s.id,{...s,tree:t}])))
 function skillLevel(id){return profile.skills[id]||0}
@@ -100,7 +100,7 @@ const skill={
  cash:()=>1+.1*skillLevel('l_cash'),
  scrap:()=>1+.1*skillLevel('l_scrap'),
  haggle:()=>1+.1*skillLevel('l_haggle'),
- appraise:()=>skillLevel('l_appraise')?.75:.5
+ appraise:()=>skillLevel('l_appraise')?1.1:1
 }
 // Skills only shape real runs, not the admin test tools.
 function inRun(){return typeof mapName==='undefined'||mapName==='city'||mapName==='westbridge'}

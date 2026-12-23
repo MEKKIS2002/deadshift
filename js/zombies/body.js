@@ -138,7 +138,9 @@ function tripFooting(m,x,y,travel){
  if(m.trip||m.k===2||m.steadyUntil>time||m.rise>0||m.climb||m.flight>0||m.lift>0||travel>6)return
  m.walkAt=time;m.walkDX=(m.x-x)/travel;m.walkDY=(m.y-y)/travel
  let pile=Math.min(4,underfoot(m.x,m.y))
- if(rnd(1)<travel*(1/10000+(pile?.0016+(pile-1)*.0008:0)))startTrip(m,false,pile?'corpse':'step')
+ // A runner has less time to step over a body. Cap the effect on deep piles.
+ const risk=pile?(.006+.004*(pile-1))*(m.k===1?1.55:1)*(m.heavy?.18:1):.0001
+ if(rnd(1)<travel*risk)startTrip(m,false,pile?'corpse':'step')
 }
 function tripFollowers(m,f){
  if(f.down<.64||f.rising||time<f.scan)return
@@ -203,7 +205,7 @@ function startTrip(m,hit,cause=hit?'shot':'step',depth=0){
  let steps=(fall?2:1)+Math.floor(rnd(2)),run=steps*(.14+rnd(.055))
  let pitch=style[5]*(.89+rnd(.22)),land=run+pitch
  m.trip={t:0,fall,side,style,cause,depth,pitch,scan:0,checked:fall?new WeakSet():null,turn:style[0]+rnd(.24)-.12,skid:0,steps,run,land,down:0,lean:0,sway:0,beat:0,
-  heading:m.a,pace:Math.min(122,m.s*mobility(m))*(.8+rnd(.32)),
+  heading:hit?(m.impact??m.a):Math.atan2(m.walkDY||0,m.walkDX||0),pace:Math.min(122,m.s*mobility(m))*(.8+rnd(.32)),
   riseAt:land+.38+rnd(.46),step:0}
  tripRig(m.trip)
  m.charge=0;m.charging=null
@@ -274,8 +276,11 @@ function tripTick(m,dt){
 
 function pose(m,t){
  let r=design(m),k=m.k,scale=r.size*[1,.94,.89,1.12][k]*(m.wind>0?.81:1)*(m.pounce&&m.pounce.t<m.pounce.delay?1-.19*Math.sin(pi*m.pounce.t/m.pounce.delay):1)
- let cycle=stepPhase(m,t,r),g=gaits[r.gait],offset=Math.max(0,m.stagger||0)*(m.recoilScale||37)
- return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.045*(m.hitSide||r.lead),cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
+ let cycle=stepPhase(m,t,r),g=gaits[r.gait]
+ // Fast displacement followed by a smaller counter-swing, shared with hit testing.
+ const phase=m.stagger>0?clamp(m.stagger/(m.hitDuration||.16),0,1):0
+ const offset=phase*(m.hitDuration||.16)*(m.recoilScale||37)*Math.cos((1-phase)*3.8)
+ return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.062*(m.hitSide??r.lead),cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
 }
 function hitZone(m,b){
  if(m.dummy)return Math.hypot(b.x-m.x,b.y-m.y)<=16?'torso':null

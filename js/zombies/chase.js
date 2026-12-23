@@ -82,6 +82,27 @@ function thrownTick(m,dt){
  }
  return true
 }
+// One nearby lookup per side per pulse, independent of crowd size and frame rate.
+function braceGate(m,g,side){
+ const key=side>0?'pushA':'pushB'
+ if(g[key]?.until>time)return g[key].force
+ const rank=[]
+ for(const n of zombiesNear(g.x,g.y)){
+  if(n.h<=0||n.k===2||n.trip||n.climb||n.rise>0||n.sleeping||n.hidden||n.stunned>time)continue
+  const [depth,along]=gateLocal(g,n.x,n.y)
+  if(depth*side<=0||Math.abs(depth)>44||Math.abs(along)>(g.span||48)+1)continue
+  if(n!==m&&n.bashing!==g&&(dist(n,m)>30||!clearRoute(n,m)))continue
+  rank.push(n)
+  if(rank.length===5)break
+ }
+ const force=Math.max(0,rank.length-1)
+ if(force){
+  for(const n of rank)n.pushUntil=time+.29
+  g.flexUntil=time+.27;g.flexSide=-Math.sign(side)
+ }
+ g[key]={until:time+.24,force}
+ return force
+}
 function chase(m,dt){
  // Only consecutive ticks in range of the same target count toward the attack.
  m.lastTarget=m.charging;m.charging=null
@@ -188,8 +209,9 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  if(m.stalker&&g.wood&&stalkerEntrance(m,g))return
  if(!m.heavy&&(!m.stalker||g.wood&&occupiedDoor(g,inside(p.x,p.y))))m.bashing=g
  if(!charged(m,g,dt))return
+ const pressure=g.wood||g.steel||m.heavy?0:braceGate(m,g,ma)
  let previous=wearStage(g)
- g.h=Math.max(0,g.h-(m.heavy?68:.5*(19+m.k*5)));g.hot=1;if(g.wood)g.leaf=g.h
+ g.h=Math.max(0,g.h-(m.heavy?68:.5*(19+m.k*5))*(1+.12*pressure));g.hot=1;if(g.wood)g.leaf=g.h
  g.repairAfter=time+4
  woodHit(g,m,previous)
  if(!g.wood&&p.spikes)hurt(m,.5*p.spikes,true)

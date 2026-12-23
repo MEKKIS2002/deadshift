@@ -101,9 +101,20 @@ async function test(){
     for(let j=0;j<160;j++)for(const m of queue)steer(m,doorwayLane(m,to),.025,dist(m,p))
     if(queue.some(m=>gateLocal(door,m.x,m.y)[0]<=0))throw Error('Jammed door')
     z=z.filter(m=>!queue.includes(m))
+    // Four pushers on one side, one on the opposite side.
+    const saved=z,gate={...door,h:50}
+    z=[-14,-17,-24,-31,14].map(d=>({...gateStep(gate,d,0),h:50,k:0,bashing:gate}))
+    zGridAt=-1
+    if(braceGate(z[0],gate,-14)!==3||z[4].pushUntil||!gate.flexUntil)throw Error('Barricade pressure')
+    z=saved;zGridAt=-1
+    const runner={...from,h:50,k:1,climb:{g:door,x:to.x,y:to.y,tx:from.x,ty:from.y,t:0,duration:.5,tumble:true}}
+    if(dist(from,p)>60){
+     climbFrame(runner,.51)
+     if(runner.trip?.cause!=='window')throw Error('Window landing')
+    }
     window.injured=walker
    })
-   await page.waitForTimeout(950)
+   await page.waitForFunction(()=>!!bodies.at(-1)?.meal,null,{timeout:8000})
    await page.evaluate(()=>{
     const meal=bodies.at(-1)?.meal
     if(!meal)throw Error('Missing landed corpse')

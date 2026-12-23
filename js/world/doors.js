@@ -206,6 +206,7 @@ function barricade(g,showHealth=true){
  for(let s of [-1,1])plank(42*s,2*s,.25*s,13,'#47362a')
  return}
  c.save()
+ if(g.flexUntil>time)c.translate(0,g.flexSide*3*Math.sin((g.flexUntil-time)*pi/.27))
  if(g.hot>.76)c.translate(0,Math.sin(time*62)*1.3)
  wornWood(g,0,()=>{
  for(let s of [-1,1]){

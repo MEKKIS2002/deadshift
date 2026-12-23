@@ -49,8 +49,10 @@ function actor(m,hero,t,c=screenInk){
  let swing=hero&&!m.walking?0:Math.sin(cycle)
  let trip=!hero&&m.trip,down=trip?.down||0
  let chest=hero?'#9e632d':['#354950','#603630','#544136','#503736'][k],cloth=hero?'#d59843':r.shirt,skin=hero?'#c78a61':r.skin
- let offset=hero?0:Math.max(0,m.stagger||0)*(m.recoilScale||37)
- let x=m.x+Math.cos(m.impact||0)*offset,y=m.y+Math.sin(m.impact||0)*offset
+ const offset=m.stagger||0
+ let x=q.x,y=q.y+(m.lift||0)
+ const brace=m.pushUntil>t&&!trip&&!m.climb&&!offset?Math.sin(t*8)*.28+.72:0
+ const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
   if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.trip&&!m.charging&&!m.lift&&
@@ -59,7 +61,8 @@ function actor(m,hero,t,c=screenInk){
  }
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
- rot(x,y,hero?m.heading:trip?q.angle:a,()=>{
+ // Plant the feet during a hit and let the upper body move with the impact.
+ rot(offset?m.x:x,offset?m.y-(m.lift||0):y,hero?m.heading:trip?q.angle:a,()=>{
  if(k===2){
   for(let side of [-1,1]){
    if(m.clippedLeg&&!(m.lost&(side<0?4:8))){
@@ -78,6 +81,8 @@ function actor(m,hero,t,c=screenInk){
  if(!hero){
  let art=infectedArt(r),g=gaits[r.gait],drag=s===r.lead?1-g[1]*1.85:1
  let stride=s*swing*9*(1-.4*(m.shamble||0))*g[0]*drag,foot=-6+stride,fy=s*(5+g[2]*8)
+ if(brace){foot=-9+s*4;fy+=s*2}
+ if(tumble)foot-=tumble*(10+s*4)
  if(m.limpSide===s){foot=-9+stride*.24;fy+=s*1.9}
  let knee=(foot-4)*.42+4*Math.max(0,s*Math.cos(cycle))
  let kneeY=fy,boot=.23*s
@@ -110,7 +115,8 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  let feeding=m.feast&&m.biting>time
  let bob=hero?Math.sin(cycle*2)*.8:feeding?3+Math.sin(t*9)*1.6:q.bob
  if(!hero&&m.flash>0)c.filter='brightness(1.9)'
- c.translate(bob,0)
+ c.translate(bob+brace*3+tumble*5,0)
+ if(tumble)c.rotate(tumble*.48*r.lead)
  if(!hero){
  let art=infectedArt(r)
  let pull=m.charging?(m.charge||0)/(m.windup||attackWindup):0,snap=Math.max(0,1-(t-(m.strike??-5))/.115)
@@ -174,6 +180,9 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
   if(m.screaming>time){elbow=1;elbowY=s*15;reach=-4;hy=s*18+Math.sin(t*40)*1.2}
   else if(!m.screamed){elbow=7;elbowY=s*11;reach=5+.5*Math.sin(t*9+s);hy=s*3.4}
  }
+ if(brace){reach=13+brace*3;elbow=4+brace*3;hy=s*8;elbowY=s*13}
+ if(tumble){reach+=tumble*6;hy+=s*tumble*7}
+ if(offset&&m.hitSide*s>0){reach-=offset*40;hy+=s*offset*24}
  if(trip){
   let b=trip.limbs[s<0?2:3],w=trip.lean
   elbow+=(b.mx-elbow)*w;elbowY+=(b.my-elbowY)*w

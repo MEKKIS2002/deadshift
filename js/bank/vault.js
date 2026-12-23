@@ -158,7 +158,7 @@ function vaultLoot(q){
  let left=Math.round(bank.cash*share);while(left>0){let n=Math.min(left,90+Math.floor(rnd(60)));spill(q,'cash',n);keep();left-=n}
  if(f.name==='Gold bars'){gem(3);gem(3+Math.floor(rnd(2)))}
  else if(f.name==='Coin sacks')gem(Math.floor(rnd(3)))
- else if(f.name==='Deposit boxes')for(let j=0;j<3;j++)gem(Math.floor(Math.pow(rnd(1),1.4)*6))
+ else if(f.name==='Deposit boxes')for(let j=0;j<3;j++)gem(rollValuable('deposit'))
  playFX('coin',.6,null,.8);playFX('coin',.5,null,1.1,.1)
 }
 // Handwritten digits, slightly different slant each, the same every time you look.

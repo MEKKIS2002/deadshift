@@ -647,7 +647,7 @@ function westSearchBag(hit){
  else if(roll<.65)spill(hit,'cash',5+Math.floor(rnd(9)))
  else if(roll<.85)spill(hit,'scrap',1)
  else if(roll<.95&&p.h<p.max)spill(hit,'hp',Math.min(12,p.max-p.h))
- else putOnFloor({...dropSpot(),...treasure()})
+ else putOnFloor({...dropSpot(),...treasure(rollValuable('luggage'))})
 }
 function westArrivalBag(initial=false){
  const free=westBelts.filter(b=>!westBags.some(q=>q.belt===b))

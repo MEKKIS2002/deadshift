@@ -66,7 +66,7 @@ function quartermaster(cat){
   <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${crewPrices[i][0]}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
  let side=qmCats.map(([id,name])=>`<button class="${qmCat===id?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')
- hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`,upgradeTab(6)+tabBtn(false,"Inventory","stashPage()")+tabBtn(false,"Armory","stashPage('Weapons')"))
+ hubFrame('Quartermaster','MARKET',`<div class="market"><nav class="cats">${side}</nav><div class="grid">${tiles.join('')}</div><aside class="detail">${detail}</aside></div>`,tabBtn(false,'Market','openMarket()')+upgradeTab(6)+tabBtn(false,"Inventory","stashPage()")+tabBtn(false,"Armory","stashPage('Weapons')"))
 }
 function catNote(id){
  let k=profile.kit
