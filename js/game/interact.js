@@ -6,7 +6,7 @@ function promptFor(q){
   return 'Take '+a.name+' · '+rarities[a.tier].name
  }
  if(q.usePrompt)return q.usePrompt()
-if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' · '+q.price+' coins';if(q.type==='packed')return items[q.slot][0]
+if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' ◈';if(q.type==='packed')return items[q.slot][0]
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
  if(q.cell)return cellPrompt(q);if(q.type==='key')return q.code==='STAFF'?(q.master?'Take Master Keycard (+'+(q.uses??5)+' uses)':'Take Security Keycard (+'+(q.uses??1)+' use)'):q.code==='ARMORY'?'Take armory key':'Take cell key '+q.code;if(q.type==='evidenceCash')return 'Take evidence cash · $ '+q.n;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'

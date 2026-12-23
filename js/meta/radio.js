@@ -27,8 +27,9 @@ contracts.push(
  ['Ambulance Run',null,'Recover two medical components on either map and bring them home.',60,9,()=>supplyObjective([2,7,8,9],2)],
  ['Cold Front',null,'The relief convoy needs both routes cleared. Kill 350 infected in one raid and extract. Repeat on the other map.',250,40,()=>radioKills(350)],
  ['Heavy Freight',null,'Refit the convoy before the next storm. Bring home 15 crafting components in a single raid from each map.',275,45,()=>radioParts(15)],
- ['Long Watch',null,'Escort the crew to the nearest of three relays on each map. Defend repairs for '+relayDuration+' seconds and extract with at least one survivor. +15 coins per survivor.',300,50,()=>relayStatus()]
+ ['Long Watch',null,'Escort the crew to the nearest of three relays on each map. Defend repairs for '+relayDuration+' seconds and extract with at least one survivor. +15,000 coins per survivor.',300,50,()=>relayStatus()]
 )
+for(const contract of contracts)contract[3]=coinsFromLegacy(contract[3])
 function radioCycle(now=Date.now()){
  const day=Math.floor(now/86400000),week=Math.floor((day+3)/7)
  return {day,week,daily:[0,1,2].map(j=>dailyIds[j+3*((day>>j)&1)]),weekly:weeklyIds[week%3]}
@@ -54,9 +55,9 @@ function recordObjective(s,i,r){
   if(maps.includes(mapName))return
   maps.push(mapName)
   if(i===21){
-   const survivors=relayAlive(p.relay),bonus=15*survivors
+   const survivors=relayAlive(p.relay),bonus=coinsFromLegacy(15*survivors)
    profile.coins+=bonus
-   r.kept.push(survivors+' technicians saved · +'+bonus+' coins')
+   r.kept.push(survivors+' technicians saved · +'+money(bonus)+' coins')
   }
   s.operation={week:c.week,maps}
   if(maps.length<2){r.kept.push('Operation 1/2 · '+(mapName==='city'?'Westbridge':'Blackwater')+' next');return}
@@ -65,7 +66,7 @@ function recordObjective(s,i,r){
 }
 function payRadio(s,i,period){
  const a=contracts[i],c=radioCycle()
-  profile.coins+=a[3]+5*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
+  profile.coins+=a[3]+coinsFromLegacy(5)*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
   if(radioPeriod(i,c)!=null){s.paid??={};s.paid[i]=period}
   if(i>=9){
    const [plan,id,n]=radioDrops[i-9]
@@ -216,6 +217,6 @@ function radioPage(i=null,board=null){
  <p>${a[2]}</p>
  ${board===3?`<div class="legList">${['city','westbridge'].map((m,j)=>`<b>${legs.includes(m)?'✓':'□'} &nbsp; ${j?'Westbridge':'Blackwater'}</b>`).join('')}</div>`:''}
  <div class="payout"><small>${closed?'Reward collected':claim?'Transmission confirmed':'Extract to complete'}</small>
- <p class="radioPlan">${plan}</p><strong>◈ ${a[3]+5*facilityRank(5,s)} coins &nbsp; +${a[4]} XP</strong>
+ <p class="radioPlan">${plan}</p><strong>◈ ${money(a[3]+coinsFromLegacy(5)*facilityRank(5,s))} coins &nbsp; +${a[4]} XP</strong>
  <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected&&!claim?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 }

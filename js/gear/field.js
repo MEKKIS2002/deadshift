@@ -12,7 +12,7 @@ const fieldCatalog=[
   name+' utility vest',[65,165,345,0,0][tier],0,.5+tier*.2,
   [4,6,8,10,14][tier]+' pockets for medicine, throwables and usable supplies. Fills first, leaving backpack space for loot. Worn over armor.'
  ])
-]
+].map(([name,cost,...spec])=>[name,coinsFromLegacy(cost),...spec])
 // Stable catalog ID → columns, rows, gun rarity index.
 const packSpecs={0:[5,4,0],7:[5,5,0],1:[6,5,1],2:[6,6,2],5:[7,6,3],6:[8,6,4]}
 const vestSpecs={8:4,9:6,10:8,11:10,12:14}
@@ -153,12 +153,12 @@ function fieldMarket(i){
  const r=rig(),g=fieldCatalog[i],owned=r.owned[i],on=fieldActive(i)
  const blocked=!fieldFits(i)
  const image=j=>`<img class="spr" src="${fieldSprite(j).toDataURL()}">`
- const tiles=[0,7,1,2,8,9,10,3,4].map(j=>{const [name,cost]=fieldCatalog[j];return tile(`qmPick(${j})`,i===j,rarities[fieldTier(j)]?.color||'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?raidOnly(j)?'RAID ONLY':'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+cost,fieldActive(j))})
+ const tiles=[0,7,1,2,8,9,10,3,4].map(j=>{const [name,cost]=fieldCatalog[j];return tile(`qmPick(${j})`,i===j,rarities[fieldTier(j)]?.color||'#9bc8b5',image(j),name,fieldActive(j)?'EQUIPPED':fieldLocked(j)?raidOnly(j)?'RAID ONLY':'LV '+fieldLevel[j]:r.owned[j]?'OWNED':'◈ '+money(cost),fieldActive(j))})
  const detail=`<div class="dHead" style="--tone:#9bc8b5"><small>FIELD GEAR · ${vestSpecs[i]?rarities[fieldTier(i)].name+' · UTILITY VEST':packSpecs[i]?rarities[fieldTier(i)].name+' BACKPACK':'PROTECTION'}</small><b>${g[0]}</b></div>
  <div class="dArt" style="--tone:#9bc8b5">${image(i)}</div>
  <div class="dStats">${bar('Weight',g[3]/4,g[3]+' kg')}${vestSpecs[i]?bar('Pockets',vestCapacity(i)/14,vestCapacity(i)):packSpecs[i]?bar('Grid',packCapacity(i)/48,packSpecs[i].slice(0,2).join(' × '))+bar('Utility slots',(3+g[2])/9,3+g[2]):''}</div>
  <p class="dNote">${g[4]}<br><br>${blocked?'Unpack supplies before switching.':'Permanent unlock. Heavy equipment slows movement. Moving costs no stamina.'}</p>
- <div class="dBuy"><span class="price">${owned?'OWNED':raidOnly(i)?'RAID ONLY':'◈ '+g[1]}</span><button class="go" onclick="selectField(${i})" ${fieldLocked(i)||blocked||on&&(packSpecs[i]||vestSpecs[i])||!owned&&profile.coins<g[1]?'disabled':''}>${fieldLocked(i)?raidOnly(i)?'Find in raid':'Requires LV '+fieldLevel[i]:on?(packSpecs[i]||vestSpecs[i])?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
+ <div class="dBuy"><span class="price">${owned?'OWNED':raidOnly(i)?'RAID ONLY':'◈ '+money(g[1])}</span><button class="go" onclick="selectField(${i})" ${fieldLocked(i)||blocked||on&&(packSpecs[i]||vestSpecs[i])||!owned&&profile.coins<g[1]?'disabled':''}>${fieldLocked(i)?raidOnly(i)?'Find in raid':'Requires LV '+fieldLevel[i]:on?(packSpecs[i]||vestSpecs[i])?'Equipped':'Remove':owned?'Equip':'Buy & equip'}</button></div>`
  return {tiles,detail}
 }
 function gearKg(g){

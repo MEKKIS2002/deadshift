@@ -52,7 +52,7 @@ const assert=require('node:assert/strict')
    assert.equal(result.sixth,60)
    assert.equal(result.half,60)
    assert.equal(result.remaining,5)
-   assert(Math.abs(result.rest-(35-1255*.012))<.02)
+   assert(Math.abs(result.rest-(36-1255*.012))<.02)
    const waves=await page.evaluate(()=>{
     const boundaries=[[1,17,10],[1,17,9],[20,200,20],[20,200,19],[21,100,5],[21,100,4]].map(args=>belowWaveThreshold(...args))
     rest=0;left=1

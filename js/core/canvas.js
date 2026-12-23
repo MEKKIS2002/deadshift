@@ -40,6 +40,8 @@ const PIXICON={
  flag:['##.....','#####..','#######','#####..','##.....','#......','#......'],
  sq:['#####','#####','#####','#####','#####'],
  check:['......#','.....##','#...##.','##.##..','.###...','..#....']}
+// One legacy coin is now 1,000 coins. Raid cash and XP use separate units.
+const coinScale=1000, coinsFromLegacy=n=>Math.round(n*coinScale)
 const ICON={hp:'✚',cash:'$',scrap:'⚙',coin:'◈',xp:'XP'},TONE={hp:'#eceee6',cash:'#e9d9a6',scrap:'#d9a46a',coin:'#f2b33d',xp:'#5aa6d6'}
 // Text glyphs that menus may contain, mapped to the pixel icon that replaces them.
 const GLYPH_ICON={'◈':'coin','✚':'hp','⚙':'scrap','✕':'combat','➤':'move','▣':'loot','▶':'play','►':'play','↑':'up','↓':'down','▼':'tri','▾':'tri','●':'dot','⚡':'bolt','✓':'check','✔':'check','■':'sq'}

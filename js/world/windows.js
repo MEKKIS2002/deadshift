@@ -203,8 +203,10 @@ function climbFrame(m,dt){
  m.climb=null;m.lift=0;m.rethink=0
  return false
  }
- m.x=x;m.y=y;m.lift=10*Math.sin(pi*f);q.t=f
- if(f===1){(m.usedSills??=new Map()).set(q.g,time);m.climbLog=(m.climbLog||[]).filter(t=>time-t<60);m.climbLog.push(time);m.breachPlan=null;m.windowCooldown=time+(m.climbLog.length>=2?120:20);m.lift=0;m.climb=null;m.goal=null;m.rethink=0;if(dist(m,p)<340)playFX('step',.32,m,.82)}
+ m.x=x;m.y=y;m.lift=(q.tumble?16:10)*Math.sin(pi*f);q.t=f
+ if(f===1){(m.usedSills??=new Map()).set(q.g,time);m.climbLog=(m.climbLog||[]).filter(t=>time-t<60);m.climbLog.push(time);m.breachPlan=null;m.windowCooldown=time+(m.climbLog.length>=2?120:20);m.lift=0;m.climb=null;m.goal=null;m.rethink=0;if(q.tumble&&knockDown(m,Math.atan2(q.ty-q.y,q.tx-q.x))){
+   const f=m.trip;f.cause='window';f.pace=72;f.t=f.run;f.riseAt=f.land+.42
+  }else if(dist(m,p)<340)playFX('step',.32,m,.82)}
  return true
 }
 function paneCrowd(m,g){
@@ -337,7 +339,8 @@ function enterSash(m,g,a,dt){if(p.vaulting?.g===g)return
  if(m.recovery>0)return
  let side=Math.sign(a),{x:tx,y:ty}=gateStep(g,side*19,0)
  if(!line(m,{x:tx,y:ty},10,15)||blocked(tx,ty,10)){m.rethink=0;return}
- m.climb={g,x:m.x,y:m.y,tx,ty,t:0,duration:(m.k===2?1.06:.72)+rnd(.16)}
+ const tumble=!m.heavy&&m.k!==2&&(m.k===1||m.stagger>0||rnd(1)<.38)
+ m.climb={g,tumble,x:m.x,y:m.y,tx,ty,t:0,duration:(m.k===2?1.06:tumble?.49:.72)+rnd(.16)}
  m.a=Math.atan2(ty-m.y,tx-m.x)
 }
 

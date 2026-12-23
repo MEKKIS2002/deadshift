@@ -36,7 +36,7 @@ function containerGear(q,supply=false){
   putOnFloor({...dropSpot(),type:'melee',index,uses:meleeGear[index].life,w:43,h:14,angle:rnd(1.4)-.7})
  }
  const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&inside(f.x,f.y)?.name)
- if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure()})
+ if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure(rollValuable(f?.name||f?.kind||''))})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
  rollBackpack()
@@ -179,7 +179,7 @@ function placePersistentLoot(q){putOnFloor(q,true,Infinity)}
 function putOnFloor(q,discovery=true,since=wave){
  const heavy=q.type==='dropped'||q.type==='wear'||q.type==='backpack'
  const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?fieldTier(q.index):
-  q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'?q.tier:0
+  q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'||q.type==='treasure'?q.tier||0:0
  const spin=Math.sin(q.x*7+q.y*13)
  floorGuns.push({...q,since,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})
  if(discovery&&tier>=2&&dist(q,p)<145&&time>=(p.nextFindSound||0)){
@@ -189,12 +189,15 @@ function putOnFloor(q,discovery=true,since=wave){
   if(tier>=3)playFX('ltrifle_magin',.16,q,.92,.43)
  }
 }
-const valuableNames=['Silver crown','Old compass','Amber brooch','Gold watch','Ruby seal','Star sapphire']
 const valuableSprites=new Map()
 function valuableSprite(q){
  let key=q?.coke?'Cocaine brick':q?.name||'Silver crown'
  let hit=valuableSprites.get(key)
  if(hit)return hit
+ const id=valuableNames.indexOf(key)
+ if(id>=6&&id<21){
+  const sprite=tradeSprite(id);valuableSprites.set(key,sprite);return sprite
+ }
  let S=pixSheet(20,16)
  if(key==='Silver crown'){
   // Tarnished silver coronet with 5 spires, dark outline, and jewel inlays
@@ -270,9 +273,6 @@ function valuableSprite(q){
  let out=S.canvas(false,0)
  valuableSprites.set(key,out)
  return out
-}
-function treasure(i=Math.floor(Math.pow(rnd(1),2)*valuableNames.length)){
- return {type:'treasure',name:valuableNames[i],color:['#bbc6cf','#8ac5b3','#ed8835','#fcdc74','#f0585e','#79afff'][i],angle:rnd(1),price:[10,16,22,30,40,50][i]}
 }
 function comparison(q){
  if(!q)return
