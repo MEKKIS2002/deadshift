@@ -1,10 +1,10 @@
 // Safehouse menus: quartermaster (weapons, field gear, companions), skill tree,
 // the truck (map select), the range locker and the notice board.
 // Also applies the profile (skills, purchased kit, companion) when a run starts.
-const kitPrices={main:[45,90,160,260,400].map(coinsFromLegacy),side:[25,55,100,170,260].map(coinsFromLegacy)}
+const kitPrices={main:[110,240,460,800,1100].map(coinsFromLegacy),side:[60,135,265,450,650].map(coinsFromLegacy)}
 const armorSlots=['helmet','vest','gloves','boots']
 const supplyMax=3
-const crewPrices=[[300,150,110],[420,180,140],[380,160,170]].map(row=>row.map(coinsFromLegacy))
+const crewPrices=[[1200,450,330],[1750,600,480],[1500,520,550]].map(row=>row.map(coinsFromLegacy))
 const raidMaps=[
  {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',open:true},
  {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',open:true},
@@ -77,15 +77,15 @@ function quarterFrame(selling,body){
 }
 function quarterSummary(selling,at=Date.now()){
  const stock=marketBook().stock
- const items=tradeGoods.map(g=>({...g,qty:stock[g.id]||0,move:marketMove(g.id,at)}))
+ const items=tradeGoods.map(g=>({...g,qty:stock[g.id]||0,move:marketChange(g.id,at)}))
  const count=items.reduce((n,g)=>n+g.qty,0)
  const value=items.reduce((n,g)=>n+marketQuote(g.id,g.qty,at).total,0)
  const next=new Date((Math.floor(at/marketPeriod)+1)*marketPeriod).toISOString().slice(11,16)
  layer.querySelector('.qmDesk .mxTape').innerHTML=`<div>ARMORY <b>${stores().stock.length} / ${rackSize()}</b></div><div>VALUABLES <b>${count}</b></div><div>SELL VALUE <b class="mxGold">◈ ${money(value)}</b></div><div>ADVANCING <b class="mxGreen">${items.filter(g=>g.move>0).length}</b></div><div>DECLINING <b class="mxRed">${items.filter(g=>g.move<0).length}</b></div><div>NEXT QUOTE <b>${next} UTC</b></div>`
- const movers=items.sort((a,b)=>Math.abs(b.move)-Math.abs(a.move)||a.id-b.id).slice(0,3)
+ const movers=items.filter(g=>g.move>0).sort((a,b)=>b.move-a.move||a.id-b.id).slice(0,3)
  layer.querySelector('.qmRail').innerHTML=`<h5>01 &nbsp; SHOP</h5>${qmCats.map(([id,name])=>`<button class="${!selling&&id===qmCat?'on':''}" onclick="quartermaster('${id}')">${name}<small>${catNote(id)}</small></button>`).join('')}
  <h5>02 &nbsp; MARKET</h5><button class="${selling?'on':''}" onclick="openMarket()">Valuables<small>${count} in storage</small></button>
- <h5>TOP MOVERS</h5>${movers.map(g=>`<button class="qmMover" onclick="openMarket(${g.id})"><img src="${marketArt(g)}"><span>${g.name}</span><b class="${g.move<0?'mxRed':'mxGreen'}">${g.move>0?'+':''}${g.move}%</b></button>`).join('')}`
+ ${movers.length?'<h5>TOP MOVERS</h5>':''}${movers.map(g=>`<button class="qmMover" onclick="openMarket(${g.id})"><img src="${marketArt(g)}"><span>${g.name}</span><b class="mxGreen">+${g.move}%</b></button>`).join('')}`
 }
 function catNote(id){
  let k=profile.kit

@@ -21,6 +21,7 @@ function useMap(name){
  if(name==='city'&&!cityLoaded)ensureCity()
  if(mapName==='city'&&cityLoaded&&!maps.city)maps.city={OX,OY,X,Y,solids,pads}
  if(name===mapName)return
+ if(mapName==='city')clearBlackwaterRoutes()
  let m=maps[name]
  if(!m)return
  ;({OX,OY,X,Y,solids,pads}=m)
