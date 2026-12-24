@@ -144,7 +144,7 @@ function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext()
 function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
 if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mouse={x:690,y:167}
  let last=profile.history[0]
- screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>DEAD<em>SHIFT</em></h1>
+ screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>NIGHT<em>WATCH</em></h1>
  <p class="pitch">Gear up in the safehouse, raid the drowned city, and get out before the night takes you.</p>
  <nav class="mmNav"><button class="go" onclick="enterBase()">Enter safehouse <small>▶</small></button><button onclick="settings()">Settings <small>AUDIO · CONTROLS</small></button></nav></div>
  <aside class="mmCard"><div class="k">OPERATOR PROFILE</div><div class="who">Survivor · Day 47</div><dl>

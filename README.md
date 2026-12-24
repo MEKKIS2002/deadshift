@@ -1,4 +1,4 @@
-# DeadShift
+# Nightwatch
 
 Top-down pixel-art zombie survival game in plain HTML, CSS and JavaScript. No build step.
 

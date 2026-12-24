@@ -20,7 +20,7 @@ async function test(){
    const s=stores()
    s.grid=2;s.clinic=1;s.bunk=2
    if(facilityRank(3)!==2||facilityRank(2)!==1||rackSize()!==8)throw Error('Old save')
-   s.parts=220;profile.coins=2300;s.materials.fill(8)
+   s.parts=220;profile.coins=2300000;s.materials.fill(8)
    facilityPage(1)
   })
   await page.getByRole('button',{name:/Upgrades/}).click()
@@ -29,7 +29,7 @@ async function test(){
   await shot('room-upgrades')
   await page.evaluate(()=>{
    const s=stores()
-   if(s.parts!==212||profile.coins!==2235||s.materials[4]!==7||s.materials[6]!==7)throw Error('Resource cost')
+   if(s.parts!==212||profile.coins!==2235000||s.materials[4]!==7||s.materials[6]!==7)throw Error('Resource cost')
    p.components=[]
    if(!contracts[7][5]()||!contracts[8][5]())throw Error('Early objective')
    p.components[7]=2;p.components[6]=3
@@ -51,7 +51,7 @@ async function test(){
     for(let j=facilityRank(i);j<4;j++)installRoom(i,j)
     if(facilityRank(i)!==4)throw Error('Failed room '+i)
    }
-   if(utilityCost(2)!==3||rackSize()!==8)throw Error('Perks')
+   if(utilityNeeds(2).length!==1||rackSize()!==8)throw Error('Perks')
    upgradePage(0)
   })
   await shot('room-storage')
@@ -79,7 +79,7 @@ async function test(){
     if(!s.ready||s.parts!==parts+4)throw Error('Extraction bonus')
     const coins=profile.coins
     radioAction(id)
-    if(profile.coins!==coins+contracts[id][3]+20||!s.done[id])throw Error('Radio bonus')
+    if(profile.coins!==coins+contracts[id][3]+20000||!s.done[id])throw Error('Radio bonus')
    },id)
   }
   assert.deepEqual(errors,[])

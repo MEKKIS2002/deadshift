@@ -1,0 +1,39 @@
+const {chromium}=require('playwright'),path=require('node:path'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+ const page=await browser.newPage({viewport:{width:1280,height:720}})
+ const errors=[]
+ page.on('pageerror',e=>{if(!errors.length)console.error(e.message);errors.push(e.message)})
+ await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+ await page.waitForFunction(()=>typeof lab!=='undefined'&&typeof enterBase==='function')
+ await page.evaluate(()=>enterBase())
+ for(const id of ['city','westbridge']){
+  await page.evaluate(id=>{play();deploy(id)},id)
+  await page.waitForFunction(id=>mapName===id&&time>.2&&wave===1,id,{timeout:60000})
+  console.log(id,await page.evaluate(()=>{
+   lab.f0=lab.f4=lab.f5=true;lab.speed=0
+   const options=cars.filter(q=>q.model!=null&&!q.ambulance&&!q.wreck&&!q.police&&Math.abs(q.x-p.x)<13000)
+   const car=options.sort((a,b)=>Math.abs(b.turn)-Math.abs(a.turn)).find(q=>{
+    const a=heading(q),point={x:q.x+Math.sin(a)*78,y:q.y-Math.cos(a)*78}
+    return !blocked(point.x,point.y,10)&&!inside(point.x,point.y)&&!inside(q.x,q.y)&&!nearWater(q,10)
+   })
+   if(!car)throw Error('no test car')
+   for(const x of [-46,0,44]){
+    const q=nose(car,x)
+    if(!blocked(q.x,q.y,10)||!!highBlocked(q.x,q.y)!==(x===0))throw Error('car mask '+x)
+   }
+   const a=heading(car)
+   Object.assign(p,{x:car.x+Math.sin(a)*78,y:car.y-Math.cos(a)*78,manualZoom:.65,zoom:.65,torchOff:false})
+   mouse.x=480-Math.sin(a)*220;mouse.y=270+Math.cos(a)*220
+   car.timer=4;time=1.01;lastShadow=''
+   return [car.x,car.y,a]
+  }))
+  await page.waitForTimeout(550)
+  if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'alarm-'+id+'.png')})
+  await page.evaluate(()=>{lab.speed=1;enterBase()})
+ }
+ assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

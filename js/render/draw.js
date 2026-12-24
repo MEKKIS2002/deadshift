@@ -52,7 +52,7 @@ function draw(t){
 if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay();drawCompanions(t);drawTreeCanopies()}
  c.restore()
  mist(t)
- drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()
+ drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);carRoofLight(t);darkness();zombieShadows()
  // Faint close-proximity awareness in pitch-black rooms so you don't back blindly into a zombie.
  if(!nvVision()){
   let nearDark=z.filter(m=>m.h>0&&!m.hidden&&!(m.rise>.8)&&dist(p,m)<68&&!lit(m)&&clearSight(m))

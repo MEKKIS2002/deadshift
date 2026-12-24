@@ -70,13 +70,13 @@ function useComponent(j){
  const s=stores()
  if(!s.materials[j])return
  if(j===0)s.parts+=4+facilityRank(0,s)
- if(j===1){if(profile.kit.bag[3]>=supplyMax||utilitySpace()<=0)return;profile.kit.bag[3]++}
+ if(j===1){if(utilitySpace()<=0)return;profile.kit.bag[3]++}
  if(j===2){if(s.patch)return;s.patch=true}
  s.materials[j]--;saveProfile();stashPage('Materials','m'+j)
 }
 function supplyRoom(j,pack){
  const bag=profile.kit.bag,stock=stores().supplies
- return pack?Math.max(0,Math.min(stock[j],j>=firstMedicine?packCapacity(rig().pack)+vestCapacity()-packedTotal():utilitySpace(),supplyMax-bag[j])):bag[j]
+ return pack?Math.max(0,Math.min(stock[j],j>=firstMedicine?packCapacity(rig().pack)+vestCapacity()-packedTotal():utilitySpace())):bag[j]
 }
 function moveSupply(j,pack,amount=1,filter='Supplies'){
  const n=Math.min(supplyRoom(j,pack),Math.floor(amount))
@@ -136,7 +136,7 @@ function stockCopies(list){
   const id=a.category==='Weapons'?'gun'+a.n:a.key
   const start=gunsSeen[id]||0
   if(a.category==='Weapons')gunsSeen[id]=start+1
-  const [w,h]=({helmet:[2,2],vest:[3,2],gloves:[1,2],boots:[2,2],main:[4,2],side:[2,1]})[a.slot]||[1,1]
+  const [w,h]=({helmet:[2,2],vest:[3,2],gloves:[1,2],boots:[2,2],pack:[3,3],rig:[3,2],mask:[2,2],liner:[2,2],main:[4,2],side:[2,1]})[a.slot]||[1,1]
   for(let i=0;i<(a.count??1);i++)copies.push({...a,w,h,uid:id+'-'+(start+i),key:a.key+(i?'-'+i:'')})
  }
  return copies
@@ -197,22 +197,31 @@ function stashPage(filter='All',selected='',confirmSale=false){
  })
  components.forEach(({name,color,source,use,tier},j)=>{
   if(!s.materials[j])return
-  const full=j===1&&(utilitySpace()<=0||kit.bag[3]>=supplyMax)||j===2&&s.patch
+  const full=j===1&&(utilitySpace()<=0)||j===2&&s.patch
   rows.push({count:s.materials[j],key:'m'+j,category:'Materials',name,tone:color,tag:'×'+s.materials[j]+' '+rarities[tier].name,art:img(componentIcon(j)),note:source+' '+(j>=3?'Used in ':'')+(j===0?'Shard or recycle for '+(4+facilityRank(0,s))+' salvage.':use),
    action:`useComponent(${j})`,button:j>=3?"View recipe":full?j===1?'Bag full':'Already packed':['Recycle','Build pipe bomb','Make dressing'][j],disabled:j<3&&full})
  })
  const categories=['Weapons','Armor','Supplies','Materials']
+ for(const [i,[name,,slots,kg,note]] of fieldCatalog.entries()){
+  if(!rig().owned[i])continue
+  const equipped=fieldActive(i),slot=packSpecs[i]?'pack':vestSpecs[i]?'rig':i===3?'mask':'liner'
+  const disabled=equipped&&i===0||!fieldFits(i,equipped)
+  const stats=packSpecs[i]?packCapacity(i)+' cells':vestSpecs[i]?vestCapacity(i)+' pockets':kg+' kg'
+  const button=equipped&&i===0?'Default pack':disabled?'Unload items':equipped?'Unequip':'Equip'
+  ;(equipped?packed:rows).push({slot,key:'f'+i,field:i,category:'Armor',name,tag:stats,art:img(fieldSprite(i).toDataURL()),tone:rarities[fieldTier(i)??0].color,
+   note:stats+' · '+note,button,disabled})
+ }
  const compare=(a,b)=>(stashSort?0:categories.indexOf(a.category)-categories.indexOf(b.category))||a.name.localeCompare(b.name)
  rows=stockCopies(rows).sort(compare);packed=stockCopies(packed)
  const {layout,fits,height}=stockLayout(rows,s.stockLayout)
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
  const stockArea=(a,[x,y])=>(y+1)+' / '+(x+1)+' / span '+a.h+' / span '+a.w
- const armorSale=pick?.category==='Armor',sale=armorSale||pick?.category==='Weapons'
+ const armorSale=pick?.category==='Armor'&&pick.field==null,sale=armorSale||pick?.category==='Weapons'
  const offer=armorSale?'Sell · ◈ '+money(armorRefund(pick.tier)):sale&&pick.n?'Sell · ◈ '+money(gunOffer(pick.key,pick.n)):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
-  if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot}</small><span>+</span></div>`
+  if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot==='rig'?'Utility vest':slot}</small><span>+</span></div>`
   const position=(slot?'':'grid-area:'+stockArea(a,layout[a.uid])+';')+(a.category==='Weapons'||a.category==='Armor'?'--gear:'+a.tone:'')
   const label=a.w>1&&a.h>1||slot&&slot!=='bag'
   return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}')" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}</button>`
@@ -223,9 +232,9 @@ function stashPage(filter='All',selected='',confirmSale=false){
  const bag=packed.filter(a=>a.slot==='bag')
  const old=layer.querySelector('.stkGrid')?.scrollTop||0
  hubFrame('Storage','EQUIPMENT DEPOT',`<div class="stk">
- <div class="stkPack"><h3>Raid loadout <button onclick="ownedField()">Gear</button><small>AT RISK</small></h3>
+ <div class="stkPack"><h3>Raid loadout <small>Equipped</small></h3>
  <div class="stkArms">${worn('main')}${worn('side')}</div>
- <div class="stkArmor">${armorSlots.map(worn).join('')}</div>
+ <div class="stkWear"><div>${armorSlots.map(worn).join('')}</div><canvas class="operator" width="64" height="116" data-wear></canvas><div>${['pack','rig','mask','liner'].map(worn).join('')}</div></div>
  <h3>Backpack ${vestCapacity()?'+ vest':''} <small>${packedTotal()}/${packCapacity(rig().pack)+vestCapacity()} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
  <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
  <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag to arrange. Shift-click to equip or store one item.</p></div>
@@ -237,6 +246,8 @@ function stashPage(filter='All',selected='',confirmSale=false){
  ${confirmSale?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
  <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
+ const operator=root.querySelector('[data-wear]')
+ drawOperator(operator,kit.armor||{})
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  const grid=root.querySelector('.stkGrid'),board=root.querySelector('.stockBoard'),ghost=board.querySelector('.stockGhost')
  let source,dx,dy
@@ -247,7 +258,15 @@ function stashPage(filter='All',selected='',confirmSale=false){
  function transfer(a,pos){
   const fromBag=packed.includes(a)
   if(!a.slot||a.disabled)return
-  if(a.slot==='bag'){
+  if(a.field!=null){
+   const i=a.field,r=rig()
+   if(!r.owned[i]||!fieldFits(i,fromBag))return
+   if(packSpecs[i])r.pack=fromBag?0:i
+   else if(vestSpecs[i])r.vest=fromBag?null:i
+   else r.active[i]=!fromBag
+   if(pos){layout[a.uid]=pos;s.stockLayout=layout}
+   saveProfile();stashPage(filter,a.key)
+  }else if(a.slot==='bag'){
    // Close only the selected copy's gap. Preserve the other copies' positions.
    if(!fromBag){
     const last='s'+a.j+'-'+(s.supplies[a.j]-1)
@@ -272,7 +291,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   if(!e.shiftKey||!a?.slot||a.disabled)return
   e.stopPropagation();transfer(a)
  },true)
- if(pick?.slot==='bag')root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
+ if(pick?.slot==='bag'||pick?.field!=null)root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
  root.querySelector('.sortStock').onclick=()=>{
   stashSort=1-stashSort
   s.stockLayout=stockLayout(rows.slice().sort(compare),{}).layout
@@ -287,6 +306,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   dy=rows.includes(source)?Math.floor((e.clientY-rect.top)*source.h/rect.height):0
   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',source.name)
   el.classList.add('lifting')
+  if(rows.includes(source)&&!source.disabled&&(source.field!=null||source.category==='Armor'))operator.classList.add('valid')
   if(rows.includes(source)&&source.slot&&!source.disabled)
    root.querySelectorAll('[data-slot="'+source.slot+'"]').forEach(q=>q.classList.add('valid'))
  }
@@ -314,7 +334,9 @@ function stashPage(filter='All',selected='',confirmSale=false){
   e.preventDefault()
   if(!source)return
   const a=source,pos=grid.contains(e.target)?destination(e):null
+  const wear=operator.classList.contains('valid')&&e.target===operator
   clear()
+  if(wear)return transfer(a)
   if(pos&&rows.includes(a)){
    layout[a.uid]=pos;s.stockLayout=layout
    saveProfile();stashPage(filter,a.key)

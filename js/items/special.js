@@ -1,9 +1,9 @@
 // Workshop-only gear. Shop and loot tables use the original four utility IDs.
-const basicUtility=[[[4,6],2],[[3,6],1],[[2],1],[[1,4],3]]
+const basicUtility=[[4,6],[3,6],[2],[1,4]]
 function craftBasic(j){
  const s=stores(),plan=basicUtility[j]
- if(!inBase()||!plan||s.parts<plan[1]||!hasMaterials(s,plan[0]))return
- spendMaterials(s,plan[0]);s.parts-=plan[1];s.supplies[j]++
+ if(!inBase()||!plan||!hasMaterials(s,plan))return
+ spendMaterials(s,plan);s.supplies[j]++
  saveProfile();playFX('rack',.4);facilityPage(1)
 }
 const specialPlans=[
@@ -15,8 +15,8 @@ const specialPlans=[
 for(const [name,desc,tone] of specialPlans)items.push([name,0,desc,tone])
 function craftSpecial(j){
  const s=stores(),plan=specialPlans[j]
- if(!plan||j%2&&facilityRank(1,s)<1||!hasMaterials(s,plan[3])||s.parts<utilityCost(j))return
- s.parts-=utilityCost(j);spendMaterials(s,plan[3]);s.supplies[j+4]++
+ if(!plan||j%2&&facilityRank(1,s)<1||!hasMaterials(s,utilityNeeds(j,s)))return
+ spendMaterials(s,utilityNeeds(j,s));s.supplies[j+4]++
  saveProfile();playFX('rack',.4);facilityPage(1)
 }
 const specialIcons=[]

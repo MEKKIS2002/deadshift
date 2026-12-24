@@ -32,7 +32,7 @@ async function test(map){
    prepareCare(0,true)
    const s=stores()
    return [s.parts,s.materials[2],s.supplies.slice(firstMedicine,firstMedicine+4)]
-  }),[5,3,[1,1,1,1]])
+  }),[16,3,[1,1,1,1]])
   await page.getByText('Pack supplies →',{exact:true}).click()
   for(const j of [10,11,9])await page.locator('[data-key="s'+j+'"]').dragTo(page.locator('.stkBag'))
   assert.deepEqual(await page.evaluate(()=>profile.kit.bag.slice(firstMedicine,firstMedicine+4)),[0,1,1,1])

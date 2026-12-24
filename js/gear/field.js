@@ -19,9 +19,9 @@ const vestSpecs={8:4,9:6,10:8,11:10,12:14}
 function currentVest(){return (!inBase()?p?.foundVest:null)??rig().vest}
 function vestCapacity(id=currentVest()){return vestSpecs[id]||0}
 function fieldTier(id){return vestSpecs[id]?id-8:packSpecs[id]?.[2]}
-function fieldFits(i){
- const pack=packSpecs[i]?i:rig().pack
- const extra=vestSpecs[i]?vestCapacity(i):vestCapacity(rig().vest)
+function fieldFits(i,remove=false){
+ const pack=packSpecs[i]?(remove?0:i):rig().pack
+ const extra=vestSpecs[i]?(remove?0:vestCapacity(i)):vestCapacity(rig().vest)
  return packedTotal()<=packCapacity(pack)+extra&&packedCount()<=3+fieldCatalog[pack][2]+(skillLevel('l_pouch')?1:0)+extra
 }
 function currentPack(){return (!inBase() && p?.foundPack) || rig().pack}
@@ -58,9 +58,9 @@ function rig(){
 function fieldActive(i){return vestSpecs[i]?currentVest()===i:packSpecs[i]?currentPack()===i:!!rig().active[i]}
 const fieldLevel=[1,2,4,3,4,0,0,1,1,2,3,0,0]
 function fieldLocked(i){return !rig().owned[i]&&(raidOnly(i)||facilityRank(6)+1<fieldLevel[i])}
-function selectField(i,locker=false){
+function selectField(i){
  const r=rig(),g=fieldCatalog[i]
- if(!inBase()||!g||locker&&!r.owned[i]||fieldLocked(i)||!fieldFits(i))return
+ if(!inBase()||!g||fieldLocked(i)||!fieldFits(i))return
  if(!r.owned[i]){
   if(!spend(g[1]))return
   r.owned[i]=true
@@ -68,17 +68,7 @@ function selectField(i,locker=false){
  if(packSpecs[i])r.pack=i
  else if(vestSpecs[i])r.vest=i
  else r.active[i]=!r.active[i]
- saveProfile();if(locker)ownedField();else quartermaster()
-}
-// Extracted gear stays available here even when it cannot be sold in the shop.
-function ownedField(){
- const r=rig()
- const cards=fieldCatalog.map(([name],i)=>{
-  if(!r.owned[i]||(!packSpecs[i]&&!vestSpecs[i]))return ''
-  const stats=vestSpecs[i]?vestCapacity(i)+' pockets':packCapacity(i)+' cells'
-  return `<div style="--ink:${rarities[fieldTier(i)].color}"><img src="${fieldSprite(i).toDataURL()}"><b>${name}</b><p>${stats}</p><button onclick="selectField(${i},true)" ${fieldActive(i)||!fieldFits(i)?'disabled':''}>${fieldActive(i)?'Equipped':fieldFits(i)?'Equip':'Unpack supplies first'}</button></div>`
- }).join('')
- hubFrame('Field gear','EQUIPMENT DEPOT',`<div style="overflow:auto;height:100%;padding:1cqw"><div class="plans">${cards}</div></div>`,tabBtn(false,'Storage','stashPage()'))
+ saveProfile();quartermaster()
 }
 function fieldSprite(i){
  return zSpr('field'+i,44,36,S=>{

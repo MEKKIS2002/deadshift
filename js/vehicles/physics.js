@@ -50,7 +50,14 @@ function bodyPixels(f,r,map,bit,on){
 function carMask(q,on){
  if(on&&q.broken)return
  let f=frameOf(q)
- bodyPixels(f,0,solids,q.small||q.wreck||['works','crates','produce'].includes(q.kind)?4:2,on)
+ // Solid bumpers still stop movement. Only the passenger compartment blocks sight.
+ if(!q.kind&&!q.small&&!q.wreck&&q.model!=null){
+  bodyPixels(f,0,solids,4,on)
+  const rear=q.ambulance?-49:q.model===2?-39:-31
+  const a=heading(q),center=(rear+28)/2
+  const cabin=frameOf({x:q.x+Math.cos(a)*center,y:q.y+Math.sin(a)*center,rx:(28-rear)/2,ry:q.ambulance?21:18,turn:a})
+  bodyPixels(cabin,0,solids,2,on)
+ }else bodyPixels(f,0,solids,q.small||q.wreck||['works','crates','produce'].includes(q.kind)?4:2,on)
  bodyPixels(f,10,pads,2,on)
 }
 function bodyInit(q){

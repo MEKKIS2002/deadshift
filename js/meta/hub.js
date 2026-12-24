@@ -3,7 +3,6 @@
 // Also applies the profile (skills, purchased kit, companion) when a run starts.
 const kitPrices={main:[110,240,460,800,1100].map(coinsFromLegacy),side:[60,135,265,450,650].map(coinsFromLegacy)}
 const armorSlots=['helmet','vest','gloves','boots']
-const supplyMax=3
 const crewPrices=[[1200,450,330],[1750,600,480],[1500,520,550]].map(row=>row.map(coinsFromLegacy))
 const raidMaps=[
  {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',open:true},
@@ -177,7 +176,7 @@ function deploy(id){
  playFX('rack',.5,null,.7)
  if(!cityLoaded){
   let bs=document.getElementById('bootScreen')
-  if(!bs){bs=document.createElement('div');bs.id='bootScreen';bs.innerHTML='<b>DEAD<i>SHIFT</i></b><span>LOADING BLACKWATER<em></em></span>';document.querySelector('main').appendChild(bs)}
+  if(!bs){bs=document.createElement('div');bs.id='bootScreen';bs.innerHTML='<b>NIGHT<i>WATCH</i></b><span>LOADING BLACKWATER<em></em></span>';document.querySelector('main').appendChild(bs)}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{try{ensureCity();start()}finally{bs.remove()}}))
   return
  }

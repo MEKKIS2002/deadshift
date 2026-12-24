@@ -1,6 +1,6 @@
 // Front-view equipment silhouette. Draw at native resolution, then scale with nearest pixels.
-function drawOperator(canvas){
- const ctx=canvas.getContext('2d'),kit=p.kit
+function drawOperator(canvas,kit=p.kit){
+ const ctx=canvas.getContext('2d')
  const ink='#0a0e10',dark='#20282a',cloth='#394449',fold='#505d5d',rim='#84918a',strap='#252c26'
  const plate=kit.vest?'#56604a':cloth,edge=kit.vest?'#889071':fold
  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}

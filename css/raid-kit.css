@@ -32,3 +32,11 @@
 #layer:is(.inventory,.trade) .locker .rack .baggrid .caseArt{flex:0 0 7cqw;height:7.6cqw;background:#182025;border:1px solid #344046}
 #layer .locker .baggrid .caseArt em{display:none}
 #layer .locker .rack .baggrid .caseArt img{height:85%;width:90%}
+.stkPack .stkWear{grid-template-columns:1fr 9cqw 1fr;align-items:center}
+.stkWear>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:6.2cqw;gap:.26cqw}
+.stkWear .operator{grid-area:auto;width:7.6cqw;height:13.775cqw}
+.stkWear .operator.valid{outline:1px dashed #ddb36e;background:#ffc45a0a}
+.stkWear .operator.hovered{outline:2px solid #ffbf50;background:#ffc45a22}
+#layer .stkWear .stkItem b{display:none}
+#layer .stkWear .stkItem img{width:92%;height:85%;object-fit:contain}
+#layer .stkWear canvas.operator{position:static;inset:auto;display:block;pointer-events:auto;image-rendering:pixelated}
