@@ -190,9 +190,7 @@ function nightStreets(t){
  for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y-16,48,.93)
  for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000)light(car.x,car.y,133,.88)
  for(let car of cars)if((car.on||car.timer>0&&Math.sin(t*14)>0)&&dist(car,p)<1020){
- dc.save();dc.clip(lightShape(car,210,nose(car,53).x,nose(car,53).y));dc.translate(car.x,car.y);dc.rotate(heading(car))
- dc.beginPath();dc.moveTo(46,-21);dc.lineTo(238,-74);dc.lineTo(238,74);dc.lineTo(46,21);dc.closePath();dc.clip()
- light(62,0,178,.94);dc.restore()
+ carLightPools(dc,car,car.timer>0&&Math.sin(t*14)>0,(x,y,r,alpha)=>light(x,y,r,alpha))
  }
  tripodLight(dc)
  dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
