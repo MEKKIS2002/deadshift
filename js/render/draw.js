@@ -46,6 +46,7 @@ function draw(t){
  for(let m of z){
  if(!title&&(Math.abs(m.x-p.x)>525*view()||Math.abs(m.y-p.y)>327*view())){m.visible=false;continue}
  m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
+ if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&!glimpse(m))continue
  if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
  }
  if(!title){utilityArt();scurry();sumpDetail(t)}

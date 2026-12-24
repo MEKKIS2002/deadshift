@@ -151,9 +151,14 @@ function senseHunts(){
  for(let m of z){
  if(m.h<=0)continue
  // Distant members share the moving pack's heading until close enough to engage.
- let seen=m.roamer&&m.group&&m.group.leader!==m&&dist(m,p)>155?false:infectedSight(m)
+ let seen
+ if(m.roamer){
+  const d=dist(m,p),pack=m.group?.column
+  seen=d<340&&(!(m.rise>0)&&d<(keys.shift?75:190)&&clearSight(m)&&throughOpenings(m)||infectedSight(m))
+  if(seen&&pack&&(!pack.contact||pack.contact.until<time+8.8))alertColumn(pack,p)
+ }else seen=infectedSight(m)
  if(!!m.tracking!==seen){
- if(seen&&!m.calledNow&&time>=(m.nextCry||0))cries.push(m)
+ if(seen&&(!m.roamer||m.group?.leader===m)&&!m.calledNow&&time>=(m.nextCry||0))cries.push(m)
  m.goal=null;m.rethink=0;m.detour=null;m.setup=null
  if(m.stalker&&!seen&&!m.pounce?.blind){m.pounce=null;m.plan=0;if(!m.climb)m.lift=0}
  }

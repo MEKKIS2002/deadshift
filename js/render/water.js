@@ -101,7 +101,7 @@ function placeStreetLamps(){
  if(y<35-OY||y>1975||x<35-OX||x>X-OX-35||x>1960&&x<2380||crowded(x,y))return
  if(blocked(x,y,10)||blocked(lx,ly,10)||!line({x,y},point))return
  if(shelter({x,y})||shelter(point)||[...vents,...doors,...loot,...stations,...fixtures].some(b=>dist(b,point)<79))return
- if(lights.some(b=>b.post&&dist(b,point)<365))return
+ if(lights.some(b=>b.post&&dist(b,point)<289))return
  if(backLanes.some(q=>x>q.x-70&&x<q.x+q.w+70&&y>q.y-65&&y<q.y+q.h+65))return
  if(x>2380&&x<3090&&y>990&&y<1670||x<925&&y>1240&&y<1710||x>3750&&x<4640&&y>1640)return
  }
@@ -113,9 +113,9 @@ function placeStreetLamps(){
  }
  for(let road of streets){
  let {x,y,u,v,r}=road,len=Math.hypot(u-x,v-y),dx=(u-x)/len,dy=(v-y)/len
- for(let i=94;i<len-56;i+=156){
- let s=(Math.floor(i/156)+streets.indexOf(road))%2?1:-1
- pole(x+dx*i-s*dy*(r+16),y+dy*i+s*dx*(r+16),s*dy,-s*dx,s>0?'#9dcdea':'#ffbf73')
+ for(let i=74;i<len-56;i+=120){
+ const first=(Math.floor(i/120)+streets.indexOf(road))%2?1:-1
+ for(const s of [first,-first])pole(x+dx*i-s*dy*(r+16),y+dy*i+s*dx*(r+16),s*dy,-s*dx,s>0?'#9dcdea':'#ffbf73')
  }
  }
 }
@@ -180,8 +180,11 @@ function nightStreets(t){
    dc.fillRect(a,p.y-h,b-a,h*2);dc.restore()
   }
  }
- for(let l of lights)if((l.post||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
- dc.save();if(l.post)dc.clip(lightShape(l,l.radius*1.25));light(l.x,l.y,l.radius*1.25,current(l));dc.restore()
+ for(let l of lights)if((l.post||l.kind==='pole'||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
+ if(l.post||l.kind==='pole'){
+  dc.globalAlpha=current(l)
+  lampStamp(dc,l,'mask')
+ }else light(l.x,l.y,l.radius*1.25,current(l))
  }
  for(let f of movers)if(f.on&&dist(f,p)<800){
  dc.save();dc.clip(lightShape(f,165));light(f.x,f.y,165,.95);dc.restore()

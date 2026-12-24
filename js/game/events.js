@@ -62,7 +62,7 @@ function beginRaidEvent(kind){
    spawnHorde(roamingSize/6,origin,0)
    const group=z[start].group
    group.pace*=roamingPace;group.roaming=true
-   group.march={start:origin,goal:{x:origin.x+dx*.48,y:origin.y+dy*.48},until:time+100}
+   group.march={goal:q.destination};group.column=q
    group.planAt=time+j*.015
    q.packs.push(group)
    for(let k=start;k<z.length;k++){
@@ -145,27 +145,54 @@ function evacSurvivor(result){
  result.coins+=rescueCoins;result.exp+=20
  result.kept.push('Survivor rescued · +' + money(rescueCoins) + ' coins / +20 XP')
 }
-function marchHorde(m,dt,d){
- const pack=m.group,route=pack?.march
- if(!pack||m!==pack.leader||d<42)return false
- if(pack.regroup||pack.strungOut)return true
- if(pack.ahead){
-  const lead=pack.ahead.leader
-  if(dist(m,lead)<56)return true
-  if(time>=(pack.joinAt||0)){
-   pack.joinAt=time+.22
-   pack.join=crewClear(m,lead)?lead:pack.ahead.trail.find(a=>crewClear(m,a))||rejoin(m,lead)
-  }
-  if(pack.join){m.a=Math.atan2(pack.join.y-m.y,pack.join.x-m.x);steer(m,pack.join,dt,d)}
-  return true
+// A report is a snapshot. Losing contact must not reveal the player's next move.
+function alertColumn(pack,source){
+ if(!pack)return
+ pack.contact={x:source.x,y:source.y,until:time+9}
+ for(const g of pack.packs){
+  if(g.march){g.march=null;g.leader.goal=null;g.leader.rethink=0}
+  g.joinAt=0
  }
- if(!route||pack.lure)return false
- if(time>=route.until||d<195&&line(m,p)){pack.march=null;m.goal=null;return false}
- if(pack.waiting)return true
- if(dist(m,route.goal)<32)[route.goal,route.start]=[route.start,route.goal]
- if(!crewClear(m,route.goal)){pack.march=null;return false}
+}
+function patrolLeg(m){
+ const heading=m.a+rnd(1.2)-.6
+ for(const length of [420,210,95,42])for(let i=0;i<12;i++){
+  const a=heading+(i%2?1:-1)*Math.ceil(i/2)*pi/6
+  const q={x:m.x+length*Math.cos(a),y:m.y+length*Math.sin(a)}
+  if(crewClear(m,q))return q
+ }
+}
+function marchHorde(m,dt,d){
+ const g=m.group
+ if(!g||m!==g.leader||d<42||g.lure||m.bashing||m.breachPlan)return false
+ const contact=g.column.contact
+ if(contact&&m.tracking&&(!crewClear(m,p)||d<90))return false
+ if(g.waiting)return true
+ // Follow the closest group's trail around corners. Slow for gaps without
+ // letting a single trapped member hold the entire column indefinitely.
+ const ahead=g.ahead,lead=ahead?.leader
+ if(contact||lead){
+  const target=contact||lead
+  if(dist(m,target)<(contact?18:56))return !contact
+  if(time>=(g.joinAt||0)){
+   g.joinAt=time+.24
+   g.join=crewClear(m,target)?target:ahead?.trail.find(a=>dist(m,a)>12&&crewClear(m,a))
+   if(!g.join&&!contact)g.join=rejoin(m,target)
+  }
+  if(!g.join)return false
+  m.a=Math.atan2(g.join.y-m.y,g.join.x-m.x)
+  steer(m,g.join,dt,d);return true
+ }
+ const route=g.march??={}
+ if(time>=(route.check||0)){
+  route.check=time+.35
+  if(!route.goal||dist(m,route.goal)<32||!crewClear(m,route.goal)||route.last&&dist(m,route.last)<2)
+   route.goal=patrolLeg(m)
+  route.last={x:m.x,y:m.y}
+ }
+ if(!route.goal)return true
  m.a=Math.atan2(route.goal.y-m.y,route.goal.x-m.x)
- steer(m,route.goal,dt,d);return true
+ steer(m,route.goal,g.regroup?dt*.45:dt,d);return true
 }
 function raidEvents(dt){
  if(!wave||p.h<=0)return
@@ -188,9 +215,11 @@ function raidEvents(dt){
    if(!leader||m.group?.leader===m&&dist(m,p)<dist(leader,p))leader=m
   }
   if(count){
-   const live=pack.packs.filter(g=>g.leader.h>0)
-   const front=live[0]
-   if(front&&live.some(g=>!g.march))front.march=null
+   const live=pack.packs.filter(g=>g.leader.h>0).reverse()
+   if(pack.contact&&time>=pack.contact.until){
+    pack.contact=null
+    for(const g of live){g.march={};g.joinAt=0}
+   }
    for(const [i,g] of live.entries()){
     g.ahead=live[i-1]
     g.regroup=!!live[i+1]&&dist(g.leader,live[i+1].leader)>138

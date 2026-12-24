@@ -83,7 +83,7 @@ function packFrame(dt){
   // the leader has moved a few pixels, or immediately on a casualty.
   if(group.leader.h>0&&group.membersAlive===alive.length&&time<group.planAt)continue
   group.membersAlive=alive.length
-  group.planAt=time+(group.roaming?(dist(group.leader,p)>550?.22:.095):.045)
+  group.planAt=time+(group.roaming?(dist(group.leader,p)>550?.36:.16):.045)
   updateHorde(group,alive)
  }
 }
@@ -122,7 +122,7 @@ function updateHorde(group,alive){
  target=leader
  let bestSpace=0
  // Bend around walls before compressing into a doorway.
- for(let turn of [0,.19,-.19,.39,-.39,.7,-.7,1.1,1.65]){
+ for(let turn of group.roaming?[0,.5,-.5,1.65]:[0,.19,-.19,.39,-.39,.7,-.7,1.1,1.65]){
  let angle=a+turn*(m.slot%2?1:-1),size=r*(turn===1.65?.48:turn===1.1?.76:1)
  let point={x:leader.x+Math.cos(angle)*size,y:leader.y+Math.sin(angle)*size}
  if(!blocked(point.x,point.y,10)&&line(leader,point)&&line(m,point)&&clearRoute(leader,point)){
@@ -142,7 +142,7 @@ function updateHorde(group,alive){
  let score=Math.hypot(dx,dy)+dist(q,leader)
  if(score<best&&line(m,q)&&line(q,leader)){target=q;best=score}
  }
- if(!target)target=rejoin(m,leader)
+ if(!target&&(!group.roaming||time>=(m.retryJoin||0))){target=rejoin(m,leader);m.retryJoin=time+.8}
  }
  m.follow=target||leader;occupied.push(m.follow)
  }
@@ -154,6 +154,7 @@ function updateHorde(group,alive){
 }
 function packTarget(m){
  let g=m.group
+ if(m.roamer&&m.tracking&&!g.lure&&dist(m,p)<(m.slot<4?95:47)&&clearRoute(m,p))return p
  if(!g.lure&&dist(g.leader,p)<35&&dist(m,p)<40&&line(m,p)&&clearRoute(m,p))return p
  return m.follow||g.leader
 }
@@ -348,7 +349,7 @@ function gunReport(quiet=false){
  precinctNoise(noise)
  const pack=p.events?.[1]
  if(pack)for(const m of pack.members){
-  if(m.h>0&&m.group?.march&&dist(m,p)<=Math.min(roamingHearing,radius))m.group.march=null
+  if(m.h>0&&dist(m,p)<=Math.min(roamingHearing,radius)){alertColumn(pack,p);break}
  }
  reportNoise(p,radius,exact,true)
 }

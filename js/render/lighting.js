@@ -48,6 +48,34 @@ function lightShape(l,r,x=l.x,y=l.y){
  }
  path.closePath();l.lightKey=id;return l.shadowPath=path
 }
+// Reuse clipped pools across frames, keeping only the local neighbourhood.
+// Door changes invalidate the silhouette, flicker stays live on the destination.
+const lampTiles=new Map()
+function lampStamp(dest,l,style){
+ const room=style==='room',mask=style==='mask',r=l.radius*(room?1.48:1.25)
+ const key=style+':'+l.x+':'+l.y+':'+r+':'+l.col+':'+l.kind
+ let tile=lampTiles.get(key)
+ if(!tile||tile.revision!==lampRevision){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=Math.ceil(r*1.3)
+  const g=canvas.getContext('2d'),scale=canvas.width/(2*r)
+  g.setTransform(scale,0,0,scale,(r-l.x)*scale,(r-l.y)*scale)
+  g.clip(lightShape(l,r))
+  g.translate(l.x,l.y)
+  if(mask)g.drawImage(streetLight(),-r,-r,2*r,2*r)
+  else{
+   g.globalCompositeOperation='lighter'
+   function layer(size,alpha){g.drawImage(glowSprite(l.col+alpha),-size,-size,size*2,size*2)}
+   if(room){
+    layer(l.radius*1.46,'2b');layer(l.radius*.72,'27')
+    if(l.kind!=='ambient'){layer(42,'43');g.scale(1,.48);layer(22,'92')}
+   }else{layer(l.radius,'53');layer(46,'44');layer(16,'8c')}
+  }
+  if(lampTiles.size>=80)lampTiles.delete(lampTiles.keys().next().value)
+  tile={canvas,revision:lampRevision};lampTiles.set(key,tile)
+ }
+ dest.drawImage(tile.canvas,l.x-r,l.y-r,2*r,2*r)
+}
 let torchMap
 // Light vision: the same cone, faintly green. Used for the visible glow only.
 let greenMap
@@ -106,21 +134,8 @@ function atmosphere(t,title){
   const room=inside(x,y)
   if(!title&&(room||inside(p.x,p.y))&&!clearSight(l))continue
   c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
-  if(l.post){
-   c.save();c.clip(lightShape(l,radius*1.25))
-   glow(x,y,radius,col+'53');glow(x,y,46,col+'44');glow(x,y,16,col+'8c');c.restore()
-   continue
-  }
-  if(room&&!title){
-   c.save();c.clip(lightShape(l,radius*1.48))
-   glow(x,y,radius*1.46,col+'2b')
-   glow(x,y,radius*.72,col+'27')
-   if(l.kind!=='ambient'){
-    glow(x,y,42,col+'43')
-    rot(x,y,0,()=>{c.scale(1,.48);glow(0,0,22,col+'92')})
-   }
-   c.restore();continue
-  }
+  if(l.post){lampStamp(c,l,'street');continue}
+  if(room&&!title){lampStamp(c,l,'room');continue}
   if(l.kind==='ambient'){
    glow(x,y,radius*1.28,col+'32')
    continue

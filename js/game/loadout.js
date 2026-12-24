@@ -147,6 +147,7 @@ function burst(x,y,col,n){for(let i=0;i<n;i++)fx.push({x,y,col,v:rnd(200)-100,u:
 function hurt(m,d,passive=false,shot=null){
  if(m.dummy)return targetDamage(m,d)
  if(m.h<=0||m.rise>1)return
+ if(m.roamer&&shot&&!passive)alertColumn(m.group?.column,p)
  // The direct hit, splash and any triggered Overload shocks share a projectile budget.
  let budget=shot?.blastBudget
  if(budget&&d>=m.h){

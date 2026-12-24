@@ -4410,7 +4410,7 @@ function westCheckpoint(){
  for(const [fx,fy] of [[5624,598],[6326,374],[6674,374],[7372,598]]){
   box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');westLamp(fx,fy,'#ff7348',92,'flare')
  }
- for(const x of [5880,6180,6500,6820,7120])westLamp(x,256,'#f7d79f',195,'pole')
+ for(const x of [5750,5990,6240,6500,6760,7010,7250])westLamp(x,256,'#f7d79f',195,'pole')
  for(const x of [5625,7375]){westLamp(x,438,'#c6deef',210,'pole');westLamp(x,645,'#f7cb89',175,'pole')}
  // Curbside overhang sconces along terminal facade piers
  for(const [px,py] of [[5712,782],[6274,684],[6726,684],[7288,782]])westLamp(px,py,'#dceef5',170,'sconce')
@@ -4459,7 +4459,7 @@ function westAirfieldBlockade(){
  for(const [fx,fy] of [[8190,530],[9675,355],[9675,645]]){
   box(fx-4,fy-2,8,4,'#9e2e24');dot(fx,fy,3,'#ff7a48');westLamp(fx,fy,'#ff7348',95,'flare')
  }
- for(const [lx,ly] of [[8490,192],[8910,192],[9375,192],[9685,192],[9695,500]])westLamp(lx,ly,'#b8d8eb',195,'pole')
+ for(const [lx,ly] of [[8280,192],[8490,192],[8700,192],[8910,192],[9140,192],[9375,192],[9685,192],[9695,500],[9695,790],[8188,756]])westLamp(lx,ly,'#b8d8eb',195,'pole')
 }
 function westEntranceMedallion(cx,cy){
  // Grand Arrivals main-entrance inlaid brass & slate compass rose matching the Westbridge Rotunda mosaic.

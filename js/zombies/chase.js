@@ -146,7 +146,7 @@ function chase(m,dt){
   else m.huntBuff=m.huntTime>=60
  }
  let informed=m.party?.sighting||m.party?.contact||m.alertUntil>time||m.breachPlan||m.bashing
- m.searching=!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
+ m.searching=!m.roamer&&!m.tracking&&!informed&&!m.pounce&&!m.ram&&!m.flight&&!m.wind
  m.shamble=(m.shamble||0)+((m.searching?1:0)-(m.shamble||0))*Math.min(1,dt*6)
 // With fewer than 15 infected left in the wave, every one of them knows exactly where you are.
 let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&catchup(m,last,d,dt))return

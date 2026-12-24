@@ -16,15 +16,23 @@ function drawZSpr(cv,x,y,a){
 // Reuse the exact layered pose for a few frames in dense crowds. Facing,
 // world movement and shadows stay at display rate. Hits and attacks bypass it.
 const crowdFrames=new WeakMap()
-function crowdPose(m,t){
- let tile=crowdFrames.get(m)
+// Three roamer skins share a bounded set of gait frames. Injuries and
+// special actions continue through the individual actor renderer.
+const roamerFrames=new Map()
+function crowdPose(m,t,cycle){
+ const shared=m.roamer&&!m.wounds&&!m.climb
+ const cache=shared?roamerFrames:crowdFrames
+ const frame=t-m.strike<.15?'hit'+Math.floor((t-m.strike)*32):
+  m.charging?'reach'+Math.floor(5*(m.charge||0)/(m.windup||attackWindup)):(Math.floor(cycle*8/pi)&15)
+ const key=shared?design(m).artKey+':'+frame:m
+ let tile=cache.get(key)
  if(!tile){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=96
   tile={g:canvas.getContext('2d'),until:0}
-  crowdFrames.set(m,tile)
+  cache.set(key,tile)
  }
- if(t>=tile.until||t<tile.at){
+ if(!tile.at||!shared&&(t>=tile.until||t<tile.at)){
   const g=tile.g,previous=ctx
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96)
   g.translate(48,48);g.scale(1.5,1.5);g.rotate(-m.a);g.translate(-Math.round(m.x),-Math.round(m.y))
@@ -55,9 +63,9 @@ function actor(m,hero,t,c=screenInk){
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
-  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.trip&&!m.charging&&!m.lift&&
+  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.trip&&!m.lift&&!m.climb&&
      !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
-     !(m.flash>0||offset||m.biting>time||t-m.strike<.15)&&dist(m,p)>55)return crowdPose(m,t)
+     !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)&&dist(m,p)>55))return crowdPose(m,t,cycle)
  }
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0
