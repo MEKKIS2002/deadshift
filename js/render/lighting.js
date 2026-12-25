@@ -184,6 +184,15 @@ function mist(t){
  }
  c.restore()
 }
+// Keep the raster scan independent of door intersections and canvas work.
+// Translate once into raster space, preserving the original two-unit samples.
+function sightDepth(map,w,h,x,y,u,v,limit){
+ for(let l=1;l<limit;l+=2){
+  const sx=Math.floor(x+u*l),sy=Math.floor(y+v*l)
+  if(sx<0||sx>=w||sy<0||sy>=h||(map[sy*w+sx]&eyeLevel))return l
+ }
+ return limit
+}
 let lastShadow=''
 function prepareView(){
  let id=view()+','+Math.round(p.x)+','+Math.round(p.y)+','+doors.map(gateState).join(',')+','+(shelter(p)?.x||0)
@@ -215,9 +224,10 @@ function prepareView(){
  sc.globalCompositeOperation='source-over';sc.fillStyle='#020713';sc.fillRect(0,0,900,522)
  viewPath=new Path2D();viewX=p.x;viewY=p.y
  sc.globalCompositeOperation='destination-out';sc.beginPath()
- let rayIndex=0
- for(let [u,v] of rays){
- let a=1/(u||1e-9),b=1/(v||1e-9),d=view()*Math.min(Math.abs(570*a),Math.abs(335*b))
+ const px=p.x+OX,py=p.y+OY,zoom=view()
+ for(let rayIndex=0;rayIndex<rays.length;rayIndex++){
+ const u=rays[rayIndex][0],v=rays[rayIndex][1]
+ let a=1/(u||1e-9),b=1/(v||1e-9),d=zoom*Math.min(Math.abs(570*a),Math.abs(335*b))
  for(let o of obs){
  let x1=o[0]*a,x2=o[2]*a,y1=o[1]*b,y2=o[3]*b
  let start=Math.max(Math.min(x1,x2),Math.min(y1,y2))
@@ -231,11 +241,8 @@ function prepareView(){
  let t=(s[0]*sy-s[1]*sx)/den,q=(s[0]*v-s[1]*u)/den
  if(t>=0&&t<d&&q>=0&&q<=1)d=t
  }
- for(let l=1;l<d;l+=2){
- let x=Math.floor(p.x+u*l),y=Math.floor(p.y+v*l)
- if(x< -OX||y< -OY||x>=X-OX||y>=Y-OY||(solids[x+OX+(y+OY)*X]&eyeLevel)){d=l;break}
- }
- sightX[rayIndex]=u*d;sightY[rayIndex++]=v*d
+ d=sightDepth(solids,X,Y,px,py,u,v,d)
+ sightX[rayIndex]=u*d;sightY[rayIndex]=v*d
  viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
  }
  viewPath.closePath();sc.closePath();sc.fill()

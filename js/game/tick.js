@@ -1,3 +1,13 @@
+// Reject distant bodies once per projectile step, preserving hit order for
+// piercing rounds. Narrow-phase hit zones still run on every substep.
+const shotCandidates=[],shotProps=[]
+function sweptTargets(b,dt){
+ const dx=b.v*dt,dy=b.u*dt
+ const x=b.x+dx*.5,y=b.y+dy*.5,rx=Math.abs(dx)*.5+41,ry=Math.abs(dy)*.5+41
+ shotCandidates.length=0
+ for(const m of z)if(m.h>0&&Math.abs(m.x-x)<rx&&Math.abs(m.y-(m.lift||0)-y)<ry)shotCandidates.push(m)
+ return shotCandidates
+}
 function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
@@ -58,20 +68,28 @@ flow();supplyTick(dt);raidEvents(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lod
  chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
 for(let b of shots){
  let sx=b.x,sy=b.y,spd=b.i===4?960:3900,segments=Math.ceil(dt*spd/3)
+ const ex=sx+b.v*dt,ey=sy+b.u*dt
+ const gates=doorsNear(Math.min(sx,ex)-1,Math.min(sy,ey)-1,Math.max(sx,ex)+1,Math.max(sy,ey)+1,true)
+ shotProps.length=0
+ for(const q of movers)if(q.breakable&&!q.broken){
+  const reach=q.rx+q.ry+4
+  if(Math.abs(q.x-sx)<=reach+Math.abs(ex-sx)&&Math.abs(q.y-sy)<=reach+Math.abs(ey-sy))shotProps.push(q)
+ }
+ const candidates=z.length>24&&segments>2?sweptTargets(b,dt):z
  for(let j=0;j<segments&&!b.dead;j++){
  let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
- if(hitTimber(b,x,y)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
+ if(hitTimber(b,x,y,gates)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  const furnishingHit=!inBase()&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&4)&&propAt(x,y)
  if(furnishingHit){
   damageProp(furnishingHit,power(b.i),x,y)
   if(b.i===4)explode(b,122,power(b.i))
   b.dead=true;break
  }
- let bh=movers.find(q=>q.breakable&&!q.broken&&containsBody(frameOf(q),x,y,2))
+ let bh=shotProps.find(q=>!q.broken&&containsBody(frameOf(q),x,y,2))
  if(bh){damageBox(bh,power(b.i),x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  if(highBlocked(x,y)){for(let car of cars)if(containsBody(frameOf(car),x,y,1))motorHit(car,power(b.i));if(typeof transformerHit==='function')transformerHit(x,y,power(b.i));contactFX(b,x,y);if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  b.x=x;b.y=y
- for(let m of z)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
+ for(let m of candidates)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
  let zone=hitZone(m,b);if(!zone)continue
  b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
  if(zone==='shield'){if(b.i===4)explode(b,122,power(b.i));break}

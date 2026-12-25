@@ -44,10 +44,15 @@ function wavePace(m){
 function mobility(m){return (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
+const nearbyCells=new Map()
 let zGrid=new Map(),zGridAt=-1
 function zombiesNear(x,y){
- if(zGridAt!==time){zGrid.clear();zGridAt=time;for(let n of z){let k=Math.floor(n.x/128)*4096+Math.floor(n.y/128);let l=zGrid.get(k);if(!l)zGrid.set(k,l=[]);l.push(n)}}
- let out=[],i0=Math.floor(x/128),j0=Math.floor(y/128)
+ if(zGridAt!==time){nearbyCells.clear();zGrid.clear();zGridAt=time;for(let n of z){let k=Math.floor(n.x/128)*4096+Math.floor(n.y/128);let l=zGrid.get(k);if(!l)zGrid.set(k,l=[]);l.push(n)}}
+ // All callers read the same nine buckets for a cell during this step.
+ const i0=Math.floor(x/128),j0=Math.floor(y/128),key=i0*4096+j0
+ if(nearbyCells.has(key))return nearbyCells.get(key)
+ const out=[]
+ nearbyCells.set(key,out)
  for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){let l=zGrid.get(i*4096+j);if(l)for(let n of l)out.push(n)}
  return out
 }
@@ -421,25 +426,28 @@ function leap(m,d,dt){
  return false
 }
 // Doors never move: bucket them once so route checks only look at nearby openings.
-let doorGrid=null,indexedDoorCount=-1,indexedDoorMap=null
+let doorGrid=null,indexedDoorCount=-1,indexedDoorMap=null,shotDoorPad=60
 const doorBuckets=new Map(),doorOrder=new Map()
-function doorsNear(x0,y0,x1,y1){
+function doorsNear(x0,y0,x1,y1,projectile=false){
  // Cache only spatial membership. A door's lock, health and open state stay live.
  // A casing or dropped magazine can query routes in the safehouse before
  // deployment builds the raid geometry. Never reuse those empty buckets.
  if(!doorGrid||indexedDoorCount!==doors.length||indexedDoorMap!==mapName){
   indexedDoorCount=doors.length;indexedDoorMap=mapName
-  doorGrid=new Map();doorBuckets.clear();doorOrder.clear()
+  shotDoorPad=60;doorGrid=new Map();doorBuckets.clear();doorOrder.clear()
   for(const g of doors){
    const k=Math.floor(g.x/128)*4096+Math.floor(g.y/128)
+   shotDoorPad=Math.max(shotDoorPad,(g.span||48)+12)
    doorOrder.set(g,doorOrder.size)
    if(!doorGrid.has(k))doorGrid.set(k,[])
    doorGrid.get(k).push(g)
   }
  }
  if(x1-x0>900||y1-y0>900)return doors
- const l=Math.floor((x0-60)/128),r=Math.floor((x1+60)/128)
- const t=Math.floor((y0-60)/128),b=Math.floor((y1+60)/128)
+ const pad=projectile?shotDoorPad:60
+ const l=Math.floor((x0-pad)/128),r=Math.floor((x1+pad)/128)
+ const t=Math.floor((y0-pad)/128),b=Math.floor((y1+pad)/128)
+ if(r-l>=16||b-t>=16)return doors
  const key=((l*4096+t)*16+r-l)*16+b-t
  const cached=doorBuckets.get(key)
  if(cached)return cached

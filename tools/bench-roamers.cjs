@@ -19,7 +19,7 @@ const path=require('node:path')
   await page.waitForFunction(()=>typeof lab!=='undefined')
   await page.evaluate(map=>{enterBase();deploy(map)},map)
   await page.waitForFunction(map=>mapName===map&&wave===1&&time>.15,map,{timeout:60000})
-  console.log(JSON.stringify(await page.evaluate(async ([scene,check])=>{
+  console.log(JSON.stringify(await page.evaluate(async ([scene,check,moving])=>{
    window.manual=true;Math.random=seeded(9817)
    z=[];lab.f0=lab.f5=true;p.nextEvent=Infinity;wave=10;time=1
    const q=scene==='city'?{x:3020,y:517}:{x:18200,y:-2350}
@@ -74,6 +74,7 @@ const path=require('node:path')
     await new Promise(requestAnimationFrame)
     const start=performance.now()
     acoustics(1/60);tick(1/120);tick(1/120)
+    if(moving){p.x=spot.x+Math.sin(j*.09)*12;p.y=spot.y+Math.cos(j*.09)*12}
     const mid=performance.now()
     draw(time)
     const end=performance.now()
@@ -83,7 +84,7 @@ const path=require('node:path')
    const avg=a=>a.reduce((x,y)=>x+y)/a.length
    const round=n=>+n.toFixed(2)
    return {scene,lane,posts:lights.filter(l=>l.post||l.kind==='pole').length,moved,initial,end:dist(lead,p),xy:[spot.x,spot.y],count:z.length,fps:round(1000/avg(frames)),p95:round(frames.sort((x,y)=>x-y)[85]),cpu:round(avg(cpu)),sim:round(avg(sim)),draw:round(avg(render)),elapsed:time}
-  },[scene,!!process.env.CHECK])))
+  },[scene,!!process.env.CHECK,!!process.env.MOVING])))
   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,"roam-"+scene+".png")})
   await page.close()
  }

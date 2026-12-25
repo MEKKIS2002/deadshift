@@ -269,6 +269,7 @@ function wetStreet(t){
 }
 
 const rainSeeds=Array.from({length:750},()=>[rnd(1),rnd(1),rnd(1),rnd(1)])
+const rainLayers=Array.from({length:16},()=>[])
 function rain(t){
  let power=rainPower(t),v=view(),wind=.125+.09*Math.sin(t*.47)+.07*power
  if(power<=0)return
@@ -278,23 +279,24 @@ function rain(t){
  c.scale(v,v);c.translate(-480,-270)
  }
  // Drops are grouped into 8 depth layers and each layer is stroked as one path.
- const streaks=Array.from({length:8},()=>[]),tips=Array.from({length:8},()=>[])
+ for(const layer of rainLayers)layer.length=0
+ const gust=Math.sin(t*1.24)*16
  for(let i=0;i<465*power;i++){
  let [a,b,d,r]=rainSeeds[i],speed=340+300*d
  let y=((b*620+t*speed-p.y/v)%620+620)%620-36
- let x=((a*1040-t*(55+45*d)+Math.sin(t*.46+r)*27+Math.sin(t*1.24)*16*d-p.x/v)%1040+1040)%1040-30
+ let x=((a*1040-t*(55+45*d)+Math.sin(t*.46+r)*27+gust*d-p.x/v)%1040+1040)%1040-30
  let spot={x:(x-(480-lookX))*v+p.x,y:(y-(270-lookY))*v+p.y}
  if(inDrain(spot)||shelter(spot))continue
 let len=(4+14*d*d)*(.68+power*.34),slant=wind+.045*Math.sin(t*1.3+r)
  let k=Math.min(7,Math.floor(d*8))
- streaks[k].push(x,y,x-slant*len,y+len);tips[k].push(x-slant*len*.75,y+len*.75,x-slant*len,y+len)
+ rainLayers[k].push(x,y,x-slant*len,y+len);rainLayers[k+8].push(x-slant*len*.75,y+len*.75,x-slant*len,y+len)
  if(i%5===0){let age=(t*3+r)%1,u=a*960,v=b*540,at={x:p.x+(u-(480-lookX))*view(),y:p.y+(v-(270-lookY))*view()};if(age<.65&&!shelter(at)&&!inDrain(at)){c.globalAlpha=(.65-age)*.26;c.beginPath();c.ellipse(u,v,1+age*6,.4+age*2,0,0,pi*2);c.strokeStyle='#adcfe7';c.lineWidth=.7;c.stroke()}}
 
 
  }
  for(let k=0;k<8;k++){
  let d=(k+.5)/8;c.globalAlpha=.045+d*d*.17
- for(let [list,w,col] of [[streaks[k],.35+d*.61,'#b7d9ff'],[tips[k],.55+d*.6,'#cfeaff']]){
+ for(let [list,w,col] of [[rainLayers[k],.35+d*.61,'#b7d9ff'],[rainLayers[k+8],.55+d*.6,'#cfeaff']]){
  if(!list.length)continue
  c.beginPath();for(let j=0;j<list.length;j+=4){c.moveTo(list[j],list[j+1]);c.lineTo(list[j+2],list[j+3])}
  c.strokeStyle=col;c.lineWidth=w;c.stroke()

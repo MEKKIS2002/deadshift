@@ -227,8 +227,8 @@ function busGlass(){
  })
  }
 }
-function hitTimber(b,x,y){
- for(let g of doors){
+function hitTimber(b,x,y,gates=doors){
+ for(let g of gates){
  if(!(g.h||g.glass)||Math.abs(x-g.x)>(g.span||48)+12||Math.abs(y-g.y)>(g.span||48)+12)continue
  let [a]=gateLocal(g,b.x,b.y),[end]=gateLocal(g,x,y)
  if(a*end>0||a===end||!a)continue
