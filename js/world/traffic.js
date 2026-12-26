@@ -26,6 +26,16 @@ function carLightPools(g,car,flash,paint){
   g.restore()
  }
 }
+// Tint only the raised cabin. The low hood and trunk keep the road lighting.
+function shadeCabin(car){
+ if(car.wreck||car.model==null)return
+ const rear=car.ambulance?-49:car.model===2?-39:-31
+ const half=car.ambulance?21:18
+ c.beginPath()
+ c.roundRect(rear,-half,28-rear,half*2,car.ambulance?7:11)
+ c.fillStyle='#03091399'
+ c.fill()
+}
 function traffic(t){
  for(let car of cars)if(dist(car,p)<1020){
   const flash=car.timer>0&&Math.sin(t*14)>0
