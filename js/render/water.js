@@ -196,7 +196,7 @@ function nightStreets(t){
  carLightPools(dc,car,car.timer>0&&Math.sin(t*14)>0,(x,y,r,alpha)=>light(x,y,r,alpha))
  }
  tripodLight(dc)
- dc.save();dc.translate(viewX,viewY);dc.clip(surfacePath);dc.translate(p.x-viewX,p.y-viewY)
+ dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  if(nvVision()){
   // Night vision lifts darkness only within your line-of-sight POV; torch stays off.
   let nvR=540*v,nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)
@@ -207,7 +207,7 @@ function nightStreets(t){
   light(0,0,p?.torchOff?46:100,p?.torchOff?.68:.84)
   dc.rotate(aimAngle());dc.scale(v,v);if(has("lamp"))dc.scale(1.3,1.9)
   if(p.flare>0)light(40,0,170,.9)
-  if(!p?.torchOff){lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(torch(),0,-157)}
+  if(!p?.torchOff){lampScale(dc);dc.globalAlpha=1-.2*lampDown();dc.drawImage(beamMask.canvas,0,-157)}
  }
  dc.restore();dc.restore();dc.restore()
  c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-w+r.x,p.y-h+r.y,r.w,r.h)

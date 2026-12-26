@@ -36,6 +36,28 @@ function motorPaint(q,baking){
  if(!burn){
  poly([[10,-16],[19,-17],[27,-12],[27,12],[19,17],[10,16]],'#304657')
  poly([[12,-15],[16,-16],[25,9],[25,14],[22,14]],'#8faeb75c')
+ // Windshield gasket, paired wipers and a narrow reflected strip of sky.
+ poly([[18,-16],[20,-15],[26,1],[26,5]],'#b8d8e33b')
+ box(26,-11,2,22,'#101821')
+ for(let side of [-1,1]){
+  const y=side*6
+  box(24,y-4,1,9,'#141e26');box(25,y+2,2,1,'#141e26')
+  // Stamped hood ridges, side glass, door gaps and split lamp lenses.
+  box(29,side*11,14,1,'#fff2d43d')
+  box(43,side*10,2,1,'#141b225c')
+  box(-17,side*17-1,11,2,'#364755')
+  box(-4,side*17-1,18,2,'#415565')
+  box(-5,side*21-1,1,3,'#13192280')
+  box(48,side*13-3,2,6,'#fff6ce')
+  box(47,side*17-1,4,2,'#cc843e')
+  box(-50,side*14-3,2,6,'#ef6044')
+  box(-49,side*11,3,2,'#dca775')
+ }
+ box(45,-10,1,21,'#131b226b')
+ box(46,-9,1,19,'#ffefd83d')
+ box(-45,-13,1,27,'#12192266')
+ for(let y=-5;y<=5;y+=2)box(50,y,3,1,'#444d53')
+ box(49,-1,2,3,'#adb5b6')
  box(rear+3,-14,10,28,'#2c3e49')
  for(let i=-12;i<=12;i+=4)box(rear+3,i,9,1,'#5b78875e')
  }

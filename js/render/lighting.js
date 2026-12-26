@@ -25,7 +25,6 @@ for(let j=0;j<165;j++){
 }
 // Clip each pool of light to the nearby geometry. Reuse rays while the street is still.
 let lampRevision=0
-const coverageTest=document.createElement('canvas').getContext('2d')
 function lightShape(l,r,x=l.x,y=l.y){
  let id=lampRevision+':'+x+':'+y+':'+r
  if(l.lightKey===id)return l.shadowPath
@@ -48,11 +47,6 @@ function lightShape(l,r,x=l.x,y=l.y){
  path.lineTo(x+u*limit,y+v*limit)
  }
  path.closePath()
- if(l.post||l.kind==='pole'){
-  const cast=new Path2D(path)
-  litCarBodies(x,y,r+56,(sx,sy)=>coverageTest.isPointInPath(cast,sx,sy),
-   (cx,cy,u,v)=>path.addPath(carOutline,new DOMMatrix([u,v,-v,u,cx,cy])))
- }
  l.lightKey=id;return l.shadowPath=path
 }
 // Reuse clipped pools across frames, keeping only the local neighbourhood.
@@ -158,14 +152,14 @@ function atmosphere(t,title){
  for(let q of movers)if(q.on&&dist(q,p)<750&&clearSight(q)){
  c.save();c.clip(lightShape(q,165));glow(q.x,q.y,162,'#ffac5363');glow(q.x,q.y,42,'#ffedb35a');c.restore()
  }
- if(!title)clipView(surfacePath)
+ if(!title)clipView()
  let a=aimAngle()
  if(!title)torchReturns(a)
  rot(p.x,p.y,a,()=>{
  c.scale(view(),view())
  if(!nvVision()&&!p?.torchOff){
   if(has('lamp'))c.scale(1.3,1.9);lampScale(c)
-  c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(has('nv')?greenTorch():torch(),0,-157);c.globalAlpha=1
+  c.globalAlpha=spectating()?0:.34*(1-.35*lampDown());c.drawImage(title?(has('nv')?greenTorch():torch()):maskedTorch(a),0,-157);c.globalAlpha=1
   glow(0,0,87,'#ffe6b52a')
  }
  if(p.flare>0)glow(muzzleTipDist(p.gun),0,150*clamp(p.flare/(p.flareDur||.064),0,1)*(p.flareScale||1),'#ff9b3849')
@@ -253,7 +247,7 @@ function prepareView(){
  viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
  }
  viewPath.closePath();sc.closePath();sc.fill()
- carSurfaces()
+ buildShadowMask()
  }
 }
 function roomOcclusion(){
@@ -352,6 +346,21 @@ function beamDistance(angle){
 }
 // Infected standing in the flashlight cone block a little of it: a soft shadow
 // falls behind each body, fading with distance.
+// Reuse a small set of tapered silhouettes across the horde.
+const infectedMasks=new Map()
+function infectedMask(distance){
+ const bin=clamp(Math.round(distance/16),2,40)
+ if(infectedMasks.has(bin))return infectedMasks.get(bin)
+ const g=shadowBuffer(96,112),spread=1.1*(1+170/(bin*16))
+ const grad=g.createLinearGradient(4,0,89,0)
+ grad.addColorStop(0,'#01050f');grad.addColorStop(1,'#01050f00')
+ g.fillStyle=grad
+ if(bin>4)g.filter='blur('+Math.min(4,(bin-4)*.22)+'px)'
+ g.beginPath();g.moveTo(4,51);g.lineTo(89,56-5*spread)
+ g.lineTo(89,56+5*spread);g.lineTo(4,61);g.closePath();g.fill()
+ infectedMasks.set(bin,g.canvas)
+ return g.canvas
+}
 function zombieShadows(){
  if(spectating()||nvVision()||p?.torchOff)return
  let lamp=has('lamp'),reach=356*view()*(lamp?1.3:1)*(1-.68*lampDown())
@@ -360,11 +369,14 @@ function zombieShadows(){
   if(m.h<=0||m.sleeping||m.hidden||m.rise>.8||!m.visible)continue
   let {u,d}=beamSpace(m)
   if(d<26||d>reach||u<d*(lamp?.86:.9))continue
-  let dd=Math.hypot(m.x-p.x,m.y-p.y)||1,dx=(m.x-p.x)/dd,dy=(m.y-p.y)/dd,nx=-dy,ny=dx,r=(m.heavy?22:10)*(m.k===2?.7:1),L=Math.min(170,reach*1.2-dd+40)
-  let x0=m.x+dx*4,y0=m.y+dy*4,x1=m.x+dx*L,y1=m.y+dy*L,w1=r*(dd+L)/dd*1.1
-  let g=c.createLinearGradient(x0,y0,x1,y1),k=.6*(1-d/reach*.5)
-  g.addColorStop(0,'rgba(1,5,15,'+k.toFixed(3)+')');g.addColorStop(1,'rgba(1,5,15,0)')
-  c.fillStyle=g;c.beginPath();c.moveTo(x0+nx*r,y0+ny*r);c.lineTo(x1+nx*w1,y1+ny*w1);c.lineTo(x1-nx*w1,y1-ny*w1);c.lineTo(x0-nx*r,y0-ny*r);c.closePath();c.fill()
+  const dx=m.x-p.x,dy=m.y-p.y,dd=Math.hypot(dx,dy)
+  const r=(m.heavy?22:10)*(m.k===2?.7:1),L=Math.min(170,reach*1.2-dd+40)
+  if(L<=4)continue
+  c.save();c.translate(m.x,m.y);c.rotate(Math.atan2(dy,dx))
+  c.globalAlpha*=.6*(1-d/reach*.5)
+  const scale=(L-4)/85
+  c.drawImage(infectedMask(dd),4-4*scale,-11.2*r,96*scale,22.4*r)
+  c.restore()
  }
  c.restore()
 }
@@ -392,10 +404,57 @@ function aimBeam(){
  c.restore()
 }
 
-// The sight shadow is blurred at its own (half) resolution, then scaled up:
-// the same soft edge for a quarter of the pixels.
-const softShade=document.createElement('canvas'),ssc=softShade.getContext('2d')
-softShade.width=900;softShade.height=522
+// Blend a crisp contact mask into a diffuse distant mask. Both use the
+// same sight rays. Only lighting uses this blend, never gameplay visibility.
+function shadowBuffer(w,h){
+ const canvas=document.createElement('canvas')
+ canvas.width=w;canvas.height=h
+ return canvas.getContext('2d')
+}
+const ssc=shadowBuffer(900,522),softShade=ssc.canvas
+const distant=shadowBuffer(450,261),contact=shadowBuffer(360,360)
+const nearWeight=contact.createRadialGradient(180,180,30,180,180,180)
+nearWeight.addColorStop(0,'white');nearWeight.addColorStop(1,'#ffffff00')
+function buildShadowMask(){
+ const {x,y,w,h}=screenPatch(1800,1044,.25,9)
+ distant.clearRect(x,y,w,h)
+ distant.filter='blur(2.4px)'
+ distant.drawImage(shade,x*2,y*2,w*2,h*2,x,y,w,h)
+ distant.filter='none'
+ ssc.globalCompositeOperation='copy'
+ ssc.drawImage(distant.canvas,x,y,w,h,x*2,y*2,w*2,h*2)
+ contact.globalCompositeOperation='copy'
+ contact.fillStyle=nearWeight;contact.fillRect(0,0,360,360)
+ ssc.globalCompositeOperation='destination-out'
+ ssc.drawImage(contact.canvas,270,81)
+ contact.globalCompositeOperation='source-in'
+ contact.drawImage(shade,-270,-81)
+ ssc.globalCompositeOperation='lighter'
+ ssc.drawImage(contact.canvas,270,81)
+ ssc.globalCompositeOperation='source-over'
+}
+// Transform the shared mask into beam coordinates once for all light passes.
+// Suppress light just inside the sight boundary without revealing hidden areas.
+const beamMask=shadowBuffer(370,314)
+function maskedTorch(a){
+ const g=beamMask
+ const key=[lastShadow,a,has('lamp'),has('nv'),lampDown(),...aimScale()].join('|')
+ if(g.shadowKey===key)return g.canvas
+ g.shadowKey=key
+ g.save()
+ g.globalCompositeOperation='copy'
+ g.drawImage(has('nv')?greenTorch():torch(),0,0)
+ g.scale(view(),view())
+ if(has('lamp'))g.scale(1.3,1.9)
+ lampScale(g)
+ const scale=g.getTransform()
+ g.setTransform(1/scale.a,0,0,1/scale.d,0,157)
+ g.rotate(-a)
+ g.globalCompositeOperation='destination-out'
+ g.drawImage(softShade,-900,-522,1800,1044)
+ g.restore()
+ return g.canvas
+}
 // The part of a player-centred layer (w×h world units, scale px per unit) that
 // can reach the screen this frame, in whole layer pixels. Off-screen parts of
 // the light and shadow layers are skipped; on-screen pixels are unchanged.
@@ -406,14 +465,8 @@ function screenPatch(w,h,scale=1,pad=0){
  let x1=Math.min(w*scale,Math.ceil(w*scale/2+hx)),y1=Math.min(h*scale,Math.ceil(h*scale/2+hy))
  return {x:x0,y:y0,w:Math.max(0,x1-x0),h:Math.max(0,y1-y0)}
 }
-let _softShadowKey=''
 function shadows(){
  let q=screenPatch(1800,1044,.5,1)
- if(_softShadowKey!==lastShadow){
-  _softShadowKey=lastShadow
-  let r=screenPatch(1800,1044,.5,8)
-  ssc.filter='none';ssc.clearRect(r.x,r.y,r.w,r.h);ssc.filter='blur(2.6px)';ssc.drawImage(shade,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);ssc.filter='none'
- }
  c.save();excludeTripods();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 

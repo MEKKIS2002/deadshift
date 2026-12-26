@@ -26,16 +26,6 @@ function carLightPools(g,car,flash,paint){
   g.restore()
  }
 }
-// Tint only the raised cabin. The low hood and trunk keep the road lighting.
-function shadeCabin(car){
- if(car.wreck||car.model==null)return
- const rear=car.ambulance?-49:car.model===2?-39:-31
- const half=car.ambulance?21:18
- c.beginPath()
- c.roundRect(rear,-half,28-rear,half*2,car.ambulance?7:11)
- c.fillStyle='#03091399'
- c.fill()
-}
 function traffic(t){
  for(let car of cars)if(dist(car,p)<1020){
   const flash=car.timer>0&&Math.sin(t*14)>0
@@ -53,31 +43,4 @@ function traffic(t){
    c.restore()
   }
  }
-}
-
-// Light the painted body in the same pass as the road. Keep the original
-// sight fan for actors, loot and all gameplay visibility tests.
-let surfacePath
-function litCarBodies(x,y,reach,visible,paint){
- for(const car of cars){
-  if(car.wreck||car.model==null||Math.abs(car.x-x)>reach||Math.abs(car.y-y)>reach)continue
-  const a=heading(car),u=Math.cos(a),v=Math.sin(a)
-  const dx=car.x-x,dy=car.y-y
-  const rear=car.ambulance?-49:car.model===2?-39:-31
-  const sx=clamp(-dx*u-dy*v,rear-4,32),sy=clamp(dx*v-dy*u,-25,25)
-  if(!visible(car.x+sx*u-sy*v,car.y+sx*v+sy*u))continue
-  paint(car.x,car.y,u,v)
- }
-}
-const carOutline=new Path2D()
-carOutline.roundRect(-53,-22,106,44,11)
-function carSurfaces(){
- surfacePath=viewPath
- litCarBodies(viewX,viewY,540*view()+80,(x,y)=>inSightFan(x-viewX,y-viewY),(x,y,u,v)=>{
-  if(surfacePath===viewPath)surfacePath=new Path2D(viewPath)
-  const shape=new Path2D()
-  shape.addPath(carOutline,new DOMMatrix([u,v,-v,u,x-viewX,y-viewY]))
-  surfacePath.addPath(shape)
-  sc.save();sc.translate(450,261);sc.scale(.5,.5);sc.fill(shape);sc.restore()
- })
 }

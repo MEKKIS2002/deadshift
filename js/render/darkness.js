@@ -130,7 +130,7 @@ function darkness(){
  }else{
   if(!p?.torchOff){
    if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
-   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(torch(),0,-157)
+   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(beamMask.canvas,0,-157)
   }
   dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,6,0,0,p?.torchOff?22:31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
  }

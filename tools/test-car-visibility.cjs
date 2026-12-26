@@ -27,6 +27,7 @@ const {pathToFileURL}=require('node:url')
    const a=heading(car)
    Object.assign(p,{x:car.x+Math.sin(a)*78,y:car.y-Math.cos(a)*78,manualZoom:.65,zoom:.65,torchOff:false})
    mouse.x=480-Math.sin(a)*220;mouse.y=270+Math.cos(a)*220
+   window.testVehicle=car
    car.timer=4;time=1.01;lastShadow=''
    if(mapName==='city'){
     const posts=lights.filter(l=>l.post)
@@ -48,6 +49,24 @@ const {pathToFileURL}=require('node:url')
    await page.evaluate(off=>{p.torchOff=off;for(const car of cars){car.timer=0;car.on=false;car.armed=false}draw(time)},off)
    if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'car-'+id+(off?'-dark':'-lit')+'.png')})
   }
+  if(process.env.SHOTS){
+   await page.evaluate(()=>{
+    const car=window.testVehicle,a=heading(car)
+    Object.assign(p,{x:car.x+Math.sin(a)*220,y:car.y-Math.cos(a)*220,manualZoom:1,zoom:1,torchOff:false})
+    lastShadow='';draw(time)
+   })
+   await page.screenshot({path:path.join(process.env.SHOTS,'car-'+id+'-far.png')})
+  }
+  const edge=await page.evaluate(()=>{
+   sc.globalCompositeOperation='source-over'
+   sc.clearRect(0,0,900,522);sc.fillStyle='black';sc.fillRect(0,261,900,261)
+   buildShadowMask()
+   const alpha=x=>ssc.getImageData(x,258,1,1).data[3]
+   lastShadow=''
+   return [alpha(470),alpha(535),alpha(600)]
+  })
+  console.log('Shadow falloff',edge)
+  assert(edge[0]<edge[1]&&edge[1]<edge[2])
   if(id==='city'&&process.env.SHOTS){
    await page.evaluate(()=>{Object.assign(p,{x:2778,y:1410,manualZoom:1,zoom:1,torchOff:true});lastShadow='';draw(time)})
    await page.screenshot({path:path.join(process.env.SHOTS,'blackwater-curbs.png')})
