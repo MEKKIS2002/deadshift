@@ -113,18 +113,42 @@ function trackBlood(q,oldX,oldY,d){
   art:solePrint(hero?0:crawl?2:1),start:time,strength})
  if(bootMarks.length>1100)bootMarks.splice(0,40)
 }
+// Dense trails are composited in world space. Add new steps immediately and
+// refresh the slowly fading layer at most four times a second while stationary.
+let printLayer=null
 function drawBloodySteps(){
  let expired=0
  while(expired<bootMarks.length&&time-bootMarks[expired].start>=28)expired++
  if(expired)bootMarks.splice(0,expired)
- let w=480*view()+12,h=270*view()+12
- for(let f of bootMarks){
- if(Math.abs(p.x-f.x)>w||Math.abs(p.y-f.y)>h)continue
- let fade=1-(time-f.start)/28
- c.save();c.globalAlpha=.65*f.strength*fade*(1.65-.65*fade)
- c.translate(f.x,f.y);c.rotate(f.a);c.scale(1,f.side)
- c.drawImage(f.art,-10,-6,20,12);c.restore()
+ if(!bootMarks.length)return
+ const w=480*view()+12,h=270*view()+12
+ let g=c,first=0
+ if(bootMarks.length>=64){
+  let layer=printLayer
+  if(!layer||layer.w<w||layer.h<h){
+   const canvas=document.createElement('canvas')
+   canvas.width=Math.ceil(w*2+256);canvas.height=Math.ceil(h*2+256)
+   layer=printLayer={g:canvas.getContext('2d'),w:canvas.width/2,h:canvas.height/2,until:0}
+  }
+  g=layer.g
+  if(time>=layer.until||layer.head!==bootMarks[0]||Math.abs(p.x-layer.x)+w>layer.w||Math.abs(p.y-layer.y)+h>layer.h){
+   layer.x=Math.round(p.x);layer.y=Math.round(p.y);layer.until=time+.25;layer.head=bootMarks[0]
+   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,g.canvas.width,g.canvas.height)
+   g.translate(layer.w-layer.x,layer.h-layer.y)
+  }else first=layer.count
+  layer.count=bootMarks.length
  }
+ const layer=g===c?null:printLayer
+ for(let i=first;i<bootMarks.length;i++){
+  const f=bootMarks[i]
+  if(layer?Math.abs(layer.x-f.x)>layer.w+12||Math.abs(layer.y-f.y)>layer.h+12:
+    Math.abs(p.x-f.x)>w||Math.abs(p.y-f.y)>h)continue
+  const fade=1-(time-f.start)/28
+  g.save();g.globalAlpha=.65*f.strength*fade*(1.65-.65*fade)
+  g.translate(f.x,f.y);g.rotate(f.a);g.scale(1,f.side)
+  g.drawImage(f.art,-10,-6,20,12);g.restore()
+ }
+ if(layer)c.drawImage(g.canvas,layer.x-layer.w,layer.y-layer.h)
 }
 
 function stain(x,y,a,w,form,grow=false){
@@ -170,7 +194,7 @@ function footingSpeed(){
 }
 
 function clearGround(){
- rebuild=null;footing.clear();stainGrid.clear();bootMarks.length=0
+ rebuild=null;footing.clear();stainGrid.clear();bootMarks.length=0;printLayer=null
  if(p){p.inkLeft=p.printDist=0}
  if(z)for(let q of z)q.inkLeft=q.printDist=0
  groundCells.clear();recentGround.clear();falling.length=0;poseCursor=0
@@ -266,6 +290,22 @@ function scheduleRefresh(cell){
  rebuild={cell,cursor:cell.stains.values(),next:Infinity,posePass:false,extra:[],changed:false}
 }
 
+// Rasterize each irregular outline once per pigment. Draw the two layers
+// separately so they still blend over older stains with independent alpha.
+const stainMasks=new Map()
+function stampStain(ink,form,color){
+ const key=form+color
+ let tile=stainMasks.get(key)
+ if(!tile){
+  tile=document.createElement('canvas')
+  tile.width=tile.height=192
+  const g=tile.getContext('2d')
+  g.setTransform(24,0,0,24,96,96)
+  g.fillStyle=color;g.fill(pools[form])
+  stainMasks.set(key,tile)
+ }
+ ink.drawImage(tile,-4,-4,8,8)
+}
 function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  let x=cell.x,y=cell.y,next=full?Infinity:owner.next
  let stains=full?cell.stains:batch,poses=full?cell.bodies:batch
@@ -280,12 +320,10 @@ function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  ink.setTransform(cs,sn,-sn,cs,b.x-x,b.y-y)
  ink.globalAlpha=clamp(.82-age*.004,.46,.82)
  // Fresh arterial crimson -> deep rich red -> oxidized dark dried blood
- ink.fillStyle=age<3?'#780d1a':age<14?'#5c0c17':'#400d15'
- ink.fill(pools[b.form])
+ stampStain(ink,b.form,age<3?'#780d1a':age<14?'#5c0c17':'#400d15')
  if(b.form<12&&w>3.5){
   ink.scale(.72,.72)
-  ink.fillStyle=age<3?'#420710':age<14?'#31060d':'#24060c'
-  ink.fill(pools[b.form<6?b.form:6+(b.form+2)%6])
+  stampStain(ink,b.form<6?b.form:6+(b.form+2)%6,age<3?'#420710':age<14?'#31060d':'#24060c')
   if(age<10&&w>5.5){
    ink.fillStyle=age<3?'#a6383e42':'#8c2e3428'
    ink.fillRect(-.34,-.30,.28,.065)

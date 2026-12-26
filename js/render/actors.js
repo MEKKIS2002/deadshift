@@ -20,7 +20,7 @@ const crowdFrames=new WeakMap()
 // special actions continue through the individual actor renderer.
 const roamerFrames=new Map()
 function crowdPose(m,t,cycle){
- const shared=m.roamer&&!m.wounds&&!m.climb
+ const shared=m.roamer&&!m.wounds&&!m.climb&&!m.trip
  const cache=shared?roamerFrames:crowdFrames
  const frame=t-m.strike<.15?'hit'+Math.floor((t-m.strike)*32):
   m.charging?'reach'+Math.floor(5*(m.charge||0)/(m.windup||attackWindup)):(Math.floor(cycle*8/pi)&15)
@@ -32,12 +32,13 @@ function crowdPose(m,t,cycle){
   tile={g:canvas.getContext('2d'),until:0}
   cache.set(key,tile)
  }
- if(!tile.at||!shared&&(t>=tile.until||t<tile.at)){
+ if(!tile.at||!shared&&(tile.trip!==m.trip||t>=tile.until||t<tile.at)){
   const g=tile.g,previous=ctx
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96)
   g.translate(48,48);g.scale(1.5,1.5);g.rotate(-m.a);g.translate(-Math.round(m.x),-Math.round(m.y))
   try{ctx=g;actor(m,false,t,g)}finally{ctx=previous}
-  tile.at=t;tile.until=t+.052+.013*Math.sin(design(m).phase)
+  tile.trip=m.trip;tile.at=t
+  tile.until=t+(m.trip?.landed&&!m.trip.rising ? .09 : .052)+.013*Math.sin(design(m).phase)
  }
  rot(m.x,m.y,m.a,()=>c.drawImage(tile.g.canvas,-32,-32,64,64))
 }
@@ -63,7 +64,7 @@ function actor(m,hero,t,c=screenInk){
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
-  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.trip&&!m.lift&&!m.climb&&
+  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
      !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
      !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)&&dist(m,p)>55))return crowdPose(m,t,cycle)
  }
