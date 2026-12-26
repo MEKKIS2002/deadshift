@@ -28,10 +28,30 @@ const {pathToFileURL}=require('node:url')
    Object.assign(p,{x:car.x+Math.sin(a)*78,y:car.y-Math.cos(a)*78,manualZoom:.65,zoom:.65,torchOff:false})
    mouse.x=480-Math.sin(a)*220;mouse.y=270+Math.cos(a)*220
    car.timer=4;time=1.01;lastShadow=''
+   if(mapName==='city'){
+    const posts=lights.filter(l=>l.post)
+    let total=0,lit=0
+    for(const r of streets)for(let i=0;i<r.len;i+=40){
+     const q={x:r.x+i*r.dx,y:r.y+i*r.dy}
+     if(inDrain(q)||blocked(q.x,q.y,10))continue
+     total++
+     if(posts.some(l=>dist(l,q)<=180))lit++
+    }
+    console.log('Street coverage',posts.length,lit,total)
+    return [car.x,car.y,a,posts.length,lit,total]
+   }
    return [car.x,car.y,a]
   }))
   await page.waitForTimeout(550)
   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'alarm-'+id+'.png')})
+  for(const off of [false,true]){
+   await page.evaluate(off=>{p.torchOff=off;for(const car of cars){car.timer=0;car.on=false;car.armed=false}draw(time)},off)
+   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'car-'+id+(off?'-dark':'-lit')+'.png')})
+  }
+  if(id==='city'&&process.env.SHOTS){
+   await page.evaluate(()=>{Object.assign(p,{x:2778,y:1410,manualZoom:1,zoom:1,torchOff:true});lastShadow='';draw(time)})
+   await page.screenshot({path:path.join(process.env.SHOTS,'blackwater-curbs.png')})
+  }
   await page.evaluate(()=>{lab.speed=1;enterBase()})
  }
  assert.deepEqual(errors,[])

@@ -45,24 +45,29 @@ function traffic(t){
  }
 }
 
-// Reveal the visible surface of a nearby cabin without extending the sight fan
-// through it. Only paint the vehicle sprite, never the actors behind the roof.
-function carRoofLight(t){
- const angle=aimAngle()
+// Light the painted body in the same pass as the road. Keep the original
+// sight fan for actors, loot and all gameplay visibility tests.
+let surfacePath
+function litCarBodies(x,y,reach,visible,paint){
  for(const car of cars){
-  if(car.wreck||!car.art||car.model==null)continue
-  const d=dist(car,p)
-  if(d>340||d<1)continue
+  if(car.wreck||car.model==null||Math.abs(car.x-x)>reach||Math.abs(car.y-y)>reach)continue
   const a=heading(car),u=Math.cos(a),v=Math.sin(a)
-  const x=(p.x-car.x)*u+(p.y-car.y)*v,y=(p.y-car.y)*u-(p.x-car.x)*v
+  const dx=car.x-x,dy=car.y-y
   const rear=car.ambulance?-49:car.model===2?-39:-31
-  const sx=clamp(x,rear-3,31),sy=clamp(y,-22,22)
-  if(!inSightFan(car.x+sx*u-sy*v-viewX,car.y+sx*v+sy*u-viewY))continue
-  const beam=p.torchOff?0:clamp((Math.cos(angle-Math.atan2(car.y-p.y,car.x-p.x))-.84)*6,0,1)
-  const illumination=Math.max(beam,car.timer>0&&Math.sin(t*14)>0?.4:0)
-  c.save();c.translate(car.x,car.y);c.rotate(a)
-  c.globalAlpha=(.26+.53*illumination)*clamp((340-d)/205,0,1)
-  c.drawImage(car.art,rear+68,17,28-rear,38,rear,-19,28-rear,38)
-  c.restore()
+  const sx=clamp(-dx*u-dy*v,rear-4,32),sy=clamp(dx*v-dy*u,-25,25)
+  if(!visible(car.x+sx*u-sy*v,car.y+sx*v+sy*u))continue
+  paint(car.x,car.y,u,v)
  }
+}
+const carOutline=new Path2D()
+carOutline.roundRect(-53,-22,106,44,11)
+function carSurfaces(){
+ surfacePath=viewPath
+ litCarBodies(viewX,viewY,540*view()+80,(x,y)=>inSightFan(x-viewX,y-viewY),(x,y,u,v)=>{
+  if(surfacePath===viewPath)surfacePath=new Path2D(viewPath)
+  const shape=new Path2D()
+  shape.addPath(carOutline,new DOMMatrix([u,v,-v,u,x-viewX,y-viewY]))
+  surfacePath.addPath(shape)
+  sc.save();sc.translate(450,261);sc.scale(.5,.5);sc.fill(shape);sc.restore()
+ })
 }

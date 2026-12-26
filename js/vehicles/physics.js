@@ -28,7 +28,7 @@ function carFace(q,trunk=false){
 function heading(q){return (q.v?pi/2:0)+(q.turn||0)}
 function nose(q,d){let a=heading(q);return {x:q.x+Math.cos(a)*d,y:q.y+Math.sin(a)*d}}
 // Rasterize at pixel centers so movement, rays and impact points share the same rotated edges.
-function bodyPixels(f,r,map,bit,on){
+function bodyPixels(f,r,map,bit,on,corner=0){
  let {c,s,u,v}=f,ix=Math.round(f.x),iy=Math.round(f.y)
  u+=r;v+=r
  let w=Math.ceil(f.w+r*1.415),h=Math.ceil(f.h+r*1.415)
@@ -37,6 +37,10 @@ function bodyPixels(f,r,map,bit,on){
  if(row<0||row>=Y){if(!bit)return false;continue}
  let a=(-w+.5)*c+(j+.5)*s,b=(j+.5)*c-(-w+.5)*s,rowOff=row*X
  for(let i=-w;i<w;i++,a+=c,b-=s)if(Math.abs(a)<u&&Math.abs(b)<v){
+ if(corner){
+  const dx=Math.max(0,Math.abs(a)-u+corner),dy=Math.max(0,Math.abs(b)-v+corner)
+  if(dx*dx+dy*dy>corner*corner)continue
+ }
  let col=ix+i+OX
  if(col<0||col>=X){if(!bit)return false;continue}
  let k=rowOff+col
@@ -56,7 +60,7 @@ function carMask(q,on){
   const rear=q.ambulance?-49:q.model===2?-39:-31
   const a=heading(q),center=(rear+28)/2
   const cabin=frameOf({x:q.x+Math.cos(a)*center,y:q.y+Math.sin(a)*center,rx:(28-rear)/2,ry:q.ambulance?21:18,turn:a})
-  bodyPixels(cabin,0,solids,2,on)
+  bodyPixels(cabin,0,solids,2,on,q.ambulance?6:10)
  }else bodyPixels(f,0,solids,q.small||q.wreck||['works','crates','produce'].includes(q.kind)?4:2,on)
  bodyPixels(f,10,pads,2,on)
 }

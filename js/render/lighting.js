@@ -1,4 +1,4 @@
-function clipView(){if(spectating())return;c.translate(viewX,viewY);c.clip(viewPath);c.translate(-viewX,-viewY)}
+function clipView(path=viewPath){if(spectating())return;c.translate(viewX,viewY);c.clip(path);c.translate(-viewX,-viewY)}
 // The visibility polygon is a fan of 900 ordered rays. Test only the edge
 // spanning the sample's bearing instead of walking the entire canvas path.
 const sightX=new Float64Array(900),sightY=new Float64Array(900)
@@ -25,6 +25,7 @@ for(let j=0;j<165;j++){
 }
 // Clip each pool of light to the nearby geometry. Reuse rays while the street is still.
 let lampRevision=0
+const coverageTest=document.createElement('canvas').getContext('2d')
 function lightShape(l,r,x=l.x,y=l.y){
  let id=lampRevision+':'+x+':'+y+':'+r
  if(l.lightKey===id)return l.shadowPath
@@ -46,7 +47,13 @@ function lightShape(l,r,x=l.x,y=l.y){
  for(let d=3;d<limit;d+=3)if(highBlocked(x+u*d,y+v*d)){limit=d;break}
  path.lineTo(x+u*limit,y+v*limit)
  }
- path.closePath();l.lightKey=id;return l.shadowPath=path
+ path.closePath()
+ if(l.post||l.kind==='pole'){
+  const cast=new Path2D(path)
+  litCarBodies(x,y,r+56,(sx,sy)=>coverageTest.isPointInPath(cast,sx,sy),
+   (cx,cy,u,v)=>path.addPath(carOutline,new DOMMatrix([u,v,-v,u,cx,cy])))
+ }
+ l.lightKey=id;return l.shadowPath=path
 }
 // Reuse clipped pools across frames, keeping only the local neighbourhood.
 // Door changes invalidate the silhouette, flicker stays live on the destination.
@@ -151,7 +158,7 @@ function atmosphere(t,title){
  for(let q of movers)if(q.on&&dist(q,p)<750&&clearSight(q)){
  c.save();c.clip(lightShape(q,165));glow(q.x,q.y,162,'#ffac5363');glow(q.x,q.y,42,'#ffedb35a');c.restore()
  }
- if(!title)clipView()
+ if(!title)clipView(surfacePath)
  let a=aimAngle()
  if(!title)torchReturns(a)
  rot(p.x,p.y,a,()=>{
@@ -246,6 +253,7 @@ function prepareView(){
  viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
  }
  viewPath.closePath();sc.closePath();sc.fill()
+ carSurfaces()
  }
 }
 function roomOcclusion(){

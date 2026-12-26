@@ -94,18 +94,18 @@ function placeStreetLamps(){
  }
  return false
  }
+ const obstacles=[...vents,...doors,...loot,...stations,...fixtures,...cars]
  function pole(x,y,dx,dy,col,bridge=false){
  let a=Math.atan2(dy,dx),lx=x+dx*25,ly=y+dy*25
  let point={x:lx,y:ly}
  if(!bridge){
- if(y<35-OY||y>1975||x<35-OX||x>X-OX-35||x>1960&&x<2380||crowded(x,y))return
+ if(y<35-OY||y>Y-OY-35||inDrain({x,y})||inDrain(point)||x<35-OX||x>X-OX-35||x>1960&&x<2380&&y>-370&&y<2000||crowded(x,y))return
  if(blocked(x,y,10)||blocked(lx,ly,10)||!line({x,y},point))return
- if(shelter({x,y})||shelter(point)||[...vents,...doors,...loot,...stations,...fixtures].some(b=>dist(b,point)<79))return
- if(lights.some(b=>b.post&&dist(b,point)<289))return
- if(backLanes.some(q=>x>q.x-70&&x<q.x+q.w+70&&y>q.y-65&&y<q.y+q.h+65))return
- if(x>2380&&x<3090&&y>990&&y<1670||x<925&&y>1240&&y<1710||x>3750&&x<4640&&y>1640)return
+ if(shelter({x,y})||shelter(point)||obstacles.some(b=>Math.abs(b.x-x)<85&&Math.abs(b.y-y)<85&&(dist(b,point)<54||Math.hypot(b.x-x,b.y-y)<54)))return
+ if(lights.some(b=>b.post&&Math.abs(b.x-lx)<205&&dist(b,point)<205))return
+ if(backLanes.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h))return
  }
- lights.push({x:lx,y:ly,baseX:x,baseY:y,post:true,col,radius:bridge?135:163,bridge,a})
+ lights.push({x:lx,y:ly,baseX:x,baseY:y,post:true,col,radius:bridge?152:180,bridge,a})
  }
  for(let y of bridges){
  pole(blocked(2090,y-70,10)?2250:2090,y-95,0,1,'#ffc079',true)
@@ -113,8 +113,8 @@ function placeStreetLamps(){
  }
  for(let road of streets){
  let {x,y,u,v,r}=road,len=Math.hypot(u-x,v-y),dx=(u-x)/len,dy=(v-y)/len
- for(let i=74;i<len-56;i+=120){
- const first=(Math.floor(i/120)+streets.indexOf(road))%2?1:-1
+ for(let i=54;i<len-36;i+=72){
+ const first=(Math.floor(i/72)+streets.indexOf(road))%2?1:-1
  for(const s of [first,-first])pole(x+dx*i-s*dy*(r+16),y+dy*i+s*dx*(r+16),s*dy,-s*dx,s>0?'#9dcdea':'#ffbf73')
  }
  }
@@ -180,7 +180,7 @@ function nightStreets(t){
    dc.fillRect(a,p.y-h,b-a,h*2);dc.restore()
   }
  }
- for(let l of lights)if((l.post||l.kind==='pole'||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+215&&Math.abs(l.y-p.y)<270*v+215){
+ for(let l of lights)if((l.post||l.kind==='pole'||(mapName!=='westbridge'&&(l.y>2000||l.y< -400)))&&Math.abs(l.x-p.x)<480*v+230&&Math.abs(l.y-p.y)<270*v+230){
  if(l.post||l.kind==='pole'){
   dc.globalAlpha=current(l)
   lampStamp(dc,l,'mask')
@@ -196,7 +196,7 @@ function nightStreets(t){
  carLightPools(dc,car,car.timer>0&&Math.sin(t*14)>0,(x,y,r,alpha)=>light(x,y,r,alpha))
  }
  tripodLight(dc)
- dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
+ dc.save();dc.translate(viewX,viewY);dc.clip(surfacePath);dc.translate(p.x-viewX,p.y-viewY)
  if(nvVision()){
   // Night vision lifts darkness only within your line-of-sight POV; torch stays off.
   let nvR=540*v,nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)

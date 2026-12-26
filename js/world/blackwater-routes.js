@@ -16,7 +16,9 @@ function clearBlackwaterRoutes(){
 function rollBlackwaterRoutes(random=Math.random){
  if(mapName!=='city'||roadIncidents.length)return
  const routes=streets.filter(r=>r.len>320&&r.r>=45)
- const avoid=[...doors,...vents,...stations,...lights.filter(l=>l.post),...floorGuns,...caches,...loot]
+ // Lamp heads overhang the street. Only the narrow pavement base occupies ground.
+ const posts=lights.filter(l=>l.post)
+ const avoid=[...doors,...vents,...stations,...floorGuns,...caches,...loot]
  const kinds=['checkpoint','spill','works','collision']
  const start=Math.floor(random()*4)
  // Bound setup work and distribute incidents across districts. The empty perimeter
@@ -29,6 +31,7 @@ function rollBlackwaterRoutes(random=Math.random){
   const frame=frameOf({x,y,rx:kind==='collision'?116:97,ry:49,turn:a})
   if(dist(p,frame)<165||nearWater(frame,90)||inside(x,y)||inDrain(frame)||roadIncidents.some(q=>dist(q,frame)<500))continue
   if(extractSites.some(q=>dist(q,frame)<q.r+220)||avoid.some(q=>containsBody(frame,q.x,q.y,54)))continue
+  if(posts.some(l=>containsBody(frame,l.baseX,l.baseY,12)))continue
   if(!bodyPixels(frame,30,solids,0)||!bodyPixels(frame,20,pads,0))continue
   const parts=[],scene={x,y,a,kind,parts}
   function add(u,v,angle,type,w,h,color){
