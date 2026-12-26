@@ -31,7 +31,6 @@ function traffic(t){
   const flash=car.timer>0&&Math.sin(t*14)>0
   rot(car.x,car.y,heading(car),()=>{
    motorArt(car);if(car.police&&!car.wreck)policeTrim(car,t)
-   if(car.armed&&Math.sin(t*5)>0){glow(8,0,14,'#ff1414c7');dot(8,0,2.4,'#ff5340')}
    if(car.on||flash)for(const side of [-1,1]){
     box(47,side*13-4,5,8,flash?'#ffbd57':'#fff1aa')
     if(flash)box(-52,side*14-4,5,8,'#ff4d32')

@@ -7,9 +7,47 @@ function policeTrim(q,t){
  rot(36,0,-pi/2,()=>label('POLICE',0,4,10,'#1c3449','center','Impact'))
  box(-8,-17,11,34,'#0d141a')
  for(let s of [-1,1]){
- let col=s<0?'#3c87ff':'#ff413a',on=q.beacon&&(Math.floor(t*3)%2===(s<0?0:1))&&t*12%2<1.78
  box(-6,9*s-6,7,12,s<0?'#204c95':'#93342d')
- if(on){glow(-3,s*19,105,col+'79');glow(-3,s*11,35,col);box(-5,s*9-5,5,10,'#fff8ee')}
+ for(let y of [5,9,13])box(-5,y*s-1,5,2,s<0?'#668abc':'#c25a4a')
+ }
+}
+// Alternating double pulses with a short decay, offset between patrol cars.
+function beaconPulse(q,t){
+ const phase=(t+(Math.abs(q.ox||q.x)%37)/37)%.96
+ const beat=phase%.48
+ const pulse=x=>x<0?0:Math.min(1,x*65)*Math.exp(-Math.max(0,x-.058)*19)
+ return {side:phase<.48?-1:1,power:Math.max(pulse(beat),pulse(beat-.16))}
+}
+function beaconPath(q){
+ return lightShape(q.lightbar??={},218,q.x,q.y,frameOf(q))
+}
+function vehicleSignals(t){
+ for(const q of cars){
+  if(q.wreck||(!q.armed&&!q.beacon)||Math.abs(q.x-p.x)>490*view()+220||Math.abs(q.y-p.y)>275*view()+220)continue
+  const face=carFace(q),visible=inSightFan(face.x-viewX,face.y-viewY)
+  if(q.armed){
+   if(!visible)continue
+   rot(q.x,q.y,heading(q),()=>{
+    // One dashboard LED under the windshield, without lighting the road.
+    const pulse=Math.max(0,Math.cos(t*4.6+q.x*.01))**4
+    box(20,-2,5,4,'#15191e')
+    glow(22,0,5+5*pulse,'#e52a205e')
+    box(21,-1,3,2,pulse>.34?'#ef5142':'#ac3029')
+   })
+  }
+  if(!q.beacon)continue
+  const {side,power}=beaconPulse(q,t),col=side<0?'#4386ff':'#ff3931'
+  c.save();c.globalCompositeOperation='lighter'
+  c.save();c.clip(beaconPath(q));c.globalAlpha=power
+  glow(q.x,q.y,218,col+'85')
+  rot(q.x,q.y,heading(q),()=>glow(-3,side*58,144,col+'45'))
+  c.restore()
+  if(visible)rot(q.x,q.y,heading(q),()=>{
+   c.globalAlpha=power
+   glow(-3,side*10,42,col+'cf')
+   for(const y of [5,9,13])box(-5,y*side-1,5,3,'#fff8ed')
+  })
+  c.restore()
  }
 }
 // Local reinforcements keep fighting, but never occupy a scheduled wave slot.

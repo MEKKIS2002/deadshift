@@ -204,7 +204,7 @@ function testRun(cmd,j){
  if(!remove)p.mods[i].push(id)
  }
  function clearActive(){
- z=[];alarmQueue=alarmDelay=0
+ z=[];alarmCalls.length=alarmQueue=alarmDelay=0
  for(let q of cars)q.timer=0
  }
  switch(cmd){

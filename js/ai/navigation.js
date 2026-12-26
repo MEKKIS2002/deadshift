@@ -234,12 +234,18 @@ function indexSets(){
  }
 }
 function changeSets(){
+ let skipLoot=Math.random()<.5
  for(let q of streetSites){
  let enabled=q.area==='square'?.72:q.area==='quay'?.64:.45
  q.small=q.area==='curb';if(q.small)enabled=.72
  q.active=q.binPlace||q.fixedCrate||Math.random()<enabled&&!nearWater(q,62)&&![...vents,...lights.filter(l=>l.post),...stations.filter(a=>a.type!=='crate')].some(n=>Math.abs(n.x-q.x)<q.w/2+52&&Math.abs(n.y-q.y)<q.h/2+52)
  q.kind=q.kinds[Math.floor(rnd(q.kinds.length))]
  q.tint=q.crateTint||['#8c4841','#427775','#8c6a46','#546288','#8e614d'][Math.floor(rnd(5))]
+ // Thin the rolled street clutter before installing physics or navigation masks.
+ if(q.active&&!inside(q.x,q.y)&&['case','cart','bin','cargo','aid','crates','produce'].includes(q.kind)){
+  skipLoot=!skipLoot
+  if(skipLoot){q.active=false;continue}
+ }
  let tall=q.kind==='cargo'||q.kind==='aid'
  q.looted=false
  if(q.small){

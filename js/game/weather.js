@@ -81,19 +81,24 @@ function drawWeather(t){
   }
   c.restore()
  }
- if(w.fog<.17)return
- // One seamless, quantized texture. Keep fog off indoor floors and behind walls.
+}
+function drawVapor(t){
+ const w=p.weather
+ if(!w||w.fog<.17)return
+ // Periodic noise at several scales keeps the drifting banks seamless.
  if(!vaporTile){
-  vaporTile=document.createElement('canvas');vaporTile.width=vaporTile.height=128
-  const g=vaporTile.getContext('2d')
-  for(let j=0;j<128;j++)for(let i=0;i<128;i++){
-   const u=i*pi/64,v=j*pi/64
-   const a=Math.sin(u+2*v+Math.cos(3*u))+Math.cos(3*v-u)+.55*Math.sin(4*u+7*v+Math.sin(2*u))+.22*Math.cos(12*u-9*v)
-   g.fillStyle='rgba(163,192,202,'+(.32+.034*Math.round(a*2))+')'
-   g.fillRect(i,j,1,1)
+  vaporTile=document.createElement('canvas');vaporTile.width=vaporTile.height=256
+  const g=vaporTile.getContext('2d'),im=g.createImageData(256,256)
+  for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+   const u=i*pi/128,v=j*pi/128,k=(j*256+i)*4
+   const warp=Math.sin(3*u+v)+.55*Math.cos(5*v-u)
+   const a=Math.sin(u+2*v+warp)+Math.cos(3*v-u)+.55*Math.sin(4*u+7*v+warp)+.25*Math.cos(12*u-9*v+2*warp)+.11*Math.sin(27*u+19*v)
+   im.data[k]=163;im.data[k+1]=192;im.data[k+2]=202;im.data[k+3]=74+24*a
   }
+  g.putImageData(im,0,0)
  }
- c.save();clipView()
+ c.save()
+ if(shelter(p))clipView()
  const r=640*view()
  c.beginPath();c.rect(p.x-r,p.y-r,2*r,2*r)
  for(const b of blocks){
@@ -102,10 +107,12 @@ function drawWeather(t){
   else {const n=b.notch||0;c.rect(b.x,b.y,b.w-n,b.h);if(n)c.rect(b.x+b.w-n,b.y+60,n,b.h-60)}
  }
  for(const b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
- c.clip('evenodd');c.imageSmoothingEnabled=false
- const drift=Math.floor(t*13)
- c.globalAlpha=(w.fog-.17)*.94*(fieldActive(3)?.6:1)
- for(let x=Math.floor((p.x-r-drift)/640)*640+drift;x<p.x+r;x+=640)
-  for(let y=Math.floor((p.y-r)/640)*640;y<p.y+r;y+=640)c.drawImage(vaporTile,x,y,640,640)
+ c.clip('evenodd');c.imageSmoothingEnabled=true
+ const density=(w.fog-.17)*(fieldActive(3)?.6:1)
+ for(const [size,dx,dy,strength] of [[694,t*12,t*2,.69],[421,t*19,-t*4,.28]]){
+  c.globalAlpha=density*strength
+  for(let x=Math.floor((p.x-r-dx)/size)*size+dx;x<p.x+r;x+=size)
+   for(let y=Math.floor((p.y-r-dy)/size)*size+dy;y<p.y+r;y+=size)c.drawImage(vaporTile,x,y,size,size)
+ }
  c.restore()
 }

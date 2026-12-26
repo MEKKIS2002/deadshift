@@ -42,6 +42,7 @@ function rummage(q){
  return
  }
  if(f.looted)return
+ if(f.armed&&cars.includes(f))alarm(f,true)
  if(f.cache)return openCellCache(q)
  f.travel=null;f.looted=true;f.openedAt=time;f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi);searchAudio(f)
  if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();placePersistentLoot({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}

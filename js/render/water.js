@@ -191,7 +191,11 @@ function nightStreets(t){
  }
  for(let q of extractSites)if(siteOpen(q)&&Math.abs(q.x-p.x)<1100&&Math.abs(q.y-p.y)<800)light(q.id==='boat'?q.bx:q.x,q.id==='boat'?q.by:q.y,q.id==='boat'?110:190,q.id==='west'?.62+.12*Math.sin(t*23+Math.sin(t*7)):.5)
  for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y-16,48,.93)
- for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000)light(car.x,car.y,133,.88)
+ for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000){
+  dc.save();dc.clip(beaconPath(car))
+  light(car.x,car.y,218,.1+.76*beaconPulse(car,t).power)
+  dc.restore()
+ }
  for(let car of cars)if((car.on||car.timer>0&&Math.sin(t*14)>0)&&dist(car,p)<1020){
  carLightPools(dc,car,car.timer>0&&Math.sin(t*14)>0,(x,y,r,alpha)=>light(x,y,r,alpha))
  }

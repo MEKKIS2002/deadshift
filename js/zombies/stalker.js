@@ -248,7 +248,7 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  const strain=forced??(roll<.015?1:roll<.095?2:null)
  if(strain!=null)makeStrain(m,strain)
  else if(riot)makeRiot(m)
- else if(mapName==='westbridge'&&!pack&&!rare&&!heavy&&!wail){
+ else if(mapName==='westbridge'&&!alarm&&!pack&&!rare&&!heavy&&!wail){
   if(kind!==11&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
   else if((kind===11||(rnd(1)<.085&&z.filter(n=>n.bomber&&n.h>0).length<Math.min(3,1+Math.floor(wave/6))))&&typeof makeAirportBomber==='function')makeAirportBomber(m)
  }

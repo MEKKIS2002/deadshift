@@ -23,7 +23,7 @@ function refreshLoot(){
 function rollBackpack(roll=rnd(1)){
  // Base rates before destination modifiers.
  roll/=qualityFactor()
- if(roll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0015?6:5,w:34,h:32,angle:0})
+ if(roll<.0065)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0005?6:5,w:34,h:32,angle:0})
 }
 function containerGear(q,supply=false){
  medicalDrop(q.target,supply)
@@ -41,7 +41,7 @@ function containerGear(q,supply=false){
  if(!home&&!crate&&!police)return
  rollBackpack()
  const vestRoll=rnd(1)/qualityFactor()
- if(vestRoll<.0075)putOnFloor({...dropSpot(),type:'backpack',index:vestRoll<.0015?12:11,w:34,h:32,angle:0})
+ if(vestRoll<.0065)putOnFloor({...dropSpot(),type:'backpack',index:vestRoll<.0005?12:11,w:34,h:32,angle:0})
  let chance=rnd(1),at
  if(police?chance<.115:home&&chance<.02){
  let roll=rnd(1)/qualityFactor(),tier=rarities[police?roll<.025?3:roll<.30?2:roll<.8?1:0:roll<.12?1:0],pool=tier.ids.filter(i=>i!==p.side&&i!==p.main)

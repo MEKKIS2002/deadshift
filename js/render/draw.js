@@ -52,7 +52,6 @@ function draw(t){
  if(!title){utilityArt();scurry();sumpDetail(t)}
 if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay();drawCompanions(t);drawTreeCanopies()}
  c.restore()
- mist(t)
  drawDrops();if(!title){drawFloorGuns();if(!spec){nightStreets(t);darkness();zombieShadows()
  // Faint close-proximity awareness in pitch-black rooms so you don't back blindly into a zombie.
  if(!nvVision()){
@@ -85,10 +84,13 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  }
  if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
  }
+ if(!title)vehicleSignals(t)
  if(!title&&!spec)drawEvac(t)
  if(!p.departure){
  if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
  }
+ mist(t)
+ if(!title)drawVapor(t)
  for(let b of shots)if(revealed(b)&&lit(b)){
   if(b.i===4){drawCanister(b);continue}
   rot(b.x,b.y,Math.atan2(b.u,b.v),()=>{let col=['#fff68b','#fff68b','#fff68b','#55eeff','#ff7722','#ffdd87','#d095fa','#ffaa33','#fceecd','#68ecff','#95ef52','#dd8aff','#70edfa'][b.i]||rarity(b.i).color;box(-51,-1,49,2,col+"69");box(-12,-1,14,2,col);glow(0,0,13,col)})

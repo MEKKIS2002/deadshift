@@ -26,8 +26,8 @@ const path=require('node:path')
    lab.f0=true
    const check=(test,msg)=>{if(!test)throw Error(msg)}
    const n=floorGuns.length
-   rollBackpack(.00751*qualityFactor());check(n===floorGuns.length,'miss')
-   rollBackpack(.00151*qualityFactor());check(floorGuns.at(-1).index===5,'epic')
+   rollBackpack(.00651*qualityFactor());check(n===floorGuns.length,'miss')
+   rollBackpack(.00051*qualityFactor());check(floorGuns.at(-1).index===5,'epic')
    takeBackpack(floorGuns.at(-1))
    check(currentPack()===5&&packCapacity()===42,'equip')
    const speed=loadPace()
@@ -36,7 +36,7 @@ const path=require('node:path')
    const item={type:'component',index:1}
    floorGuns.push(item);takeComponent(item);check(floorGuns.pop()===item,'overflow')
    p.components[0]=0
-   rollBackpack(.00149*qualityFactor());takeBackpack(floorGuns.at(-1))
+   rollBackpack(.00049*qualityFactor());takeBackpack(floorGuns.at(-1))
    check(floorGuns.at(-1).index===5&&currentPack()===6,'swap')
    p.components=components.map(()=>1);p.bag[0]=2;p.bag[1]=1;inventory()
    return document.querySelectorAll('.baggrid [data-place]').length

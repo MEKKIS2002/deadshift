@@ -1,7 +1,49 @@
-function alarm(q){
- if(!q.armed||q.wreck||!worldRunning()||!inSight(carFace(q)))return
- q.armed=false;q.timer=6;q.beep=0;alarmQueue+=4+Math.floor(rnd(3))
-reportNoise(q,920)
+const alarmCalls=[]
+function alarm(q,looting=false){
+ if(!q.armed||q.wreck||!worldRunning()||(!looting&&!inSight(carFace(q))))return
+ q.armed=false;q.timer=6;q.beep=0
+ // Freeze each sound source independently, even if the vehicle is pushed.
+ const count=5*Math.min(6,1+Math.floor((Math.max(1,wave)-1)/4))
+ alarmCalls.push({x:q.x,y:q.y,left:count,jumper:Math.floor(rnd(5))})
+ alarmQueue+=count
+ reportNoise(q,920)
+}
+function respondToAlarm(){
+ const call=alarmCalls[0]
+ if(!call)return
+ let origin,goal,alternate,approach
+ // Prefer nearby, concealed approaches with an unobstructed run to the car.
+ const start=rnd(2*pi)
+ for(let i=0;i<40;i++){
+  const a=start+i*2.4,u=Math.cos(a),v=Math.sin(a),r=270+rnd(190)
+  const q={x:call.x+u*r,y:call.y+v*r,street:true}
+  const end={x:call.x+u*76,y:call.y+v*76}
+  if(dist(q,p)<180||blocked(q.x,q.y,10)||inside(q.x,q.y))continue
+  if(!blocked(end.x,end.y,10))approach=end
+  if(!line(q,end)||!clearRoute(q,end)||blocked(end.x,end.y,10)){
+   alternate??=q
+   continue
+  }
+  if(z.some(m=>m.h>0&&dist(m,q)<25))continue
+  origin=q;goal=end
+  if(Math.abs(q.x-p.x)>490*view()||Math.abs(q.y-p.y)>280*view()||!clearSight(q))break
+ }
+ let route
+ if(!origin&&alternate&&approach){
+  route=raidPath(alternate,approach,(a,b)=>line(a,b)&&clearRoute(a,b),100)
+  if(route){origin=alternate;goal=route.shift()}
+ }
+ const m=spawnOne(false,true,call.left%5===call.jumper?3:1,origin)
+ if(m&&!goal&&approach){
+  route=raidPath(m,approach,(a,b)=>line(a,b)&&clearRoute(a,b),160)
+  goal=route?.shift()
+ }
+ if(m&&goal){
+  m.alarmGoal=goal;m.alarmRoute=route;m.alarmUntil=time+(route?12:6);m.alertUntil=m.alarmUntil
+  m.a=Math.atan2(goal.y-m.y,goal.x-m.x)
+ }
+ if(!--call.left)alarmCalls.shift()
+ alarmQueue--
 }
 function wreckerHealth(n){
  const late=Math.max(0,n-5)

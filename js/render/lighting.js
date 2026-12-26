@@ -25,7 +25,7 @@ for(let j=0;j<165;j++){
 }
 // Clip each pool of light to the nearby geometry. Reuse rays while the street is still.
 let lampRevision=0
-function lightShape(l,r,x=l.x,y=l.y){
+function lightShape(l,r,x=l.x,y=l.y,roof=null){
  let id=lampRevision+':'+x+':'+y+':'+r
  if(l.lightKey===id)return l.shadowPath
  let gates=doors.filter(g=>g.h&&!g.seeThrough&&Math.abs(g.x-x)<r+50&&Math.abs(g.y-y)<r+50)
@@ -43,7 +43,10 @@ function lightShape(l,r,x=l.x,y=l.y){
   let s=(g.v?g.x-x:g.y-y)/(g.v?u:v)
   if(s>0&&s<limit&&Math.abs(g.v?y+s*v-g.y:x+s*u-g.x)<(g.span||48))limit=s
  }
- for(let d=3;d<limit;d+=3)if(highBlocked(x+u*d,y+v*d)){limit=d;break}
+ for(let d=3;d<limit;d+=3)if(highBlocked(x+u*d,y+v*d)){
+  if(roof&&containsBody(roof,x+u*d,y+v*d))continue
+  limit=roof?Math.min(limit,d+5):d;break
+ }
  path.lineTo(x+u*limit,y+v*limit)
  }
  path.closePath()
@@ -176,11 +179,11 @@ function mist(t){
  c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()
  }
  for(let b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
- c.clip('evenodd');c.globalCompositeOperation='screen'
+ c.clip('evenodd');c.imageSmoothingEnabled=true;c.globalCompositeOperation='screen'
  for(let j=0;j<185;j++){
  let x=(j*547+t*(9+(j%7)*2.7))%(X+860)-430-OX,y=(j*263)%(2050+OY)-OY+Math.sin(j+t*.23)*42
  if(Math.abs(x-p.x)>1020||Math.abs(y-p.y)>540)continue
- c.globalAlpha=.28+.125*Math.sin(t*.5+j)
+ c.globalAlpha=.14+.065*Math.sin(t*.5+j)
  rot(x,y,.26*Math.cos(j*6.17+t*.11),()=>c.drawImage(cloud,-390,-154,780,308))
  }
  c.restore()

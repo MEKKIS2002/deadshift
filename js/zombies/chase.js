@@ -1,5 +1,5 @@
 function waveTick(dt){
- if(alarmQueue&&(alarmDelay-=dt)<=0){spawnOne(false,true);alarmQueue--;alarmDelay=.46}
+ if(alarmQueue&&(alarmDelay-=dt)<=0){respondToAlarm();alarmDelay=.29}
  if(!left||(spawn-=dt)>0)return
  // Hold excess arrivals in the queue until there is room. Never discard a scheduled horde.
  let pack=hordeQueue.length&&wavePlan.regular-left>=hordeQueue[0].after
@@ -128,6 +128,15 @@ function chase(m,dt){
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
+ if(m.alarmGoal){
+  while(m.alarmRoute?.length&&dist(m,m.alarmGoal)<=12)m.alarmGoal=m.alarmRoute.shift()
+  if(time<m.alarmUntil&&dist(m,m.alarmGoal)>12&&d>38){
+   m.searching=false
+   steer(m,m.alarmGoal,dt,d)
+   return
+  }
+  m.alarmGoal=m.alarmRoute=m.goal=null;m.rethink=0
+ }
  if(idleInterest(m,d,dt))return
  if(p.relay&&!m.blind&&(!m.roamer||dist(m,p.relay)<42)&&attackRelay(m,dt,d))return
  const civilian=p.events?.[2]
