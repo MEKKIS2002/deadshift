@@ -262,6 +262,7 @@ for(let side of [-1,1]){
  if(nearJoin(a,j,curb,28))continue
  box(j-21,curb-2,44,4,'#10182475')
  box(j-21,curb-side*4,44,1,'#98a8aa30')
+ if(wallHash(a.x+j,a.y+side)<.14)groundTuft(j+20,curb+side*9,j%7,j%3?"grass":"dry")
  box(j-21,curb+side*11,43,1,'#242c33aa')
  box(j-21,curb+side*12,2,1,'#c7c9b665')
  box(j-21,curb+side*10,43,1,'#b6c1bf65')
@@ -384,6 +385,15 @@ for(let y of [...bridges,2116]){
  // Water stops you but not your eyes: low obstacle, not structure.
  furnitureRect(2020,lastBank,300,h)
  for(let x of [2020,2306])area(x,lastBank,14,h,'#66645e',14)
+ const bankR=seeded(962+y)
+ for(let side of [-1,1])for(let v=lastBank+19;v<lastBank+h-14;v+=24+bankR()*85){
+  const u=side===1?2034:2306
+  for(let j=0;j<23;j++){
+   const dy=(bankR()-.5)*28
+   box(u+side*(bankR()*10-4),v+dy,4,3,j%3?'#414e32aa':'#212e22ac')
+   if(j%5===0)groundTuft(u+side*6,v+dy,j%7,'reed')
+  }
+ }
  if(y<2000){
  road(2010,y,320,0)
  for(let s of [-1,1]){

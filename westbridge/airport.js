@@ -2525,7 +2525,27 @@ function westPlanterBench(x,y,w){
  }
  pixPanel(x-pw/2,y-12,pw,26,'#3a424a',{mat:'stone',cut:3,shadow:false})
  box(x-pw/2+4,y-8,pw-8,18,'#26201a')
- for(let px0=x-pw/2+16;px0<x+pw/2-8;px0+=28)plant(px0,y+1,px0%56===0)
+ const leaves=seeded(x+31*y)
+ for(let j=0;j<pw;j++)box(x-pw/2+4+leaves()*(pw-10),y-7+leaves()*15,2,1,j%3?'#53412f':'#151815')
+ const count=Math.round((pw-8)/22)
+ for(let i=0;i<count;i++){
+  const u=x+(i+.5-count/2)*(pw-8)/count
+  const palm=propSprite('westPalm'+(Math.floor(u)%7),30,26,S=>{
+   const R=seeded(Math.floor(u)%7*927+83)
+   for(let j=0;j<14;j++){
+    const a=j*2.4+R()*.24,length=13-j*.46
+    for(let i=1;i<length;i++){
+     const t=i/length,b=a+.38*t,dx=Math.cos(b),dy=Math.sin(b)
+     const px=16+dx*i,py=14+dy*i
+     for(let k=-2;k<=2;k++)if(Math.abs(k)<Math.sin(t*pi)*2.35){
+      S.set(Math.round(px-k*dy),Math.round(py+k*dx)+1,'#10201a')
+      S.set(Math.round(px-k*dy),Math.round(py+k*dx),k===0?'#80995a':k<0?'#476f43':'#264b35')
+     }
+    }
+   }
+  },false)
+  ctx.drawImage(palm,Math.round(u)-16,y-13)
+ }
 }
 function westLuggageTrolley(x,y,seed,lootable=false){
  // Chrome flatbed airport luggage push-cart loaded with strapped suitcases.
@@ -4082,6 +4102,13 @@ const westFences=[]
 function westFence(x,y,len,vertical,room){
  const side=vertical?(x===room.x?-1:1):(y===room.y?-1:1)
  westFences.push({x,y,len,vertical,side})
+ const weeds=seeded(x+37*y)
+ for(let j=12;j<len-12;j+=33+weeds()*85){
+  for(let k=0;k<4;k++){
+   const offset=side*(4+weeds()*6),d=j+weeds()*12
+   groundTuft(x+(vertical?offset:d),y+(vertical?d:offset),k,k%2?'dry':'grass')
+  }
+ }
  const r=vertical?[x-5,y+9,10,len-18]:[x+9,y-5,len-18,10]
  furnitureRect(...r)
  rot(x,y,vertical?pi/2:0,()=>{
@@ -4372,8 +4399,15 @@ function westTarmac(b,R){
  }
  for(let j=0;j<w*h/60;j++)box(x+R()*w,y+R()*h,1+R()*4,1,R()<.5?'#050c1455':'#dae2ca2a')
  ctx.restore()
+ const vergeR=seeded(x+3761)
  for(let u=x;u<x+w;u+=3)for(const edge of [y,y+h]){
   for(let k=0;k<8;k++)box(u,edge+R()*34-17,2+R()*5,2+R()*4,k%2?'#474c43':'#303937')
+  const sign=edge===y?-1:1
+  if(vergeR()<.19)groundTuft(u,edge+sign*(7+vergeR()*18),u%7,u%5?'grass':'flower')
+  if(u%96<3&&vergeR()<.24){
+   const v=edge-sign*(18+vergeR()*33)
+   groundTuft(u-u%96,v,Math.floor(vergeR()*7),vergeR()<.6?'grass':'dry')
+  }
  }
 }
 function westCheckpoint(){
@@ -4683,6 +4717,7 @@ function westLandscape(){
    const u=R()*1952,v=R()*1056
    oval(u,v,4+R()*55,5+R()*19,R()<.5?'#45503650':'#121f2444',R()*pi,ctx)
   }
+  meadowSkin(0,0,1952,1056,1386)
   for(let v of [215,763]){
    box(0,v-24,1952,180,'#484b42')
    box(0,v,1952,131,'#262f37')
@@ -4694,7 +4729,11 @@ function westLandscape(){
    }
    for(let u=0;u<1952;u+=4)for(const d of [-1,1]){
     const h=R()*29
-    box(u,v+(d<0?-24-h:155),5,h,'#4b5042')
+    const shoulder=v+(d<0?-24-h:155)
+    box(u,shoulder,5,h,'#4b5042')
+    const grit=seeded(u+v*71+d)
+    for(let k=0;k<8;k++)box(u+grit()*4,shoulder+grit()*(h+4)-2,2,1,k%2?'#272d29':'#686757')
+    if(grit()<.19)groundTuft(u,d<0?shoulder:shoulder+h,Math.floor(grit()*7),'dry')
    }
   }
   for(let i=0;i<49000;i++){

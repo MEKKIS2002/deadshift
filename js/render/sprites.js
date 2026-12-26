@@ -81,7 +81,9 @@ function renderFoliage(S,clusters,pal,R,{sprigs=12}={}){
   // Micro botanical leaf scales (2x1 / 1x1 alternating leaf flecks) for crisp realistic canopy grain
   let leaf=(Math.floor(px/2)*73+py*151^(g*37))&15
   let hash=leaf/15-.5
-  let norm=(h-minT)/span+ao+hash*.22
+  // Broken clusters of light on the outer leaf fans.
+  const patch=(Math.imul((px>>2)+g,719)^Math.imul((py>>2)+g,313))&15
+  let norm=(h-minT)/span+ao+hash*.32+(patch-7.5)*.016
   let si=norm<.20?1:norm<.44?2:norm<.68?3:norm<.87?4:5
   S.set(px,py,pal[si])
  }
@@ -465,4 +467,41 @@ function drawStreetSets(t){
    }
   })
  }
+}
+
+// Seeded ground cover stamped into the map once. No live grass particles.
+function groundTuft(x,y,variant,kind='grass'){
+ variant=Math.abs(Math.floor(variant))%7
+ const reed=kind==='reed',dry=kind==='dry',flower=kind==='flower'
+ const spr=propSprite('tuft|'+kind+'|'+variant,24,22,S=>{
+  const R=seeded(319+variant*711),pal=dry?['#302b21','#5b502e','#847447']:['#17291e','#3c5132','#647345']
+  for(let i=0;i<12;i++){
+   const u=8+Math.floor(R()*8),dx=R()*14-7,h=2+Math.floor(R()*(reed?15:6)),v=17+Math.floor(R()*4)
+   S.set(u+1,v+1,pal[0])
+   for(let j=0;j<h;j++){
+    const t=j/h,a=u+Math.round(dx*t*t)
+    S.set(a+1,v-j,pal[0]);S.set(a,v-j,pal[t>.68?2:1])
+    if(j===h-1&&reed&&h>13)for(let k=0;k<4;k++)S.set(a,v-j-k,k===3?'#aa905c':'#66462c')
+    if(j===h-1&&flower&&i%4===1){
+     S.set(a,v-j-1,variant%2?'#d4bd80':'#c2bdb0');S.set(a+1,v-j,'#ac7d3b')
+    }
+   }
+  }
+ },false)
+ ctx.drawImage(spr,Math.round(x)-12,Math.round(y)-19)
+}
+
+function meadowSkin(x,y,w,h,seed){
+ const R=seeded(seed)
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+ for(let i=0;i<w*h/2900;i++){
+  const a=x+R()*w,b=y+R()*h,dry=R()<.24,spread=12+R()*38
+  const shade=dry?'#73523542':i%2?'#69723829':'#0e201968'
+  for(let j=0;j<36;j++){
+   const u=a+(R()+R()-1)*spread,v=b+(R()+R()-1)*spread*.65
+   box(u,v,3+Math.floor(R()*9),1+Math.floor(R()*4),shade)
+   if(j%6===0)groundTuft(u,v,j/6,dry?'dry':j===0&&i%5===0?'flower':'grass')
+  }
+ }
+ ctx.restore()
 }

@@ -136,6 +136,9 @@ function rotorWash(t){
   const x=Math.cos(a)*r,y=Math.sin(a)*r
   c.globalAlpha=(1-f)*.85
   if(j%4===0)oval(x,y,7+18*f,4+10*f,'#c5b99e35',a)
+  else if(j%5===0)rot(x,y,a+f*13,()=>{
+   box(-2,0,5,2,'#342719');box(-1,-1,3,2,j%2?'#867440':'#585f36');box(-3,0,2,1,'#977c48')
+  })
   else rot(x,y,a+f*9,()=>{box(0,0,j%3?4:7,2,['#b3b6aa','#887443','#756044','#555951'][j%4]);box(1,-1,2,1,'#dbd1a9')})
  }
  c.globalAlpha=1

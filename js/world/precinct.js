@@ -17,7 +17,7 @@ function treeSprite(species,variant){
     let d=Math.hypot(ox,oy)
     if(d<=w+.45){
      let col=d>w-.3?'#1b120c':(ox+oy<-.3?'#694e38':(ox+oy>.5?'#362519':'#4d3726'))
-     S.set(Math.round(x+ox),Math.round(y+oy),col)
+     S.set(Math.round(x+ox),Math.round(y+oy),d<w-.5&&(s+ox*7+oy*3)%9===0?'#291f18':col)
     }
    }
    if(depth===1&&t>.5&&R()<.18)tips.push({x,y,a})
@@ -166,6 +166,21 @@ function planeTree(x,y,isPark=false){
   let lx=x+Math.round((R()-.5)*56),ly=y+Math.round((R()-.5)*52)
   box(lx,ly,2,1,leafCol[k%2])
  }
+ // Roots emerge from the grate and follow the broken paving.
+ for(let k=0;k<4;k++){
+  const a=k*1.57+R(),len=18+R()*16
+  for(let j=9;j<len;j++){
+   const u=x+j*Math.cos(a)+Math.sin(j*.45),v=y+j*Math.sin(a)
+   box(u,v,2,2,'#171910bb')
+   if(j<len*.82)box(u,v,1,1,'#635039')
+  }
+  const u=x+Math.cos(a)*len,v=y+Math.sin(a)*len
+  groundTuft(u,v,k)
+  for(let j=0;j<12;j++){
+   const ax=u+(R()-.5)*30,ay=v+(R()-.5)*19
+   box(ax,ay+1,3,1,'#111a1799');box(ax,ay,2,1,j%3?'#785931aa':'#ad853dbb')
+  }
+ }
  let {spr,shad}=treeSprite(species,variant),sm=ctx.imageSmoothingEnabled
  ctx.imageSmoothingEnabled=false
  ctx.save();ctx.globalAlpha=species==='bare'?.32:.40
@@ -179,12 +194,13 @@ function drawTreeCanopies(){
  let vw=540*view()+90,vh=340*view()+90,sm=c.imageSmoothingEnabled
  let ldt=worldRunning()?clamp(time-lastLeafTick,0,.05):0
  lastLeafTick=time
+ const wind=p.weather?.rain||0,gust=Math.sin(time*.85)*.55+.85
  c.imageSmoothingEnabled=false
  for(let t of treeCanopies){
   if(Math.abs(t.x-p.x)>vw||Math.abs(t.y-p.y)>vh)continue
   let near=Math.hypot(t.x-p.x,t.y-p.y)<44
   if(near){c.save();c.globalAlpha=.56}
-  c.drawImage(t.spr,Math.round(t.x-t.spr.width/2+(1.2+2*(p.weather?.rain||0))*Math.sin(time*1.8+t.x*.013)),Math.round(t.y-t.spr.height/2))
+  c.drawImage(t.spr,Math.round(t.x-t.spr.width/2+(.8+wind*2)*gust*Math.sin(time*1.8+t.x*.013+t.y*.019)),Math.round(t.y-t.spr.height/2))
   if(near)c.restore()
   // Occasional falling leaf drifting down from canopy branches
   if(ldt>0&&fallingLeaves.length<28&&rnd(1)<ldt*(t.species==='autumn'?.78:t.species==='bare'?.25:t.species==='pine'?.16:.42)){
@@ -205,7 +221,7 @@ function drawTreeCanopies(){
    if(ldt>0){
     if(lf.z>0){
      let sway=Math.sin(time*lf.freq+lf.ph)
-     lf.x+=(lf.vx+sway*7)*ldt
+     lf.x+=(lf.vx+sway*7+wind*gust*26)*ldt
      lf.y+=(lf.vy+Math.cos(time*lf.freq*.8+lf.ph)*4)*ldt
      lf.z=Math.max(0,lf.z-lf.vz*ldt)
     }else lf.fade-=ldt
@@ -277,6 +293,10 @@ function parkFern(x,y,r=11,variant=0){
  ctx.imageSmoothingEnabled=sm
 }
 function parkFlowers(x,y,variant=0){
+ for(let j=-1;j<=1;j+=2){
+  box(x+j*10-5,y-3,10,9,'#322a1c88')
+  groundTuft(x+j*10,y+4,(variant+j+8)%7,'flower')
+ }
  let w=24,h=24,spr=propSprite('parkflw|'+(variant%6),w,h,(S,sw,sh)=>{
   let R=seeded(variant*313+7),cx=sw/2,cy=sh/2
   let pal=variant%2?FOL_PALS.moss:FOL_PALS.oak
@@ -855,6 +875,7 @@ function memorialPark(){
   else box(u,v,1,1,'#96a38232')
  }
 
+ meadowSkin(x,y,w,h,3894)
  // 3. Smooth Catmull-Rom curved path network aligning cleanly with every crosswalk
  const rawPaths=[
   [[0,591],[145,590],[410,595],[655,650],[900,660],[1145,555],[1335,456],[1605,410],[1765,296],[1880,280]],
@@ -929,6 +950,12 @@ function memorialPark(){
    if(segLen<.5)continue
    let tx=(u-a)/segLen,ty=(v-b)/segLen,ang=Math.atan2(ty,tx)
    rot(x+a,y+b,ang,()=>{
+    const edgeRoll=seeded(Math.round(a*371+b*83))
+    for(let side of [-1,1])for(let k=0;k<segLen;k+=4){
+     const v=side*(24+edgeRoll()*10)
+     box(k,v,2,2,'#998b6866')
+     if(edgeRoll()<.12)groundTuft(k,side*(36+edgeRoll()*5),k%7,k%3?'grass':'dry')
+    }
     for(let k=0;k<segLen;k+=6){
      for(let g=0;g<4;g++){
       let ry=(R()-.5)*46
