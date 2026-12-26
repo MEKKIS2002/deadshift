@@ -352,7 +352,7 @@ function bollard(x,y){dot(x+1,y+2,5,'#05090d88');dot(x,y,4,'#1a1f23');dot(x,y,3,
 function buildBankBlock(){
  transformers.length=0;eastGridOut=false;eastGridBlackoutAt=-100
  const asphalt=(x,y,w,h)=>paintCityAsphalt(x,y,w,h)
- const walk=(x,y,w,h)=>area(x,y,w,h,'#434c55',28)
+ const walk=(x,y,w,h)=>sidewalk(x,y,w,h,'#434c55')
  function fence(x,y,len,v,gaps=[],driveway=[]){
   let prev=0
   const post=(px,py,hazard=false)=>{

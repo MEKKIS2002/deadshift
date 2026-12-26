@@ -828,7 +828,7 @@ function memorialPark(){
  // 1. Continuous street-to-park perimeter sidewalk apron extending cleanly to all 4 road curbs
  // Curbs around park: W x=5462, E x=7475, N y=-1961, S y=-527
  const px0=5462,py0=-1961,pw=7475-5462,ph=-527-(-1961)
- area(px0,py0,pw,ph,'#4e5458',24)
+ sidewalk(px0,py0,pw,ph,'#4e5458')
  // Weathered concrete slabs, subtle aggregate flecks, joints & moss crevices along outer walk
  for(let i=0;i<2600;i++){
   let sx=px0+R()*pw,sy=py0+R()*ph
@@ -1247,7 +1247,7 @@ function terrace(x,y,w,h,style=0){
 function northBlocks(){
  // Short terraces face the roads. Recessed courtyards and service lanes separate them.
  function store(x,y,w,h,name,color,kind){
- area(x-16,y-16,w+32,h+32,'#55595c',16)
+ sidewalk(x-16,y-16,w+32,h+32,'#55595c')
  storefront(x,y,w,h,name,color,kind)
  // Short canvas awnings flank the open threshold.
  for(let side of [0,1]){
@@ -1260,7 +1260,7 @@ function northBlocks(){
  }
  }
  // The southern shopping streets. Leave several walk-through lanes to the old blocks.
- for(let [x,w] of [[2740,453],[3420,675],[4340,965],[5670,731],[6620,1160]])area(x,-351,w,246,'#4a5158',21)
+ for(let [x,w] of [[2740,453],[3420,675],[4340,965],[5670,731],[6620,1160]])sidewalk(x,-351,w,246,'#4a5158')
  terrace(2750,-340,198,230,1)
  store(3020,-317,176,201,'Key Cut','#cf925d',3)
  terrace(3418,-344,305,243,3)

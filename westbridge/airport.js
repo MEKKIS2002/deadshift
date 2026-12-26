@@ -1622,9 +1622,11 @@ function westWeatherRoad(x,y,len,w,vertical=false,R=seeded(x+y),taxiway=false){
     stroke(cx,cy,nx,ny,1,'#0c121888',ctx);cx=nx;cy=ny
    }
   }
+  laneSurface(len,w,x*31+y*113,taxiway)
   // Storm drain catch-basin grates spaced naturally along road shoulders
   for(let u=140;u<len-80;u+=380){
    const gy=w-18
+   box(u-2,gy-2,26,16,'#0d121880');box(u-1,gy-1,24,14,'#586065')
    box(u,gy,22,12,'#10171d');box(u+2,gy+2,18,8,'#263038')
    for(let gx=u+4;gx<u+19;gx+=3)box(gx,gy+2,1,8,'#0c1218')
   }
@@ -1716,6 +1718,23 @@ function westApron(occupied=true,military=false){
   // Dashed Red & White Equipment Restraint Line (ERL) boundary inside stand perimeter
   ctx.setLineDash([18,12]);ctx.beginPath();ctx.roundRect(x-520,74,1040,1190,68)
   ctx.strokeStyle=military?'#d1943c66':'#b8453a66';ctx.lineWidth=2.5;ctx.stroke()
+  ctx.restore()
+  // Rubber crescents where the tow tractor turns out of each stand.
+  ctx.save()
+  for(const sign of [-1,1]){
+   const x=sign*391
+   for(const r of [95,128]){
+    ctx.beginPath();ctx.arc(x,174,r,sign<0?-pi/2:pi,sign<0?0:pi*1.5)
+    ctx.lineWidth=8;ctx.strokeStyle='#060e1635';ctx.stroke()
+    ctx.lineWidth=2;ctx.strokeStyle='#070e173c';ctx.stroke()
+   }
+   // Drain channel parallel to the service lane, broken into replaceable panels.
+   for(let u=0;u<6;u++){
+    const hx=x-96+32*u
+    box(hx,18,31,9,'#121920');box(hx,18,31,1,'#51595a')
+    for(let k=2;k<30;k+=3)box(hx+k,20,1,6,'#404749')
+   }
+  }
   ctx.restore()
   // Nose-wheel lead-in guideline & aircraft stop marks
   box(x-3,60,6,1200,'#c69e4666')
@@ -3129,6 +3148,8 @@ function westDecor(){
    if(h0<.14)stroke(u+14,v+22,u+42+h0*60,v+34+h0*80,1,'#0d141a66',ctx)
   }
  }
+ pavingSkin('apron',0,1536,4800,768)
+ pavingSkin('apron',0,2304,X,Y-2304)
  // Faint micro-aggregate grit across the apron slabs so textures match interior concrete fidelity
  for(let j=0;j<14000;j++){
   const gx=Math.floor(R()*X),gy=2304+Math.floor(R()*(Y-2304))
@@ -3140,7 +3161,7 @@ function westDecor(){
  box(160,5312,X-260,3,'#998146');box(160,5565,X-260,3,'#998146')
  box(362,1800,3,3515,'#998146');box(615,1800,3,3768,'#998146')
  for(let u=220;u<X-120;u+=68){
-  if(wallHash(u,5438)<.86)box(u,5438,38,4,'#a48b4b')
+  if(wallHash(u,5438)<.86)wornStripe(u,5438,38,4,'#a48b4b')
   if(u%136===16){box(u+16,5438,5,4,'#3e9c78');glow(u+18,5440,16,'#3e9c7826')}
   if(u%204===16){
    box(u,5300,6,6,'#18222a');dot(u+3,5303,2,'#5392b4');glow(u+3,5303,13,'#5392b424')
@@ -3148,7 +3169,7 @@ function westDecor(){
   }
  }
  for(let v=1840;v<5320;v+=68){
-  if(wallHash(488,v)<.86)box(488,v,4,38,'#a48b4b')
+  if(wallHash(488,v)<.86)wornStripe(488,v,4,38,'#a48b4b')
   if(v%136===4){box(488,v+16,4,5,'#3e9c78');glow(490,v+18,16,'#3e9c7826')}
   if(v%204===4){
    box(350,v,6,6,'#18222a');dot(353,v+3,2,'#5392b4');glow(353,v+3,13,'#5392b424')
@@ -3175,7 +3196,7 @@ function westDecor(){
  westWeatherRoad(2690,3500,1260,170,true,R,false)
  for(let x=620;x<10450;x+=96){
   const wear=wallHash(x,3597)
-  if(wear>.18)box(x,3597,wear>.7?40:50,3,'#88908e')
+  if(wear>.18)wornStripe(x,3597,wear>.7?40:50,3,'#88908e')
   for(const y of [3514,3682])if(wallHash(x,y)>.12)box(x,y,88,3,'#7e7454')
   box(x,3500,96,2,'#555f66');box(x,3698,96,2,'#555f66')
  }
@@ -3183,7 +3204,7 @@ function westDecor(){
  for(let y=3716;y<4740;y+=72)if(wallHash(2773,y)>.15)box(2773,y,4,38,'#88908e')
  box(2692,3700,3,1060,'#7e7454');box(2855,3700,3,1060,'#7e7454')
  // Pedestrian zebra crosswalks & muted GSE staging bays east/underneath Satellite Link (wider stalls for full-size trucks)
- for(let cy=3516;cy<3684;cy+=16)box(2915,cy,44,8,'#91989677')
+ for(let cy=3516;cy<3684;cy+=16)wornStripe(2915,cy,44,8,'#91989677')
  for(const bx of [3280,3462]){
   ctx.strokeStyle='#7a827877';ctx.lineWidth=2;ctx.strokeRect(bx,3732,168,122)
   box(bx+10,3742,148,102,'#19222a88')
@@ -4270,6 +4291,7 @@ function westTarmac(b,R){
   box(u,v,94,94,['#30373c','#343c42','#31393f','#2e363c'][Math.floor(h0*4)])
   if(h0<.14)stroke(u+18,v+26,u+44+h0*55,v+38+h0*70,1,'#141c2366',ctx)
  }
+ pavingSkin('apron',x,y,w,h)
  if(b.name==='Curbside'){
   // Eastbound checkpoint road (y = 397..644) turns a sharp 90° hard left NORTH at x = 7693..7940 with weathered asphalt & Blackwater puddles!
   const turnX=7693,roadW=247
@@ -4282,9 +4304,15 @@ function westTarmac(b,R){
   box(turnX+roadW-5,y,5,643-y,'#8d9288');box(turnX+roadW,y,2,645-y,'#5e5b4e')
   for(let v of [444,571])for(let j=0;j<5;j++)box(x,v+j*5,turnX-x+140,2,'#111b2250')
   for(let u=b.x+45;u<turnX-40;u+=161)box(u,650,3,98,'#858b80')
-  for(let u=x+12;u<turnX-30;u+=128)box(u,358,96,5,'#9c844a')
-  for(let u=x+12;u<turnX+110;u+=96)if(wallHash(u,530)>.15)box(u,530,57,6,'#8c897a')
-  for(let vy=y+16;vy<505;vy+=96)if(wallHash(turnX,vy)>.15)box(turnX+120,vy,6,57,'#8c897a')
+  for(let u=x+12;u<turnX-30;u+=128)wornStripe(u,358,96,5,'#9c844a')
+  for(let u=x+12;u<turnX+110;u+=96)if(wallHash(u,530)>.15)wornStripe(u,530,57,6,'#8c897a')
+  for(let vy=y+16;vy<505;vy+=96)if(wallHash(turnX,vy)>.15)wornStripe(turnX+120,vy,6,57,'#8c897a')
+  for(let u=x+20;u<turnX-36;u+=42){
+   for(const v of [397,638]){
+    box(u,v,1,5,'#333b40');box(u+1,v,1,4,'#bcb7a3')
+    box(u+10,v+3,5,2,'#585d59')
+   }
+  }
   // Abandoned cars west of checkpoint & realistic Blackwater puddles along north concrete shoulder & roadway
   westCivilianCar(4860,468,.12,'#505a66')
   westCivilianCar(5180,582,pi-.08,'#6a5f42')
@@ -4296,7 +4324,7 @@ function westTarmac(b,R){
    if(u>b.x-90&&u<b.x+b.w+90)continue
    trafficCone(u+56,367);lamp(u+54,345,'#a8c4d4',175)
   }
-  for(let u=6370;u<=6600;u+=32)box(u,415,16,207,'#8e918666')
+  for(let u=6370;u<=6600;u+=32)wornStripe(u,415,16,207,'#8e918666')
  }else if(b.name==='ATC Apron'){
   // ATC Radar Tower sits purely on weathered concrete tarmac (NO road running through the tower!).
   for(let v=240;v<=880;v+=160)box(8160,v,880,2,'#7c755044')
@@ -4318,7 +4346,7 @@ function westTarmac(b,R){
     if(u>b.x&&(u-x-45)%282===0)lamp(u+5,mid+d*115,'#649ec2',110)
    }
   }
-  for(let u=x;u<x+w;u+=126)box(u,mid,72,4,'#9e864c')
+  for(let u=x;u<x+w;u+=126)wornStripe(u,mid,72,4,'#9e864c')
   for(let j=0;j<24;j++){
    let u=x+R()*w,v=mid+R()*130-65
    box(u,v,70+R()*175,2+R()*4,'#0d151c50')

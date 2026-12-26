@@ -1,3 +1,125 @@
+// Static surface overlays. Local seeds leave the raid and placement RNG untouched.
+// The patterns are world-aligned for concrete and lane-aligned for asphalt.
+const pavingPatterns=new Map()
+function pavingPattern(kind){
+ let pattern=pavingPatterns.get(kind)
+ if(!pattern){
+  const slab=kind==='apron'?96:kind==='walk'?28:0
+  const n=slab===96?768:slab?448:512,R=seeded(17003+n)
+  const tile=document.createElement('canvas');tile.width=tile.height=n
+  const g=tile.getContext('2d'),image=g.createImageData(n,n)
+  // Multi-scale aggregate with a seamless falloff around the tile boundary.
+  const noise=new Float32Array(n*n)
+  for(const [size,amount] of [[64,5],[16,4],[4,3],[1,5]]){
+   const m=n/size,grid=Float32Array.from({length:m*m},()=>amount*(2*R()-1))
+   for(let j=0;j<n;j++){
+    const a=Math.floor(j/size)*m,b=(a+m)%grid.length,v=j%size/size
+    for(let i=0;i<n;i++){
+     const l=Math.floor(i/size),r=(l+1)%m,u=i%size/size
+     noise[j*n+i]+=(grid[a+l]*(1-u)+grid[a+r]*u)*(1-v)+(grid[b+l]*(1-u)+grid[b+r]*u)*v
+    }
+   }
+  }
+  for(let i=0;i<noise.length;i++){
+   const val=noise[i],k=i*4
+   image.data[k]=val>0?174:4;image.data[k+1]=val>0?173:9;image.data[k+2]=val>0?165:16
+   image.data[k+3]=Math.abs(val)*(val>0?1.95:5)
+  }
+  g.putImageData(image,0,0)
+  const pixel=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),w,h)}
+  function fissure(x,y,a,len,fork){
+   const heading=a
+   for(let j=0;j<len;j++){
+    if(j%4===0)a=heading+(R()-.5)*1.9
+    x+=Math.cos(a);y+=Math.sin(a)
+    if(x<1||y<1||x>n-2||y>n-2)return
+    if(j<len*.6)pixel(x+1,y+1,1,1,'#c9c9ad27')
+    pixel(x,y,j<len*.3&&R()<.38?2:1,1,j>len*.8?'#09121a44':'#09121a9a')
+    if(fork&&j===Math.floor(len*.47))fissure(x,y,a+1.1,len*.42,false)
+   }
+  }
+  if(slab)for(let y=0;y<n;y+=slab)for(let x=0;x<n;x+=slab){
+   const s=slab
+   pixel(x+1,y+1,s-2,s-2,R()<.55?'#c4af8f0a':'#07142313')
+   pixel(x,y,s,1,'#080e185e');pixel(x,y,1,s,'#09121d52')
+   pixel(x+1,y+1,s-2,1,'#ced5c429');pixel(x+1,y+1,1,s-2,'#d9dac61c')
+   if(s===96){
+    pixel(x+s-2,y,1,s,'#060d154e');pixel(x,y+s-2,s,1,'#060d1544')
+    for(let j=0;j<32;j++)pixel(x+R()*65,y+2+R()*90,5+Math.floor(R()*23),1,'#a6bdb908')
+   }
+   for(let i=0;i<s/10;i++){
+    const u=R()*s
+    pixel(x+u,y+R()*2,1+Math.floor(R()*4),2,'#121a2366')
+    pixel(x+R()*2,y+u,2,2,'#0b11194e')
+   }
+   if(R()<.19)fissure(x+R()*s,y,R()*2+.55,s*(.38+R()*.65),true)
+   if(R()<.16)for(let i=0;i<9;i++)pixel(x+R()*6,y+R()*5,2,1,R()<.7?'#131a2288':'#9c907951')
+  }
+  // Recessed expansion-joint covers with a pair of bolted lifting eyes.
+  if(slab===96)for(const [x,y] of [[98,288],[488,49],[584,590]]){
+   pixel(x,y,31,23,'#131a21');pixel(x+1,y+1,29,21,'#475056')
+   pixel(x+2,y+2,27,19,'#242c32')
+   for(let j=3;j<20;j+=3)for(let i=4;i<26;i+=4)pixel(x+i+(j%2),y+j,2,1,'#515953')
+   for(const u of [3,23]){
+    pixel(x+u,y+9,5,4,'#131a21');pixel(x+u+1,y+10,3,1,'#767369')
+   }
+  }
+  if(!slab)for(let j=0;j<22;j++)fissure(R()*n,R()*n,R()*6.28,14+R()*63,true)
+  for(let j=0;j<n*n/29;j++)pixel(R()*n,R()*n,R()<.23?2:1,1,R()<.63?'#070f1938':'#cec4a722')
+  pattern=ctx.createPattern(tile,'repeat');pavingPatterns.set(kind,pattern)
+ }
+ return pattern
+}
+function pavingSkin(kind,x,y,w,h){
+ ctx.fillStyle=pavingPattern(kind);ctx.fillRect(x,y,w,h)
+}
+function sidewalk(x,y,w,h,col){
+ box(x,y,w,h,col);pavingSkin('walk',x,y,w,h)
+}
+function wornStripe(x,y,w,h,col){
+ box(x,y,w,h,col)
+ const R=seeded(19*x+137*y+w)
+ for(let i=0;i<w*h/19;i++){
+  const u=Math.floor(R()*w),v=R()<.55?(R()<.5?0:h-1):Math.floor(R()*h)
+  box(x+u,y+v,Math.min(w-u,1+Math.floor(R()*4)),1,'#202b36a1')
+ }
+}
+function laneSurface(len,w,seed,taxi=false,city=false){
+ const R=seeded(seed)
+ ctx.save();ctx.beginPath();ctx.rect(0,0,len,w);ctx.clip()
+ if(!city)pavingSkin('road',0,0,len,w)
+ // Saw-cut repairs, bitumen edges, scattered loose chips and oil drips.
+ for(let x=45+R()*170;x<len-65;x+=230+R()*330){
+  const y=Math.round(w*(R()<.5?.25:.75)),a=Math.floor(26+R()*57),b=Math.floor(12+R()*18)
+  if(R()<.65){
+   box(x-2,y-2,a+4,b+4,'#10192183');box(x,y,a,b,R()<.6?'#18232dc4':'#414b54a1')
+   box(x,y+b,a,1,'#8490984a')
+   for(let i=0;i<a;i++){
+    box(x+R()*a,y+R()*b,2,1,R()<.5?'#86959730':'#09101b45')
+    box(x+R()*a,y+(R()<.5?0:b)-2+R()*3,3,1,'#121b24a0')
+   }
+  }else{
+   for(let j=0;j<48;j++){
+    const u=(R()+R()-1)*22,v=(R()+R()-1)*12
+    box(x+u,y+v,2+Math.floor(R()*7),2+Math.floor(R()*3),j%5?'#100f1659':'#53463533')
+   }
+  }
+ }
+ for(const side of [-1,1]){
+  const edge=side<0?0:w-1
+  if(!city)for(let i=0;i<9;i++)box(0,edge-side*i,len,1,i<3?'#070e164a':'#0813201c')
+  for(const offset of [-1,1]){
+   const wheel=w*(.5+side*(taxi?.12:.25))+offset*(taxi?5:16)
+   for(let x=0;x<len;x+=12){
+    const y=wheel+Math.sin(x*.014+seed)*1.7
+    box(x,y-4,12,9,'#080f181f')
+    box(x,y-2,12,4,'#090f1821')
+    if(R()<.37)box(x,y+R()*5-3,9,1,'#070e1840')
+   }
+  }
+ }
+ ctx.restore()
+}
 function poly(points,col,stroke,width=1){
  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()
  if(col){ctx.fillStyle=col;ctx.fill()}
@@ -36,7 +158,7 @@ function row(x,y,w,h){
  else roof([[x,y],[x+w,y],[x+w,y+h-cut],[x+w-cut,y+h-cut],[x+w-cut,y+h],[x,y+h]])
 }
 citySteps.push(()=>{
-area(-OX,-OY,X,Y,'#404a54',28)
+sidewalk(-OX,-OY,X,Y,'#404a54')
 // Define whole routes first. Curbs and pavement are unioned before painting any markings.
 function route(r,...points){
  for(let j=1;j<points.length;j++){
@@ -108,8 +230,13 @@ function paintRoads(){
  for(let a of streets){
  ctx.strokeStyle=color;ctx.lineWidth=2*(a.r+extra)
  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.u,a.v);ctx.stroke()
+ if(!extra){ctx.strokeStyle=pavingPattern('road');ctx.stroke()}
  }
  }
+ for(const a of streets)rot(a.x,a.y,Math.atan2(a.dy,a.dx),()=>{
+  ctx.translate(0,-a.r)
+  laneSurface(a.len,2*a.r,101*a.x+31*a.y+a.r,false,true)
+ })
  // Inset tram rails follow the old river line through the centre.
  for(let offset of [-16,16]){
  ctx.beginPath()
@@ -134,6 +261,9 @@ for(let side of [-1,1]){
  for(let j=35;j<a.len-40;j+=45){
  if(nearJoin(a,j,curb,28))continue
  box(j-21,curb-2,44,4,'#10182475')
+ box(j-21,curb-side*4,44,1,'#98a8aa30')
+ box(j-21,curb+side*11,43,1,'#242c33aa')
+ box(j-21,curb+side*12,2,1,'#c7c9b665')
  box(j-21,curb+side*10,43,1,'#b6c1bf65')
  box(j+22,curb+side*10-4,2,8,'#151f286b')
  if(rnd(1)<.14){
@@ -164,7 +294,7 @@ for(let i=0;i<a.len/65;i++){
  for(let j=0;j<a.len-3;j+=4)if(!nearJoin(a,j+2,edge,4))box(j,edge,4,1.5,'#dadac473')
  for(let j=12;j<a.len-27;j+=49){
  if(nearJoin(a,j+12,0,31))continue
- box(j,s*2-1,24,2,'#eac36a99')
+ wornStripe(j,s*2-1,24,2,'#eac36a99')
  if(r>=80&&!nearJoin(a,j+10,s*r*.5,22))box(j,s*r*.5,18,2,'#d0d2ce65')
  }
  for(let k=0;k<a.len/6;k++){
@@ -175,7 +305,19 @@ for(let i=0;i<a.len/65;i++){
  })
  function crossing(x,y,a,r){
  rot(x,y,a,()=>{
- for(let s=-r+10;s<r-8;s+=14)box(-12,s,24,7,'#ccd0bf83')
+ // Break lane paint before the crossing and show the worn substrate.
+ box(-23,-4,46,8,'#283541')
+ pavingSkin('road',-23,-4,46,8)
+ for(let s=-r+10;s<r-8;s+=14)wornStripe(-12,s,24,7,'#ccd0bf83')
+ // Truncated dome warning strips at the ends of pedestrian crossings.
+ for(const sign of [-1,1]){
+  const y=sign*(r+14)-5
+  box(-16,y-1,32,12,'#1f2831')
+  box(-15,y,30,10,'#938058')
+  for(let i=-13;i<15;i+=4)for(let j=1;j<9;j+=4){
+   box(i,y+j+1,2,2,'#594b36');box(i,y+j,2,2,'#b29d6a')
+  }
+ }
  box(-20,-r+6,2,r*2-12,'#c7cfbf70');box(18,-r+6,2,r*2-12,'#c7cfbf70')
  })
  }
@@ -228,7 +370,8 @@ function bus(x,y,v,col){
 }
 function road(x,y,len,a){rot(x,y,a,()=>{
  box(0,-98,len,196,'#8a8e89');box(0,-93,len,186,'#121d28');box(0,-88,len,176,'#273442')
- for(let i=0;i<len;i+=48){box(i,-2,25,4,'#cdb67a99');for(let s of [-1,1])box(i,s*80,45,2,'#c7c9b955')}
+ ctx.save();ctx.translate(0,-88);laneSurface(len,176,x+y);ctx.restore()
+ for(let i=0;i<len;i+=48){wornStripe(i,-2,25,4,'#cdb67a99');for(let s of [-1,1])box(i,s*80,45,2,'#c7c9b955')}
 })}
 
 citySteps.push(()=>{

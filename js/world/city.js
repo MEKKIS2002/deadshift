@@ -1,7 +1,7 @@
 function building(x,y,w,h,name,kind,split=false){
  blocks.push({x,y,w,h,name,kind})
- if(name==='Market')area(x-18,y-18,w+36,h+36,'#414b53',18)
- else area(x-28,y-28,w+56,h+56,'#414b53')
+ if(name==='Market')sidewalk(x-18,y-18,w+36,h+36,'#414b53')
+ else sidewalk(x-28,y-28,w+56,h+56,'#414b53')
  area(x,y,w,h,['#37333a','#3b484b','#3d4144','#383d47'][kind],kind===0?16:32)
  if(kind===0)for(let i=0;i<w-15;i+=16)for(let j=0;j<h-15;j+=16)if((i+j)%32===0)box(x+i,y+j,16,16,'#bda69a34')
  if(kind===2)for(let j=0;j<h;j+=9)box(x,y+j,w,2,'#161e2955')
