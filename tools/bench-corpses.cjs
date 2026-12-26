@@ -19,7 +19,7 @@ const path=require('node:path')
   await page.waitForFunction(()=>typeof lab!=='undefined')
   await page.evaluate(map=>{enterBase();deploy(map)},map)
   await page.waitForFunction(map=>mapName===map&&wave===1&&time>.15,map,{timeout:60000})
-  console.log(JSON.stringify(await page.evaluate(async scene=>{
+  console.log(JSON.stringify(await page.evaluate(async ([scene,stress])=>{
    window.manual=true;Math.random=seeded(9817)
    z=[];lab.f0=lab.f5=true;p.nextEvent=Infinity;wave=10;time=1
    const q=scene==='city'?{x:3020,y:517}:{x:18200,y:-2350}
@@ -35,6 +35,8 @@ const path=require('node:path')
    const pack=p.events[1]
    if(!pack)throw Error("no pack")
    lab.f5=true
+   // Optional stress case combines the roaming pack with a regular wave.
+   if(stress)spawnHorde(30,{...originSite,street:true},0)
    for(const m of z)m.rise=0
    const live=z,results=[]
    Object.assign(p,{x:originSite.x+160,y:originSite.y})
@@ -59,7 +61,7 @@ const path=require('node:path')
    z=live;p.events=full;gunReport()
    await measure('live')
    z=[];p.events=[null,null,null]
-   for(let i=0;i<240;i++){
+   for(let i=0;i<(stress?300:240);i++){
     const m=live[i%live.length]
     dropBody({...m,x:m.x+rnd(240)-120,y:m.y+rnd(160)-80},rnd(2*pi),{i:1,force:35},design(m))
    }
@@ -70,8 +72,30 @@ const path=require('node:path')
    z=live;p.events=full
    await measure('mixed')
    return {scene,results}
-  },scene)))
+  },[scene,!!process.env.STRESS])))
   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,"corpses-"+scene+".png")})
+  if(process.env.CHECK)await page.evaluate(()=>{
+   const original=c
+   function render(batch){
+    c.save();c.resetTransform();c.clearRect(0,0,cv.width,cv.height)
+    c.translate(480,270);c.scale(1/view(),1/view());c.translate(-p.x,-p.y)
+    clipObservers()
+    const paint=()=>drawInfected(time,false,false)
+    if(batch)drawClippedBatch(paint)
+    else paint()
+    c.restore()
+    if(c!==original||ctx!==original||screenInk!==original)throw Error('Render context leaked')
+    return c.getImageData(0,0,cv.width,cv.height).data
+   }
+   const direct=render(false),batched=render(true)
+   let visible=0,changed=0
+   for(let i=3;i<direct.length;i+=4){
+    if(direct[i])visible++
+    if(Math.abs(direct[i]-batched[i])>16)changed++
+    if(!direct[i]&&batched[i]>16)throw Error('Unexpected pixels outside the crowd')
+   }
+   if(visible<1000||changed>visible*.02)throw Error('Crowd coverage mismatch '+changed+'/'+visible)
+  })
   await page.close()
  }
  }finally{await browser.close()}

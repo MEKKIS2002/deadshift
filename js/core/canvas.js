@@ -1,6 +1,38 @@
-const cv=document.querySelector('canvas'),c=cv.getContext('2d'),layer=document.querySelector('#layer'),pi=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=n=>Math.random()*n,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
-const screenInk=c
-let ctx=c
+const cv=document.querySelector('canvas'),layer=document.querySelector('#layer'),pi=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=n=>Math.random()*n,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+let c=cv.getContext('2d'),screenInk=c,ctx=c
+
+function denseOnScreen(items,min,w,h){
+ if(items.length<min)return false
+ const zoom=view()
+ for(const item of items){
+  if(Math.abs(item.x-p.x)<w*zoom&&Math.abs(item.y-p.y)<h*zoom&&--min===0)return true
+ }
+ return false
+}
+// Draw in screen pixels, then apply the destination's sight clip just once.
+// This buffer is shared by sequential passes and never holds persistent state.
+let batchInk
+function drawClippedBatch(paint){
+ const dest=c,prior=ctx
+ if(!batchInk){
+  const layer=document.createElement('canvas')
+  layer.width=cv.width;layer.height=cv.height
+  batchInk=layer.getContext('2d')
+ }
+ const g=batchInk
+ g.clearRect(0,0,cv.width,cv.height)
+ g.save()
+ g.setTransform(dest.getTransform())
+ g.imageSmoothingEnabled=dest.imageSmoothingEnabled
+ try{
+  c=screenInk=ctx=g
+  paint()
+ }finally{
+  c=screenInk=dest;ctx=prior
+  g.restore()
+ }
+ dest.save();dest.resetTransform();dest.drawImage(g.canvas,0,0);dest.restore()
+}
 function box(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function dot(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,pi*2);ctx.fill()}
 // Radial glows are pre-rendered once per colour and then scaled, instead of

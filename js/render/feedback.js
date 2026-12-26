@@ -545,6 +545,11 @@ function debris(){
  if(q.wet){c.strokeStyle='#9cbed1';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,12-9*q.life,8-6*q.life,0,0,2*pi);c.stroke()}
  })
  c.save();if(!inBase())clipView();
+ if(!inBase()&&denseOnScreen(fragments,12,520,320))drawClippedBatch(drawFragments)
+ else drawFragments()
+ c.restore()
+}
+function drawFragments(){
  let zoom=view()
  for(let f of fragments)if(Math.abs(f.x-p.x)<520*zoom&&Math.abs(f.y-p.y)<320*zoom){
  if(f.type==='shell'&&f.h>1)box(f.x-1,f.y+1,3,1,'#07090a77')
@@ -561,7 +566,6 @@ function debris(){
  else remains(f)
  })
  }
- c.restore()
 }
 let hitKind=''
 function markStrike(kind,dead=false){

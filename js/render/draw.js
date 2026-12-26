@@ -24,6 +24,14 @@ function drawCanister(b){
   c.imageSmoothingEnabled=smooth
  })
 }
+function drawInfected(t,title,spec){
+ for(let m of z){
+ if(!title&&(Math.abs(m.x-p.x)>525*view()||Math.abs(m.y-p.y)>327*view())){m.visible=false;continue}
+ m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
+ if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&!glimpse(m))continue
+ if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
+ }
+}
 function draw(t){
  if(inBase())return drawBase(t)
  let spec=spectating(),realX=p.x,realY=p.y,peek=!spec&&Math.hypot(p.peekX||0,p.peekY||0)>.5
@@ -43,12 +51,8 @@ function draw(t){
  c.save()
  if(!title&&!spec)clipObservers()
  if(!title)ambientScene()
- for(let m of z){
- if(!title&&(Math.abs(m.x-p.x)>525*view()||Math.abs(m.y-p.y)>327*view())){m.visible=false;continue}
- m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
- if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&!glimpse(m))continue
- if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
- }
+ if(!title&&!spec&&denseOnScreen(z,12,525,327))drawClippedBatch(()=>drawInfected(t,title,spec))
+ else drawInfected(t,title,spec)
  if(!title){utilityArt();scurry();sumpDetail(t)}
 if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay();drawCompanions(t);drawTreeCanopies()}
  c.restore()
