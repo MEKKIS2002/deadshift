@@ -1,12 +1,11 @@
 function dropSpot(){
+ const occupied=[...floorGuns,...drops,...stations,...doors,...loot,...caches].filter(item=>!item.used&&Math.abs(item.x-p.x)<78&&Math.abs(item.y-p.y)<78)
  let aim=aimAngle(),best={x:p.x,y:p.y},score=-1
  for(let radius of [36,26,16])for(let j=0;j<16;j++){
  let angle=aim+(j+3)*pi/8,q={x:p.x+Math.cos(angle)*radius,y:p.y+Math.sin(angle)*radius}
  if(blocked(q.x,q.y,10)||!line(p,q)||!clearRoute(p,q)||!clearSight(q))continue
  let room=40
- for(let item of [...floorGuns,...stations,...doors,...loot,...caches]){
- if(!item.used)room=Math.min(room,dist(q,item))
- }
+ for(let item of occupied)room=Math.min(room,dist(q,item))
  let value=room+radius*.25+(lit(q)?8:0)
  if(value>score){best=q;score=value}
  if(value>=57)return best
@@ -47,13 +46,17 @@ function drawFloorGuns(){
  const flight=q.flight
  if(flight){
   const elapsed=time-flight.start
+  if(elapsed<0)continue
   if(elapsed>=.48)delete q.flight
   else{
    const hop=elapsed<.26?0:elapsed<.40?1:2
    const u=hop===0?elapsed/.26:hop===1?(elapsed-.26)/.14:(elapsed-.40)/.08
    const lift=4*u*(1-u)*flight.height*[1,.28,.075][hop]
+   const travel=Math.max(0,1-elapsed/.29)**2
+   c.save();c.translate((flight.dx||0)*travel,(flight.dy||0)*travel)
    oval(q.x,q.y+4,9+lift*.21,3,'#03090f65')
-   c.save();c.translate(q.x+flight.spin*4*(1-elapsed/.48),q.y-lift)
+   if(flight.dx!=null)glow(q.x,q.y-lift,22,'#ffda8840')
+   c.translate(q.x+flight.spin*4*(1-elapsed/.48),q.y-lift)
    c.rotate(flight.spin*(1-elapsed/.48)**2);c.translate(-q.x,-q.y)
   }
  }

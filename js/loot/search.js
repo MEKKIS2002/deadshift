@@ -44,6 +44,7 @@ function rummage(q){
  if(f.looted)return
  if(f.armed&&cars.includes(f))alarm(f,true)
  if(f.cache)return openCellCache(q)
+ const firstGear=floorGuns.length,firstDrop=drops.length
  f.travel=null;f.looted=true;f.openedAt=time;f.side=Math.round(Math.atan2(f.x-p.x,p.y-f.y)*2/pi);searchAudio(f)
  if(f.hasNote&&!bank.noteDropped){bank.noteDropped=true;let s=dropSpot();placePersistentLoot({type:'note',x:s.x,y:s.y,angle:rnd(1)-.5,w:16,h:16})}
  if(f.key){let s=dropSpot();placePersistentLoot({type:'key',code:f.key,x:s.x,y:s.y,angle:-.4,w:30,h:19});f.key=null;playFX('coin',.3)}
@@ -62,5 +63,22 @@ function rummage(q){
  else if(n<.8)spill(q,'cash',2+Math.floor(rnd(5)))
  else if(n<.92)spill(q,'scrap',1)
  containerGear(q);queueRefill(f);utilityDrop(q,.005);if(mapName==='westbridge'&&typeof westStaffLoot==='function')westStaffLoot(f)
+ // Keep pickup and collision coordinates at the validated landing spot.
+ let order=0
+ for(let i=firstDrop;i<drops.length;i++){
+  const toss=drops[i].toss
+  if(toss)toss.delay=.07+.055*Math.min(order++,5)
+ }
+ for(let i=firstGear;i<floorGuns.length;i++){
+  const item=floorGuns[i],flight=item.flight
+  if(!flight||dist(item,p)>90)continue
+  const from=line(q,item,0)&&clearRoute(q,item)?q:p
+  flight.dx=from.x-item.x;flight.dy=from.y-item.y
+  flight.start+=.07+.055*Math.min(order++,5)
+ }
+ if(order){
+  p.searchBurst={x:q.x,y:q.y,at:time}
+  playFX(firstGear<floorGuns.length?'snap':'cloth',.105,q,1.06,.31)
+ }
 
 }

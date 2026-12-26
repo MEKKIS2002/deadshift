@@ -108,7 +108,19 @@ function showFinds(){
 }
 
 function drawDrops(){
- for(let q of drops){let fa=seenAlpha(q,10);if(!fa)continue
+ const burst=p.searchBurst
+ if(burst&&time-burst.at<.48&&clearSight(burst)){
+  const u=(time-burst.at)/.48
+  c.save();clipView();c.globalAlpha=(1-u)**2
+  glow(burst.x,burst.y,34,'#ffc78368')
+  for(let j=0;j<11;j++){
+   const a=j*2.4,r=(8+j*2)*u
+   box(burst.x+Math.cos(a)*r,burst.y+Math.sin(a)*r-13*Math.sin(pi*u),j%3+1,1,j%2?'#c1b7a1':'#ffe2ac')
+  }
+  c.restore()
+ }
+ for(let q of drops){if(q.toss?.delay>0)continue
+ let fa=seenAlpha(q,10);if(!fa)continue
  c.save();c.globalAlpha*=fa
  if(q.toss){
  let t=q.toss,f=t.travel??1

@@ -299,5 +299,7 @@ function searchAudio(f){
  const bag=/bag|case|luggage|pack/i.test(f.name)
  playFX(metal?'latch':bag?'zip':'drag',metal?.135:bag?.14:.09,f,.79+rnd(.13))
  playFX('cloth',.11,f,.88+rnd(.2),.11)
- if(metal)playFX('iron',.047,f,.74,.18)
+ if(metal)playFX('iron',.069,f,.74,.21)
+ else if(!bag)playFX('snap',.073,f,.69,.22)
+ else playFX('cloth',.078,f,1.18,.19)
 }

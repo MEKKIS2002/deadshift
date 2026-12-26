@@ -103,6 +103,13 @@ function makeScreamer(m){
  Object.assign(design(m),{screamer:true,job:-1,shirt:'#9d998e',pants:'#5d5a55',skin:'#d4d3c8',hair:'#0f0d11',hat:0,build:.74,pace:.58,gait:3,style:6,size:1})
 }
 function screamerTick(m,d,dt){
+ if(m.inhaleUntil){
+  m.a=Math.atan2(p.y-m.y,p.x-m.x)
+  if(time<m.inhaleUntil)return true
+  m.inhaleUntil=0
+  m.screamed=true;m.screaming=time+1.6;m.lastTrack=time;m.s=152;m.goal=null;m.rethink=0
+  screamAlert(m);return true
+ }
  if(m.screaming>time){m.a=Math.atan2(p.y-m.y,p.x-m.x);return true}
  if(m.screamed){
   if(m.tracking)m.lastTrack=time
@@ -114,8 +121,9 @@ function screamerTick(m,d,dt){
  let rush=wave&&!rest&&p.waveRemaining<15
  if(m.tracking||rush){
   if(d<240&&(m.tracking||clearSight(m))){
-   m.screamed=true;m.screaming=time+1.6;m.lastTrack=time;m.s=152;m.goal=null;m.rethink=0
-   screamAlert(m);return true
+   m.inhaleUntil=time+.48
+   playFX('sob0',.32,m,1.22)
+   return true
   }
   m.s=rush?150:70;m.searching=false;m.shamble=0
   let to=routeTo(m,p)||p;m.a=Math.atan2(to.y-m.y,to.x-m.x);steer(m,to,dt,d)
@@ -154,6 +162,7 @@ function screamerTick(m,d,dt){
 }
 function screamAlert(m){
  let d=dist(m,p)
+ p.screamShock={at:time,x:m.x,y:m.y,power:clamp(1-d/420,0,1)}
  playFX('scream',.92,m,.92+rnd(.13))
  if(d<900)shake=Math.max(shake,3*(1-d/900))
  // The scream draws a horde out of the nearby streets, out of your sight.

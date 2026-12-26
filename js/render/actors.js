@@ -133,7 +133,7 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  c.rotate(loose*(.14*scan+.08*Math.sin(cycle)))
  c.translate(-2.3*pull+2.7*snap,0);c.rotate((pull*.19-snap*.14)*r.lead)
  if(m.heavy){c.translate(-3*m.braced+(m.stunned>time?2:0),0);c.rotate(m.stunned>time?.12*Math.sin(time*6):.18*m.braced)}
- if(m.screamer){if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
+ if(m.screamer){if(m.inhaleUntil){c.translate(-4,0);c.rotate(.06*Math.sin(t*29))}else if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
  c.save();c.scale(.84+.28*down,1.22*r.build);stamp(art.torso,-3,0,0);c.restore()
  if(m.wounds&4){oval(-4,3,4,2.8,"#54121dbb");box(-6,1,3,2,"#84212b")}
  if(m.roamer){
@@ -186,7 +186,8 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
  if(feeding){elbow=5;elbowY=s*13;reach=12;hy=s*6;hand=-s*.8}
  if(m.blind&&!trip&&k!==2){reach=15+s*3*swing;hy=s*(12+3*Math.sin(t*4));elbowY=s*14}
  if(m.screamer&&!trip){
-  if(m.screaming>time){elbow=1;elbowY=s*15;reach=-4;hy=s*18+Math.sin(t*40)*1.2}
+  if(m.inhaleUntil){elbow=-5;elbowY=s*16;reach=3;hy=s*6}
+  else if(m.screaming>time){elbow=1;elbowY=s*15;reach=-4;hy=s*18+Math.sin(t*40)*1.2}
   else if(!m.screamed){elbow=7;elbowY=s*11;reach=5+.5*Math.sin(t*9+s);hy=s*3.4}
  }
  if(brace){reach=13+brace*3;elbow=4+brace*3;hy=s*8;elbowY=s*13}
@@ -240,7 +241,24 @@ if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,
   let open=m.screaming>time
   // Long, wet, stringy hair hanging forward over the face.
   for(let j=-4;j<=4;j++)stroke(-5,j*1.1,(open?-2:4)+Math.abs(j)*.5,j*1.7+Math.sin(t*2.6+j)*.6,1.2,j%2?'#0b090d':'#1a1519')
-  if(open){oval(3,0,2.6,3.2,'#1a0306');dot(3.4,0,1.4,'#4a0a10')}
+  for(const side of [-1,1]){
+   stroke(-6,side*5,-11,side*(7+Math.sin(7*t)),2,'#302027')
+   stroke(-4,side*6,-9,side*8,1,'#967371')
+   box(1,side*4-1,2,2,open?'#ffcca0':'#cf9d89')
+  }
+  if(open||m.inhaleUntil){
+   const jaw=open?5+.6*Math.sin(32*t):2
+   oval(5,0,jaw+1,4.6,'#762935')
+   oval(5,0,jaw,3.5,'#190e18')
+   if(open){
+    box(7,-2,2,4,'#ad4145')
+    for(let i=-2;i<=2;i+=2)box(1,i,2,1,'#e6ceac')
+    for(let j=0;j<8;j++){
+     const u=(t*2.4+j*.37)%1
+     box(9+u*19,(j-3.5)*u*3,2,1,'#c27368')
+    }
+   }
+  }
   else if(!m.screamed)for(let s of [-1,1]){stamp(art.hand,5,s*3.2+.4*Math.sin(t*9+s),-s*.5);stroke(2,s*4,6,s*2,1,'#e4e2d8')}
  }
  if(down)c.translate(-8*down,0)

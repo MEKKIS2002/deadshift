@@ -264,7 +264,8 @@ function refreshCell(){
  if(!job)return
  let {cell}=job,old=recentGround.get(cell.key)
  if(!old||groundCells.get(cell.key)!==cell){rebuild=null;return}
- let ink=spareInk,stop=performance.now()+1.2
+ let ink=spareInk,stop=performance.now()+.65
+ let remaining=4
  do{
  let batch=[]
  while(batch.length<24){
@@ -281,7 +282,7 @@ function refreshCell(){
  rebuild=null
  break
  }
- }while(performance.now()<stop)
+ }while(--remaining&&performance.now()<stop)
 }
 function scheduleRefresh(cell){
  if(rebuild)return
@@ -308,6 +309,8 @@ function stampStain(ink,form,color){
 }
 function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  let x=cell.x,y=cell.y,next=full?Infinity:owner.next
+ // Dense piles retain their baked image between distinct drying stages.
+ const dense=cell.stains.size+cell.bodies.size>=80
  let stains=full?cell.stains:batch,poses=full?cell.bodies:batch
  for(let b of poses)if(b.sheet&&!b.expired&&b.tint<.68)weatherPose(b)
  if(full)ink.clearRect(0,0,CELL,CELL)
@@ -332,14 +335,16 @@ function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  }else if(b.form>=15&&age<6&&w>4){
   ink.fillStyle='#8c2c3228';ink.fillRect(-.4,-.08,.55,.05)
  }
- if(age<42)next=Math.min(next,time+(b.grow&&age<3.5?.35:age<3?3.02-age:age<14?14.02-age:8))
+ if(dense){
+  if(age<42)next=Math.min(next,b.t+(age<3?3.1:age<14?14.1:42.1))
+ }else if(age<42)next=Math.min(next,time+(b.grow&&age<3.5?.35:age<3?3.02-age:age<14?14.02-age:8))
  }
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1
  for(let b of poses){
  if(!b.sheet||b.expired)continue
  let age=time-b.start
  if(b.tint<.68){
- next=Math.min(next,age<6?b.start+7:time+1.45)
+ next=Math.min(next,dense?time+12:age<6?b.start+7:time+1.45)
  }
  ink.drawImage(b.sheet.canvas,b.u,b.v,POSE,POSE,b.left-x,b.top-y,POSE,POSE)
  }

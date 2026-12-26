@@ -161,6 +161,13 @@ function wallSplatter(fx,fy,hx,hy,intensity=1,gate=null){
  let tier=clamp(Math.round(high?intensity:Math.min(1,intensity)),0,2)
  let art=wallSplatArt(Math.floor(rnd(16)),tier)
  let drawSize=tier===2?24:tier===1?17:11
+ // Replace overlapping decals on the same surface instead of overdrawing piles.
+ for(let i=wallBlood.length-1;i>=0;i--){
+  const old=wallBlood[i]
+  if(old.g===g&&old.car===car&&(old.u-u)**2+(old.v-v)**2<100){
+   wallBlood.splice(i,1);break
+  }
+ }
  wallBlood.push({x:fx,y:fy,u,v,g,wasDoor:g?.wood,changed:g?.changed,car,turn:car?.turn,cx:car?.x,cy:car?.y,art,size:drawSize,a:rnd(6.28),start:time,life:180})
  if(wallBlood.length>240)wallBlood.shift()
  // Pool a small crimson drip on the floor right at the base of the wall
@@ -180,26 +187,37 @@ function castWallSpatter(ox,oy,angle,maxDist,intensity=1,spread=0){
  }
  return false
 }
+const wallInk=document.createElement('canvas').getContext('2d')
 function drawWallBlood(){
  if(!wallBlood.length)return
- c.save()
+ const v=view(),w=Math.ceil(510*v),h=Math.ceil(300*v)
+ const x=Math.floor(p.x)-w,y=Math.floor(p.y)-h
+ // Batch all stamps before applying the 900-ray clip once.
+ const ink=wallInk
+ if(ink.canvas.width<2*w||ink.canvas.height<2*h){
+  ink.canvas.width=2*w;ink.canvas.height=2*h
+ }
+ ink.setTransform(1,0,0,1,-x,-y);ink.clearRect(x,y,2*w,2*h)
+ let any=false
+ // clipView already masks occluded pixels. Avoid retracing each decal ray.
  for(let f of wallBlood){
   if(f.g&&(!f.g.h||f.wasDoor!==f.g.wood||f.g.changed!==f.changed||openSlit(f.g,gateLocal(f.g,f.u,f.v)[1]*48/(f.g.span||48))))continue
   let dx=f.car?f.car.x-f.cx:0,dy=f.car?f.car.y-f.cy:0
   if(f.car){let at=worldPoint(frameOf(f.car,f.car.x,f.car.y,f.car.turn-f.turn),f.u-f.cx,f.v-f.cy);dx=at.x-f.u;dy=at.y-f.v}
   let q={x:f.x+dx,y:f.y+dy}
-  if(Math.abs(q.x-p.x)>505*view()||Math.abs(q.y-p.y)>292*view()||!lit(q)||!clearSight(q))continue
+  if(Math.abs(q.x-p.x)>505*view()||Math.abs(q.y-p.y)>292*view()||!inSightFan(q.x-viewX,q.y-viewY)||!lit(q))continue
   let age=time-f.start
-  c.globalAlpha=.76*clamp((f.life-age)/12,0,1)
-  c.save();c.translate(f.u+dx,f.v+dy)
-  if(f.car)c.rotate(f.car.turn-f.turn)
-  else if(f.g?.v||f.g?.angled)c.rotate(f.g.angled?f.g.a:pi/2)
-  else c.rotate(f.a)
+  any=true
+  ink.globalAlpha=.76*clamp((f.life-age)/12,0,1)
+  ink.save();ink.translate(f.u+dx,f.v+dy)
+  if(f.car)ink.rotate(f.car.turn-f.turn)
+  else if(f.g?.v||f.g?.angled)ink.rotate(f.g.angled?f.g.a:pi/2)
+  else ink.rotate(f.a)
   let hs=f.size/2
-  c.drawImage(f.art,-hs,-hs,f.size,f.size)
-  c.restore()
+  ink.drawImage(f.art,-hs,-hs,f.size,f.size)
+  ink.restore()
  }
- c.restore()
+ if(any)c.drawImage(ink.canvas,0,0,2*w,2*h,x,y,2*w,2*h)
 }
 
 // Intersect the swept projectile with the same plane used for sight, even at grazing angles.
@@ -447,7 +465,7 @@ function motion(dt,x,y){
  tracks=tracks.filter(q=>(q.life-=dt)>0)
  fragments=fragments.filter(f=>{
  f.life-=dt;if(f.life<=0)return false
- if(f.landed&&!f.roll&&!f.h&&!f.dz)return true
+ if(f.landed&&!f.h&&!f.dz&&(!f.roll||f.v*f.v+f.u*f.u<=25))return true
  let spd=Math.hypot(f.v,f.u)
  if(f.h>0||f.dz>0){
   let x=f.x+f.v*dt,y=f.y+f.u*dt
@@ -575,4 +593,48 @@ const gearModels={
  boots:[['Rain boots','Sneakers'],['Hiking boots','Winter boots'],['Work boots'],['Combat boots'],['Tactical boots']],
  gloves:[['Garden gloves','Bike gloves'],['Work gloves','Winter gloves'],['Leather gloves'],['Tactical gloves'],['Armored gloves']],
  vest:[['Hi-vis vest','Fishing vest'],['Hunting vest'],['Police vest'],['Plate carrier'],['Heavy armor']]
+}
+
+// Short, broken pressure fronts stay behind the HUD and stop at the sight mask.
+function drawScreamWaves(){
+ const hit=p.screamShock
+ if(!hit||time-hit.at>=1.6||!inSightFan(hit.x-viewX,hit.y-viewY))return
+ c.save();clipView();c.translate(hit.x,hit.y)
+ for(let i=0;i<3;i++){
+  const age=(time-hit.at-i*.23)/1.12
+  if(age<=0||age>=1)continue
+  const r=14+age*360
+  c.globalAlpha=.54*(1-age)**2
+  c.strokeStyle=i===1?'#e39c86':'#f9e5ca'
+  c.lineWidth=2.5-age*2
+  c.beginPath()
+  for(let j=0;j<10;j++){
+   const a=j*pi/5+i*.35
+   c.moveTo(r*Math.cos(a),r*Math.sin(a));c.arc(0,0,r,a,a+.39+.15*Math.sin(j*19))
+  }
+  c.stroke()
+ }
+ c.restore()
+}
+function drawScreamShock(){
+ const hit=p.screamShock
+ if(!hit)return
+ const age=time-hit.at
+ if(age>=2||age<0){p.screamShock=null;return}
+ const k=hit.power*(1-age*.5)**2
+ const a=Math.atan2(hit.y-p.y,hit.x-p.x)
+ c.save()
+ const edge=c.createRadialGradient(480,270,110,480,270,530)
+ edge.addColorStop(0,'#33172300');edge.addColorStop(.64,'#64263980');edge.addColorStop(1,'#200e1afa')
+ c.globalAlpha=k;box(0,0,960,540,edge)
+ c.globalAlpha=k*.56
+ glow(480+410*Math.cos(a),270+245*Math.sin(a),320,'#edab87ae')
+ c.translate(480,270)
+ c.globalAlpha=k*.38*prefs.shake/100
+ for(let i=0;i<48;i++){
+  const angle=i*2.4,r=.84+.13*Math.sin(73*i+age*6)
+  const x=540*Math.cos(angle),y=310*Math.sin(angle)
+  stroke(x*r,y*r,x,y,1,'#e2c4ab')
+ }
+ c.restore()
 }

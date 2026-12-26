@@ -41,6 +41,7 @@ function spill(source,kind,n,slot){
  let target={x:p.x+26*Math.cos(angle),y:p.y+26*Math.sin(angle)}
  if(blocked(target.x,target.y,10)||!line(p,target)||!clearRoute(p,target))continue
  let space=26
+ for(const item of floorGuns)if(Math.abs(item.x-target.x)<26&&Math.abs(item.y-target.y)<26)space=Math.min(space,dist(item,target))
  for(let other of drops)space=Math.min(space,dist(other,target))
  let score=space-j*.55
  if(score>best){spot=target;best=score}
@@ -89,7 +90,9 @@ function supplyTick(dt){
  if(q.life<=0)return false
 if(q.ignored&&dist(p,q)>q.ignored)q.ignored=0;if(q.ignored)return true
  if(q.toss){
- let t=q.toss;t.age+=dt
+ let t=q.toss
+ if(t.delay>0){t.delay-=dt;return true}
+ t.age+=dt
  let after=t.age-t.duration
  // Follow the clear path to the landing point in three shrinking arcs.
  let first=after<0,second=after<t.hop

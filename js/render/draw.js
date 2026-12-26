@@ -85,6 +85,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
  }
  if(!title)vehicleSignals(t)
+ if(!title&&!spec)drawScreamWaves()
  if(!title&&!spec)drawEvac(t)
  if(!p.departure){
  if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
@@ -105,6 +106,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   c.restore()
  }
  c.restore();c.save();drawVignette()
+ if(!title&&!spec)drawScreamShock()
  if(!title&&mapName==='westbridge'&&p?.beacon){
   const bp=Math.max(0,Math.sin(t*6.2))**2
   if(bp>.02){

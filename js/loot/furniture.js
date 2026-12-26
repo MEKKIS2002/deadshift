@@ -384,7 +384,9 @@ function openDrawer(q,t,w,h,tone,ink,hi,lo){
 function openedFurniture(){
  for(let q of furnitureLoot){
   if(!q.looted||Math.abs(q.x-p.x)>990||Math.abs(q.y-p.y)>600)continue
-  let t=openness(q)
+  const age=time-q.openedAt
+  // A brief recoil as the drawer hits its stops.
+  let t=age<.25?openness(q):age<.42?1-.028*(.42-age)/.17-.045*Math.sin(pi*(age-.25)/.17):1
   if(q.boxes){rot(0,0,0,()=>openBoxRack(q,t));continue}
   if(q.anim==='flightCase'){openFlightCase(q,t);continue}
   if(q.anim==='boxTower'){openBoxTower(q,t);continue}
