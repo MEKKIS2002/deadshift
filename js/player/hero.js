@@ -113,27 +113,27 @@ function heroPackSprite(){
   S.rect(7,5,4,12,'#3c3f2c');S.rect(8,6,2,3,'#9e936e');S.rect(8,13,2,3,'#9e936e')
  })
 }
-function heroTorsoSprite(){
- return heroSheet('torso',18,28,S=>{
+function heroTorsoSprite(a){
+ return heroSheet('torso'+a.jacket,18,28,S=>{
   // Field jacket: tapered shoulders, dark collar, shoulder seams, front storm flap & chest pockets
   let rows=[]
   for(let y=2;y<=25;y++){
    let d=Math.abs(y-13.5),x0=d>9?3:d>6?2:1,x1=d>10?13:d>7?14:15
    rows.push([y,x0,x1])
   }
-  S.part(rows,'#46545e',{light:.28,dark:-.32,line:-.78})
+  S.part(rows,a.jacket,{light:.28,dark:-.32,line:-.78})
   S.rect(2,8,4,12,'#2c353d');S.rect(4,10,2,8,'#1b2126')
-  S.rect(6,3,3,4,'#343f47');S.rect(6,21,3,4,'#343f47')
-  S.rect(12,6,2,5,'#354049');S.rect(12,17,2,5,'#354049')
+  S.rect(6,3,3,4,a.sleeve);S.rect(6,21,3,4,a.sleeve)
+  S.rect(12,6,2,5,a.sleeve);S.rect(12,17,2,5,a.sleeve)
   S.rect(14,10,1,8,'#262e35')
  })
 }
-function heroPelvisSprite(){
- return heroSheet('pelvis',12,18,S=>{
+function heroPelvisSprite(a){
+ return heroSheet('pelvis'+a.pants,12,18,S=>{
   let rows=[[2,2,9],[3,1,10]]
   for(let y=4;y<=13;y++)rows.push([y,1,10])
   rows.push([14,1,10],[15,2,9])
-  S.part(rows,'#383f47',{light:.22,dark:-.32,line:-.78})
+  S.part(rows,a.pants,{light:.22,dark:-.32,line:-.78})
   S.rect(4,2,3,14,'#3d3224');S.rect(5,7,2,4,'#b0a282')
  })
 }
@@ -144,30 +144,30 @@ function heroShoeSprite(s){
   S.rect(9,2,3,5,'#574d44');S.rect(4,3,4,3,'#25211e')
  })
 }
-function heroHeadSprite(){
- return heroSheet('head',18,16,S=>{
+function heroHeadSprite(a){
+ return heroSheet('head'+a.skin+a.hair+a.female,18,16,S=>{
   // Natural top-down head: cropped textured hair, distinct ears, shaded brow & nose bridge
   let rows=[[2,5,11],[3,3,13],[4,2,14]]
   for(let y=5;y<=10;y++)rows.push([y,2,15])
   rows.push([11,2,14],[12,3,13],[13,5,11])
-  S.part(rows,'#3c2b20',{light:.28,dark:-.34,line:-.8})
+  S.part(rows,a.hair,{light:.28,dark:-.34,line:-.8})
   // Forehead / face skin on the front (+x) & ears
-  S.rect(11,4,4,8,'#c48d68');S.rect(12,5,3,6,'#d8a480')
-  S.rect(14,7,2,2,'#d8a480');S.set(15,7,'#b57b56')
-  S.rect(7,1,3,2,'#c48d68');S.rect(7,13,3,2,'#c48d68')
+  S.rect(11,4,4,8,a.skin);S.rect(12,5,3,6,a.light)
+  S.rect(14,7,2,2,a.light);S.set(15,7,a.shadow)
+  S.rect(7,1,3,2,a.skin);S.rect(7,13,3,2,a.skin)
   // Subtle hair texture & parting
-  S.rect(4,5,5,2,'#523c2e');S.rect(6,9,4,2,'#2a1e16');S.set(9,6,'#523c2e')
+  S.rect(4,5,5,2,a.shine);S.rect(6,9,4,2,a.roots);S.set(9,6,a.shine)
  })
 }
-function heroHandSprite(){
- return heroSheet('hand',9,9,S=>{
+function heroHandSprite(a){
+ return heroSheet('hand'+a.skin,9,9,S=>{
   let rows=[[2,2,6],[3,1,7],[4,1,7],[5,1,7],[6,2,6]]
-  S.part(rows,'#c48d68',{light:.28,dark:-.32,line:-.8})
-  S.set(3,3,'#e0b290')
+  S.part(rows,a.skin,{light:.28,dark:-.32,line:-.8})
+  S.set(3,3,a.light)
  })
 }
 function drawHero(m,t){
- const tech=m.technician
+ const tech=m.technician,a=tech||m.civilian?standardOutfit:playerOutfit()
  let x=m.x,y=m.y,aim=m.boardAngle??(tech?m.a:aimAngle())
  let k=m.crouch||0,lean=m.lean||0,L=tech?0:limp(),walk=m.walking,ph=m.stride||0
  const attack=m.attack,elapsed=time-m.swing
@@ -200,7 +200,7 @@ function drawHero(m,t){
  let th=m.throwing?clamp((time-m.throwing.at)/.3,0,1):0,rel=Math.max(0,1-(time-(m.throwAt??-9))/.2)
  torsoA+=jab*.42+sa*(twoHand?.5:.3)+thrust*.25-.4*th*(rel?0:1)+.3*rel
  jab=Math.max(jab,th>0?1:rel*.8)
- let jacket='#46545e',sleeve='#39454e',pants='#383f47',pantsHi='#4c5560',ink='#0c1014'
+ const {jacket,sleeve,pants,crease:pantsHi}=a,ink='#0c1014'
  let bx=x-Math.cos(wallA)*2.5*lean,by=y-Math.sin(wallA)*2.5*lean
  // Plant the feet partway into the lean and put the hands on the firing line.
  let pkX=m.peekX||0,pkY=m.peekY||0,pkD=Math.hypot(pkX,pkY),visS=pkD>.5&&!highBlocked(x+pkX,y+pkY)?1:0
@@ -236,7 +236,7 @@ function drawHero(m,t){
    if(m.kit?.boots)bootArt(m.kit.boots,fx+1,s)
    else{let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;rot(fx+1.5,fy,s*.1,()=>{c.drawImage(heroShoeSprite(s),-7,-4.5)});c.imageSmoothingEnabled=smooth}
   }
-  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroPelvisSprite(),-6,-9);c.imageSmoothingEnabled=smooth
+  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroPelvisSprite(a),-6,-9);c.imageSmoothingEnabled=smooth
  })
  // Torso, pack and slung gear. Peeking leans upper body slightly without stretching sprites apart.
  rot(bx+vx*.76,by+vy*.76,torsoA,()=>{
@@ -254,7 +254,7 @@ function drawHero(m,t){
   c.imageSmoothingEnabled=smooth
   if(!tech)carriedArt(strike,walk?Math.sin(ph):0)
   smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false
-  c.drawImage(heroTorsoSprite(),-9,-14)
+  c.drawImage(heroTorsoSprite(a),-9,a.female?-13:-14,18,a.female?26:28)
   c.imageSmoothingEnabled=smooth
   if(tech){
    const fabric=m.hit>time?'#ef7145':m.civilian?'#398982':'#efcf26'
@@ -324,7 +324,7 @@ function drawHero(m,t){
    if(ex>Math.max(sx,hx)-.5)ex=Math.max(sx,hx)-.5
    stroke(sx,sy,ex,ey,5.6,ink);stroke(ex,ey,hx,hy,4.7,ink)
    stroke(sx,sy,ex,ey,4.2,jacket);stroke(ex,ey,hx,hy,3.6,sleeve)
-   stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,'#5d6d78')
+   stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,a.seam)
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
   if(m.treatment){
@@ -361,7 +361,7 @@ function drawHero(m,t){
   for(let s of [-1,1]){
    let [hx,hy]=hands[s]
    if(m.kit?.gloves)gloveArt(m.kit.gloves,hx,hy,s)
-   else{let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHandSprite(),Math.round(hx-4.5),Math.round(hy-4.5));c.imageSmoothingEnabled=smooth}
+   else{let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHandSprite(a),Math.round(hx-4.5),Math.round(hy-4.5));c.imageSmoothingEnabled=smooth}
   }
  })
  // Head: turns with the aim, ducks forward when crouched.
@@ -373,7 +373,11 @@ function drawHero(m,t){
    for(const y of [-6,6]){dot(8,y,3,'#151e23');box(7,y-2,2,4,'#74847c')}
   }
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
-  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(),-9,-8);c.imageSmoothingEnabled=smooth
+  if(a.female){
+   box(-12,-3,6,6,ink);box(-11,-2,5,4,a.roots);box(-10,-2,3,2,a.shine)
+   box(-8,-3,2,6,'#24292c')
+  }
+  let smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(heroHeadSprite(a),-9,-8);c.imageSmoothingEnabled=smooth
  })
 
 }

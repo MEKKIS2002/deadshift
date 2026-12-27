@@ -1,0 +1,15 @@
+.mirrorRoom{display:grid;grid-template-columns:40% 1fr;gap:5cqw;padding:2.6cqw 6cqw;height:100%;box-sizing:border-box;background:#10181d}
+.mirrorGlass{position:relative;display:grid;place-items:center;background:linear-gradient(121deg,transparent 26%,#dffaff08 26% 31%,transparent 31% 33%,#dffaff07 33% 34%,transparent 34%),radial-gradient(ellipse at 50% 42%,#527171,#223437 68%,#152025);border:.35cqw solid #475758;box-shadow:inset 0 0 0 .4cqw #0b1114,0 .4cqw #070c0e;min-height:0}
+.mirrorGlass:before{content:"";position:absolute;top:2%;width:72%;height:.55cqw;background:#dcfff3;box-shadow:0 .5cqw 2cqw #b2ffed88}
+.mirrorGlass:after{content:"";position:absolute;bottom:4%;width:52%;height:4%;background:#0c171a88;border-radius:50%}
+.mirrorGlass canvas{position:absolute;inset:auto;bottom:4%;left:50%;transform:translateX(-50%);height:89%;width:auto;image-rendering:pixelated;z-index:1;filter:drop-shadow(.6cqw .7cqw #0b16194d)}
+.mirrorControls{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.mirrorLabel{font-size:2cqw;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;margin-bottom:.35cqw}
+.mirrorLabel span{font-size:1.45cqw;color:#acc1c2}
+.mirrorChoices,.mirrorActions{display:flex;gap:.6cqw}
+#layer .mirrorRoom button{flex:1;background:#202e34;color:#c8d6d6;font-size:1.75cqw;padding:.36cqw;border:2px solid #39484d;height:3.5cqw}
+#layer .mirrorRoom button:hover{border-color:#d0ded8}
+#layer .mirrorRoom button[aria-pressed=true]{border-color:#ffc453;color:#ffc453;background:#352f23}
+.mirrorChoices i{display:block;width:100%;height:100%;box-shadow:inset 0 .22cqw #ffffff22,inset 0 -.25cqw #0003}
+.mirrorActions{border-top:2px solid #354348;padding-top:1.2cqw}
+#layer .mirrorActions [data-save]{flex:1.5;background:#ffbd52;color:#11181a;border-color:#ffcf80}

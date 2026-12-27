@@ -126,6 +126,7 @@ function paintDispatchVan(){
 }
 
 function baseSpotList(){return [
+ {x:BX+1213,y:BY+1008,r:52,label:'Bathroom mirror · appearance',available:()=>p.x>BX+1181,use:bathroomMirror},
  {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · choose map',available:insideVan,use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
@@ -441,7 +442,7 @@ function paintBase(){
  box(1075,221,40,18,'#0a211d')
  for(let k=0;k<18;k++){let h=2+Math.round(5*Math.abs(Math.sin(k*4)*Math.cos(k*.3)));box(1077+k*2,230-h,1,h*2,'#80e6b3')}
  for(let u of [1123,1138]){dot(u,230,6,'#111920');dot(u,230,4,'#85948b');box(u,226,1,5,'#fff4cd')}
- for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
+ for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[1219,935,'MIRROR'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
   box(x-36,y-10,72,14,'#0f171b');box(x-36,y-10,2,14,'#e4a54a');label(name,x,y,10,'#f1d7a1','center')
  }
  plant(1152,556,false)
@@ -470,6 +471,10 @@ function paintBase(){
  // WC / Bathroom
  prop(1276,942,30,34,'shower','S');prop(1268,1004,32,32,'toilet','N');prop(1192,1008,42,24,'sink','N')
 
+ // Backlit mirror mounted behind the basin.
+ box(1191,1031,44,12,'#111c20');box(1193,1032,40,8,'#718b91')
+ box(1195,1033,36,5,'#a5c8c7');box(1197,1039,32,2,'#ddfff6')
+ for(let i=0;i<5;i++)box(1202+i,1037-i,3,1,'#e4ffff')
  // 5f. Kennel Bay & Firing Range
  // Companion kennels (SCOUT hound bed, KITE quad-rotor pad, AXLE charging bay + feeding bowls)
  pixPanel(1285,305,72,50,'#3a2a20',{shadow:true,mat:'wood',seed:1285});O(1321,330,28,18,'#7a5a3a');O(1321,330,20,12,'#9a7a4a')
@@ -521,7 +526,7 @@ function paintBase(){
 }
 const baseLights=[
  // Indoor room warm bulbs & cool range lights
- [440,540,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
+ [1213,1034,138,1,'#9de4df33','desk'],[440,540,210,.9,'#ff9a3a22'],[460,760,210,.88,'#ff9a3a1e'],
  [805,285,190,.96,'#ffc87728'],[820,445,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
  [944,742,116,.9,'#ffd07722','desk'],[845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
  [696,947,140,.95,'#ffa94a46','floor'],[1120,775,190,.95,'#ffd89a22'],
