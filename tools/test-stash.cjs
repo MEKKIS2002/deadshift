@@ -77,9 +77,9 @@ async function test(){
    check(!profile.kit.armor.helmet&&s.stock[0]===2&&!s.armor.helmet,'Death handling')
    s.stock=[1,2,3,4];p.main=5;p.bought={};p.kit.helmet=nightVisionHelmet();s.armor.helmet=1
    recoverRaidGear({kept:[]})
-   check(profile.kit.main===5&&profile.kit.gear.helmet.nv&&s.armor.helmet===1,'Full locker')
+   check(profile.kit.main===5&&s.gear['helmet:1'].nv&&s.armor.helmet===1,'Full locker')
    storeGun(0);swapArmor('helmet')
-   check(profile.kit.main===1&&s.stock[0]===5&&s.gear.helmet.nv&&!profile.kit.gear.helmet,'Swap')
+   check(profile.kit.main===1&&s.stock[0]===5&&s.gear['helmet:1'].nv&&profile.kit.armor.helmet===1,'Swap')
   })
   assert.deepEqual(errors,[])
   console.log('Stash extraction, persistence, crafting, equipment and death checks passed')

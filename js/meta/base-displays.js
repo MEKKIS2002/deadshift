@@ -140,8 +140,9 @@ function paintSupplyShelves(s){
   shelfText(n,x+32,851,13,n?components[j].color:'#627375','center')
  }
  for(const [i,slot] of armorSlots.entries()){
-  const x=287+i*30,tier=s.armor[slot]
-  if(tier)ctx.drawImage(gearIcon(s.gear[slot]||armorPiece(slot,tier-1)),x,863,29,23)
+  const key=s.armor[slot]?slot:Object.keys(s.armor).find(k=>k.startsWith(slot+':'))
+  const x=287+i*30,tier=s.armor[key]
+  if(tier)ctx.drawImage(gearIcon(s.gear[key]||armorPiece(slot,tier-1)),x,863,29,23)
   else{box(x+5,874,19,2,'#435052');box(x+13,870,3,6,'#69716b')}
  }
  for(let y of [779,806,833,858,886])rackBeam(282,y,130,beam)

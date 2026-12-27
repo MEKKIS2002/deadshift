@@ -27,7 +27,7 @@ function gunOffer(key,n){
 }
 function sellArmor(key,tier){
  const slot=key.slice(1),source=key[0]==='p'?profile.kit:stores()
- if(!inBase()||mode!=='hub'||!armorSlots.includes(slot)||!tier||source.armor?.[slot]!==tier)return
+ if(!inBase()||mode!=='hub'||!armorSlots.includes(slot.split(':')[0])||!tier||source.armor?.[slot]!==tier)return
  delete source.armor[slot];delete source.gear?.[slot]
  profile.coins+=armorRefund(tier);saveProfile();playFX('coin',.4);stashPage('Armor')
 }
@@ -54,9 +54,9 @@ function recoverRaidGear(r){
  for(const slot of armorSlots){
   const g=p.kit[slot]
   if(!g||g.life<=0)continue
-  if(g.bought||s.armor[slot]){
+  if(g.bought){
    kit.armor[slot]=g.tier+1;kit.gear[slot]=savedArmor(g);packed++
-  }else{s.armor[slot]=g.tier+1;s.gear[slot]=savedArmor(g);safe++}
+  }else{const key=freeArmorKey(s,slot);s.armor[key]=g.tier+1;s.gear[key]=savedArmor(g);safe++}
  }
  p.bag.forEach((n,j)=>{s.supplies[j]+=n;safe+=n})
  if(safe)r.kept.push(safe+' stored')
@@ -180,13 +180,13 @@ function stashPage(filter='All',selected='',confirmSale=false){
  })
  for(const slot of ['main','side'])if(kit[slot]!=null)packed.push(gun(kit[slot],'p'+slot,`storeGun('${slot}')`,s.stock.length>=rackSize()))
  s.stock.forEach((n,i)=>rows.push(gun(n,'w'+i,`storeGun(${i})`,false,fittingSpec(s.stockFits[i]))))
- for(const slot of armorSlots)for(const [source,list] of [[kit,packed],[s,rows]]){
-  const tier=source.armor?.[slot]
-  if(!tier)continue
-  const g=source.gear?.[slot]||armorPiece(slot,tier-1)
-  list.push({gear:g,slot,tier,key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
-   note:plain(g.guard+'% guard · '+g.max+' durability '+(g.perk||'')),action:`swapArmor('${slot}')`,
-   button:kit.armor?.[slot]&&s.armor[slot]?'Swap armor':source===kit?'Store armor':'Equip armor'})
+ for(const [source,list] of [[kit,packed],[s,rows]])for(const [key,tier] of Object.entries(source.armor||{})){
+  const slot=key.split(':')[0]
+  if(!tier||!armorSlots.includes(slot)||!/^\w+(:\d+)?$/.test(key))continue
+  const g=source.gear?.[key]||armorPiece(slot,tier-1)
+  list.push({gear:g,slot,tier,key:(source===kit?'p':'a')+key,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
+   note:plain(g.guard+'% guard · '+g.max+' durability '+(g.perk||'')),
+   button:source===kit?'Unequip':kit.armor?.[slot]?'Swap armor':'Equip armor'})
  }
  items.forEach(([name,,,tone],j)=>{
   for(const [count,list] of [[s.supplies[j],rows],[kit.bag[j],packed]])if(count){
@@ -282,13 +282,15 @@ function stashPage(filter='All',selected='',confirmSale=false){
    }else if(pos)layout['s'+a.j+'-'+s.supplies[a.j]]=pos
    s.stockLayout=layout
    moveSupply(a.j,a.load,1,filter)
+  }else if(a.category==='Armor'){
+   if(pos)s.stockLayout=layout
+   swapArmor(a.slot,fromBag?null:a.key.slice(1),filter,pos)
   }else{
    if(fromBag&&pos){
-    const id=a.category==='Armor'?'a'+a.slot+'-0':'gun'+a.n+'-'+s.stock.filter(n=>n===a.n).length
+    const id='gun'+a.n+'-'+s.stock.filter(n=>n===a.n).length
     layout[id]=pos;s.stockLayout=layout
    }
-   if(a.category==='Armor')swapArmor(a.slot)
-   else storeGun(fromBag?a.slot:Number(a.key.slice(1)))
+   storeGun(fromBag?a.slot:Number(a.key.slice(1)))
   }
   playFX('rack',.26)
  }
@@ -298,7 +300,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   if(!e.shiftKey||!a?.slot||a.disabled)return
   e.stopPropagation();transfer(a)
  },true)
- if(pick?.slot==='bag'||pick?.field!=null)root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
+ if(!confirmSale&&(pick?.slot==='bag'||pick?.category==='Armor'))root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
  root.querySelector('.sortStock').onclick=()=>{
   stashSort=1-stashSort
   s.stockLayout=stockLayout(rows.slice().sort(compare),{}).layout

@@ -359,14 +359,31 @@ function facilityPage(i,pending=null){
  hubFrame(rooms[i],'BASE SERVICES',`<div class="ops station" style="--accent:${tone}"><nav>${tabs}</nav><div class="stationMain">${i===1&&benchMode===2?blueprintBench(s,nav,pending):`<aside><div class="stationArt"><img data-station="${i}" src="${serviceArt(i)}"></div><b>${status}</b><p>${note}</p><small>${s.parts} SALVAGE &nbsp; / &nbsp; GRID ${s.grid}</small>${materialShelf(s)}<button onclick="stashPage('Supplies')">Pack supplies →</button></aside><section>${nav}${html}</section>` }</div></div>`,upgradeTab(i)+tabBtn(false,'Safehouse','homeEditor()')+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
 
 }
-function swapArmor(slot){
+// Keep the original reserve key for existing saves and number extra copies.
+function freeArmorKey(s,slot){
+ let key=slot
+ for(let i=1;s.armor[key];i++)key=slot+':'+i
+ return key
+}
+function swapArmor(slot,key=slot,filter='All',pos){
  if(!armorSlots.includes(slot))return
- const reserve=outpost().armor??={},kit=profile.kit.armor??={}
- const worn=profile.kit.gear??={},saved=stores().gear
- ;[worn[slot],saved[slot]]=[saved[slot],worn[slot]]
- const old=kit[slot]||0
- kit[slot]=reserve[slot]||0;reserve[slot]=old
- saveProfile();facilityPage(0)
+ const s=stores(),kit=profile.kit.armor??={},worn=profile.kit.gear??={}
+ const storing=key===null
+ if(storing){
+  if(!kit[slot])return
+  key=freeArmorKey(s,slot)
+ }else if(key.split(':')[0]!==slot||!s.armor[key])return
+ const old=kit[slot],gear=worn[slot]
+ if(storing){delete kit[slot];delete worn[slot]}
+ else{kit[slot]=s.armor[key];worn[slot]=s.gear[key]}
+ const uid='a'+key+'-0'
+ if(old){
+  s.armor[key]=old;s.gear[key]=gear
+  if(pos)(s.stockLayout??={})[uid]=pos
+ }else{
+  delete s.armor[key];delete s.gear[key];delete s.stockLayout?.[uid]
+ }
+ saveProfile();stashPage(filter)
 }
 function storeGun(key){
  const s=stores(),k=profile.kit

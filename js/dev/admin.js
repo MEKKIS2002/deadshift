@@ -369,13 +369,11 @@ function grantSafehouse(kind,j,v,read){
  }
  case 'Armor':{
   const a=labCatalog()[v.Armor],slot=a.slot
-  const dest=s.armor[slot]?kit:s
-  dest.armor??={};dest.gear??={}
-  if(dest.armor[slot])return 'Both '+slot+' slots are occupied'
+  const key=freeArmorKey(s,slot)
   const g=a.nv?nightVisionHelmet():wearable(slot,a.tier)
   g.name=a.model+(g.name.includes(' · ')?g.name.slice(g.name.indexOf(' · ')):'')
-  g.model=a.model;dest.armor[slot]=a.tier+1;dest.gear[slot]=savedArmor(g)
-  return a.model+(dest===s?' stored':' packed')
+  g.model=a.model;s.armor[key]=a.tier+1;s.gear[key]=savedArmor(g)
+  return a.model+' stored'
  }
  case 'Supply':s.supplies[v.Supply]+=v.Stack;break
  case 'Material':s.materials[v.Material]+=v.Stack;break
