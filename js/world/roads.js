@@ -225,6 +225,8 @@ function route(r,...points){
 }
 
 function paintRoads(){
+ // Lay the deck beneath the continuous street so only the shoulders show.
+ for(const y of bridges)sidewalk(2010,y-96,320,192,'#51565a')
  ctx.save();ctx.lineCap='round'
  for(let [extra,color] of [[16,'#51565a'],[9,'#808383'],[6,'#141f2c'],[0,'#293542']]){
  for(let a of streets){
@@ -369,16 +371,19 @@ function bus(x,y,v,col){
  for(let s of [-1,1]){box(115,s*32-3,5,7,'#ffde89');box(-120,s*32-3,5,7,'#ff513d')}
  });lamp(x,y,'#8dcceb',88)
 }
-function road(x,y,len,a){rot(x,y,a,()=>{
- box(0,-98,len,196,'#8a8e89');box(0,-93,len,186,'#121d28');box(0,-88,len,176,'#273442')
- ctx.save();ctx.translate(0,-88);laneSurface(len,176,x+y);ctx.restore()
- for(let i=0;i<len;i+=48){wornStripe(i,-2,25,4,'#cdb67a99');for(let s of [-1,1])box(i,s*80,45,2,'#c7c9b955')}
-})}
-
 citySteps.push(()=>{
+// Keep the river and silt beneath the spans without overwriting road paint.
+ctx.save();ctx.beginPath()
+let waterStart=-OY
+for(const y of [...bridges,2116]){
+ ctx.rect(2020,waterStart,300,y-96-waterStart)
+ waterStart=y+96
+}
+ctx.clip()
 box(2020,-OY,300,2020+OY,'#0b1c29')
 // Subtle dark submerged silt & riverbed stone mottling (live surface flow renders in riverCurrent).
 for(let i=0;i<3600;i++)box(2024+rnd(276),rnd(2020+OY)-OY,rnd(14)+2,rnd(4),i%2?'#14303d2e':'#040c1555')
+ctx.restore()
 let lastBank=-OY
 for(let y of [...bridges,2116]){
  let h=y-96-lastBank
@@ -395,7 +400,6 @@ for(let y of [...bridges,2116]){
   }
  }
  if(y<2000){
- road(2010,y,320,0)
  for(let s of [-1,1]){
  wall(2000,y+s*95-7,340,14);walls.at(-1).low=true
  for(let x=2010;x<=2330;x+=80){box(x-6,y+s*95-8,12,16,'#9f845d')}
