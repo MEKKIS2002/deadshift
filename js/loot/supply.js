@@ -167,8 +167,9 @@ function lootMenu(){
  let l=j?p.yieldBonus:p.luck
  return '<article><div class=k>LEVEL '+l+' / 4</div><h3>'+name+'</h3><p>'+(j?'+1 round per ammo drop':'+0.5 percentage points per ammo type')+'</p><button '+(l>=4?'disabled':'')+' onclick="boostLoot('+j+')">'+(l>=4?'Maxed':'Choose')+'</button></article>'
  }).join('')+'</div></section>')
+ lockChoices()
 }
-function boostLoot(j){let key=j?'yieldBonus':'luck';if(mode!=='lootperk'||p[key]>=4)return;p[key]++;sound(810);upgrade()}
+function boostLoot(j){if(performance.now()<choiceReadyAt)return;let key=j?'yieldBonus':'luck';if(mode!=='lootperk'||p[key]>=4)return;p[key]++;sound(810);upgrade()}
 
 
 

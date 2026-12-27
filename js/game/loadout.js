@@ -23,9 +23,21 @@ cv.onpointercancel=()=>fire=false
 cv.onpointerleave=()=>fire=false
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&worldRunning())pause()})
 
-let queue=[]
+let queue=[],choiceReadyAt=0
+function lockChoices(){
+ const panel=layer.firstElementChild
+ choiceReadyAt=performance.now()+1000
+ panel.inert=true;panel.classList.add('drawing')
+ const unlock=()=>{
+  if(!panel.isConnected)return
+  if(performance.now()<choiceReadyAt)return requestAnimationFrame(unlock)
+  panel.inert=false;panel.classList.remove('drawing')
+  playFX('terminalKey',.18)
+ }
+ setTimeout(unlock,1000)
+}
 function choose(j){
- if(mode!=='perk'||!choices[j])return
+ if(mode!=='perk'||performance.now()<choiceReadyAt||!choices[j])return
  playFX('snap',.48)
  let a=choices[j]
  if(a[0]==='Loot drop')return lootMenu(true)
@@ -40,9 +52,26 @@ function upgrade(){
  if(!queue.length)return play()
  let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>!(p.convert&&['Reclaim','Reserve swap'].includes(a[0]))&&rank(a)<a[3]&&wave>=(a[4]||0))
  if(pool.length<3)pool.push(...reserves.filter(a=>a[0]!=='Bandages'||p.h<p.max))
- choices=Array.from({length:3},()=>pool.splice(Math.floor(rnd(pool.length)),1)[0])
+ choices=Array.from({length:3},()=>{
+  const weights=pool.map(a=>[1,.88,.68,.44,.23][traitTier(a)]*(traitLink(a)?1.45:1))
+  let roll=rnd(weights.reduce((sum,n)=>sum+n,0))
+  return pool.splice(weights.findIndex(n=>(roll-=n)<0),1)[0]
+ })
  if(!risk&&wave===vaultPerk[4]&&(+p.vault||0)<2&&!choices.includes(vaultPerk))choices[2]=vaultPerk
- screen('perk',`<section><div class=k>WAVE ${wave} CLEARED / ${risk?'TRADE-OFF FOR WAVES '+(wave+1)+'–'+(wave+5):'FIELD PERK'}</div><h2>${risk?'Choose a trade-off':'Choose one upgrade'}</h2><div class=row>${choices.map((a,i)=>`<article>${perkSymbol(a)}<div class=k>${risk?'5 WAVES':a[3]?'RANK '+(rank(a)+1)+' / '+a[3]:'ONE USE'}</div><h3>${a[0]}</h3><p>${perkText(a)}</p>${risk?'<p style="color:#ff967b">'+a[2]+'</p>':''}<button onclick="choose(${i})">[${i+1}] Select</button></article>`).join('')}</div></section>`)
+ const cards=choices.map((a,i)=>{
+  const tier=traitTier(a),link=traitLink(a)
+  const rankText=risk?'5 WAVES':a[3]?'RANK '+(rank(a)+1)+' / '+a[3]:'ONE USE'
+  return `<article style="--ink:${rarities[tier].color};--n:${i}">
+    <div class="traitGrade">${rarities[tier].name}<span>${rankText}</span></div>
+    <div class="crest">${perkSymbol(a)}</div><h3>${a[0]}</h3>
+    <p>${a[0]==='Vault'?'Vault furniture and boarded doors with Space.':a[1]}</p>${risk?'<p class="cost">'+a[2]+'</p>':''}
+    <div class="link">${link?'◆ '+link:''}</div>
+    <button onclick="choose(${i})"><kbd>${i+1}</kbd> Select</button></article>`
+ }).join('')
+ screen('perk',`<section class="draft"><div class=k>WAVE ${wave} CLEARED</div><h2>${risk?'Trade-off':'Field trait'}</h2><div class=row>${cards}</div><div class="fuse"></div></section>`)
+ lockChoices()
+ playFX('rack',.26)
+
 }
 function loadout(){
  let owned=perks.filter(a=>rank(a)>0),r=deals.find(a=>active(a[0]))

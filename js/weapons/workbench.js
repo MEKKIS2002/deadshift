@@ -23,8 +23,8 @@ function gunDesc(i){
  return (base?base+' · ':'')+'Alt-fire (RMB): '+(af==='burst'?'3-round burst':'both barrels at once')
 }
 function cap(i){return altFire[i]==='both'?2:Math.round(guns[i][2]*tune(i,1))}
-function delay(i){return guns[i][4]*tune(i,2)/(p.rate+(active('Overclock')?.22:0))}
-function power(i){return guns[i][3]*tune(i,3)*(sidearm(i)?.7:.65)*(p.power+(active('Glass cannon')?.2:0))*(active('Parasite')?.9:1)}
+function delay(i){return guns[i][4]*tune(i,2)/(p.rate+(active('Overclock')?(p.ranks?.['Quick draw']?.27:.22):0))}
+function power(i){return guns[i][3]*tune(i,3)*(sidearm(i)?.7:.65)*(p.power+(active('Glass cannon')?.2:active('Hot barrel')?(p.ranks?.['Heavy hitter']?.2:.15):0))*(active('Parasite')?.9:1)}
 // Keep one part's full effect, then smoothly reduce overlapping bonuses.
 function softLimit(k,start,floor){
  if(k>=start)return k
@@ -558,7 +558,7 @@ function tune(i,k){
  return n
 }
 const partById=new Map(parts.map(a=>[a[0],a]))
-function reloadTime(i){return guns[i][6]*(active('Overclock')?1.2:1)/p.quick*softLimit(tune(i,6),.84,.75)}
+function reloadTime(i){return guns[i][6]*(active('Overclock')?1.2:active('Hot barrel')?1.15:1)/p.quick*softLimit(tune(i,6),.84,.75)}
 let draft,slotName,benchDrafts,compareStock=false
 const gunFamilies=['Pistol','SMG','Shotgun','Arc rifle','Heavy energy','Assault rifle','Scatter','Heavy AR','Marksman','SMG','Heavy volley','Heavy explosive','Arc SMG','Compact','Heavy pistol','Auto pistol','Volley pistol','Heavy pistol','Auto pistol','Volley pistol','Marksman','Arc pistol','Heavy pistol','SMG','Shotgun','Marksman','Assault rifle','SMG',...signatures.map(s=>s.family)]
 // Each workbench stocks most parts; every part has a 20% chance to be missing at a given
@@ -813,7 +813,11 @@ function workTable(){
 }
 
 const vaultPerk=['Vault','Press Space to vault over furniture, low cover and barricaded doorways. Zombies still have to break barricades.',()=>p.vault=Math.max(2,+p.vault||0),1,20]
-const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pouch++,3],
+const perks=[vaultPerk,
+ ['Second wind','Recover 10 stamina at the start of each wave.',()=>{},1],
+ ['Scrap medic','Recover 4 HP each wave unless infected.',()=>{},1],
+ ['Deep pockets','Gain 6 primary reserve rounds each wave.',()=>{},1],
+ ['Cold steel','+15 percentage points to melee knockdown chance.',()=>{},1],['Utility pouch','Carry one more utility item.',()=>p.pouch++,3],
  ['Magnet','Extend pickup radius by 16 px.',()=>p.magnet++,4],
  ['Loot drop','Choose one free ammo drop upgrade.',()=>lootMenu(true),8],
  ['Heavy hitter','+7% of base weapon damage.',()=>p.power+=.07,3],
@@ -838,6 +842,9 @@ const perks=[vaultPerk,['Utility pouch','Carry one more utility item.',()=>p.pou
  ['Bounty','+4 percentage points to cash drop chance.',()=>p.bounty+=4,3],
  ['Fast hands','+9% of base reload speed.',()=>p.quick+=.09,3]]
 const deals=[
+ ['Salvager','+6 percentage points to scrap drops','Cash drops lose 5 percentage points'],
+ ['Redline','Recover 1 extra stamina per second','Take 10% more damage'],
+ ['Hot barrel','+15% base weapon damage','Reloads take 15% longer'],
  ['Glass cannon','+20% of base weapon damage','Take 16% more damage'],
  ['Overclock','+22% of base fire rate','Reloads take 20% longer'],
  ['Blood money','+10 percentage points to cash drop chance.','Take 12% more damage'],

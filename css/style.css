@@ -364,3 +364,31 @@ button:focus-visible{outline:2px solid ivory;outline-offset:3px}
 .locker .unit button:disabled{opacity:1}.unit button small{text-transform:none;font-size:1.12cqw}.locker .unit button:disabled small{color:#9badb2}.locker .unit button[aria-pressed=true]{color:var(--accent)}
 
 
+
+/* Field trait and five-wave trade-off draft. */
+#layer.perk .draft{width:82cqw}
+#layer.perk .draft article{
+ width:26cqw;min-height:30cqw;display:flex;flex-direction:column;align-items:stretch;
+ padding:1.35cqw;text-align:center;border:1px solid color-mix(in srgb,var(--ink) 42%,#10171c);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 12%,#10171c),#0d151b 72%);
+ box-shadow:inset 0 .25cqw var(--ink),0 .45cqw #04090d;
+ animation:deal-up .32s calc(var(--n)*.105s) backwards;transition:transform .14s,border-color .14s
+}
+#layer.perk .draft article:is(:hover,:focus-within){transform:translateY(-.55cqw);border-color:var(--ink)}
+.draft .traitGrade{display:flex;justify-content:space-between;text-transform:uppercase;font-size:1.22cqw;letter-spacing:.09em;color:var(--ink)}
+.draft .traitGrade span{color:#afbbbf}
+.draft .crest{position:relative;margin:.75cqw auto;width:100%;height:8.5cqw;background:repeating-linear-gradient(0deg,#0000 0 .22cqw,#02090d29 .22cqw .31cqw),radial-gradient(ellipse closest-side,color-mix(in srgb,var(--ink) 21%,transparent),transparent)}
+#layer.perk .draft .emblem{position:static;width:8.5cqw;background:none;box-shadow:none;filter:drop-shadow(0 .35cqw #070d14)}
+#layer.perk .draft h3{font-size:2.3cqw;margin:.1cqw 0 .65cqw;color:var(--ink)}
+#layer.perk .draft p{flex:none;font-size:1.45cqw;line-height:1.12;margin:0 0 .65cqw;color:#dde7df}
+#layer.perk .draft .cost{color:#ff9485}
+#layer.perk .draft .link{margin-top:auto;color:#88dbbd;font-size:1.23cqw;min-height:1.55cqw}
+#layer.perk .draft button{background:#060e14;border:1px solid #405059;font-size:1.55cqw;color:var(--ink)}
+#layer.perk .draft article:hover button{background:var(--ink);color:#08121b}
+.draft kbd{margin-right:.6cqw}
+.draft .fuse{margin:1.5cqw auto 0;height:.22cqw;width:80cqw;background:#f4bb52;transform-origin:left;animation:draft-time 1s linear both}
+.draft:not(.drawing) .fuse{visibility:hidden}
+.draft.drawing button{opacity:.4}
+@keyframes draft-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes deal-up{from{opacity:0;transform:translateY(2cqw)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#layer.perk .draft article{animation:none;transition:none}}

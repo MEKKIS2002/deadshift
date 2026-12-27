@@ -127,7 +127,7 @@ function hud(){
   box(819,518,120*clamp(ammo/capacity,0,1),4,ink)
   for(let j=1;j<Math.min(capacity,12);j++)box(819+120*j/Math.min(capacity,12),518,1,4,'#071014')
  }
- wallet()
+ wallet();tradeMark()
  const gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot()
  bagHud(q||gate||find)
  if(tearing){

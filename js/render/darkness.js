@@ -1,16 +1,19 @@
+// Diffuse room light is low frequency. Sample on a four-unit grid and
+// interpolate the cached image, keeping the sight and collision rasters intact.
+const spillStep=4
 function spillSource(room,door){
  let state=gateState(door),cache=door.window?door:room
  if(cache.light?.state===state)return cache.light
  let down=door.v?door.x<room.x:door.y<room.y,sign=down?1:-1,span=door.span||48
- let tile=document.createElement('canvas');tile.width=Math.ceil(room.w/2);tile.height=Math.ceil(room.h/2)
+ let tile=document.createElement('canvas');tile.width=Math.ceil(room.w/spillStep);tile.height=Math.ceil(room.h/spillStep)
  let brush=tile.getContext('2d'),pixels=brush.createImageData(tile.width,tile.height)
  let warm=!door.window&&room.x<4100&&room.y<900,reach=door.window?118:down?163:146
  let passes=state?[-1.5,0,1.5]:[-23,-16,-9,-3,3,9,16,23]
  for(let j=0;j<tile.height;j++){
- let y=room.y+2*j+1
+ let y=room.y+spillStep*(j+.5)
  for(let i=0;i<tile.width;i++){
- let x=room.x+2*i+1,dx=door.v?y-door.y:x-door.x,depth=(door.v?x-door.x:y-door.y)*sign
- if(depth>reach)continue
+ let x=room.x+spillStep*(i+.5),dx=door.v?y-door.y:x-door.x,depth=(door.v?x-door.x:y-door.y)*sign
+ if(depth>reach||dx*dx+depth*depth>=reach*reach)continue
  if(Math.abs(dx)>50+depth*.75)continue
  let intensity=0
  for(let shift of passes){
@@ -37,16 +40,17 @@ function spillSource(room,door){
  return cache.light={state,tile,pixels}
 }
 function spillAt(room,q){
- let i=Math.floor((q.x-room.x)/2),j=Math.floor((q.y-room.y)/2)
+ let i=Math.floor((q.x-room.x)/spillStep),j=Math.floor((q.y-room.y)/spillStep)
  let sample=l=>l?l.pixels.data[4*(j*l.tile.width+i)+3]/255:0
  let alpha=sample(entryLight(room))
  for(let g of glazing(room))alpha=Math.max(alpha,sample(spillSource(room,g)))
  return alpha
 }
-function drawSpill(){
- dc.save()
+function drawSpill(patch){
+ const x=p.x-900+patch.x,y=p.y-520+patch.y
+ dc.save();dc.imageSmoothingEnabled=true
  for(let room of unlit){
- if(room.x>p.x+900||room.x+room.w<p.x-900||room.y>p.y+520||room.y+room.h<p.y-520)continue
+ if(room.x>x+patch.w||room.x+room.w<x||room.y>y+patch.h||room.y+room.h<y)continue
  for(let light of [entryLight(room),...glazing(room).map(g=>spillSource(room,g))]){
  if(!light)continue
  dc.globalCompositeOperation='destination-out';dc.globalAlpha=1
@@ -120,7 +124,7 @@ function darkness(){
  dc.clearRect(p.x-901,p.y-521,1802,1042)
  dc.fillStyle='#010409'
  for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
- drawSpill();tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
+ drawSpill(r);tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  dc.globalCompositeOperation='destination-out'
  if(nvVision()){
   // Night vision amplifies only dark areas inside your line-of-sight POV (torch stays off).

@@ -11,14 +11,14 @@ function badge(i){let r=rarity(i);return '<span style="color:'+r.color+'">'+r.na
 function caseOdds(){
  // The miss counter caps at 10, so the ramp completes at 10 misses.
  let t=Math.pow(Math.min(1,(p.dry||0)/10),.85)
- let o=[18+8*t,5.5+19.5*t,2.5+18.5*t].map(n=>+n.toFixed(2))
+ let o=[18+8*t,5.5+19.5*t,2.5+18.5*t,1+4*t].map(n=>+n.toFixed(2))
  return [+(100-o.reduce((a,b)=>a+b,0)).toFixed(2),...o]
 }
 function crateWeapon(){
  let roll=rnd(100)
  for(let [tier,odds] of caseOdds().entries()){let r=rarities[tier]
  roll-=odds
- if(roll<0){
+ if(roll<0||tier===rarities.length-1){
  // Every roll builds the streak; it only resets when you actually take a rare or better.
  p.dry=Math.min(10,(p.dry||0)+1); let pool=r.ids.filter(i=>i!==p[slotOf(i)])
  return pool[Math.floor(rnd(pool.length))]

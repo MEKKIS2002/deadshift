@@ -260,10 +260,10 @@ function wetStreet(t){
  if(q.drawnAt!==undefined&&Math.abs(t-q.drawnAt)<1/31){c.drawImage(body,ox,oy);continue}
  q.drawnAt=t
  b.globalCompositeOperation='source-over';b.globalAlpha=1;b.fillStyle='#081528';b.fillRect(0,0,w*2,h*2)
- for(let j=0;j<2*h;j++){
+ for(let j=0;j<2*h;j+=2){
  let shift=Math.round(Math.sin(j*.85+t*1.4+phase)*(.48+power*.68)+Math.sin(j*3.8+t*2.7)*power*1.35)
  b.globalAlpha=.81+.11*Math.sin(j*18+phase+t)
- b.drawImage(tile,0,j,w*2,1,shift,j,w*2,1)
+ b.drawImage(tile,0,j,w*2,2,shift,j,w*2,2)
  }
  b.globalAlpha=.28;b.drawImage(q.patch,0,0)
  b.globalAlpha=1;b.globalCompositeOperation='destination-in';b.drawImage(q.mask,0,0)
@@ -274,14 +274,12 @@ function wetStreet(t){
 
 const rainSeeds=Array.from({length:750},()=>[rnd(1),rnd(1),rnd(1),rnd(1)])
 const rainLayers=Array.from({length:16},()=>[])
-function rain(t){
+function rain(t,camera){
  let power=rainPower(t),v=view(),wind=.125+.09*Math.sin(t*.47)+.07*power
  if(power<=0)return
  c.save();c.lineCap='round'
- if(mode!=='home'&&inside(p.x,p.y)){
- c.translate(480,270);c.scale(1/v,1/v);c.clip(viewPath)
- c.scale(v,v);c.translate(-480,-270)
- }
+ c.setTransform(camera);clipOutdoors();c.resetTransform()
+ const ox=camera.e,oy=camera.f
  // Drops are grouped into 8 depth layers and each layer is stroked as one path.
  for(const layer of rainLayers)layer.length=0
  const gust=Math.sin(t*1.24)*16
@@ -289,12 +287,10 @@ function rain(t){
  let [a,b,d,r]=rainSeeds[i],speed=340+300*d
  let y=((b*620+t*speed-p.y/v)%620+620)%620-36
  let x=((a*1040-t*(55+45*d)+Math.sin(t*.46+r)*27+gust*d-p.x/v)%1040+1040)%1040-30
- let spot={x:(x-(480-lookX))*v+p.x,y:(y-(270-lookY))*v+p.y}
- if(inDrain(spot)||shelter(spot))continue
 let len=(4+14*d*d)*(.68+power*.34),slant=wind+.045*Math.sin(t*1.3+r)
  let k=Math.min(7,Math.floor(d*8))
  rainLayers[k].push(x,y,x-slant*len,y+len);rainLayers[k+8].push(x-slant*len*.75,y+len*.75,x-slant*len,y+len)
- if(i%5===0){let age=(t*3+r)%1,u=a*960,v=b*540,at={x:p.x+(u-(480-lookX))*view(),y:p.y+(v-(270-lookY))*view()};if(age<.65&&!shelter(at)&&!inDrain(at)){c.globalAlpha=(.65-age)*.26;c.beginPath();c.ellipse(u,v,1+age*6,.4+age*2,0,0,pi*2);c.strokeStyle='#adcfe7';c.lineWidth=.7;c.stroke()}}
+ if(i%5===0){let age=(t*3+r)%1,u=a*960,v=b*540;if(age<.65){c.globalAlpha=(.65-age)*.26;c.beginPath();c.ellipse(u,v,1+age*6,.4+age*2,0,0,pi*2);c.strokeStyle='#adcfe7';c.lineWidth=.7;c.stroke()}}
 
 
  }
@@ -316,14 +312,14 @@ let len=(4+14*d*d)*(.68+power*.34),slant=wind+.045*Math.sin(t*1.3+r)
  let [u,b,d,r]=rainSeeds[k]
  if(d>power*.81)continue
  let [x,y]=q.points[Math.floor(u*q.points.length)]
- let sx=480+(q.x+x-Math.round(p.x))/v,sy=270+(q.y+y-Math.round(p.y))/v
+ let sx=ox+(q.x+x)/v,sy=oy+(q.y+y)/v
  if(age<.22){
  let dy=(.22-age)*240
  stroke(sx+wind*dy,sy-dy,sx+wind*(dy+9),sy-dy-9,.85,'#d6f1ff65')
  continue
  }
  let f=(age-.22)/.78,rad=(1+f*(6+r*6))/v
- c.save();c.translate(480+(q.x-Math.round(p.x))/v,270+(q.y-Math.round(p.y))/v);c.scale(1/v,1/v);c.clip(q.edge)
+ c.save();c.translate(ox+q.x/v,oy+q.y/v);c.scale(1/v,1/v);c.clip(q.edge)
  c.globalAlpha=(1-f)*.36;c.strokeStyle='#b8d6e9';c.lineWidth=.8;c.beginPath();c.ellipse(x,y,rad*v,rad*v*.48,0,0,2*pi);c.stroke()
  if(f<.26){dot(x,y,1,'#d7efff');dot(x-1-f*6,y-2-f*6,.68,'#d1eeff')}
  c.restore()

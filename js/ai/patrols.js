@@ -293,7 +293,7 @@ function huntStep(m){
 function next(){
  resetHunts()
  p.windowRoles={total:0,assigned:0}
- wave++;p.raid=0;p.nextPatrol=0;refreshLoot();wavePlan=planWave(wave);left=wavePlan.regular;spawn=.8;rest=0;waveStart=time;batch=0
+ wave++;startWaveTraits();p.raid=0;p.nextPatrol=0;refreshLoot();wavePlan=planWave(wave);left=wavePlan.regular;spawn=.8;rest=0;waveStart=time;batch=0
 for(let i=floorGuns.length-1;i>=0;i--)if(wave-floorGuns[i].since>3)floorGuns.splice(i,1);drops=drops.filter(q=>wave-q.since<=3)
  let available=[0,1,2,3].filter(i=>entrySites.some(q=>sideOf(q.x-p.x,q.y-p.y)===i&&dist(p,q)>640&&dist(p,q)<1450&&(Math.abs(q.x-p.x)>520*view()||Math.abs(q.y-p.y)>310*view())&&!blocked(q.x,q.y,10)))
  if(!available.length)available=[0,1,2,3].filter(i=>entrySites.some(q=>sideOf(q.x-p.x,q.y-p.y)===i&&dist(p,q)>400&&dist(p,q)<1450))

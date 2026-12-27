@@ -64,6 +64,42 @@ function stormHud(){
  if(!down)return
  poly([[909,47],[902,58],[908,58],[905,66],[916,54],[910,54],[914,47]],gridDown(p.x)?'#ff956d':'#9da4aa')
 }
+// Cache nearby outdoor clip paths in world coordinates. Overlapping roofs
+// must be in separate clips: two holes in one even-odd path cancel out.
+let weatherRegion
+function clipOutdoors(){
+ if(mode!=='home'&&!spectating()){
+  const {left,right,top,bottom}=sightBounds
+  c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip()
+ }
+ const tx=Math.floor(p.x/256),ty=Math.floor(p.y/256),v=Math.ceil(view())
+ let cache=weatherRegion
+ if(!cache||cache.tx!==tx||cache.ty!==ty||cache.v!==v||cache.map!==mapName||
+    cache.tail!==blocks.at(-1)||cache.count!==blocks.length||cache.bus!==buses.at(-1)){
+  const groups=[],cx=tx*256+128,cy=ty*256+128
+  function exclude(x,y,w,h,b){
+   if(x>cx+640*v+128||x+w<cx-640*v-128||y>cy+400*v+128||y+h<cy-400*v-128)return
+   let group=groups.find(g=>g.bounds.every(r=>x>r.right||x+w<r.x||y>r.bottom||y+h<r.y))
+   if(!group){
+    group={path:new Path2D(),bounds:[]}
+    group.path.rect(cx-800*v,cy-600*v,1600*v,1200*v);groups.push(group)
+   }
+   const path=group.path
+   group.bounds.push({x,y,right:x+w,bottom:y+h})
+   if(b?.shape){
+    b.shape.forEach(([u,d],i)=>i?path.lineTo(x+u,y+d):path.moveTo(x+u,y+d));path.closePath()
+   }else if(b?.notch){
+    path.rect(x,y,w-b.notch,h);path.rect(x+w-b.notch,y+60,b.notch,h-60)
+   }else path.rect(x,y,w,h)
+  }
+  for(const b of blocks)exclude(b.x,b.y,b.w,b.h,b)
+  for(const b of buses)exclude(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
+  exclude(0,2020,5200,380)
+  weatherRegion=cache={tx,ty,v,map:mapName,count:blocks.length,tail:blocks.at(-1),bus:buses.at(-1),groups}
+ }
+ for(const g of cache.groups)c.clip(g.path,'evenodd')
+ if(mode!=='home')clipView()
+}
 let vaporTile
 function drawWeather(t){
  const w=p.weather
@@ -82,11 +118,9 @@ function drawWeather(t){
   c.restore()
  }
 }
-function drawVapor(t){
- const w=p.weather
- if(!w||w.fog<.17)return
+// Prepare the noise once during script loading, never on the first fog frame.
+function buildVapor(){
  // Periodic noise at several scales keeps the drifting banks seamless.
- if(!vaporTile){
   vaporTile=document.createElement('canvas');vaporTile.width=vaporTile.height=256
   const g=vaporTile.getContext('2d'),im=g.createImageData(256,256)
   for(let j=0;j<256;j++)for(let i=0;i<256;i++){
@@ -96,23 +130,39 @@ function drawVapor(t){
    im.data[k]=163;im.data[k+1]=192;im.data[k+2]=202;im.data[k+3]=74+24*a
   }
   g.putImageData(im,0,0)
- }
+}
+buildVapor()
+function drawVapor(t){
+ const w=p.weather
+ if(!w||w.fog<.17)return
  c.save()
- if(shelter(p))clipView()
  const r=640*view()
- c.beginPath();c.rect(p.x-r,p.y-r,2*r,2*r)
- for(const b of blocks){
-  if(b.x>p.x+r||b.x+b.w<p.x-r||b.y>p.y+r||b.y+b.h<p.y-r)continue
-  if(b.shape){b.shape.forEach(([x,y],i)=>i?c.lineTo(b.x+x,b.y+y):c.moveTo(b.x+x,b.y+y));c.closePath()}
-  else {const n=b.notch||0;c.rect(b.x,b.y,b.w-n,b.h);if(n)c.rect(b.x+b.w-n,b.y+60,n,b.h-60)}
- }
- for(const b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
- c.clip('evenodd');c.imageSmoothingEnabled=true
+ const {left,right,top,bottom}=spectating()?{left:p.x-r,right:p.x+r,top:p.y-r,bottom:p.y+r}:sightBounds
+ c.imageSmoothingEnabled=true
  const density=(w.fog-.17)*(fieldActive(3)?.6:1)
  for(const [size,dx,dy,strength] of [[694,t*12,t*2,.69],[421,t*19,-t*4,.28]]){
   c.globalAlpha=density*strength
-  for(let x=Math.floor((p.x-r-dx)/size)*size+dx;x<p.x+r;x+=size)
-   for(let y=Math.floor((p.y-r-dy)/size)*size+dy;y<p.y+r;y+=size)c.drawImage(vaporTile,x,y,size,size)
+  for(let x=Math.floor((left-dx)/size)*size+dx;x<right;x+=size)
+   for(let y=Math.floor((top-dy)/size)*size+dy;y<bottom;y+=size)c.drawImage(vaporTile,x,y,size,size)
  }
  c.restore()
+}
+
+// Conservative sight bounds. A sealed room needs no rain, mist, lightning
+// or fog passes. Keep drawing them whenever a window exposes the exterior.
+function outdoorVisible(){
+ if(mode==='home'||spectating())return true
+ const b=inside(viewX,viewY)
+ if(!b)return true
+ const {left,right,top,bottom}=sightBounds
+ if(left<=b.x||right>=b.x+b.w||top<=b.y||bottom>=b.y+b.h)return true
+ if(b.notch&&right>b.x+b.w-b.notch&&top<b.y+60)return true
+ // Even a concave floor plan contains the whole visible rectangle if
+ // its boundary never reaches that rectangle and the eye is inside.
+ if(b.shape)for(let i=0,j=b.shape.length-1;i<b.shape.length;j=i++){
+  const a=b.shape[i],d=b.shape[j]
+  if(b.x+Math.max(a[0],d[0])>=left&&b.x+Math.min(a[0],d[0])<=right&&
+     b.y+Math.max(a[1],d[1])>=top&&b.y+Math.min(a[1],d[1])<=bottom)return true
+ }
+ return false
 }

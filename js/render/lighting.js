@@ -171,15 +171,8 @@ function atmosphere(t,title){
 }
 function mist(t){
  if(p.y>2310)return
- c.save();c.beginPath();c.rect(-OX,-OY,X,2020+OY)
- for(let b of blocks){
- let {x,y,w,h,notch:n}=b
- if(b.shape){b.shape.forEach(([u,v],i)=>i?c.lineTo(x+u,y+v):c.moveTo(x+u,y+v));c.closePath();continue}
- c.moveTo(x,y);c.lineTo(x+w-(n||0),y);if(n){c.lineTo(x+w-n,y+60);c.lineTo(x+w,y+60)}
- c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()
- }
- for(let b of buses)c.rect(b.x-(b.v?43:120),b.y-(b.v?120:43),b.v?86:240,b.v?240:86)
- c.clip('evenodd');c.imageSmoothingEnabled=true;c.globalCompositeOperation='screen'
+ c.save();c.beginPath();c.rect(-OX,-OY,X,2020+OY);c.clip()
+ c.imageSmoothingEnabled=true;c.globalCompositeOperation='screen'
  for(let j=0;j<185;j++){
  let x=(j*547+t*(9+(j%7)*2.7))%(X+860)-430-OX,y=(j*263)%(2050+OY)-OY+Math.sin(j+t*.23)*42
  if(Math.abs(x-p.x)>1020||Math.abs(y-p.y)>540)continue
@@ -197,15 +190,48 @@ function sightDepth(map,w,h,x,y,u,v,limit){
  }
  return limit
 }
-let lastShadow=''
+let lastShadow='',shadowRevision=0,shadowX,shadowY,shadowZoom,shadowRoom,gateCodes=new Uint8Array(0)
+const sightBounds={left:0,right:0,top:0,bottom:0}
+const gateDepth=new Float64Array(rays.length)
+// Only rays in the angular span of a closed door can intersect it.
+function projectGate(x,y,u,v,angled){
+ const dx=u-x,dy=v-y,center=Math.atan2(y+v,x+u)
+ const radius=Math.hypot(dx,dy),distance=Math.hypot(x+u,y+v)
+ const half=radius>=distance?pi:Math.asin(radius/distance)
+ const start=Math.floor((center-half)*450/pi),end=Math.ceil((center+half)*450/pi)
+ for(let k=start;k<=end;k++){
+  const i=(k+900)%900,rx=rays[i][0],ry=rays[i][1]
+  let d
+  if(angled){
+   const den=rx*dy-ry*dx
+   if(Math.abs(den)<1e-6)continue
+   const q=(x*ry-y*rx)/den
+   if(q<0||q>1)continue
+   d=(x*dy-y*dx)/den
+  }else{
+   const a=1/(rx||1e-9),b=1/(ry||1e-9)
+   d=Math.max(Math.min(x*a,u*a),Math.min(y*b,v*b))
+   if(d>Math.min(Math.max(x*a,u*a),Math.max(y*b,v*b)))continue
+  }
+  if(d>=0&&d<gateDepth[i])gateDepth[i]=d
+ }
+}
 function prepareView(){
- let id=view()+','+Math.round(p.x)+','+Math.round(p.y)+','+doors.map(gateState).join(',')+','+(shelter(p)?.x||0)
- if(id!==lastShadow){
- lastShadow=id
- let here=shelter(p),obs=[],segs=[]
+ // Avoid allocating a map-wide state string and copying it into the beam key.
+ const x=Math.round(p.x),y=Math.round(p.y),zoomKey=view(),room=shelter(p)
+ let dirty=!lastShadow||x!==shadowX||y!==shadowY||zoomKey!==shadowZoom||room!==shadowRoom||gateCodes.length!==doors.length
+ if(gateCodes.length!==doors.length)gateCodes=new Uint8Array(doors.length)
+ for(let i=0;i<doors.length;i++){
+  const gate=doors[i],state=gate.seeThrough?0:gateState(gate)
+  if(gateCodes[i]!==state){dirty=true;gateCodes[i]=state}
+ }
+ if(dirty){
+ shadowX=x;shadowY=y;shadowZoom=zoomKey;shadowRoom=room
+ lastShadow=++shadowRevision
+ gateDepth.fill(Infinity)
  function obstacle(x,y,w,h){
  if(x>p.x+905||x+w<p.x-905||y>p.y+525||y+h<p.y-525)return
- obs.push([x-p.x,y-p.y,x+w-p.x,y+h-p.y])
+ projectGate(x-p.x,y-p.y,x+w-p.x,y+h-p.y,false)
  }
 
  for(let g of doors)if(g.h>0&&!g.seeThrough){
@@ -215,7 +241,7 @@ function prepareView(){
   for(let [a,b] of slits(g)){
    a*=(g.span||48)/48;b*=(g.span||48)/48
    let p0=gateStep(g,0,a),p1=gateStep(g,0,b)
-   segs.push([p0.x-p.x,p0.y-p.y,p1.x-p.x,p1.y-p.y])
+   projectGate(p0.x-p.x,p0.y-p.y,p1.x-p.x,p1.y-p.y,true)
   }
   continue
  }
@@ -228,27 +254,20 @@ function prepareView(){
  sc.globalCompositeOperation='source-over';sc.fillStyle='#020713';sc.fillRect(0,0,900,522)
  viewPath=new Path2D();viewX=p.x;viewY=p.y
  sc.globalCompositeOperation='destination-out';sc.beginPath()
+ let left=0,right=0,top=0,bottom=0
  const px=p.x+OX,py=p.y+OY,zoom=view()
  for(let rayIndex=0;rayIndex<rays.length;rayIndex++){
  const u=rays[rayIndex][0],v=rays[rayIndex][1]
  let a=1/(u||1e-9),b=1/(v||1e-9),d=zoom*Math.min(Math.abs(570*a),Math.abs(335*b))
- for(let o of obs){
- let x1=o[0]*a,x2=o[2]*a,y1=o[1]*b,y2=o[3]*b
- let start=Math.max(Math.min(x1,x2),Math.min(y1,y2))
- if(start>=0&&start<d&&start<=Math.min(Math.max(x1,x2),Math.max(y1,y2))){
- d=Math.min(d,start)
- }
- }
- for(let s of segs){
- let sx=s[2]-s[0],sy=s[3]-s[1],den=u*sy-v*sx
- if(Math.abs(den)<1e-6)continue
- let t=(s[0]*sy-s[1]*sx)/den,q=(s[0]*v-s[1]*u)/den
- if(t>=0&&t<d&&q>=0&&q<=1)d=t
- }
+ d=Math.min(d,gateDepth[rayIndex])
  d=sightDepth(solids,X,Y,px,py,u,v,d)
  sightX[rayIndex]=u*d;sightY[rayIndex]=v*d
+ left=Math.min(left,u*d);right=Math.max(right,u*d)
+ top=Math.min(top,v*d);bottom=Math.max(bottom,v*d)
  viewPath.lineTo(u*d,v*d);sc.lineTo(450+u*(d+2)*.5,261+v*(d+2)*.5)
  }
+ sightBounds.left=viewX+left-1;sightBounds.right=viewX+right+1
+ sightBounds.top=viewY+top-1;sightBounds.bottom=viewY+bottom+1
  viewPath.closePath();sc.closePath();sc.fill()
  buildShadowMask()
  }
@@ -307,11 +326,12 @@ function roomOcclusion(){
  let first=-1,last=-1
  for(let k=0;k<n;k++){
   let a=k*step,b=Math.min(len,a+step),x0=hz?r.x+a:r.x,y0=hz?r.y:r.y+a,w0=hz?b-a:r.w,h0=hz?r.h:b-a
-  if(Math.abs(x0+w0/2-p.x)>930||Math.abs(y0+h0/2-p.y)>540)continue
+  if(x0>sightBounds.right+6||x0+w0<sightBounds.left-6||
+     y0>sightBounds.bottom+6||y0+h0<sightBounds.top-6)continue
   // Probe just off the face that looks toward you, at both ends and the middle.
   for(let f of [.15,.5,.85]){
    let q=hz?{x:x0+w0*f,y:p.y<r.y?r.y-3:r.y+r.h+3}:{x:p.x<r.x?r.x-3:r.x+r.w+3,y:y0+h0*f}
-   if(clearSight(q)){vis[k]=1;break}
+   if(inSightFan(q.x-viewX,q.y-viewY)&&clearSight(q)){vis[k]=1;break}
   }
   if(vis[k]){if(first<0)first=k;if(last>=0&&k-last>1&&k-last<=6)for(let j=last+1;j<k;j++)vis[j]=1;last=k}
  }

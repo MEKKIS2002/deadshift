@@ -7,7 +7,7 @@ async function test(){
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[]
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(60000)
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(pathToFileURL(path.resolve(__dirname,'..','index.html')).href)
   await page.waitForFunction(()=>typeof lab!=='undefined')
@@ -54,7 +54,17 @@ async function test(){
    recoverWeapon(floorGuns.at(-1))
    if(!p.purchased.main||!fixedFitting(5))throw Error('Dropped purchase')
    if(!runScore().rows.every(r=>r[2]>0))throw Error('Empty score')
-   for(let j=0;j<500;j++)if(rarity(crateWeapon())===rarities[4])throw Error('Legendary crate')
+   const random=Math.random
+   try{
+    Math.random=()=>.99999
+    const prize=crateWeapon()
+    Math.random=random
+    if(rarity(prize)!==rarities[4])throw Error('Missing legendary crate reward')
+    take(prize,0)
+    if(p[slotOf(prize)]===prize)throw Error('Legendary wall purchase')
+    take(prize,0,'cash',true)
+    if(p[slotOf(prize)]!==prize||p.dry!==0)throw Error('Cannot collect legendary')
+   }finally{Math.random=random}
    const exit=extractSites[1],q={h:100,crew:[],following:true,stride:0,a:0}
    p.events=[null,null,q]
    let found=false

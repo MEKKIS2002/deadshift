@@ -172,7 +172,7 @@ function exert(action){
  p.lastExertion=time
  return true
 }
-function staminaRate(){return 1+.25*skillLevel('m_endurance')}
+function staminaRate(){return 1+.25*skillLevel('m_endurance')+(active('Redline')?(p.ranks.Courier?1.5:1):0)}
 function staminaDelay(){return 8-(p.ranks?.['Catch breath']||0)}
 function recoverStamina(dt){
  if(!(p.stamina<100))return
