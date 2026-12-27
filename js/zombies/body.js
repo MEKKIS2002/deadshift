@@ -14,6 +14,15 @@ function design(m){
  style:Math.floor(rnd(7)),hat:uniform&&rnd(1)<.82?uniform[2]:Math.floor(rnd(12)),wound:rnd(6.28),
  size:.88+rnd(.24),pace:.84+rnd(.34),phase:rnd(pi*2)}
 }
+// Freeze the gait clock only on entry. Steering advances it again on wake.
+function plantGuardFeet(m){
+ if(m.stepTime!=null)return
+ const r=design(m)
+ m.stepTime=(r.lead*.24-r.phase)/((m.k===1?14:7.3)*r.pace)
+}
+function restingGuard(m){
+ return (m.bankIdle||m.precinctIdle)&&!m.wander&&!m.searching&&!m.tracking&&!m.charging&&!m.trip&&!m.climb&&!m.stagger
+}
 function stepPhase(m,t,r){
  return (m.stepTime??t)*[7.3,14,8,9][m.k]*r.pace+r.phase
 }

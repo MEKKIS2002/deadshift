@@ -254,7 +254,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   if(a?.gear||a?.category==='Weapons')gearHover(el,a.gear||{type:'dropped',i:a.n},loadout,packed.includes(a))
  }
  const operator=root.querySelector('[data-wear]')
- drawOperator(operator,kit.armor||{})
+ drawOperator(operator,loadout.kit)
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  const grid=root.querySelector('.stkGrid'),board=root.querySelector('.stockBoard'),ghost=board.querySelector('.stockGhost')
  let source,dx,dy

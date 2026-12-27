@@ -448,6 +448,10 @@ function motion(dt,x,y){
  heroPosture(dt)
  if(d){
  trackBlood(p,x,y,d)
+ if(!inBase()){
+  // Accumulate once per distance travelled. Wet streets and slides soil fabric faster.
+  p.grime=Math.min(5,(p.grime||0)+d*(p.slide?.004:p.weather?.exposed?.00032:.00012))
+ }
  p.heading=Math.atan2(p.y-y,p.x-x);let prev=p.stride;p.stride+=Math.min(d/28,dt*7.4)
  if(Math.floor(prev/pi)!==Math.floor(p.stride/pi)){
  let side=Math.floor(p.stride/pi)%2?1:-1

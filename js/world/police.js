@@ -117,7 +117,7 @@ function precinctAware(m){
 function precinctIdleTick(m,d,dt){
  let a=m.party,woke=m.h<(m.h0??m.h)||m.alertUntil>time&&inPrecinct(p,200)||a?.sighting&&inPrecinct(p,300)||time-(a?.heardPlayer??-99)<4&&d<700
  if(woke){m.precinctIdle=false;m.goal=null;m.rethink=0;m.home=null;if(a)rememberHunt(a,{x:p.x,y:p.y,house:inside(p.x,p.y)});return false}
- if(!m.wander&&inPrecinct(m)){m.searching=false;m.a+=Math.sin(time*.4+(m.lodSeed||m.x))*dt*.25;return true}
+ if(!m.wander&&inPrecinct(m)){plantGuardFeet(m);m.searching=false;m.a+=Math.sin(time*.4+(m.lodSeed||m.x))*dt*.25;return true}
  let stuck=m.home&&Math.hypot(m.x-(m.lastX??m.x),m.y-(m.lastY??m.y))<.05
  m.lastX=m.x;m.lastY=m.y
  if(!m.home||dist(m,m.home)<40||time>m.homeUntil||stuck&&time>(m.homeSince??0)+1.5){

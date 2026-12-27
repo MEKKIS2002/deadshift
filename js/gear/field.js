@@ -70,11 +70,13 @@ function selectField(i){
  else r.active[i]=!r.active[i]
  saveProfile();quartermaster()
 }
+const packFabric=['#797455','#496150','#566476',,, '#536354','#343e49','#895d40']
+const rigFabric=['#887458','#556748','#435970','#564961','#554739']
 function fieldSprite(i){
  return zSpr('field'+i,44,36,S=>{
   const line='#0a1015',metal='#a4adb0',strap='#242d30',trim='#d5ad65'
   if(vestSpecs[i]){
-   const tier=fieldTier(i),base=['#887458','#556748','#435970','#564961','#554739'][tier]
+   const tier=fieldTier(i),base=rigFabric[tier]
    const hi=shadeHex(base,.27),low=shadeHex(base,-.42)
    for(const x of [6,24]){
     S.box(x+3,2,9,14,low,2);S.rect(x+4,3,7,10,base)
@@ -110,7 +112,7 @@ function fieldSprite(i){
    for(let y=10;y<31;y+=4)S.box(13,y,18,4,'#687578',1)
    S.rect(21,8,2,24,strap);S.rect(21,10,2,4,trim);return
   }
-  const base=['#797455','#496150','#566476',,, '#536354','#343e49','#895d40'][i],edge=['#a79a71','#72876d','#85919d',,, '#909678','#697584','#bd9160'][i]
+  const base=packFabric[i],edge=['#a79a71','#72876d','#85919d',,, '#909678','#697584','#bd9160'][i]
   S.box(17,1,10,6,strap,2);S.rect(19,3,6,3,line)
   S.box(10,4,24,30,base,4)
   if(i)for(const x of [4,32]){
@@ -161,8 +163,9 @@ function loadKg(){
  return kg
 }
 function loadPace(){
- if(inBase())return 1
- return 1-Math.min(.22,Math.max(0,loadKg()-4)*.012)
+ const penalty=inBase()?0:Math.min(.22,Math.max(0,loadKg()-4)*.012)
+ p.loadPose=penalty/.22
+ return 1-penalty
 }
 const staminaCosts={melee:12,heavy:24,build:15,vault:18,slide:22}
 function exert(action){

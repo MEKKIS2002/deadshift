@@ -170,6 +170,8 @@ function drawHero(m,t){
  const tech=m.technician,a=tech||m.civilian?standardOutfit:playerOutfit()
  let x=m.x,y=m.y,aim=m.boardAngle??(tech?m.a:aimAngle())
  let k=m.crouch||0,lean=m.lean||0,L=tech?0:limp(),walk=m.walking,ph=m.stride||0
+ const weight=tech?0:m.loadPose||0
+ if(!tech&&m.fracture)L=Math.max(L,m.relief?.25:.9)
  const attack=m.attack,elapsed=time-m.swing
  const strike=attack?clamp(elapsed/attack.duration,0,1):1
  const gear=strike<1&&m.swingTool?meleeGear[m.swingTool.index]:null
@@ -194,7 +196,7 @@ function drawHero(m,t){
  k=Math.max(k,.75*bend,.55*lift/13)
  // Torso: faces the aim, but leaning on a wall the back stays flat against it.
  let torsoA=aim+angDiff(wallA+clamp(angDiff(aim,wallA),-.95,.95)*.55,aim)*lean
- torsoA+=walk?Math.sin(ph)*.075*(1-k):0
+ torsoA+=walk?Math.sin(ph)*(.075+weight*.048)*(1-k):0
  // A punch drives the right shoulder forward.
  // Throwing: the arm winds back, then whips forward at release.
  let th=m.throwing?clamp((time-m.throwing.at)/.3,0,1):0,rel=Math.max(0,1-(time-(m.throwAt??-9))/.2)
@@ -215,10 +217,10 @@ function drawHero(m,t){
  // Legs.
  rot(lx,ly,legA,()=>{
   for(let s of [-1,1]){
-   let bad=s>0,amp=walk?8.5*(1-.45*k)*(bad?1-.55*L:1):0
+   let bad=s>0,amp=walk?8.5*(1-weight*.23)*(1-.45*k)*(bad?1-.55*L:1):0
    let sw=Math.sin(ph)*s,footLift=Math.max(0,Math.cos(ph)*s)*(walk?1:0)
    // Standing / walking pose.
-   let hx=-1,hy=s*4.4,fx=sw*amp-(bad?2.5*L:0),fy=s*5.2,kx=(hx+fx)/2+1.2+footLift*1.5,ky=s*5.6
+   let hx=-1,hy=s*4.4,fx=sw*amp-(bad?2.5*L:0),fy=s*(5.2+weight*.95),kx=(hx+fx)/2+1.2+footLift*1.5,ky=s*5.6
    // Crouched pose: a low duck-walk. Knees alternate front and back with short,
    // quick steps and the feet stay planted behind them; standing still it is a kneel.
    let cs=Math.sin(ph*1.35)*s,cx=walk?6.5+4.5*cs:(s>0?10:3),cy=s*7.6,cfx=cx-7.5+(walk?1.5*Math.max(0,cs):0),cfy=s*8.8
@@ -231,6 +233,10 @@ function drawHero(m,t){
    stroke(hx,hy,kx,ky,6.4,ink);stroke(kx,ky,fx,fy,5.4,ink)
    stroke(hx,hy,kx,ky,4.8,pants);stroke(kx,ky,fx,fy,4.0,pants)
    stroke(hx,hy-.4,kx,ky-.4,1.6,pantsHi)
+   if(s>0&&m.splinted){
+    stroke(kx,ky,fx,fy,3.4,'#a38556')
+    for(const u of [.25,.72])box(kx+(fx-kx)*u-1,ky+(fy-ky)*u-2,2,4,'#dfd6b4')
+   }
    // Subtle tactical knee pad on leg bend
    box(kx-1.5,ky-2,3,4,'#22282e');box(kx-.8,ky-1.2,1.6,2.2,'#465059')
    if(m.kit?.boots)bootArt(m.kit.boots,fx+1,s)
@@ -241,6 +247,7 @@ function drawHero(m,t){
  // Torso, pack and slung gear. Peeking leans upper body slightly without stretching sprites apart.
  rot(bx+vx*.76,by+vy*.76,torsoA,()=>{
   if(L>0){c.rotate(Math.sin(ph)*.08*L*(walk?1:.3));c.translate(0,Math.max(0,Math.sin(ph))*1.4*L)}
+  if(!tech)c.translate(weight*1.3+(walk?0:.4*Math.sin(t*2.2)),walk?weight*Math.sin(ph-.35)*1.1:0)
   c.translate(3.5*k,0);c.scale(1-.16*k,1-.08*k)
   // Weight shifts from foot to foot: a small sway and twist in each crouched step.
   if(k>.05&&walk){let cp=Math.sin(ph*1.35);c.translate(0,cp*1.5*k);c.rotate(cp*.07*k);c.scale(1-.025*k*Math.abs(cp),1)}
@@ -265,6 +272,9 @@ function drawHero(m,t){
    }
    box(-9,-5,2,10,m.civilian?'#8bd7be':'#fff184');box(-12,-4,4,8,ink);box(-11,-3,2,3,'#74d6c8')
   }else if(m.kit?.vest)vestArt(m.kit.vest)
+  if(m.grime>=1)for(let i=0;i<Math.floor(m.grime);i++){
+   box(-8+i*2,i%2?8:-10,3,2,'#665039bf')
+  }
   if(!tech&&m.splashed&&!inBase()){
    for(let j=0;j<m.splashed;j++){
     const u=3-j%3*3,v=(j%2?1:-1)*(5+j)
@@ -285,6 +295,11 @@ function drawHero(m,t){
   let side=sidearm(gun),l=tech?0:gun===m.gun?heldLength():gunLength(gun),r=m.kick||0
   const reloadTilt=!tech&&m.re?Math.min(easeHandling(reloadProgress()/.12),easeHandling((1-reloadProgress())/.1)):0
   let gx=(side?12:5)-r-6*drop+1.5*k-4*jab,gy=2*drop+(m.low||0)*1.5-5*jab,ga=(m.re?-.68*reloadTilt:r*(m.twist||0))+1.25*drop+(m.low||0)*.32-.9*jab
+  // Settle the weapon into the shoulder at the end of a draw.
+  if(!pk&&!tech&&!m.re&&!tool&&!m.treatment&&sw>.76&&sw<1){
+   const settle=Math.sin(pi*(sw-.76)/.24)*raiseTime(gun)
+   gx+=settle*3;ga-=settle*.16
+  }
   if(pk&&!m.re&&sw===1&&!tool){gy=0;ga=0}
   const wall=pk||tech||m.re||m.flare>0||fire?0:m.wallReady||0
   gx-=wall*7;ga+=wall*1.12;gy+=wall*3
@@ -325,6 +340,15 @@ function drawHero(m,t){
    stroke(sx,sy,ex,ey,5.6,ink);stroke(ex,ey,hx,hy,4.7,ink)
    stroke(sx,sy,ex,ey,4.2,jacket);stroke(ex,ey,hx,hy,3.6,sleeve)
    stroke(sx,sy-.4*s,ex,ey-.4*s,1.2,a.seam)
+   // Sleeves remain visible even under a full helmet and plate carrier.
+   if(m.splashed>=(s<0?1:3)){
+    box(ex-2,ey-1,3,2,'#57131d');box(ex+1,ey,1,2,'#aa3930')
+    if(m.splashed>=4)box((sx+ex)*.5-1,(sy+ey)*.5,2,2,'#6d131a')
+   }
+   if(s<0&&m.wrapped){
+    stroke(ex,ey,ex+(hx-ex)*.54,ey+(hy-ey)*.54,4,'#e3d9b8')
+    stroke(ex,ey,ex+(hx-ex)*.28,ey+(hy-ey)*.28,3.6,'#ab9275')
+   }
    box(ex-1.2,ey-1.2,2.4,2.4,'#273038')
   }
   if(m.treatment){

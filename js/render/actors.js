@@ -38,7 +38,10 @@ function crowdPose(m,t,cycle){
   g.translate(48,48);g.scale(1.5,1.5);g.rotate(-m.a);g.translate(-Math.round(m.x),-Math.round(m.y))
   try{ctx=g;actor(m,false,t,g)}finally{ctx=previous}
   tile.trip=m.trip;tile.at=t
-  tile.until=t+(m.trip?.landed&&!m.trip.rising ? .09 : .052)+.013*Math.sin(design(m).phase)
+  // Distant crowd limbs need fewer redraws. Keep nearby attacks, world
+  // movement and individual sentries at display rate.
+  const distant=z.length>=160&&!m.trip&&dist(m,p)>135*view()
+  tile.until=t+(distant?.097:m.trip?.landed&&!m.trip.rising?.09:.052)+.013*Math.sin(design(m).phase)
  }
  rot(m.x,m.y,m.a,()=>c.drawImage(tile.g.canvas,-32,-32,64,64))
 }
@@ -130,6 +133,14 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  let art=infectedArt(r)
  let pull=m.charging?(m.charge||0)/(m.windup||attackWindup):0,snap=Math.max(0,1-(t-(m.strike??-5))/.115)
  let loose=(trip?0:m.shamble||0)*(m.charging?0:1),scan=Math.sin(t*1.75+r.phase)+.32*Math.sin(t*3.5+r.phase)
+ const idle=!m.group&&restingGuard(m)
+ // Only stationary sentries get these small, independent movements.
+ const sway=idle?Math.sin(t*(1.23+r.pace*.35)+r.phase):0
+ const twitch=idle?Math.max(0,Math.sin(t*.94+r.phase)*8-7)*Math.sin(t*13+r.phase):0
+ if(idle){
+  c.translate(sway*.8,sway*r.lead)
+  c.rotate(.085*sway+.055*twitch)
+ }
  c.rotate(loose*(.14*scan+.08*Math.sin(cycle)))
  c.translate(-2.3*pull+2.7*snap,0);c.rotate((pull*.19-snap*.14)*r.lead)
  if(m.heavy){c.translate(-3*m.braced+(m.stunned>time?2:0),0);c.rotate(m.stunned>time?.12*Math.sin(time*6):.18*m.braced)}
@@ -183,6 +194,12 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
    elbow+=loose*(-5+2*s*swing);reach+=loose*(3+s*swing*4-reach);hy+=loose*(s*(13+Math.cos(cycle)*2)-hy)
   }
  let elbowY=s*12,hand=-s*.42
+ if(idle){
+  const hang=Math.sin(t*1.7+r.phase+s*1.3)
+  elbow=1+hang*1.8;elbowY=s*(12+hang)
+  reach=(s===r.lead?9:4)+hang*3+twitch*2;hy=s*(14-hang*2)
+  hand+=s*(.36*hang+twitch*.5)
+ }
  if(feeding){elbow=5;elbowY=s*13;reach=12;hy=s*6;hand=-s*.8}
  if(m.blind&&!trip&&k!==2){reach=15+s*3*swing;hy=s*(12+3*Math.sin(t*4));elbowY=s*14}
  if(m.screamer&&!trip){
@@ -233,7 +250,7 @@ if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');st
  }
  if(art.gear)stamp(art.gear,0,0)
  if(down)c.translate(8*down,0)
- stamp(art.live,1,0,.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
+ stamp(art.live,1,idle?sway*.7:0,(idle?.47*scan+.31*twitch:0)+.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
 if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#669ab1');box(6,-5,1,7,'#cbf0f5')}
  if(m.riot)riotArt(m)
  if(m.official){oval(-2,0,5.5,5,'#8d8a82');stroke(3,-3.4,3,3.4,1,'#0c0f12');dot(3.6,-2.6,1.5,'#a9c9d6');dot(3.6,2.6,1.5,'#a9c9d6')}

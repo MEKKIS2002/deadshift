@@ -5,7 +5,13 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
  const g=canvas.getContext('2d'),ink='#0c1114',metal='#a5a799',f=a.female
  const palette=c=>[-.58,-.34,-.16,0,.13,.26].map(v=>shadeHex(c,v))
  const j=palette(a.jacket),t=palette(a.pants),h=palette(a.hair),s=palette(a.skin)
- const boot=palette(kit.boots?'#62503e':'#35393a'),v=palette('#586047')
+ const fabric=(gear,fallback)=>palette(gear?.model?lookOf(gear).c:fallback)
+ const boot=fabric(kit.boots,'#35393a'),gloves=fabric(kit.gloves,'#544e42')
+ const helmet=fabric(kit.helmet,'#586047'),v=fabric(kit.vest,'#586047')
+ const pack=preview?null:currentPack(),packTier=packSpecs[pack]?.[2]||0
+ const rigColor=preview?null:rigFabric[currentVest()-8]
+ const pouch=rigColor?palette(rigColor):v
+ const raid=!preview&&!inBase()
  // Snap both edges after fitting the silhouette. Fractional canvas scales
  // otherwise leave translucent seams on narrow sleeves and pocket flaps.
  let width=1
@@ -24,6 +30,13 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
    cuts.sort((x,y)=>x-y)
    for(let i=0;i<cuts.length;i+=2)g.fillRect(px(cuts[i]),y,px(cuts[i+1])-px(cuts[i]),1)
   }
+ }
+ // Show the pack behind the shoulders, using the actual field sprite.
+ if(pack!=null){
+  const w=66+packTier*6
+  g.imageSmoothingEnabled=false
+  g.drawImage(fieldSprite(pack),64-w/2,29,w,64+packTier*4)
+  if(pack===5){rect(ink,39,21,2,32);rect(metal,39,22,1,5)}
  }
  // Mirror around the spine. One shoulder catches the key light.
  for(const side of [-1,1]){
@@ -55,6 +68,11 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
   }
   rect(t[3],11,180,2,4);rect(t[4],12,187,4,1)
   rect(t[1],18,125,1,8);rect(t[4],17,126,1,5)
+  if(raid&&p.splinted&&side>0){
+   rect(ink,10,177,12,25);rect('#b18c58',11,178,10,22)
+   for(const x of [12,16,19])rect('#644631',x,178,1,22)
+   for(const y of [180,193]){rect('#c6c2a8',9,y,14,5);rect('#f2eacc',10,y,11,1);rect('#494844',18,y,4,4)}
+  }
   // Laced boots with a flared toe and separate outsole.
   shape(ink,8,200,23,198,25,212,32,219,32,226,10,226,7,222)
   shape(boot[2],10,202,22,201,23,213,30,219,29,222,10,221)
@@ -66,7 +84,7 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
   // Relaxed hands and articulated sleeves.
   g.save()
   width=f?.86:1
-  const hand=kit.gloves?boot:s
+  const hand=kit.gloves?gloves:s
   shape(ink,27,110,39,110,40,127,37,136,31,135,28,131,28,125,25,128,24,124)
   shape(hand[2],29,114,37,114,38,126,36,134,31,132,30,122,26,126)
   shape(hand[4],29,115,35,116,36,124,32,121,29,122,26,125)
@@ -81,6 +99,14 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
    shape(j[4],29,y+5,36,y+5,34,y+7)
   }
   rect(j[0],28,108,11,7);rect(j[2],29,109,9,3);rect(metal,30,110,2,1)
+  if(raid&&p.wrapped&&side<0){
+   for(let n=0;n<5;n++){
+    const y=91+n*3
+    shape('#a49c85',27,y,39,y+2,39,y+6,27,y+4)
+    shape(n%2?'#e2dac3':'#c9c5b4',27,y,39,y+2,39,y+5,27,y+3)
+   }
+   rect('#915045',32,96,3,5);rect('#68372f',34,99,2,3)
+  }
   if(lit){rect(ink,28,59,6,8);rect('#ad814b',29,60,4,2);rect('#7e694b',29,63,4,1)}
   g.restore()
   // Tapered field jacket, turned collar and zip pockets.
@@ -119,12 +145,18 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
    rect(j[5],16,48,6,1);rect(j[4],5,91,4,1)
   }
   rect(j[1],6,96,1,5);rect(j[4],7,98,2,2)
+  if(pack!=null){
+   const strap=packFabric[pack]
+   shape(ink,14,41,20,44,24,56,21,78,16,80,18,56)
+   shape(strap,15,43,19,45,22,57,20,76,18,77,19,55)
+   rect(ink,17,56,7,6);rect(metal,18,57,5,3);rect(ink,19,58,3,1)
+  }
   if(kit.vest||!preview&&vestCapacity()){
    shape(ink,0,56,10,55,13,42,21,45,19,63,22,72,21,99,0,99)
    shape(v[2+lit],0,59,11,57,14,44,19,46,17,65,20,73,19,96,0,96)
    rect(v[0],12,51,7,6);rect(v[4],13,52,5,2)
    for(let y=65;y<82;y+=5){rect(v[0],0,y,18,3);rect(v[4],0,y,17,1);rect(v[2],7,y,2,3)}
-   for(const x of [1,11]){rect(ink,x,80,10,18);rect(v[2],x+1,82,8,14);rect(v[4],x+1,82,8,4);rect(v[0],x+4,85,2,6)}
+   for(const x of [1,11]){rect(ink,x,80,10,18);rect(pouch[2],x+1,82,8,14);rect(pouch[4],x+1,82,8,4);rect(pouch[0],x+4,85,2,6)}
   }
   g.restore()
   g.restore()
@@ -201,15 +233,40 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
    }
   }
   shape(ink,-16,20,-15,11,-10,5,-5,2,6,2,14,8,16,19,12,22,8,18,-9,18,-12,22)
-  shape(v[2],-14,17,-13,10,-7,5,5,4,12,9,14,17)
-  shape(v[4],-13,15,-11,9,-5,5,4,5,-4,8,-7,15)
-  rect(v[0],-14,15,28,2);rect(v[4],-12,15,18,1)
-  rect(ink,-4,8,8,9);rect(v[3],-3,9,6,4);rect(metal,-2,9,3,1)
-  for(const x of [-14,10]){rect(ink,x,19,4,10);rect(v[2],x+1,20,2,7)}
+  shape(helmet[2],-14,17,-13,10,-7,5,5,4,12,9,14,17)
+  shape(helmet[4],-13,15,-11,9,-5,5,4,5,-4,8,-7,15)
+  if(kit.helmet.nv){
+   for(const x of [-11,2]){rect(ink,x,9,9,8);rect('#406e53',x+1,10,6,5);rect('#94eeab',x+2,11,3,2)}
+  }
+  rect(helmet[0],-14,15,28,2);rect(helmet[4],-12,15,18,1)
+  rect(ink,-4,8,8,9);rect(helmet[3],-3,9,6,4);rect(metal,-2,9,3,1)
+  for(const x of [-14,10]){rect(ink,x,19,4,10);rect(helmet[2],x+1,20,2,7)}
  }
  if(!preview&&rig().owned[3]&&fieldActive(3)){
   rect(ink,-11,19,22,7)
   for(const x of [-9,1]){rect('#34515a',x,20,8,4);rect('#8db1b5',x,20,5,1)}
  }
  g.restore()
+
+ if(!raid)return
+ // Small deterministic clusters stay attached to cloth across menu redraws.
+ const noise=seeded(4805)
+ function flecks(x,y,n,palette){
+  for(let i=0;i<n;i++){
+   const dx=Math.floor(noise()*9)-4,dy=Math.floor(noise()*11)-5
+   rect(palette[i%3],x+dx,y+dy,i%4?2:3,i%3?1:3)
+  }
+ }
+ const dust=['#503d2aba','#947753ad','#685332d9'],blood=['#481b1bee','#802721ef','#ac3931ce']
+ for(let n=0;n<Math.floor(p.grime||0);n++){
+  flecks(49,200-n*9,13,dust);flecks(79,205-n*11,12,dust)
+  flecks(54+n*4,111+n*2,7,dust)
+ }
+ for(const [slot,x,y] of [['helmet',56,11],['vest',75,70],['gloves',94,122],['boots',48,214]]){
+  const piece=kit[slot]
+  if(piece?.life<piece?.max*.65)flecks(x,y,piece.life<piece.max*.3?18:8,['#100f0ee6','#988568bf','#342c21ca'])
+ }
+ for(const [x,y] of [[75,52],[35,72],[54,85],[92,95],[51,133]].slice(0,p.splashed||0)){
+  flecks(x,y,17,blood);rect(blood[0],x,y,2,8);rect(blood[1],x+2,y+3,1,9)
+ }
 }

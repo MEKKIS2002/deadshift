@@ -44,7 +44,7 @@ function useMedicine(i){
  const j=i-firstMedicine
  if(j>=4)return treatWound(j)
  if(p.h>=p.max&&!(j===0&&p.bleeding)){say('Already at full health');return false}
- if(j===0)p.bleeding=0
+ if(j===0){p.bleeding=0;p.wrapped=true}
  if(j===1&&p.gelTicks){say('Regen gel already active');return false}
  if(j===2&&p.energy>0){say('Speed boost already active');return false}
  if(j===3&&p.h>p.max*.4){say('Rescue kit · Use at 40% HP or lower');return false}
@@ -220,6 +220,7 @@ function clinicPlans(s){
 // Conditions live on the raid player. Only a hit that reaches flesh can wound.
 function rollWound(m,damage,roll=rnd(1)){
  if(inBase()||damage<=0||p.h<=0)return
+ p.splashed=Math.min(5,(p.splashed||0)+1)
  if(roll<(m.carrier?.35:.025)){
   if(!p.infected)say('Infection · Find antibiotics')
   p.infected=true
@@ -245,8 +246,8 @@ function treatWound(j){
  if(j===8||j===9){
   const bandage=j===8
   if(!bandage&&!p.fracture){say('No fracture');return false}
-  if(bandage)p.bleeding=0
-  else{p.fracture=false;p.relief=0;p.h=Math.min(p.max,p.h+10)}
+  if(bandage){p.bleeding=0;p.wrapped=true}
+  else{p.splinted=true;p.fracture=false;p.relief=0;p.h=Math.min(p.max,p.h+10)}
   playFX('wrap',.35);say(bandage?'Bandage applied':'Fracture stabilized')
   return true
  }
@@ -258,7 +259,8 @@ function treatWound(j){
  }else{
   p[condition]=0
   if(j===4)p.h=Math.min(p.max,p.h+10)
-  if(j===5)p.relief=0
+  if(j===5){p.relief=0;p.splinted=true}
+  if(j===4)p.wrapped=true
  }
  playFX('wrap',.46)
  say(['Compression pad applied','Fracture stabilized','Infection cleared','Pain relief · 60s'][j-4])

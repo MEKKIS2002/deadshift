@@ -51,7 +51,7 @@ function bankIdleTick(m,d,dt){
  let a=m.party,woke=m.h<m.h0||m.alertUntil>time||m.mustReach||m.heardCry||a?.sighting||time-(a?.heardPlayer??-99)<4&&d<900
  if(woke){m.bankIdle=false;m.goal=null;m.rethink=0;return false}
  if(m.wander)return officialIdle(m,d,dt)
- m.searching=false;m.a+=Math.sin(time*.4+(m.lodSeed||m.x))*dt*.25
+ plantGuardFeet(m);m.searching=false;m.a+=Math.sin(time*.4+(m.lodSeed||m.x))*dt*.25
  return true
 }
 // The bank keeps its own, silent reinforcement cycle: weak clerks and the odd guard.

@@ -13,3 +13,9 @@
 .mirrorChoices i{display:block;width:100%;height:100%;box-shadow:inset 0 .22cqw #ffffff22,inset 0 -.25cqw #0003}
 .mirrorActions{border-top:2px solid #354348;padding-top:1.2cqw}
 #layer .mirrorActions [data-save]{flex:1.5;background:#ffbd52;color:#11181a;border-color:#ffcf80}
+.gradeBox:has(.raidPortrait){grid-template-columns:40% 60%}
+#layer .gradeBox .raidPortrait{position:static;inset:auto;height:13.1cqw;width:auto;image-rendering:pixelated;align-self:end;filter:drop-shadow(.28cqw .28cqw #080d11)}
+@media (prefers-reduced-motion:no-preference){
+ .locker .operator,.stkWear .operator,.raidPortrait{transform-origin:50% 98%;animation:survivorBreath 3.8s ease-in-out infinite}
+ @keyframes survivorBreath{0%,100%{transform:scaleY(1)}45%{transform:scaleY(1.009)}}
+}
