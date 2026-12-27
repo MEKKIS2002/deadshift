@@ -39,6 +39,14 @@ function buildDrains(){
   box(x,y-dir*5,8,4,'#6d736c')
   box(x,y-dir*4,6,2,(Math.floor(x/16)%2===0)?'#c89a3ecc':'#262e33')
   box(x,y+dir*2,7,2,'#36493560')
+  const stain=wallHash(x,i+38)
+  if(stain<.62){
+   box(x,y+(i?-7:1),8,6,'#4c583c69')
+   for(let k=0;k<4;k++){
+    const span=2+Math.floor(wallHash(x,k)*9)
+    box(x+k*2,y+(i?-span:0),1,span,k%2?'#a69a7559':'#152f2679')
+   }
+  }
  }
  }
  // Steel truss catwalk bridges with bold yellow handrails & bollards (clearly walkable crossings)

@@ -136,6 +136,7 @@ function complex(x,y,w,h,name,type){
  blocks.push({x,y,w,h,name,kind:5,residential:apartment})
  area(x-19,y-19,w+38,h+38,'#48515a',26)
  area(x,y,w,h,['#413c42','#34474b','#383e48'][type],32)
+ surfaceFinish(x,y,w,h,'tile',32)
  let north=y+Math.floor(h*.39),south=north+122,center=x+w/2
  civicShell(blocks.at(-1))
  for(let i=0;i<2;i++)box(x+14,north+18+86*i,w-28,3,['#94745a','#6caaaa','#bea357'][type])
@@ -429,6 +430,7 @@ blockade(-196,902,true,4);blockade(-151,-91,false,3)
 function storefront(x,y,w,h,name,col,kind){
  blocks.push({x,y,w,h,name,kind:4})
  area(x,y,w,h,'#3d4045',20)
+ surfaceFinish(x,y,w,h,'tile',20)
  partition(x,y,w,false,w*.42,true);partition(x,y+h,w,false,Math.floor(w*(name==='Wash & Fold'?.44:.59)),true)
  wall(x-9,y,18,h);wall(x+w-9,y,18,h)
  for(let j=0;j<3;j++){
@@ -457,6 +459,7 @@ function storefront(x,y,w,h,name,col,kind){
 function tinyBuilding(x,y,w,h,name,exits=['S'],fill=null,tone='#3a3e44',lit=true){
  let b={x,y,w,h,name,kind:4};blocks.push(b)
  area(x,y,w,h,tone,18)
+ surfaceFinish(x,y,w,h,'concrete',36)
  if(exits.includes('N'))partition(x,y,w,false,Math.round(w/2),true);else wall(x-9,y-9,w+18,18)
  if(exits.includes('S'))partition(x,y+h,w,false,Math.round(w/2),true);else wall(x-9,y+h-9,w+18,18)
  if(exits.includes('W'))partition(x,y,h,true,Math.round(h/2),true);else wall(x-9,y,18,h)
@@ -779,6 +782,8 @@ function residence(x,y,w,h,name,plan,flip=false,reserve=false){
  }
  }
  }else area(left,top,width,height,{bath:'#586567',stone:'#45484b',kitchen:'#59605c',carpet:fabric,porch:'#625e59'}[mat],mat==='bath'?11:18)
+ const boards=mat==='oak'||mat==='walnut'
+ surfaceFinish(left,top,width,height,boards?'wood':mat==='carpet'?'carpet':'tile',boards?8:mat==='bath'?11:18)
  if(width>80&&height>70&&mat!=='porch'){
  ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip()
  let stain=ctx.createRadialGradient(left,top,2,left,top,94)

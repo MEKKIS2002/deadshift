@@ -405,7 +405,7 @@ function inventory(trade=false,focus=null){
  }
  for(let e of layer.querySelectorAll('[data-id]')){
  let i=+e.dataset.id
- // Details follow the clicked item only, not hover.
+ if(['dropped','wear','melee'].includes(list[i].q.type))gearHover(e,list[i].q,p,true)
  e.onclick=()=>{locked=trade;inspect(i);for(let o of layer.querySelectorAll('.slot.picked'))o.classList.remove('picked');e.classList.add('picked')}
  e.ondragstart=ev=>{drag=i;ev.dataTransfer.setData('text/plain','gear');layer.classList.add('drag')}
  e.ondragend=()=>{drag=-1;layer.classList.remove('drag')}
@@ -433,3 +433,42 @@ const recruits=[
  [['Axle',8000,'Wheeled builder. Patrols rooms and slowly repairs nearby doors and barricades.'],['Bulwark',8500,'Protects one nearby barricade for 60 seconds. Three-minute cooldown.'],['Restoration',6900,'Occasionally rebuilds a destroyed door nearby.']]
 ].map(row=>row.map(([name,cost,desc])=>[name,coinsFromLegacy(cost),desc]))
 const teamImages=[]
+
+// Hover is read-only. Clicks still control the action panel and drag targets.
+function gearHover(el,item,kit,equipped){
+ el.removeAttribute('title')
+ let tip
+ function hide(){tip?.remove();tip=null}
+ function position(e){
+  if(!tip)return
+  const w=tip.offsetWidth,h=tip.offsetHeight
+  tip.style.left=Math.max(4,e.clientX+w+22>innerWidth?e.clientX-w-16:e.clientX+16)+'px'
+  tip.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-h/2))+'px'
+ }
+ el.addEventListener('pointerenter',e=>{
+  if(e.buttons)return
+  const data=gearComparison(item,kit)
+  if(!data)return
+  hide()
+  tip=document.createElement('div')
+  tip.className='gearHover'
+  tip.style.cssText='position:fixed;z-index:99999;pointer-events:none;display:grid;grid-template-columns:1fr auto'+(equipped?'':' auto')+';gap:3px 16px;color:#ced7d5;background:#081015f5;padding:9px 12px;font:clamp(16px,1.25vw,24px) '+getComputedStyle(el).fontFamily+';border-left:3px solid '+data.tone
+  function add(value,color,align='right'){
+   const span=document.createElement('span')
+   span.textContent=value??'–';span.style.color=color;span.style.textAlign=align;tip.append(span)
+  }
+  add(data.title,data.tone,'left')
+  if(!equipped)add('HELD','#98aaa9')
+  add(equipped?'EQUIPPED':'NEW','#98aaa9')
+  for(const [label,n,b,lower] of data.rows){
+   add(label,'#c3ccca','left')
+   if(!equipped)add(b,'#98aaa9')
+   const d=equipped?0:statChange(n,b,lower)
+   add((d>0?'↑ ':d<0?'↓ ':'')+n,d>0?'#86dbac':d<0?'#ff846a':'#f2f2ea')
+  }
+  if(item.perk){add(item.perk,'#efcb8b','left');tip.lastChild.style.gridColumn='1 / -1'}
+  layer.append(tip);position(e)
+ })
+ el.addEventListener('pointermove',position)
+ for(const event of ['pointerleave','pointerdown','dragstart','pointercancel'])el.addEventListener(event,hide)
+}

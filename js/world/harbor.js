@@ -8,6 +8,7 @@ function pier(x,y,w,h){
  box(x+4,y+i,w-8,1,'#ceaf8177')
  for(let j=0;j<4;j++)box(x+6+rnd(w-29),y+i+rnd(l),15,1,'#20182048')
  }
+ surfaceFinish(x,y,w,h,'pier',8)
  for(let u of [x+3,x+w-6]){
  box(u,y,3,h,'#baa68b')
  for(let v=y+11;v<y+h;v+=32){dot(u+1,v,4,'#222834');dot(u,v-1,2,'#b3ae96')}

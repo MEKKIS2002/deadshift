@@ -1190,6 +1190,11 @@ function westSecurity(){
 
   // Walk-through Metal Detector portal next to each X-ray belt
   const dx=lx+34,dy=2082
+  box(dx-26,dy-53,52,106,'#141d22')
+  for(let j=-50;j<52;j+=3){
+   box(dx-24,dy+j,48,1,'#394349')
+   box(dx-11+(j%3),dy+j,21,2,'#68736a48')
+  }
   for(const sx of [dx-28,dx+18]){
    pixPanel(sx,dy-24,10,48,'#6a7882',{mat:'metal',cut:2});furnitureRect(sx,dy-24,10,48)
    box(sx+2,dy-18,6,8,'#a84a36');box(sx+2,dy-6,6,24,'#21313c')
@@ -1880,6 +1885,7 @@ function westPlane(x,y,military){
   }
   const a=x+d*80
   box(a-23,y+167,46,840,'#242d39')
+  surfaceFinish(a-23,y+167,46,840,'carpet',16)
   for(let s of [-1,1]){
    box(a+s*20,y+167,2,840,'#a9936377')
    for(let v=177;v<996;v+=23)box(a+s*18,y+v,2,4,'#94cdce')
@@ -3294,6 +3300,11 @@ function westDecor(){
    poly(shape.map(([u,v])=>[x+u,y+v]),null,'#c39e6159',4)
   }
   if(b.name!=='Rotunda')westTilework(b)
+  if(b.name!=='Rotunda'){
+   const service=b.name.startsWith('Staff')
+   const industrial=['Cargo','Power','ATC','Baggage'].includes(b.name)
+   surfaceFinish(x,y,w,h,service?'steel':industrial?'concrete':'terminal',industrial?64:32)
+  }
   if(b.name==='Departures')westDeparturesZones()
   if(b.name==='Arrivals')westEntranceMedallion(6500,985)
   if(b.name==='Cargo'){
@@ -3986,6 +3997,7 @@ function westTransport(x,y){
  const R=seeded(419)
  // Roller tracks, recessed tie-down rings and folding jump seats.
  box(x-161,y+166,322,910,'#374239')
+ surfaceFinish(x-161,y+166,322,910,'steel',26)
  for(let j=0;j<35;j++){
   const v=y+168+j*26
   box(x-161,v,322,2,'#202a26');box(x-161,v+2,322,1,'#586153')
@@ -4563,6 +4575,7 @@ function westPrecinctFloors(b){
   for(let y=1908;y<1974;y+=12)box(9685,y,8,6,'#d8a53c')
   // Police Reception navy aisle runner & mugshot scale floor strip
   box(9614,2252,72,286,'#1e2d3b');box(9616,2252,2,286,'#5c7c9955');box(9682,2252,2,286,'#5c7c9955')
+  surfaceFinish(9614,2252,72,286,'carpet',16)
   label('POLICE',9650,2405,15,'#86a7c455','center')
   label('CELL 01',9546,2142,12,'#8b9aa366','center')
   label('EVIDENCE',9760,1796,12,'#d4ad5666','center')

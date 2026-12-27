@@ -133,6 +133,7 @@ function hud(){
  if(tearing){
   box(426,517,108,3,'#364144');box(426,517,108*tearTime,3,lime)
  }else{
+  comparison(find||q)
   const cues=[]
   if(find)cues.push('F')
   if(find?.type!=='wear'&&q&&!(q.reinforced&&q.h>=gateMax(q)))cues.push('E')

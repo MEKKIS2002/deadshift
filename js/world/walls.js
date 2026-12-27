@@ -63,6 +63,31 @@ function wallBody(x,y,w,h,home,outline,seed){
    let u=H(i,y+x)*len,v=0
    while(v<th){let du=Math.round(H(u,v)*2-1);P(u,v,1,2,'#12151a');u+=du;v+=2}
   }
+  // Flaked render, exposed brick courses and recessed steel fasteners.
+  if(len>36&&th>=5){
+   const u=Math.floor(H(x+2,y+4)*(len-24))
+   if(mat===3){
+    for(let j=8;j<len-5;j+=48){
+     P(j,1,3,th-1,'#101b24');P(j,1,2,th-2,'#505b61')
+     P(j,2,1,1,'#b5bab1');P(j,th-2,1,1,'#899698')
+    }
+   }else if(home||mat===1){
+    for(let j=0;j<3;j++){
+     const v=1+j*3
+     if(v+2>th)break
+     for(let k=0;k<3;k++){
+      const a=u+j%2*3+k*7
+      if(H(a+x,v+y)<.3)continue
+      P(a,v,7,3,'#292222');P(a,v,6,2,k%2?'#784f3e':'#684636');P(a,v,4,1,'#976b51')
+     }
+    }
+   }else{
+    for(let j=0;j<14;j++){
+     const v=1+Math.floor(H(x+j,y)*(th-3))
+     P(u+j,v,2,2,'#272a2c');P(u+j,v+2,2,1,'#81817b')
+    }
+   }
+  }
   if(H(y,x)<.09){let u=H(x*2,y)*Math.max(1,len-16);P(u,1,12,Math.max(1,th-2),'#4a0d0e88');P(u+3,0,1,th,'#3a0909aa');P(u+8,0,1,th,'#3a0909aa')}
  }
  if(hz){box(x+2,y+2,w-4,2,hi);box(x+2,y+h-4,w-4,1,lo)}

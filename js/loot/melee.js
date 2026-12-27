@@ -274,25 +274,39 @@ function valuableSprite(q){
  valuableSprites.set(key,out)
  return out
 }
-function comparison(q){
+function gearComparison(q,kit=p){
  if(!q)return
  let rows=[],title,tone
  if(q.type==='wear'){
- let g=p.kit[q.slot];title=q.name;tone=rarities[q.tier]?.color
- rows=[['Guard %',q.guard,g?.guard],['Life',Math.ceil(q.life),Math.ceil(g?.life||0)]]
+ let g=kit.kit[q.slot];title=q.name;tone=rarities[q.tier]?.color
+ rows=[['Guard %',q.guard,g?.guard],['Durability',Math.ceil(q.life),g?Math.ceil(g.life):null],['Max',q.max,g?.max],['Weight kg',+gearKg(q).toFixed(2),g?+gearKg(g).toFixed(2):null,true]]
  }else if(q.type==='melee'){
  let g=meleeGear[q.index],b=meleeGear[p.melee?.index];title=g.name;tone=rarities[g.tier]?.color;rows=[['Damage',g.damage,b?.damage],['Reach',g.reach,b?.reach],['Uses',q.uses,p.melee?.uses]]
  }else if(q.type==='wall'||q.type==='dropped'){
- let i=q.i,j=p[slotOf(i)];title=guns[i][0];tone=rarity(i).color
- rows=[['Volley',k=>Math.round(power(k)*guns[k][5])],['RPM',k=>Math.round(60/delay(k))],['Capacity',cap]].map(([s,f])=>[s,f(i),j==null?null:f(j)])
+ let i=q.i,j=kit[slotOf(i)];title=guns[i][0];tone=rarity(i).color
+ rows=[['Volley',k=>Math.round(power(k)*guns[k][5])],['RPM',k=>Math.round(60/delay(k))],['Capacity',cap],['Reload s',k=>+reloadTime(k).toFixed(2),true]].map(([s,f,lower])=>[s,f(i),j==null?null:f(j),lower])
  }else return
+ return {title,tone,rows}
+}
+function statChange(n,b,lower){
+ return b==null?0:Math.sign(n-b)*(lower?-1:1)
+}
+function comparison(q){
+ const data=gearComparison(q)
+ if(!data)return
+ let {title,tone,rows}=data
  // Compact card: rarity-coloured title and edge, stat rows with held vs new.
  tone=tone||'#f2f2ea'
  let tw=w=>textSprite(String(w),12,'#fff').w,nameW=Math.max(...rows.map(r=>tw(r[0]))),colW=Math.max(28,...rows.flatMap(r=>[tw(r[2]??'–'),tw(r[1])+8]))
  let W=Math.max(tw(title)+colW*2+30,nameW+colW*2+22),H=19+rows.length*10
- let x=Math.round(clamp(mouse.x+20,6,960-W-6)),y=Math.round(clamp(mouse.y-H-12,40,470-H))
+ let x=Math.round(clamp(mouse.x+20+W>954?mouse.x-W-20:mouse.x+20,6,960-W-6)),y=Math.round(clamp(mouse.y-H<52?mouse.y+22:mouse.y-H-12,40,470-H))
  box(x,y,W,H,'#071015ee');box(x,y,2,H,tone);box(x,y,W,1,tone);box(x+2,y+14,W-2,1,'#ffffff12')
  label(title,x+6,y+10,12,tone)
  label('HELD',x+W-6-colW-6,y+10,12,'#7f8b92','right');label('NEW',x+W-6,y+10,12,'#7f8b92','right')
- rows.forEach(([name,n,b],i)=>{let v=y+24+i*10;label(name,x+6,v,12,'#d6dcd8');label(b??'–',x+W-6-colW-6,v,12,'#9aa6ad','right');label((n>(b||0)?'↑':n<b?'↓':'')+n,x+W-6,v,12,n>(b||0)?'#ffd27a':n<b?'#ff846a':'#f2f2ea','right')})
+ rows.forEach(([name,n,b,lower],i)=>{
+  const v=y+24+i*10,change=statChange(n,b,lower)
+  label(name,x+6,v,12,'#d6dcd8')
+  label(b??'–',x+W-6-colW-6,v,12,'#9aa6ad','right')
+  label((change>0?'↑':change<0?'↓':'')+n,x+W-6,v,12,change>0?'#86dbac':change<0?'#ff846a':'#f2f2ea','right')
+ })
 }

@@ -5,6 +5,7 @@ function building(x,y,w,h,name,kind,split=false){
  area(x,y,w,h,['#37333a','#3b484b','#3d4144','#383d47'][kind],kind===0?16:32)
  if(kind===0)for(let i=0;i<w-15;i+=16)for(let j=0;j<h-15;j+=16)if((i+j)%32===0)box(x+i,y+j,16,16,'#bda69a34')
  if(kind===2)for(let j=0;j<h;j+=9)box(x,y+j,w,2,'#161e2955')
+ surfaceFinish(x,y,w,h,kind===2?'concrete':'tile',kind===0?16:32)
  civicShell(blocks.at(-1))
  if(split)partition(x+w/2,y,h,true,h*.55)
  let col=['#ff7762','#69e0da','#ffba63','#b89dff'][kind]

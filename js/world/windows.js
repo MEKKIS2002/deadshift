@@ -35,6 +35,17 @@ function fitWindows(b,start,limit=5){
 // on some panes old handprints. Broken panes keep jagged teeth in the frame.
 function sashArt(g){
  let h=Math.abs(Math.sin(g.x*7.13+g.y*3.31)*4375.85)%1
+ // Fixed chips along the sill survive shattering.
+ function sillWear(){
+  const u=Math.floor(h*62)-34
+  box(u,5,8,1,'#110f1099');box(u+2,6,4,1,'#c3b79373')
+  box(-u,-7,5,1,'#171414a8')
+  if(g.glass){
+   box(u,1,7,2,'#64553a55');box(u+2,-2,1,5,'#a1b7ac4a')
+  }else{
+   box(-42,-3,4,1,'#bfdee0');box(37,3,5,1,'#aeceda')
+  }
+ }
  let modern=g.modern||mapName==='westbridge'
  if(modern){
   // Modern brushed-anodized aluminum architectural curtain-wall window (no wooden frame).
@@ -58,6 +69,7 @@ function sashArt(g){
    poly([[-44,-4],[-32,-4],[-41,1]],'#5e8999');poly([[44,4],[34,4],[41,-1]],'#4a707e')
    for(let mx of [-17,15]){box(mx,-7,3,2,'#2d3b46');box(mx,5,3,2,'#2d3b46')}
   }
+  sillWear()
   return
  }
  box(-49,-8,98,16,'#050709')
@@ -85,6 +97,7 @@ function sashArt(g){
   poly([[-44,-4],[-30,-4],[-41,1]],'#55696f');poly([[44,4],[33,4],[41,-1]],'#4b5d62')
   if(h>.5){box(-41,-1,4,1,'#5a1212');box(36,1,3,1,'#5a1212')}
  }
+ sillWear()
 }
 function shatter(g){
  if(!g.glass)return

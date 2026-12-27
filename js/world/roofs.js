@@ -93,6 +93,14 @@ function flatRoofArt(b,pts){
  }
  for(let j=0;j<8;j++)box(j*2,j*2,w-j*4,h-j*4,'#08111c07')
  for(let i=0;i<54;i++)box((i*139)%w,(i*73)%h,13+i%29,2,'#101c2855')
+ // Oxidised drain runs and riveted flashing on the cached roof.
+ for(let u=18;u<w-12;u+=72){
+  const v=Math.floor(wallHash(u+x,y)*h)
+  for(let j=0;j<8;j++)box(u+j,v,1,6+Math.floor(wallHash(j,u)*32),'#8a573759')
+ }
+ for(let v=24;v<h-8;v+=44){
+  box(w-41,v,10,4,'#141b21');box(w-41,v,10,2,'#849288')
+ }
  for(let k=0;k<(w>300?3:2);k++){
  let a=34+46*k,d=39
  box(a-19,d-17,43,42,'#0e1822');box(a-18,d-18,36,36,'#525d66');box(a-16,d-16,32,2,'#859197');dot(a,d,13,'#192532')

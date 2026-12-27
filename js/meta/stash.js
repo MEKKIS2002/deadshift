@@ -184,7 +184,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   const tier=source.armor?.[slot]
   if(!tier)continue
   const g=source.gear?.[slot]||armorPiece(slot,tier-1)
-  list.push({slot,tier,key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
+  list.push({gear:g,slot,tier,key:(source===kit?'p':'a')+slot,category:'Armor',tag:slot,name:plain(g.model),tone:rarities[tier-1].color,art:img(gearIcon(g).toDataURL()),
    note:plain(g.guard+'% guard · '+g.max+' durability '+(g.perk||'')),action:`swapArmor('${slot}')`,
    button:kit.armor?.[slot]&&s.armor[slot]?'Swap armor':source===kit?'Store armor':'Equip armor'})
  }
@@ -246,6 +246,13 @@ function stashPage(filter='All',selected='',confirmSale=false){
  ${confirmSale?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
  <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
+ const loadout={main:kit.main,side:kit.side,kit:{}}
+ for(const a of packed)if(a.gear)loadout.kit[a.slot]=a.gear
+ const entries=new Map([...packed,...visible].map(a=>[a.key,a]))
+ for(const el of root.querySelectorAll('[data-key]')){
+  const a=entries.get(el.dataset.key)
+  if(a?.gear||a?.category==='Weapons')gearHover(el,a.gear||{type:'dropped',i:a.n},loadout,packed.includes(a))
+ }
  const operator=root.querySelector('[data-wear]')
  drawOperator(operator,kit.armor||{})
  if(selected)root.querySelector('.stkGrid').scrollTop=old

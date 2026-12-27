@@ -469,12 +469,15 @@ function buildPrecinct(){
  Object.assign(precinct,{gens:[],drawers:[],armory:[],evidence:[],power:{w:true,e:true},dark:{w:[],e:[]}})
  const at=(x,y)=>[X+x,Y+y],tile=(x,y,w,h,c,n=23)=>area(...at(x,y),w,h,c,n)
  const named=[]
- function room(name,x,y,ww,hh,col,n=23){tile(x,y,ww,hh,col,n);named.push([name,x+ww/2,y+hh/2])}
+ function room(name,x,y,ww,hh,col,n=23){tile(x,y,ww,hh,col,n)
+ const mat=/office|Conference|Records|Meeting|Investigations/.test(name)?'carpet':/Cell|Machine|Armory|storage/.test(name)?'concrete':'tile'
+ surfaceFinish(X+x,Y+y,ww,hh,mat,n)
+ named.push([name,x+ww/2,y+hh/2])}
  tile(-46,-38,w+92,1190,'#555a60');tile(794,1110,892,188,'#555a60')
  tile(0,0,w,1110,'#3e4951')
  // Corridors: the main east-west hall, the north-south spine, a service corridor in each
  // northern half and a short side corridor in each southern half.
- for(let [x,y,ww,hh] of [[0,500,w,100],[1190,0,100,1110],[0,220,1190,80],[1290,220,1110,80],[560,600,80,510],[1760,600,80,510]])tile(x,y,ww,hh,'#4c5759',32)
+ for(let [x,y,ww,hh] of [[0,500,w,100],[1190,0,100,1110],[0,220,1190,80],[1290,220,1110,80],[560,600,80,510],[1760,600,80,510]]){tile(x,y,ww,hh,'#4c5759',32);surfaceFinish(X+x,Y+y,ww,hh,'tile',32)}
  tile(840,1110,800,150,'#494e50')
  for(let k of [507,589]){box(X+10,Y+k,w-20,3,'#bd9e6099');box(X+10,Y+k+4,w-20,1,'#202933')}
  for(let k of [1197,1279]){box(X+k,Y+10,3,1090,'#bd9e6066')}
@@ -505,7 +508,12 @@ function buildPrecinct(){
  let [u,v]=at(x,y);counter(u,v,ww,hh,col);furnitureRect(u,v,ww,hh)
  if(name){searchable(u,v,ww,hh,name,col);let f=furnitureLoot.at(-1);f.police=true;return f}
  }
- function chair(x,y,col='#343c44',a=0){stampProp(chairSprite(col,'office'),X+x,Y+y,a)}
+ function chair(x,y,col='#343c44',a=0){
+ for(let j=0;j<3;j++){
+  ctx.beginPath();ctx.arc(X+x,Y+y,12+j*2,j*2+a,j*2+a+1.5)
+  ctx.lineWidth=1;ctx.strokeStyle='#0e101858';ctx.stroke()
+ }
+ stampProp(chairSprite(col,'office'),X+x,Y+y,a)}
  // Desks and filing cabinets have drawers: the cell and armory keys hide in three of them.
  function desk(x,y,face='S',variant=null){
  let [u,v]=at(x,y),hz=face==='N'||face==='S',W=hz?78:34,H=hz?34:78

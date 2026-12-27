@@ -90,6 +90,7 @@ function doorLeaf(g,L,len){
   box(len-16,-2,10,4,'#8f9da6');box(len-15,-1,8,2,'#343f47')
   box(len-6,-2,4,4,'#9daab2')
   box(1,-3,3,6,'#7c8a92')
+  box(2,-2,1,4,'#222b31');box(len-5,-1,2,1,'#d8ded6')
   return
  }
  box(0,-4,len,10,'#03050799')
@@ -103,6 +104,8 @@ function doorLeaf(g,L,len){
  // Hinges and lever handles on both faces.
  for(let y of [-4,2]){box(1,y,3,2,'#141515');box(1,y,2,1,'#6d6f69')}
  let hx=len-(len>60?9:7)
+ box(4,-2,len-17,1,'#0c111646');box(5,1,len-19,1,'#e2c29233')
+ box(hx-2,-3,4,6,'#191817');box(hx-1,-3,2,5,'#9e8763');box(hx-1,-1,1,2,'#27211d')
  box(hx-1,-5,3,1,'#2b2925');box(hx-5,-6,6,2,'#151412');box(hx-5,-6,5,1,'#c2b795')
  box(hx-1,4,3,1,'#2b2925');box(hx-5,4,6,2,'#151412');box(hx-5,5,5,1,'#968c71')
  // Old blood dragged along the edge of some doors.
