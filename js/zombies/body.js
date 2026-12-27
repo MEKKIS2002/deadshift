@@ -1,10 +1,30 @@
+// Additional jobs stay outside the global random wardrobe. Resolve once per spawn.
+const localUniforms=[
+ ['#b4c3b6','#728f92',0], // patient
+ ['#354055','#242e42',3], // bank staff
+ ['#b4bf46','#344153',14], // ramp crew
+ ['#243959','#283447',15], // flight crew
+ ['#a36839','#39383b',6], // dock worker
+ ['#456076','#27313c',8] // checkpoint security
+]
+function districtJob(m){
+ const room=inside(m.x,m.y)?.name||''
+ if(/clinic|alder/i.test(room))return 14
+ if(/savings|exchange|office|records/i.test(room))return 15
+ if(/police|screening|customs|armory|lockup/i.test(room))return 19
+ if(mapName==='westbridge')return /777|departure|arrival|bridge|rotunda|ATC/i.test(room)?17:16
+ if(/pier|garage|depot|dock|hardware|ferry|body shop/i.test(room)||m.y>2240)return 18
+ return -1
+}
 function design(m){
  if(m.look)return m.look
  let pick=a=>a[Math.floor(rnd(a.length))]
  let district=m.y>2240?[0,3,7,10]:m.x>4240&&m.x<5310&&m.y<740?[1,1,5,2]:
  m.x>6400&&m.x<8050?[5,6,8,11]:m.x<2200?[1,3,4,6]:[2,4,7,8,9]
  let job=rnd(1)<.55?pick(district):rnd(1)<.52?Math.floor(rnd(uniforms.length)):-1
- let uniform=uniforms[job],gait=m.k===1?pick([0,2,4,6]):Math.floor(rnd(gaits.length))
+ const local=rnd(1)<.58?districtJob(m):-1
+ if(local>=0)job=local
+ let uniform=localUniforms[job-14]||uniforms[job],gait=m.k===1?pick([0,2,4,6]):Math.floor(rnd(gaits.length))
  let build=.78+rnd(.46)
  m.pitch=.84+rnd(.3);m.lane=rnd(2)-1
  m.recognition=.2+rnd(.6)

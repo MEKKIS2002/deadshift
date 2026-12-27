@@ -640,8 +640,8 @@ function westRemoveBag(q){
 function westSearchBag(hit){
  const q=hit.target
  if(q.looted||!westBags.includes(q))return
- q.looted=true;westRemoveBag(q);findComponent(q)
- playFX('rack',.44,q,1.12)
+ q.looted=true;q.openedAt=time;q.side=0;findComponent(q)
+ searchAudio(q)
  const roll=rnd(1)
  if(roll<.4)spill(hit,'ammo',9+Math.floor(rnd(9)),p.main!=null&&rnd(1)<.5?1:0)
  else if(roll<.65)spill(hit,'cash',5+Math.floor(rnd(9)))
@@ -659,6 +659,10 @@ function westArrivalBag(initial=false){
 }
 function terminalPower(){return bank.power&&!p?.weather?.out}
 function westBaggageTick(dt){
+ for(let j=westBags.length-1;j>=0;j--){
+  const q=westBags[j]
+  if(q.looted&&time-q.openedAt>1.4)westRemoveBag(q)
+ }
  if(!terminalPower())return
  westMotor+=dt
  for(let i=westBags.length-1;i>=0;i--){
@@ -759,7 +763,7 @@ function westBeltArt(){
   box(rx-10,ry-8,22,18,'#060e16');box(rx-11,ry-9,22,17,cb.col);box(rx-10,ry-8,20,2,'#ffffff55')
   box(rx-5,ry-9,2,17,'#18202b');box(rx+4,ry-9,2,17,'#18202b');box(rx+2,ry-6,6,5,'#f5e4b4')
  }
- for(const q of westBags)if(dist(q,p)<720*view()){
+ for(const q of westBags)if(!q.looted&&dist(q,p)<720*view()){
   const x=Math.round(q.x),y=Math.round(q.y)
   box(x-12,y-9,28,22,'#060e16')
   box(x-5,y-13,10,4,'#c9baa1');box(x-3,y-12,6,3,'#101a24')

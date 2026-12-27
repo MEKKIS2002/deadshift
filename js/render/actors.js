@@ -64,6 +64,7 @@ function actor(m,hero,t,c=screenInk){
  const offset=m.stagger||0
  let x=q.x,y=q.y+(m.lift||0)
  const brace=m.pushUntil>t&&!trip&&!m.climb&&!offset?Math.sin(t*8)*.28+.72:0
+ const vault=m.climb&&!m.climb.tumble?Math.sin(pi*clamp(m.climb.t,0,1)):0
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
@@ -98,6 +99,8 @@ function actor(m,hero,t,c=screenInk){
  if(m.limpSide===s){foot=-9+stride*.24;fy+=s*1.9}
  let knee=(foot-4)*.42+4*Math.max(0,s*Math.cos(cycle))
  let kneeY=fy,boot=.23*s
+ if(vault){foot-=vault*(s===r.lead?5:10);knee+=vault*5;kneeY+=s*vault*4;boot+=s*vault*.6}
+ else if(!trip&&m.k===0){boot+=s*.28*Math.max(0,-s*swing);kneeY+=s*Math.max(0,s*swing)*1.4}
  if(trip){
   let b=trip.limbs[s<0?0:1],w=trip.lean
   foot+=(b.x-foot)*w;fy+=(b.y-fy)*w
@@ -140,6 +143,12 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(idle){
   c.translate(sway*.8,sway*r.lead)
   c.rotate(.085*sway+.055*twitch)
+ }
+ // Transfer weight onto the planted foot and dip over the windowsill.
+ if(vault){c.translate(vault*4,0);c.rotate(r.lead*vault*.35)}
+ else if(!trip&&!idle&&!feeding&&!brace&&k===0&&!m.heavy){
+  const shift=m.limpSide?m.limpSide*Math.max(0,-swing*m.limpSide)*2:swing
+  c.translate(-Math.abs(shift)*.75,shift*1.1);c.rotate(shift*.078)
  }
  c.rotate(loose*(.14*scan+.08*Math.sin(cycle)))
  c.translate(-2.3*pull+2.7*snap,0);c.rotate((pull*.19-snap*.14)*r.lead)
@@ -200,7 +209,14 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
   reach=(s===r.lead?9:4)+hang*3+twitch*2;hy=s*(14-hang*2)
   hand+=s*(.36*hang+twitch*.5)
  }
- if(feeding){elbow=5;elbowY=s*13;reach=12;hy=s*6;hand=-s*.8}
+ if(feeding){
+  const tug=Math.max(0,Math.sin(t*9+r.phase+s))
+  elbow=4-tug*3;elbowY=s*(12+tug);reach=13-tug*5;hy=s*(6-tug*2);hand=-s*(.8+tug*.3)
+ }
+ if(vault){
+  reach+=(11-21*m.climb.t-reach)*vault;hy+=(s*11-hy)*vault
+  elbow-=vault*5;elbowY+=s*vault*3;hand+=s*vault*.6
+ }
  if(m.blind&&!trip&&k!==2){reach=15+s*3*swing;hy=s*(12+3*Math.sin(t*4));elbowY=s*14}
  if(m.screamer&&!trip){
   if(m.inhaleUntil){elbow=-5;elbowY=s*16;reach=3;hy=s*6}
@@ -226,6 +242,11 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
  if(weak&&!trip){elbow-=5;reach=reach*.3-4;hy=s*13;hand+=s*.55}
  let swingSide=!weak&&(s===r.lead||(injured&(3-arm)))
  if(swingSide){elbow+=snap*5-9*pull;reach+=snap*7-pull*14;hy+=s*(pull*7-snap*4)}
+ if(!trip&&!feeding&&!m.heavy&&(snap||pull||t-m.strike<.29)){
+  const follow=Math.max(0,1-Math.abs(t-m.strike-.122)/.16)||0
+  if(swingSide){hy-=s*follow*8;hand-=s*follow*.82;reach-=follow*4}
+  else{reach-=snap*7;hy+=s*(snap*4-pull*3)}
+ }
  joint(art.sleeve,-2,s*9,elbow,elbowY);joint(art.forearm,elbow,elbowY,reach,hy)
  stamp(art.hand,reach,hy,hand)
  if(m.wounds&arm)stroke(-2,s*9,elbow,elbowY,2.3,"#63131c")

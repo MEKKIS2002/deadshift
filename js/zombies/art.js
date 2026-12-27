@@ -1,6 +1,7 @@
 function infectedArt(r){
  if(r.art)return r.art
  let key=r.artKey??(r.screamer?1002:r.heavy?1001:r.job>=0?r.job*4+(r.hat%2)*2+(r.style%2):64+outfits.indexOf(r.shirt)*2+(r.style%2))
+ if(!r.artKey&&!r.heavy&&!r.screamer&&r.job>=14)key='local-'+r.job+'-'+r.hat
  if(!r.artKey&&!r.heavy&&!r.screamer)key=key+':'+(r.decay||0)+':'+(r.cut||0)
  if(outfitSheets.has(key))return r.art=outfitSheets.get(key)
  let seed=(r.phase*1e7)|0
@@ -93,6 +94,26 @@ function infectedArt(r){
  for(let x=-5;x<3;x+=3)spot(x,0,.5,.5,'#ebddbc95')
  let trim=r.accent||'#d4c6a4'
  switch(r.job){
+ case 14:
+  for(let x=-7;x<4;x+=4)for(let y=-6;y<=6;y+=4)spot(x,y,.65,.65,'#437d80')
+  line(-6,-5,2,4,1,'#e6efe2');stain(-5,3,2.6);break
+ case 15:case 17:
+  path([-9,-5,5,-4,6,4,-9,5,-4,0],'#202c3c')
+  path([-7,0,5,-3,5,3],'#d7d6c5')
+  line(-5,0,4,0,1.7,r.job===15?'#8d3738':'#263557')
+  line(-3,5,1,5,1.6,'#e1c78b')
+  if(r.job===17)for(const s of [-1,1])for(let j=0;j<3;j++)line(-3+j*2,6*s,-3+j*2,9*s,1,'#f6c562')
+  break
+ case 16:case 18:
+  for(const s of [-1,1]){
+   line(-8,5*s,5,7*s,3.8,'#444b42');line(-8,5*s,5,7*s,2,'#e2e3c7')
+  }
+  line(-5,-7,-5,7,1.7,'#d3d9c4');line(-8,0,4,0,.9,'#303838')
+  path([-3,-4,2,-4,2,-1,-3,-1],'#243441');line(-1,-3,1,-3,.7,'#e5ac54');break
+ case 19:
+  path([-8,-6,2,-7,4,0,2,7,-8,6],'#222f40','#111822')
+  for(let j=-5;j<=5;j+=3)line(-6,j,1,j,1,'#526170')
+  spot(1,4,1.6,1.5,'#e2b75e');line(-4,-5,4,-5,2,'#101a21');break
  case 12:line(-7,-5,6,-5,2,'#18243b');spot(3,4,2,2,'#f4cd6d');line(-7,4,-7,-5,2,'#c2c8c6');break
  case 13:path([-7,-5,-1,-5,-1,2,-7,2],'#dfd4b3');line(-6,-3,-2,-3,1,'#282128');break
  case 0:case 3:case 10:
@@ -173,6 +194,13 @@ function infectedArt(r){
  if(r.hat===3)line(1,-5,2,5,1.4,'#9e9a8b')
  if(r.hat===2)line(4,-4,4,4,1.8,'#202434')
  switch(r.hat){
+ case 14:
+  line(-3,-6,-5,0,1.8,'#141d24');line(-5,0,-3,6,1.8,'#141d24')
+  for(const s of [-1,1]){spot(-1,6*s,3,2,'#1b2428');spot(-1,6*s,2,1.3,'#df8736')}
+  break
+ case 15:
+  spot(-1,0,6.4,6.3,shade(6,'#263249'));path([2,-5,7,-4,8,0,7,4,2,5],'#101823')
+  line(3,-4,3,4,1,'#c8a358');spot(1,0,1.3,2,'#e2bf65');break
  case 13:
  spot(-.3,0,8.2,7.6,'#09101a');spot(-.7,0,7.5,7,shade(7,'#475e73'))
  for(let s of [-1,1]){line(-5,5*s,2,6*s,2,'#17263b');line(-4,4*s,0,5*s,1.4,'#dae3db')}
@@ -220,7 +248,12 @@ function infectedArt(r){
  line(5,0,8.4,0,1.7,'#d1be9f')
  stain(7,2,1.55)
  })}
- art.live.getContext('2d').drawImage(art.crown,-1,4,37,46)
+ // These headsets and peaked caps extend to the edge of the head sheet.
+ const head=art.live.getContext('2d')
+ head.save();head.resetTransform()
+ if(r.job>=14)head.drawImage(art.crown,0,3,43,48)
+ else head.drawImage(art.crown,-1,4,37,46)
+ head.restore()
  // Paint small identifying details once, at the same resolution as the limb sheets.
  if(r.strain!=null){
   art.gear=sprite(44,38,()=>{

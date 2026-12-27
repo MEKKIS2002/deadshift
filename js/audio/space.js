@@ -125,6 +125,13 @@ function fieldAudio(){
   nextAir=time+7+rnd(7)
   const room=roomIndex(p),side=rnd(1)<.5?-1:1
   const q={x:p.x+side*115,y:p.y+48}
+  // Occasional off-axis impacts. Use real occlusion and leave long quiet gaps.
+  if(!inBase()&&rnd(1)<.42){
+   const place=inside(p.x,p.y)?.name||''
+   const industrial=/cargo|power|garage|staff|baggage|pier|depot|armory/i.test(place)
+   const clip=industrial?'metal_scrape1':room<0?'glass_break2':room? 'metal_thud1':'wood_destroy2'
+   playFX(clip,.105,{x:p.x+side*185,y:p.y+rnd(180)-90},.76+rnd(.24),0,true)
+  }
   if(room<0)playFX('gust',.24,null,.89+rnd(.2))
   else if(inBase()||gridDown(p.x))playFX('settle',.16,q,.72+rnd(.38))
   else playFX('ventilation',mapName==='westbridge'?.21:.13,null,.94+rnd(.1))
@@ -295,11 +302,12 @@ function swapAudio(from,to,duration){
  playFX(side?'hpistol_magin':'ltrifle_magin',side?.095:.12,null,side?1.12:.89,duration*.64)
 }
 function searchAudio(f){
- const metal=/locker|toolbox|washer|cooler|trunk|safe|cabinet/i.test(f.name)
+ const metal=cars.includes(f)||/locker|toolbox|washer|cooler|trunk|safe|cabinet|fridge/i.test(f.name)
  const bag=/bag|case|luggage|pack/i.test(f.name)
  playFX(metal?'latch':bag?'zip':'drag',metal?.135:bag?.14:.09,f,.79+rnd(.13))
  playFX('cloth',.11,f,.88+rnd(.2),.11)
- if(metal)playFX('iron',.069,f,.74,.21)
+ if(metal)playFX('metal_thud1',.092,f,.93+rnd(.23),.32)
+ else if(/desk|drawer|filing/i.test(f.name))playFX('metal_scrape1',.055,f,1.36,.06)
  else if(!bag)playFX('snap',.073,f,.69,.22)
  else playFX('cloth',.078,f,1.18,.19)
 }

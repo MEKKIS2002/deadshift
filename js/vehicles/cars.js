@@ -7,7 +7,7 @@ function car(x,y,v,color,ambulance=false){
 function motorArt(q){
  let fresh=q.wreck&&time-q.burn<1.8
  if(fresh)return motorPaint(q)
- let key=(q.wreck?1:0)+'|'+(q.hp<640?1:0)+'|'+(q.looted?Math.round(openness(q)*20):-1)+'|'+q.color+'|'+q.model
+ let key=(q.wreck?1:0)+'|'+(q.hp<640?1:0)+'|'+(q.looted?Math.round(lidTravel(time-q.openedAt,.5)*20):-1)+'|'+q.color+'|'+q.model
  if(q.artKey!==key){
  if(!q.art){q.art=document.createElement('canvas');q.art.width=136;q.art.height=76}
  let g=q.art.getContext('2d'),old=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,136,76);g.translate(68,36)
@@ -79,10 +79,20 @@ function motorPaint(q,baking){
   for(let y=-8;y<=8;y+=4)box(-40,y,6,2,'#697478')
  }
  if(q.looted&&!burn){
- let l=14*openness(q)
+ const lift=lidTravel(time-q.openedAt,.5)
+ let l=14*lift
  box(-50,-16,l,32,'#101319');box(-48,-13,l*.7,26,'#27262c')
  box(-50+l,-18,15-l*.66,36,paint);box(-50+l,-17,2,34,'#eadac381')
- for(let s of [-1,1])box(-49,14*s,l,2,'#777577')
+ for(let s of [-1,1]){
+  box(-49,14*s,l,2,'#777577')
+  box(-49,12*s,l*.8,1,'#aeb7b9')
+  box(-51+l,15*s,3,3,'#323a41')
+ }
+ if(l>8){
+  box(-49,-8,6,15,'#161e26');box(-48,-7,4,13,'#692f25')
+  box(-48,-5,4,2,'#d8bca0');box(-48,3,4,2,'#d8bca0')
+  box(-49,-1,2,4,'#86878a')
+ }
  }
  if(burn&&time-q.burn<1.8){let t=1-(time-q.burn)/1.8;glow(0,0,80*t,'#ff7033aa');glow(23,0,32*t,'#ffa429bb')}
  if(burn)for(let j=0;j<42;j++)oval((j*73)%88-44,(j*17)%37-18,4+j%5,3+j%3,'#17161696',j,ctx)

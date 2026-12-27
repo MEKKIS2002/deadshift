@@ -263,10 +263,10 @@ function openCabinet(q,t,w,h,tone,ink,hi,lo){
  let a=Math.floor(w/2),b=Math.floor(h/2),name=q.name
  if(name==='Bin')return openBin(q,t,w,h,tone,ink,hi,lo)
  if(name==='Pastry case')return openPastryCase(q,t,w,h,tone,ink,hi,lo)
- let isFridge=name==='Fridge'||name==='Cafe fridge',isMed=name==='Medicine cabinet',isSafe=name==='Office safe',isGun=name==='Gun locker'
+ let isFridge=/fridge/i.test(name),isMed=name==='Medicine cabinet',isSafe=name==='Office safe',isGun=name==='Gun locker'
  let isVend=name==='Vending machine',isGlass=name==='Cooler'||name==='Prize case',isDep=name==='Deposit boxes',isCafe=name==='Espresso bar'||name==='Serving counter'||name==='Pantry cupboard'||name==='Sink counter'
  let frontY=b-2,depth=Math.min(isCafe?18:h-4,Math.max(10,Math.round(h*(isCafe?.42:.56)))),iy=frontY-depth
- let isLocker=name==='Lockers'||name==='Gun locker'
+ let isLocker=/locker(s)?$/i.test(name)&&name!=='Military footlocker'
  let bayN=isLocker?Math.max(1,Math.round(w/(w%22===0?22:17))):1
  let iw=isLocker?Math.min(w-4,Math.round(w/bayN)):isCafe?Math.min(w-8,46):isFridge?Math.min(w-8,38):Math.max(8,w-4)
  let ix=isLocker&&bayN%2===0?0:-Math.floor(iw/2)
@@ -288,6 +288,13 @@ function openCabinet(q,t,w,h,tone,ink,hi,lo){
   box(ix+4,iy+4,3,3,'#9fd4d0');box(ix+10,iy+4,3,3,'#c96b59')
  }else if(isGun){
   for(let sx=ix+5;sx<ix+iw-5;sx+=6){box(sx,iy+2,2,depth-4,'#3a4636');box(sx,iy+3,2,3,'#5c665c')}
+ }else if(isLocker){
+  box(ix+2,iy+2,iw-4,2,'#536471')
+  box(ix+4,iy+3,2,3,'#bfa981')
+  box(ix+3,iy+6,iw-6,depth-7,'#273648')
+  box(ix+5,iy+6,2,depth-7,'#566471')
+  box(ix+iw-7,iy+4,4,4,'#b6ad96')
+  box(ix+iw-6,iy+5,2,2,'#805445')
  }else if(isSafe){
   box(ix+2,iy+Math.floor(depth/2),iw-4,2,'#343c44')
   for(let ry of [iy+3,frontY-5])box(ix+iw-3,ry,2,3,'#2a3238')
@@ -381,12 +388,41 @@ function openDrawer(q,t,w,h,tone,ink,hi,lo){
  box(-4,front,8,2,ink);box(-3,front,6,1,name==='Server rack'||name==='Filing cabinet'||name==='ATM'?'#b8c2c6':'#d6ba78')
 }
 
+// A latch releases before the hinge accelerates. Heavy seals take longer.
+function lidTravel(age,duration){
+ const u=clamp((age-.045)/duration,0,1)
+ return u*u*(3-2*u)+.048*Math.sin(pi*u*3)*u
+}
+function openSuitcase(t,w,h,tone,ink,hi,lo){
+ const a=-Math.floor(w/2),b=-Math.floor(h/2)
+ openPanel(a,b,w,h,lo,ink,hi,ink)
+ box(a+2,b+2,w-4,h-4,'#20232c')
+ for(let i=0;i<3;i++){
+  const x=a+3+i*Math.floor((w-6)/3),width=Math.floor((w-6)/3)-1
+  box(x,b+4,width,h-8,['#777e8d','#965642','#c1af91'][i])
+  box(x,b+6,width,1,'#ffeabd63')
+ }
+ box(a+2,1,w-4,2,'#252c37');box(-2,1,4,2,'#a89571')
+ const fold=Math.cos(t*2.34),height=Math.max(2,Math.round(h*Math.abs(fold)))
+ const y=b+Math.min(0,Math.round(h*fold))
+ openPanel(a,y,w,height,fold>0?tone:lo,ink,hi,lo)
+ if(height>5){
+  for(const x of [a+5,a+w-7])box(x,y+1,2,height-2,'#202630')
+  box(a+8,y+2,6,3,'#e3d3ac');box(a+9,y+3,4,1,ink)
+ }
+}
 function openedFurniture(){
  for(let q of furnitureLoot){
   if(!q.looted||Math.abs(q.x-p.x)>990||Math.abs(q.y-p.y)>600)continue
   const age=time-q.openedAt
+  const locker=/locker(s)?$/i.test(q.name),cold=/fridge|cooler/i.test(q.name),bag=/^(lost |checked )?luggage$/i.test(q.name)
   // A brief recoil as the drawer hits its stops.
   let t=age<.25?openness(q):age<.42?1-.028*(.42-age)/.17-.045*Math.sin(pi*(age-.25)/.17):1
+  if(age<.68&&(locker||cold||bag||q.name==='Office safe'))t=lidTravel(age,cold?.56:locker?.31:bag?.42:.62)
+  if(bag){const raw=q.tone||'#794736'
+   rot(q.x,q.y,q.belt?0:q.drawAng??q.side*pi/2,()=>openSuitcase(t,q.w,q.h,raw,shadeHex(raw,-.74),shadeHex(raw,.26),shadeHex(raw,-.32)))
+   continue
+  }
   if(q.boxes){rot(0,0,0,()=>openBoxRack(q,t));continue}
   if(q.anim==='flightCase'){openFlightCase(q,t);continue}
   if(q.anim==='boxTower'){openBoxTower(q,t);continue}
@@ -415,7 +451,7 @@ function openedFurniture(){
    if(q.name==='Vase')return openVase(t,w,raw)
    if(q.name==='Generator')return openGenerator(t,w,h,tone,ink,hi,lo)
    if(['Shelf','Archive shelf','Equipment shelf','Freight shelf'].includes(q.name))return openShelf(q,t,w,h,tone,ink,hi,lo)
-   if(['Cooler','Cafe fridge','Pastry case','Espresso bar','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter','Ticket kiosk'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
+   if(locker||cold||['Cooler','Cafe fridge','Pastry case','Espresso bar','Prize case','Wardrobe','Lockers','Bin','Cabinet','Medicine cabinet','Pantry cupboard','Kitchen cabinet','Kitchen counter','Serving counter','Gun locker','Fridge','Vending machine','Office safe','Deposit boxes','Sink counter','Ticket kiosk'].includes(q.name))return openCabinet(q,t,w,h,tone,ink,hi,lo)
    openDrawer(q,t,w,h,tone,ink,hi,lo)
   })
  }

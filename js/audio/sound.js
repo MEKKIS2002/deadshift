@@ -38,6 +38,7 @@ function audioInit(){
  for(let j=0;j<7;j++)L(j*.115,.088,.22,330+rnd(180),160,'tone',.01,3)
  L(.35,.32,.15,2600,780,'noise',.016)
  })
+ for(const [name,data] of Object.entries(immersionPCM))library[name]=decodePCM(data)
  fieldSamples(sample);reloadSamples();buildRooms()
  for(const [name,data] of Object.entries(meleePCM))library[name]=decodePCM(data)
  sample('knock',.65,L=>{

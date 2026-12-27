@@ -1,0 +1,13 @@
+Immersion Update — immersion-samples.js
+Mono, trimmed, normalized, faded and resampled to 32 kHz PCM.
+Samples and adaptations licensed CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Via https://github.com/space-wizards/space-station-14/tree/master/Resources/Audio/Effects
+Manifest https://github.com/space-wizards/space-station-14/blob/master/Resources/Audio/Effects/attributions.yml
+
+metal_scrape1.ogg — Baystation 12
+https://github.com/Baystation12/Baystation12/tree/23c0d851246ebbaeb0df647318ce9874da895d3d
+glass_break2.ogg, metal_thud1.ogg — CM-SS13
+https://github.com/cmss13-devs/cmss13/tree/84dc482572649ae7c2264c71ea1fe9fd169e4774
+wood_destroy2.ogg — OpenSourceWeb, edited and reworked by mirrorcult
+https://github.com/Open-SourceWeb/OpenSourceWeb/tree/edb003dc8ff5009476a9bcb74e79206039fb3390
