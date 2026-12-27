@@ -3,9 +3,9 @@
 const westX=12000,westY=-3600
 const cityExits=extractSites.slice()
 const westExits=[
- {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Reverse alarm attracts nearby infected · −50% XP and coins'},
- {...cityExits[1],name:'Private Jet',clearRamp:true,note:'Keep infected away from the stairs · −20% XP and coins',x:westX+3090,y:westY+4870},
- {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9460,y:westY+500,mult:1.2,note:'Very loud · +20% XP and coins'}
+ {...cityExits[0],id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Reverse alarm attracts nearby infected · −50% XP, coins & valuables'},
+ {...cityExits[1],name:'Private Jet',clearRamp:true,note:'Keep infected away from the stairs · −20% XP, coins & valuables',x:westX+3090,y:westY+4870},
+ {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9460,y:westY+500,mult:1.2,note:'Very loud · +20% XP, coins & valuables'}
 ]
 const westSigns=[],westRooms=[],westScreens=[],westDrawers=[],westDetectors=[],westAlarmBeacons=[],westPuddles=[]
 function deployWestbridge(){

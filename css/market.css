@@ -83,3 +83,9 @@
 .qmCatalog[data-cat=crew] .tName{left:15cqw;top:1.2cqw;font-size:2cqw}
 .qmCatalog[data-cat=crew] .tPrice{left:15cqw;right:auto;bottom:1cqw;font-size:1.5cqw}
 .qmCatalog .crewRole{position:absolute;top:4cqw;left:15cqw;right:1cqw;color:#afc3c2;text-align:left;text-transform:none;font-size:1.3cqw;line-height:1.1}
+.mxLots>div{display:grid;grid-template-columns:18% 39% 43%;align-items:center;font-size:1.32cqw;line-height:1.19;border-bottom:1px solid var(--line)}
+.mxLots>div>:last-child{text-align:right}
+.mxLots>div>b:last-child{color:#f6dfb1}
+.mxLots p{padding-top:.35cqw}
+.qmDesk .mxRight:has(.mxLots){gap:.55cqw}
+.mxRight:has(.mxLots) .mxChart svg{height:4.8cqw}

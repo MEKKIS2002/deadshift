@@ -82,7 +82,7 @@ function showResults(r){
  <div class="rLeft"><div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
  <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><div class="grade" id="grade"></div></div>
- <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP and coins</div>
+ <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP, coins & valuables</div>
  <div class="kept"><b>${nextGradeHint(r)}</b><br>${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
  <div class="rewards"><div class="reward" id="rExp"><small>XP</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
