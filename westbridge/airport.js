@@ -3812,7 +3812,7 @@ function resetWestbridge(){
  westResetBags();stockBank();stockWalls();resetHunts();resetBoxes()
  for(let i=0;i<22;i++){
   let q=entrySites[Math.floor(rnd(entrySites.length))]
-  putOnFloor({x:q.x,y:q.y,...treasure(),angle:rnd(pi)})
+  putOnFloor({x:q.x,y:q.y,...looseTreasure(q),angle:rnd(pi)})
  }
  destination.x=-10000
 }

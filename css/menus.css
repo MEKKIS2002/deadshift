@@ -1,0 +1,25 @@
+/* Shared interaction states. Special stations keep their own palette. */
+#layer{--menu-gap:.75cqw;--menu-label:1.28cqw;--menu-action:1.46cqw}
+#layer :is(button,input,select,.slot){font-family:var(--fh)}
+#layer :is(button,.slot,[role=button]):focus-visible{outline:2px solid #ffd17c;outline-offset:-3px}
+#layer :is(.hTabs,.qmRail,.rail,.cmd,.mirrorActions,.mxFilters,.ops nav) button{letter-spacing:.035em}
+#layer :is(.hTabs,.qmRail,.rail,.ops nav) button{text-transform:uppercase}
+#layer :is(.dBuy,.cmd,.mirrorActions,.planCost){gap:var(--menu-gap)}
+#layer :is(.hWallet,.hTitle,.dHead,.qmHeading) small{font:var(--menu-label) var(--fh);letter-spacing:.1em}
+#layer :is(.dBuy,.planCost,.stkInfo,.cmd) button{font-family:var(--fh);font-size:var(--menu-action);line-height:1.05}
+#layer :is(.detail,.stkInfo,.plans) p{line-height:1.16}
+#layer .gearHover{position:fixed;z-index:99999;pointer-events:none;width:min(320px,35vw);max-width:calc(100vw - 10px);padding:12px 14px;box-sizing:border-box;background:#101a20fa;border:1px solid #435057;border-left:4px solid var(--edge);box-shadow:0 6px 16px #03060788;color:#e8ede8;text-align:left;font:clamp(16px,1.37vw,24px)/1.1 var(--fh);text-transform:none;letter-spacing:0}
+#layer .gearHover img{float:right;width:25%;height:2.45em;object-fit:contain;image-rendering:pixelated;margin-left:8px}
+#layer .gearHover small{display:block;color:var(--edge);text-transform:uppercase;letter-spacing:.09em;font-size:.85em}
+#layer .gearHover strong{display:block;font-size:1.22em;font-weight:400;min-height:1.35em}
+.inspectStats{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px}
+.inspectStats.single{grid-template-columns:1fr auto}
+.inspectStats,.inspectNote{clear:both;border-top:1px solid #34444b;margin-top:8px;padding-top:8px;color:#b8c7c9}
+.inspectStats span{text-align:right}
+.inspectStats:not(.single) span:nth-child(3n+1),.inspectStats.single span:nth-child(odd){text-align:left}
+.inspectStats .positive{color:#81e1af}.inspectStats .negative{color:#ff917d}.inspectStats .current{color:#fff}
+@media(prefers-reduced-motion:no-preference){
+ #layer button:not(.spin,.vSlot),#layer .slot{transition:background-color .1s,border-color .1s,color .1s}
+ #layer .gearHover{animation:inspectEnter .09s ease-out}
+ @keyframes inspectEnter{from{opacity:0;translate:0 3px}}
+}

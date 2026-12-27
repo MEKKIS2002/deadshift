@@ -406,6 +406,12 @@ function inventory(trade=false,focus=null){
  for(let e of layer.querySelectorAll('[data-id]')){
  let i=+e.dataset.id
  if(['dropped','wear','melee'].includes(list[i].q.type))gearHover(e,list[i].q,p,true)
+ else if(list[i].q.type==='fieldGear')fieldCard(e,list[i].q.index)
+ else{
+  const {q,name,detail,tint}=list[i],good=q.type==='treasure'&&tradeGoods.find(g=>g.name===name)
+  itemCard(e,()=>({title:name,tone:tint,kind:good?rarities[good.tier].name+' · '+good.category:q.type==='component'?'Material':e.querySelector('small')?.textContent,
+   note:good?'Extract to sell at the market.':detail.replace(/<[^>]*>/g,' ')}))
+ }
  e.onclick=()=>{locked=trade;inspect(i);for(let o of layer.querySelectorAll('.slot.picked'))o.classList.remove('picked');e.classList.add('picked')}
  e.ondragstart=ev=>{drag=i;ev.dataTransfer.setData('text/plain','gear');layer.classList.add('drag')}
  e.ondragend=()=>{drag=-1;layer.classList.remove('drag')}
@@ -436,39 +442,70 @@ const teamImages=[]
 
 // Hover is read-only. Clicks still control the action panel and drag targets.
 function gearHover(el,item,kit,equipped){
- el.removeAttribute('title')
- let tip
- function hide(){tip?.remove();tip=null}
- function position(e){
-  if(!tip)return
-  const w=tip.offsetWidth,h=tip.offsetHeight
-  tip.style.left=Math.max(4,e.clientX+w+22>innerWidth?e.clientX-w-16:e.clientX+16)+'px'
-  tip.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-h/2))+'px'
- }
- el.addEventListener('pointerenter',e=>{
-  if(e.buttons)return
+ itemCard(el,()=>{
   const data=gearComparison(item,kit)
   if(!data)return
-  hide()
-  tip=document.createElement('div')
-  tip.className='gearHover'
-  tip.style.cssText='position:fixed;z-index:99999;pointer-events:none;display:grid;grid-template-columns:1fr auto'+(equipped?'':' auto')+';gap:3px 16px;color:#ced7d5;background:#081015f5;padding:9px 12px;font:clamp(16px,1.25vw,24px) '+getComputedStyle(el).fontFamily+';border-left:3px solid '+data.tone
-  function add(value,color,align='right'){
-   const span=document.createElement('span')
-   span.textContent=value??'–';span.style.color=color;span.style.textAlign=align;tip.append(span)
-  }
-  add(data.title,data.tone,'left')
-  if(!equipped)add('HELD','#98aaa9')
-  add(equipped?'EQUIPPED':'NEW','#98aaa9')
-  for(const [label,n,b,lower] of data.rows){
-   add(label,'#c3ccca','left')
-   if(!equipped)add(b,'#98aaa9')
-   const d=equipped?0:statChange(n,b,lower)
-   add((d>0?'↑ ':d<0?'↓ ':'')+n,d>0?'#86dbac':d<0?'#ff846a':'#f2f2ea')
-  }
-  if(item.perk){add(item.perk,'#efcb8b','left');tip.lastChild.style.gridColumn='1 / -1'}
-  layer.append(tip);position(e)
+  const tier=item.type==='dropped'?rarity(item.i):rarities[item.type==='melee'?meleeGear[item.index].tier:item.tier]
+  return {...data,kind:tier?.name,equipped,note:item.perk}
  })
- el.addEventListener('pointermove',position)
- for(const event of ['pointerleave','pointerdown','dragstart','pointercancel'])el.addEventListener(event,hide)
 }
+
+// Item labels and comparisons share one popup across shops and both inventories.
+function itemCard(el,info){
+ el.removeAttribute('title')
+ function hide(){
+  const tip=layer.querySelector('.gearHover')
+  if(tip?.owner===el)tip.remove()
+ }
+ function show(e){
+  if(e.buttons||layer.classList.contains('drag'))return
+  const data=info()
+  if(!data)return
+  layer.querySelector('.gearHover')?.remove()
+  const tip=document.createElement('div')
+  tip.owner=el;tip.className='gearHover'
+  tip.style.setProperty('--edge',data.tone||'#a6bbbe')
+  const node=(tag,text,cls='')=>{
+   const child=document.createElement(tag)
+   child.className=cls;child.textContent=text;tip.append(child)
+   return child
+  }
+  const icon=el.querySelector('img')
+  if(icon){const img=node('img','');img.src=icon.src;img.alt=''}
+  node('small',data.kind||'Equipment')
+  node('strong',data.title)
+  if(data.rows){
+   const table=node('div','','inspectStats')
+   const cell=(value,cls='')=>table.appendChild(node('span',value??'—',cls))
+   table.classList.toggle('single',data.equipped)
+   cell('STATS')
+   if(!data.equipped)cell('HELD')
+   cell(data.equipped?'EQUIPPED':'NEW')
+   for(const [name,next,held,lower] of data.rows){
+    cell(name)
+    if(!data.equipped)cell(held)
+    const d=data.equipped?0:statChange(next,held,lower)
+    cell((d>0?'↑ ':d<0?'↓ ':'')+next,d>0?'positive':d<0?'negative':'current')
+   }
+  }
+  if(data.note)node('div',data.note,'inspectNote')
+  layer.append(tip)
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight
+  const x=r.right+w+14<innerWidth?r.right+10:r.left-w-10
+  tip.style.left=clamp(x,4,innerWidth-w-4)+'px'
+  tip.style.top=clamp((r.top+r.bottom-h)/2,4,innerHeight-h-4)+'px'
+ }
+ el.addEventListener('pointerenter',show)
+ el.addEventListener('focus',e=>{if(el.matches(':focus-visible'))show(e)})
+ for(const event of ['blur','pointerleave','pointerdown','dragstart','pointercancel'])el.addEventListener(event,hide)
+}
+function fieldCard(el,i){
+ itemCard(el,()=>{
+  const [title,,slots,kg,note]=fieldCatalog[i],pack=packSpecs[i],vest=vestSpecs[i]
+  const held=pack?currentPack():vest?currentVest():null
+  const rows=pack||vest?[[pack?'Grid cells':'Pockets',pack?packCapacity(i):vest,pack?packCapacity(held):vestSpecs[held]],['Weight kg',kg,fieldCatalog[held]?.[3],true]]:null
+  if(pack)rows.splice(1,0,['Utility slots',3+slots,3+fieldCatalog[held][2]])
+  return {title,note,kind:pack?'Backpack':vest?'Utility vest':'Protection',tone:rarities[fieldTier(i)]?.color,rows,equipped:held===i}
+ })
+}
+layer.addEventListener('scroll',()=>layer.querySelector('.gearHover')?.remove(),true)

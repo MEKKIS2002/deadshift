@@ -17,17 +17,37 @@ function treasure(i=rollValuable()){
  const g=tradeGoods[i]
  return {type:'treasure',name:g.name,price:g.price,tier:g.tier,color:rarities[g.tier].color,angle:rnd(1),coke:i===21}
 }
-function rollValuable(source='',roll=rnd(1)){
- // One in 1,000 successful valuable rolls before the map modifier.
+// Choose a rarity first so a lucrative room never increases legendary odds.
+const valuablePools=[[0,1,2,6,8,10,11,13,14,17],[3,4,7,12,16],[5,9,15],[18,19,20]]
+const valuableSources=[
+ [/vault|bank|teller|deposit|cash|safe|register|exchange/i,[13,14,0,3,4,15,20]],
+ [/duty.?free|jewel|boutique|luxury|perfume/i,[8,2,10,3,4,9,20]],
+ [/luggage|baggage|suitcase|passenger|hotel|wardrobe|seat pocket/i,[6,8,10,13,17,3,7,9,18]],
+ [/police|precinct|evidence|customs|security|patrol|seized|military/i,[6,11,1,12,4,5,18]],
+ [/server|computer|office|filing|desk|administration|kiosk|electronics/i,[10,11,13,12,16,15,18]],
+ [/dock|marina|harbou?r|pier|boat|cargo|freight|garage|maintenance|truck/i,[1,6,11,7,12,5,18]],
+ [/home|apartment|house|residential|bedroom|nightstand|lodge/i,[17,8,0,2,16,3,9,19]]
+]
+// Keep generated scenery independent from the player's recent discoveries.
+function variedFind(key,pool,favorites=[],remember=true){
+ const last=remember?(p.recentFinds??={})[key]||[]:[]
+ const available=pool.filter(id=>!last.includes(id))
+ const choices=available.length?available:pool
+ const local=choices.filter(id=>favorites.includes(id))
+ const pick=local.length&&rnd(1)<.74?local:choices
+ const id=pick[Math.floor(rnd(pick.length))]
+ if(remember)p.recentFinds[key]=[id,...last].slice(0,Math.min(3,pool.length-2))
+ return id
+}
+function rollValuable(source='',roll=rnd(1),remember=true){
  const n=roll/qualityFactor()
- if(n<.001)return 18+Math.floor(rnd(3))
- if(n<.034)return [5,9,15][Math.floor(rnd(3))]
- const pool=n<.19?[3,4,7,12,16]:
-  /bank|deposit|vault|teller|safe|cash/i.test(source)?[13,13,14,2,8,0]:
-  /desk|office|filing|server|computer|electronics/i.test(source)?[10,11,11,12,13,6]:
-  /luggage|suitcase|wardrobe|hotel/i.test(source)?[6,6,8,2,17,1,13]:
-  [0,1,2,6,8,10,11,13,14,17]
- return pool[Math.floor(rnd(pool.length))]
+ const band=n<.001?3:n<.034?2:n<.19?1:0
+ const favorites=valuableSources.find(([pattern])=>pattern.test(source))?.[1]
+ return variedFind('valuable'+band,valuablePools[band],favorites,remember)
+}
+function looseTreasure(q){
+ const room=inside(q.x,q.y)
+ return treasure(rollValuable(room?.name||'',rnd(1),false))
 }
 // Hand-pixelled casework, enamel, jewellery and paper. Same sheet API as held gear.
 function tradeSprite(i){

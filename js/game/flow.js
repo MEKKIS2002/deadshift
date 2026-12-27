@@ -70,7 +70,7 @@ function reset(randomStart=true){clearBlackwaterRoutes();resetRunState();for(let
  resetRooms();stockCells();stockBank();stockWalls();gates.forEach(g=>g.h=100);resetHunts();for(let q of [...cars,...movers])if(!q.fixedAngle&&rnd(1)<(q.kind?.87:.46))moveMotor(q,0,0,(rnd(2)-1)*(q.small?pi:q.kind?.56:.23),true);refreshTrafficLinks();destination.x=-10000
 if(randomStart)for(let j=0;j<14;j++){
  let q=nodes[Math.floor(rnd(nodes.length))]
- if(q&&!blocked(q.x,q.y,12)&&!doors.some(g=>dist(g,q)<54)&&!floorGuns.some(v=>dist(v,q)<65))putOnFloor({x:q.x,y:q.y,...treasure(),angle:rnd(pi)})
+ if(q&&!blocked(q.x,q.y,12)&&!doors.some(g=>dist(g,q)<54)&&!floorGuns.some(v=>dist(v,q)<65))putOnFloor({x:q.x,y:q.y,...looseTreasure(q),angle:rnd(pi)})
  }
 }
 function say(t){notice=t;ttl=1.7}
@@ -137,7 +137,15 @@ let refreshPanel=null
 function worldRunning(m=mode){return m==='play'||m==='inventory'||m==='atlas'}
 function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refreshPanel=null
  keys=worldRunning()&&worldRunning(m)?{w:keys.w,a:keys.a,s:keys.s,d:keys.d,shift:keys.shift}:{}
- mode=m;fire=false;layer.className=m;layer.innerHTML=html;
+ const entering=mode!==m
+ mode=m;fire=false;layer.className=m;layer.innerHTML=html
+ if(entering&&layer.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  layer.firstElementChild.animate([{opacity:.65},{opacity:1}],{duration:115,easing:'ease-out'})
+ }
+ for(const el of layer.querySelectorAll('.matStock button[title]')){
+  const title=el.title.split(' · ')
+  itemCard(el,()=>({title:title[0],kind:title[1],note:title.slice(2).join(' · '),tone:el.style.getPropertyValue('--tier')}))
+ }
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
 function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();applyProfile();stockStrongrooms();play();next()}

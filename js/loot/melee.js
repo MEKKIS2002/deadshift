@@ -26,17 +26,19 @@ function rollBackpack(roll=rnd(1)){
  if(roll<.0065)putOnFloor({...dropSpot(),type:'backpack',index:roll<.0005?6:5,w:34,h:32,angle:0})
 }
 function containerGear(q,supply=false){
- medicalDrop(q.target,supply)
- let f=q.target,home=f&&furnitureLoot.includes(f)&&inside(f.x,f.y)?.residential
+ const f=q.target,room=f&&inside(f.x,f.y)
+ const home=f&&furnitureLoot.includes(f)&&room?.residential
+ const source=[f?.name,f?.kind,f?.police?'police':'',room?.name,home?'residential':''].join(' ')
+ medicalDrop(f,supply,undefined,source)
  let crate=supply||['case','cargo','aid'].includes(f?.kind)||/box|crate/i.test(f?.name||'')
  let police=f?.police
- const garage=f&&(/garage|body shop|workshop|maintenance/i.test(inside(f.x,f.y)?.name)||/toolbox|workbench|tool chest/i.test(f.name))
+ const garage=f&&(/garage|body shop|workshop|maintenance/i.test(room?.name)||/toolbox|workbench|tool chest/i.test(f.name))
  if(garage&&rnd(1)<.14){
-  const roll=rnd(1),index=roll<.60?2:roll<.93?5:6
+  const index=variedFind('tool',[2,5,6],[2])
   putOnFloor({...dropSpot(),type:'melee',index,uses:meleeGear[index].life,w:43,h:14,angle:rnd(1.4)-.7})
  }
- const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&inside(f.x,f.y)?.name)
- if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure(rollValuable(f?.name||f?.kind||''))})
+ const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&room?.name)
+ if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure(rollValuable(source))})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
  rollBackpack()
@@ -186,7 +188,10 @@ function putOnFloor(q,discovery=true,since=wave){
   p.nextFindSound=time+.65
   playFX('iron',.14,q,.84,.24)
   playFX('brass',.17,q,1.08,.32)
-  if(tier>=3)playFX('ltrifle_magin',.16,q,.92,.43)
+  if(q.type==='treasure'){
+   playFX('coin',tier===4?.23:.13,q,tier===4?.86:1.14,.42)
+   if(tier>=3)playFX('brass',.12,q,1.38,.56)
+  }else if(tier>=3)playFX('ltrifle_magin',.16,q,.92,.43)
  }
 }
 const valuableSprites=new Map()

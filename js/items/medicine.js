@@ -273,10 +273,11 @@ function woundHUD(){
  if(p.fracture){label(p.relief?'FRACTURE  /  RELIEF '+Math.ceil(p.relief)+'s':'FRACTURE',22,y,11,'#f4cb85');y-=15}
  if(p.infected)label('INFECTION',22,y,11,'#a9dba7')
 }
-function medicalDrop(f,supply,roll=rnd(1)){
- const medical=f?.ambulance||f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic/i.test(f?.name||'')
+function medicalDrop(f,supply,roll=rnd(1),source=f?.name||''){
+ const medical=f?.ambulance||f?.kind==='aid'||/trauma|first.?aid|medic|pharmacy|med rack|clinic|infirmary|hospital/i.test(source)
  if(roll>=(f?.ambulance?1:medical?.65:supply?.25:.025))return
- const j=[0,8,8,4,5,5,6,7,9][Math.floor(rnd(9))]
+ const preferred=f?.ambulance?[4,5,9]:/pharmacy|medicine cabinet/i.test(source)?[6,7]:[0,8,5]
+ const j=variedFind('medicine',[0,8,4,5,6,7,9],preferred)
  putOnFloor({...dropSpot(),type:'packed',slot:firstMedicine+j,angle:0,w:24,h:22})
 }
 

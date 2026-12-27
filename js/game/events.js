@@ -87,7 +87,7 @@ function openMilitaryDrop(q){
  p.airdrops=1;signatureDrop(5,.09)
  caches.splice(caches.indexOf(q),1);p.events[0]=null
  const ids=rarities[3].ids,i=ids[Math.floor(rnd(ids.length))]
- for(const item of [{type:'dropped',i,loaded:cap(i),reserve:packs[i]},{type:'component',index:rnd(1)<.5?10:11},treasure(5)]){
+ for(const item of [{type:'dropped',i,loaded:cap(i),reserve:packs[i]},{type:'component',index:rnd(1)<.5?10:11},treasure(variedFind('valuable2',valuablePools[2]))]){
   putOnFloor({...item,...dropSpot(),angle:rnd(.6)-.3})
  }
  playFX('rack',.6);say('Military case · supplies on the ground')
@@ -226,7 +226,7 @@ function raidEvents(dt){
    }
    pack.x=leader.x;pack.y=leader.y;pack.count=count
   }else{
-   p.hordeCleared=1;p.events[1]=null;putOnFloor({...treasure(5),x:pack.x,y:pack.y})
+   p.hordeCleared=1;p.events[1]=null;putOnFloor({...treasure(variedFind('valuable2',valuablePools[2])),x:pack.x,y:pack.y})
    raidAnnounce('Pack eliminated · recover the valuables')
   }
  }

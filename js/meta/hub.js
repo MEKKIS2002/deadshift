@@ -38,9 +38,10 @@ function quartermaster(cat){
  if(cat==='armor')return stashPage('Armor')
  if(cat&&cat!==qmCat){qmCat=cat;qmSel=null}
  let kit=profile.kit;kit.armor??={}
- let tiles=[],detail=''
+ let tiles=[],detail='',catalog
  if(qmCat==='main'||qmCat==='side'){
   let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&rarity(i)!==rarities[4]&&(qmCat==='side')===sidearm(i)),i=>guns[i][0]).sort((a,b)=>gunTier(a)-gunTier(b))
+  catalog=ids
   if(!ids.includes(qmSel))qmSel=ids.includes(kit[qmCat])?kit[qmCat]:ids[0]
   const s=stores(),full=s.stock.length>=rackSize()
   tiles=ids.map(i=>tile(`qmPick(${i})`,i===qmSel,rarity(i).color,`<img ${gunImg(i,null)}>`,guns[i][0],gunLocked(i)?'LV '+gunTier(i):'◈ '+money(gunPrice(i)),false))
@@ -52,7 +53,7 @@ function quartermaster(cat){
  }else if(qmCat==='field'){
   if(qmSel==null||raidOnly(qmSel))qmSel=raidOnly(rig().pack)?0:rig().pack
   const market=fieldMarket(qmSel)
-  tiles=market.tiles;detail=market.detail
+  tiles=market.tiles;detail=market.detail;catalog=market.ids
  }else{
   qmSel??=0
   let crew=profile.crew
@@ -68,6 +69,11 @@ function quartermaster(cat){
  const title=qmCats.find(([id])=>id===qmCat)[1]
  quarterFrame(false,`<div class="qmCatalog" data-cat="${qmCat}"><div class="qmHeading">${title}<small>${tiles.length} ITEMS</small></div><div class="grid">${tiles.join('')}</div></div><aside class="detail">${detail}</aside>`)
  layer.querySelector('.qmCatalog .grid').scrollTop=prev
+ if(catalog)layer.querySelectorAll('.qmCatalog .tile').forEach((el,k)=>{
+  const id=catalog[k]
+  if(qmCat==='field')fieldCard(el,id)
+  else gearHover(el,{type:'dropped',i:id},kit,false)
+ })
 }
 function quarterFrame(selling,body){
  const tabs=tabBtn(!selling,'Shop','quartermaster()')+tabBtn(selling,'Market','openMarket()')+tabBtn(false,'Inventory','stashPage()')+tabBtn(false,'Armory',"stashPage('Weapons')")+upgradeTab(6)

@@ -194,6 +194,7 @@ sample('boom',2.2,L=>{
  ambGain.indoor=fogBed(fogInsidePCM,true)
 }
 function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
+ if(pendingMenuClick){clearTimeout(pendingMenuClick);pendingMenuClick=0}
  if(!master||muted||!library[key])return
  let dx=q?q.x-p.x:0,d=q?dist(q,p):0
  const stomp=key==='stomp0'||key==='stomp1',voice=key.startsWith('voice'),cry=key==='scream'
@@ -352,3 +353,13 @@ function acoustics(dt){
  }
 }
 let playedOnce=false
+
+// Use a quiet mechanical click only when a control has no action sound of its own.
+let pendingMenuClick=0
+layer.addEventListener('click',e=>{
+ const b=e.target.closest('button,[role=button],.slot[data-id]')
+ if(!b||b.disabled||b.closest('[inert],.dispatch,.vend,.night'))return
+ const pitch=b.matches('.go,.mxSell,[data-save]')?.89:b.matches('.esc')?.74:1.2
+ clearTimeout(pendingMenuClick)
+ pendingMenuClick=setTimeout(()=>{pendingMenuClick=0;playFX('snap',.105,null,pitch)},0)
+},true)

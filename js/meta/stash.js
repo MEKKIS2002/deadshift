@@ -252,6 +252,8 @@ function stashPage(filter='All',selected='',confirmSale=false){
  for(const el of root.querySelectorAll('[data-key]')){
   const a=entries.get(el.dataset.key)
   if(a?.gear||a?.category==='Weapons')gearHover(el,a.gear||{type:'dropped',i:a.n},loadout,packed.includes(a))
+  else if(a?.field!=null)fieldCard(el,a.field)
+  else if(a)itemCard(el,()=>({title:a.name,kind:a.category,tone:a.tone,note:a.note}))
  }
  const operator=root.querySelector('[data-wear]')
  drawOperator(operator,loadout.kit)

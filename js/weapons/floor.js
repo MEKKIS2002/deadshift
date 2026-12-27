@@ -41,6 +41,19 @@ function recoverWeapon(q){
  leaveWeapon(slotOf(q.i),{x:q.x,y:q.y})
  installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased)
 }
+// A brief reflection on the actual item. Same visibility and flight transform as the sprite.
+function valuableGlint(q){
+ if(!(q.tier>=2))return
+ const age=time-(q.firstSeen??=time)-.32
+ if(age<0||age>2)return
+ const pulse=age%.68
+ if(pulse>.44||age>.68*(q.tier-1))return
+ const u=pulse/.44,r=Math.round((q.tier+1)*Math.sin(pi*u))
+ if(!r)return
+ const x=Math.round(q.x-6+12*u),y=Math.round(q.y-4)
+ box(x-r,y,2*r+1,1,q.color);box(x,y-r,1,2*r+1,q.color)
+ box(x-1,y-1,3,3,'#fff6d8')
+}
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
  const flight=q.flight
@@ -79,7 +92,7 @@ function drawFloorGuns(){
   continue
  }
  if(q.type==='evidenceCash'){evidenceArt(q);continue}
-if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(utilitySprite(q.slot),-12,-11,24,22);else{oval(0,3,10,5,'#080c1499');let spr=valuableSprite(q),sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(spr,-10,-8,20,16);c.imageSmoothingEnabled=sm}});continue}
+if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type==='packed')c.drawImage(utilitySprite(q.slot),-12,-11,24,22);else{oval(0,3,10,5,'#080c1499');let spr=valuableSprite(q),sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(spr,-10,-8,20,16);c.imageSmoothingEnabled=sm}});if(q.type==='treasure')valuableGlint(q);continue}
  if(q.type==='wear'){rot(q.x,q.y,q.angle,()=>{c.imageSmoothingEnabled=false;let g=gearGround(q);c.drawImage(g,-g.width/2,-g.height/2);box(-5,Math.round(g.height/2)-1,10,2,rarities[q.tier].color)});continue}
  if(q.type==='key'){keyArt(q);continue}
  if(q.type==='note'){noteArt(q);continue}
