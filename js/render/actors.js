@@ -68,7 +68,7 @@ function actor(m,hero,t,c=screenInk){
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
-  if(z.length>=80&&(m.group||!restingGuard(m)&&dist(m,p)>100&&!m.pounce&&!m.sleeping)&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
+  if(z.length>=80&&!trip&&!m.rushAttack&&!(m.dazedUntil>t)&&(m.group||!restingGuard(m)&&dist(m,p)>100&&!m.pounce&&!m.sleeping)&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
      !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
      !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)&&dist(m,p)>55))return crowdPose(m,t,cycle)
  }
@@ -137,6 +137,12 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(!hero){
  let art=infectedArt(r)
  let pull=m.charging?(m.charge||0)/(m.windup||attackWindup):0,snap=Math.max(0,1-(t-(m.strike??-5))/.115)
+ if(m.rushAttack){
+  const wind=t-m.rushAttack.at
+  pull=wind<.32?wind/.32:0;snap=wind>=.32?1:0
+  c.translate(-4*pull+3*snap,0)
+ }
+ if(m.dazedUntil>t&&!trip)c.rotate(.25*Math.sin(t*15+r.phase))
  let loose=(trip?0:m.shamble||0)*(m.charging?0:1),scan=Math.sin(t*1.75+r.phase)+.32*Math.sin(t*3.5+r.phase)
  const idle=!m.group&&restingGuard(m)
  // Only stationary sentries get these small, independent movements.
@@ -214,6 +220,12 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
   reach=(s===r.lead?9:4)+hang*3+twitch*2;hy=s*(14-hang*2)
   hand+=s*(.36*hang+twitch*.5)
  }
+ if(m.rushAttack||p.grabber===m){
+  const extend=m.rushAttack&&t-m.rushAttack.at<.32?0:1
+  elbow=extend?9:-4;elbowY=s*(extend?8:14)
+  reach=extend?19:5;hy=s*(extend?5:15)
+ }
+ if(m.dazedUntil>t&&!trip){elbow=-2;reach=6;hy=s*4}
  if(feeding){
   const tug=Math.max(0,Math.sin(t*9+r.phase+s))
   elbow=4-tug*3;elbowY=s*(12+tug);reach=13-tug*5;hy=s*(6-tug*2);hand=-s*(.8+tug*.3)
@@ -251,8 +263,8 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
  const weak=(injured&arm)&&!(injured&(3-arm))
  if(weak&&!trip){elbow-=5;reach=reach*.3-4;hy=s*13;hand+=s*.55}
  let swingSide=!weak&&(s===r.lead||(injured&(3-arm)))
- if(swingSide){elbow+=snap*5-9*pull;reach+=snap*7-pull*14;hy+=s*(pull*7-snap*4)}
- if(!trip&&!feeding&&!m.heavy&&(snap||pull||t-m.strike<.29)){
+ if(swingSide&&!m.rushAttack){elbow+=snap*5-9*pull;reach+=snap*7-pull*14;hy+=s*(pull*7-snap*4)}
+ if(!m.rushAttack&&!trip&&!feeding&&!m.heavy&&(snap||pull||t-m.strike<.29)){
   const follow=Math.max(0,1-Math.abs(t-m.strike-.122)/.16)||0
   if(swingSide){hy-=s*follow*8;hand-=s*follow*.82;reach-=follow*4}
   else{reach-=snap*7;hy+=s*(snap*4-pull*3)}

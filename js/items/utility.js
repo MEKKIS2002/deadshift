@@ -101,7 +101,7 @@ p.peace=0
  if(!hits&&!inBase()&&strikeProp(gear?.reach||47,force))hits++
  for(let m of z){
  let d=dist(m,p)||1,x=(m.x-p.x)/d,y=(m.y-p.y)/d
- if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0,m.dummy?1:15)||!clearRoute(p,m))continue
+ if(d>(gear?.reach||47)||m.h<=0||m.rise>.4||m!==p.grabber&&x*Math.cos(p.arc)+y*Math.sin(p.arc)<.27||!line(p,m,0,m.dummy?1:15)||!clearRoute(p,m))continue
  if(m.dummy){hurt(m,force);hits++;continue}
  if(m.riot&&m.shield&&!m.trip&&riotFront(m,{v:x,u:y})){
   shieldHit(m,{x:m.x-x*16,y:m.y-y*16},force);hits++;continue
@@ -159,6 +159,11 @@ function explode(q,radius,damage,vehicle=false,knock=true){
  for(let m of targets){
  let r=dist(a,m)
  if(r>=reach||m.h<=0||!visible(m))continue
+ if(ordinaryInfected(m)&&!m.rise&&!m.climb){
+  interruptInfected(m);stopBashing(m);m.bashing=m.feast=null
+  m.dazedUntil=time+(.55+.85*(1-r/reach))*(m.disciplined?.5:1)
+  m.startled=Math.max(m.startled||0,m.dazedUntil)
+ }
  if(r<hurtR){
   let hit=damage*(1-.65*r/hurtR)
   hurt(m,hit,false,{i:q.i!=null&&q.hit?q.i:null,vol:q.vol,blast:true,v:m.x-a.x,u:m.y-a.y,force:hit,blastBudget:budget})

@@ -252,6 +252,7 @@ function spawnOne(pack=false,alarm=false,kind,origin){
   if(kind!==11&&rnd(1)<.24&&typeof makeAirportSecurity==='function')makeAirportSecurity(m)
   else if((kind===11||(rnd(1)<.085&&z.filter(n=>n.bomber&&n.h>0).length<Math.min(3,1+Math.floor(wave/6))))&&typeof makeAirportBomber==='function')makeAirportBomber(m)
  }
+ if(!alarm&&!pack)rollInstinct(m)
  if(!m.sleeping&&!m.blind)assignWindowRole(m)
  if(!q.street&&dist(p,q)<540)playFX('iron',.42,q,.66)
  return m

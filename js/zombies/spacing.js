@@ -27,8 +27,11 @@ function separateInfected(){
      dx=Math.cos(a);dy=Math.sin(a)
     }else{dx/=d;dy/=d}
     const shift=Math.min(2.5,(12-d)*.48)
-    nudgeInfected(m,dx*shift,dy*shift)
-    nudgeInfected(n,-dx*shift,-dy*shift)
+    // Bias existing contact resolution toward the front of a pursuing pack.
+    const pressure=m.tracking&&n.tracking&&!m.trip&&!n.trip&&!m.climb&&!n.climb
+      ?clamp((dx*(p.x-m.x)+dy*(p.y-m.y))*.006,-.38,.38):0
+    nudgeInfected(m,dx*shift*(1+pressure),dy*shift*(1+pressure))
+    nudgeInfected(n,-dx*shift*(1-pressure),-dy*shift*(1-pressure))
    }
   }
   const cell=Math.floor(m.x/12)*65536+Math.floor(m.y/12)

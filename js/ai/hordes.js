@@ -240,7 +240,7 @@ function reportNoise(q,r,exact=false,gunshot=false){
  if(gunshot&&a.lead.roamer&&d>roamingHearing)continue
  // Station officers only care about noise in or right around the station.
  if(!station&&a.members.every(m=>m.precinctHome))continue
- if(d>r||a.members.some(m=>m.tracking||m.heardNow===time))continue
+ if(d>r&&!(d<r*1.4&&a.members.some(m=>m.listener||m.security))||a.members.some(m=>m.tracking||m.heardNow===time))continue
  // Noise made by other infected (a door or window giving way) never replaces fresher
  // news of the survivor: a sighting or a shot in the last 30 s, or a trip already under way.
  if(!fromPlayer&&(time-(a.heardPlayer??-99)<30||time-(a.lastSeen?.seenAt??-99)<30||a.members.some(m=>m.mustReach||m.alertUntil>time&&m.infoAt>time-30)))continue

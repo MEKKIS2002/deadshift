@@ -41,7 +41,7 @@ function infectedArt(r){
  }
  let charcoal='#121720',skin=r.skin,coat=r.shirt,pants=r.pants||['#404959','#454443','#434b50','#4b473e','#3e4a59','#333c4c','#595749'][r.style]
  if(r.decay===1)skin='#9a997c'
- if(r.decay===2)skin='#888879'
+ if(r.decay>=2)skin=r.decay===3?'#777561':'#888879'
  function part(width,col,fold,damage){
  return sprite(20,12,()=>{
  let w=width/2
@@ -159,7 +159,7 @@ function infectedArt(r){
  }
  if(r.decay){
   stain(-4,-4,2.2)
-  if(r.decay===2){
+  if(r.decay>=2){
    path([-9,1,-6,-4,-2,-6,3,-4,4,4,0,6,-5,4],'#472627','#392024',.8)
    for(let j=-6;j<3;j+=2.3){
     line(j,-3,j+1,-.5,1.1,'#c1ad89');line(j+1,1,j,3,.95,'#a9947b')
@@ -236,6 +236,12 @@ function infectedArt(r){
  }
 
  stain(-2,2,2.4)
+ if(r.decay===3){
+  path([-6,-3,-4,-5,1,-5,4,-2,3,2,0,4,-5,3],'#594337','#2d2221',1)
+  path([-5,-3,-2,-5,1,-4,3,-2,0,0,1,3,-4,2],'#b9ad8c')
+  line(-4,-2,-1,-3,.8,'#dfd1b0');line(-2,0,1,-2,.7,'#685b49')
+  spot(3,-3,1.6,1.1,'#2b2022');stain(-4,3,1.7)
+ }
  }),
  live:sprite(20,18,()=>{
  spot(2,0,6.2,5.6,shade(5.8,skin))
