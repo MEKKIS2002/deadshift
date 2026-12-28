@@ -1,26 +1,26 @@
 // Five independently targeted staves. Aggregate HP stays authoritative for
 // explosions, maintenance perks, companions and dismantling.
+function delayRepair(g){g.repairAfter=time+5}
 function siegeTier(g){return g.reinforced?(g.plated?3:2):1}
 function siegeReady(g){return g.h>=gateMax(g)&&siegeTier(g)===3}
 function siegeLabel(g){
  if(!g.h)return 'Timber'
- if(g.h<gateMax(g))return g.underAttack>time?'Patch':'Repair'
+ if(g.h<gateMax(g))return 'Repair'
  return g.reinforced?'Steel':'Scrap'
 }
 function siegeAction(g){
- if(needsSpace(g)||siegeReady(g))return
+ if(g.repairAfter>time||needsSpace(g)||siegeReady(g))return
  const cost=price(g),max=gateMax(g),upgrade=g.h>=max
  if(p.cash<cost)return say('Need $ '+cost)
  if((!g.h||upgrade)&&!exert('build'))return
  if(!g.h){
   g.grabDue=0
-  g.paid=cost;g.plated=g.reinforced=false;g.reach=null;g.underAttack=0
+  g.paid=cost;g.plated=g.reinforced=false;g.reach=null
  }else if(upgrade){
   g.plated=!!g.reinforced;g.reinforced=true
  }
  p.cash-=cost
- g.h=g.underAttack>time&&!upgrade?Math.min(max,g.h+max*.25):gateMax(g)
- if(g.h===gateMax(g)){g.boards=null;g.reach=null}
+ g.h=gateMax(g);g.boards=null;g.reach=null
  lampRevision++
  burst(g.x,g.y,g.reinforced?'#a9bdc2':'#cca77a',9)
  playFX(g.reinforced?'metal_thud1':'wood_destroy2',.32,g,1.32)
@@ -78,7 +78,7 @@ function siegeHit(g,m,side,along,damage){
   if(b.hp[best]<1e-7)b.mask|=1<<best
  }
  g.h=Math.max(0,g.h-damage);b.ratio=g.h/max
- g.underAttack=time+1.25
+ delayRepair(g)
  if(old!==b.mask)playFX(g.reinforced?'metal_scrape1':'wood_destroy2',.49,g,.89+rnd(.19))
  if(!g.h||braced||g.grabDue>time||!b.mask||dist(g,p)>span+32)return
  const [depth,lateral]=gateLocal(g,p.x,p.y)

@@ -49,7 +49,7 @@ function resetRunState(){crowdAt=-1;resetLab();lookX=lookY=0;if(typeof eastGridO
  z=[];shots=[];fx=[];blood=[];wave=kills=time=rest=left=spawn=ttl=shake=0;destination.x=-10000
 }
 function reset(randomStart=true){clearBlackwaterRoutes();resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
- doors.forEach(g=>{if(g.stake){delete g.stake;delete g.code;g.cell=false}g.boards=g.reach=g.pushA=g.pushB=null;g.plated=false;g.grabDue=g.flexUntil=g.underAttack=0;g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
+ doors.forEach(g=>{if(g.stake){delete g.stake;delete g.code;g.cell=false}g.boards=g.reach=g.pushA=g.pushB=null;g.plated=false;g.grabDue=g.flexUntil=0;g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
  resetDestruction()
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)

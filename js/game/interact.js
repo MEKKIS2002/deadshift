@@ -10,7 +10,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
  if(q.cell)return cellPrompt(q);if(q.type==='key')return q.code==='STAFF'?(q.master?'Take Master Keycard (+'+(q.uses??5)+' uses)':'Take Security Keycard (+'+(q.uses??1)+' use)'):q.code==='ARMORY'?'Take armory key':'Take cell key '+q.code;if(q.type==='evidenceCash')return 'Take evidence cash · $ '+q.n;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'
- if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)?'  [T] Repair $ '+doorPrice(q):'')
+ if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)&&!(q.repairAfter>time)?'  [T] Repair $ '+doorPrice(q):'')
  if(q.type==='search'&&q.target.kind==='beacon')return p.beacon?'Beacon active':wave<10?'ATC beacon · Available wave 10':'Activate runway 09R beacon'
  if(q.type==='search'&&q.target.kind==='generator'&&p.weather?.out)return 'Restore storm grid'
  if(q.type==='search'&&q.target.kind==='generator')return (q.target.side?precinct.power[q.target.side]:bank.power)?'Shut down generator':'Restart generator'
@@ -23,6 +23,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  if(q.type==='ammo')return q.milestone?'Open '+waveAwards[q.milestone][1]:'Open ammo crate';if(q.type)return q.type==='wall'?rarity(q.i).name+' · '+guns[q.i][0]+'  $ '+q.price:info[q.type][0]
  if(q.h==null)return 'Search supplies'
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return 'Window blocked'
+ if(q.repairAfter>time)return Math.ceil(q.repairAfter-time)+'s'
  if(needsSpace(q))return 'Step back to build'
  if(q.window&&!q.h)return 'Barricade window  $ '+price(q)
  return siegeReady(q)?'Fully reinforced':siegeLabel(q)+' barricade  $ '+price(q)+' · '+Math.ceil(q.h)+'/'+gateMax(q)
