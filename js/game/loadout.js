@@ -198,7 +198,9 @@ function hurt(m,d,passive=false,shot=null){
  if(m.blind)listenAt(m,p,5)
  m.feast=m.investigate=null;m.forageAt=time+5
  m.hMax??=m.h;m.h-=d;if(p.execute&&m.h>0&&m.h<m.hMax*p.execute&&!m.dummy)m.h=0;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
+ if(m.rushAttack||p.grabber===m)interruptInfected(m)
  if(m.h<=0){
+ if(!passive&&!p.execute&&playDead(m,shot))return
  stopBashing(m)
  traitKill(m)
  if(m.carrier)carrierLoot(m)

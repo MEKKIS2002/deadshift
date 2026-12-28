@@ -107,7 +107,7 @@ function throughOpenings(m){
  return true
 }
 function infectedSight(m){
- if(m.sleeping||m.blind)return false
+ if(m.sleeping||m.blind||m.trip?.cause==="feign"||m.clouded&&dist(m,p)>115)return false
  // Called by a nearby infected that saw you: it knows where you are for 6 s.
  if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
  m.calledNow=false

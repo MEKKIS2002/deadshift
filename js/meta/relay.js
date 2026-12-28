@@ -161,7 +161,7 @@ function attackRelay(m,dt,d,r=p.relay){
   target.hit=time+.65;target.h=Math.max(0,target.h-8)
   playFX('iron',.25,target,.7)
   if(!target.h){
-   if(r.civilian){p.events[2]=null;raidAnnounce('Survivor lost');return true}
+   if(r.civilian){fallenCivilian(target);p.events[2]=null;raidAnnounce('Survivor lost');return true}
    say('Technician down · '+relayAlive(r)+' remaining')
    if(!relayAlive(r)){r.failed=true;say('Relay lost · retry next raid')}
   }

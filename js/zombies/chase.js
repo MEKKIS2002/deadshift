@@ -39,7 +39,7 @@ function charged(m,target,dt){
  m.charge=0;m.strike=time;m.recovery=(target===p?.4:.35)/rate
  return true
 }
-function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}damageFromZombie(m)}
+function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}const before=p.h;damageFromZombie(m);if(p.h<before)tryGrab(m)}
 function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&!p.lastChance&&p.hit<=0){p.hit=.55+p.guard;const injury=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);p.h-=injury;rollWound(m,injury);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0&&p.secondWind){p.secondWind=false;p.h=30;p.hit=1.2;say('SECOND WIND')}if(p.h<=0)end(m)}return}
 // Wrecker throw: grab a nearby walker, hold it up for half a second, then hurl it
 // at where you are about to be. The thrown infected survives and gets back up.
@@ -131,7 +131,9 @@ function chase(m,dt){
  if(m.held){if(time-(m.heldAt??0)>.3){m.held=false;m.lift=0}else return}
  if(!m.flight&&blocked(m.x,m.y,10))freeZombie(m)
  else if(!m.flight&&!m.climb)unwedge(m)
- if(m.trip)return tripTick(m,dt)
+ if(m.trip){m.rushAttack=null;return tripTick(m,dt)}
+ if(m.rushAttack)return rushTick(m,dist(m,p),dt)
+ if(p.grabber===m&&grapplePace()<1){m.a=Math.atan2(p.y-m.y,p.x-m.x);return}
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
@@ -144,6 +146,24 @@ function chase(m,dt){
    return
   }
   m.alarmGoal=m.alarmRoute=m.goal=null;m.rethink=0
+ }
+ if(m.feast&&m.feast===p.casualty){
+  const b=m.feast
+  if(time<m.feedUntil&&d>45&&clearRoute(m,b)&&line(m,b)){
+   turnToward(m,Math.atan2(b.y-m.y,b.x-m.x),dt,7)
+   const radius=dist(m,b)
+   if(radius>24)steer(m,b,dt*.8,d)
+   else{
+    if(radius<20&&radius>0){
+     const step=Math.min(20-radius,dt*32)/radius
+     const dx=(m.x-b.x)*step,dy=(m.y-b.y)*step
+     if(!touchesPlayer(m,m.x+dx,m.y+dy))pushBody(m,dx,dy)
+    }
+    m.biting=time+.15
+   }
+   return
+  }
+  m.feast=null
  }
  if(idleInterest(m,d,dt))return
  if(p.relay&&!m.blind&&(!m.roamer||dist(m,p.relay)<42)&&attackRelay(m,dt,d))return
@@ -210,6 +230,7 @@ let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&cat
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}
+ if(!entry&&rushTick(m,d,dt))return
  const target=gate||m.breachPlan||m.blind?m.goal:doorwayLane(m,m.goal)
  approachGoal(m,dt,d,target,follower,gate,false)
 }
@@ -230,7 +251,7 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  if(!charged(m,g,dt))return
  const pressure=g.wood||g.steel||m.heavy?0:braceGate(m,g,ma)
  let previous=wearStage(g)
- const impact=(m.heavy?68:.5*(19+m.k*5))*(1+.18*pressure)
+ const impact=(m.heavy?68:.5*(19+m.k*5))*(1+.18*pressure)*(m.officer||m.disciplined?1.22:1)
  if(g.wood||g.steel){g.h=Math.max(0,g.h-impact);delayRepair(g)}
  else siegeHit(g,m,ma,b,impact)
  g.hot=1;if(g.wood)g.leaf=g.h

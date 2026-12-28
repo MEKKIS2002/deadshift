@@ -59,7 +59,7 @@ function draw(t){
  drawContainers()}
  c.save()
  if(!title&&!spec)clipObservers()
- if(!title){ambientScene();drawTrails()}
+ if(!title){ambientScene();drawTrails();drawCasualty()}
  if(p.fallen)drawFallen()
  if(!title&&!spec&&denseOnScreen(z,12,525,327))drawClippedBatch(()=>drawInfected(t,title,spec))
  else drawInfected(t,title,spec)
