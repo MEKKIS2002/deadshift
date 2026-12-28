@@ -1,8 +1,11 @@
 function wearStage(g){
  return clamp(Math.floor(20*(1-(g.wood?g.leaf:g.h)/gateMax(g))+.00001),0,20)
 }
-function gateState(g){return !g.h?0:(g.wood?1:g.reinforced?24:48)+wearStage(g)}
+function gateState(g){if(!g.h)return 0
+ if(g.wood||g.cell||g.steel||g.auto)return 1+wearStage(g)
+ return 32+wearStage(g)+32*siegeBoards(g).mask+1024*siegeTier(g)}
 function timber(g){
+ if(!g.wood&&!g.cell&&!g.steel&&!g.auto&&g.h)return siegeTimber(g,wearStage(g))
  let stage=wearStage(g),key=stage+(g.wood?0:g.reinforced?24:48)
  if(g.timber?.key===key)return g.timber
  let d=stage/20,flip=Math.sin(g.x*13+g.y*7)>0?1:-1,j=1.6*Math.sin(g.x+g.y*5)
@@ -39,7 +42,7 @@ function opening(g,u){
  if(u<a)return Math.min(a-u,u-prev)
  prev=b
  }
- return 0
+ return Math.max(0,Math.min(u-prev,48-u))
 }
 function openSlit(g,u){return opening(g,u)>0}
 // Work in local leaf space so fractures stay attached as the door swings.
@@ -106,7 +109,7 @@ function woodHit(g,m,previous){
  let large=broken||chunk&&i<3,pt=gateStep(g,0,u)
  splinters.push({x:pt.x,y:pt.y,vx:tx*along+nx*across,vy:ty*along+ny*across,
  a:rnd(pi),spin:rnd(28)-14,z:32+rnd(86),len:large?4+rnd(broken?12:6):1+rnd(3),w:large?1+rnd(1.5):.7,
- tint:['#815033','#bb895b','#966641','#d1a46c'][i%4],start:time,life:1.1+rnd(1.4)})
+ tint:g.reinforced?['#8a999d','#5d666b','#acb8b8','#414c52'][i%4]:['#815033','#bb895b','#966641','#d1a46c'][i%4],start:time,life:1.1+rnd(1.4)})
  }
  if(splinters.length>180)splinters.splice(0,splinters.length-180)
 }

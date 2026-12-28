@@ -137,11 +137,11 @@ function hud(){
   comparison(find||q)
   const cues=[]
   if(find)cues.push('F')
-  if(find?.type!=='wear'&&q&&!(q.reinforced&&q.h>=gateMax(q)))cues.push('E')
+  if(find?.type!=='wear'&&q&&!siegeReady(q))cues.push('E')
   if(q?.wood&&q.leaf<gateMax(q))cues.push('T')
   if(q?.type==='wall')label('$'+q.price,480,488,12,'#ffc978','center')
   else if(q?.wood&&q.leaf<gateMax(q))label('$'+doorPrice(q),480,488,12,'#ffc978','center')
-  else if(q&&q.h!=null&&!q.type&&!q.wood&&!q.steel&&!q.cell&&!q.reinforced)label('$'+price(q),480,488,12,'#ffc978','center')
+  else if(q&&q.h!=null&&!q.type&&!q.wood&&!q.steel&&!q.cell&&!siegeReady(q))label(siegeLabel(q)+' $'+price(q),480,488,12,'#ffc978','center')
   if(find?.type!=='wear'&&(hop||openSill(q)&&!p.vaulting))cues.push('Space')
   if(find?.type!=='wear'&&gate)cues.push('V')
   cues.forEach((key,j)=>keyCue(key,480+(j-(cues.length-1)/2)*44,507,key==='F'?'#ffda89':'#e1e8df'))

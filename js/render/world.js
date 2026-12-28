@@ -19,6 +19,7 @@ function world(t){
  if(_sw>0&&_sh>0)c.drawImage(floor,_sx,_sy,_sw,_sh,_sx-OX,_sy-OY,_sw,_sh)
  if(mapName==='westbridge')westDetails(t)
  else{tide(t);wetStreet(t);drainMotion(t)}
+ drawCabinets()
  manholes()
  if(mode!=='home'){drawRaidTraces(_hw,_hh);drawWreckage(v)}
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
