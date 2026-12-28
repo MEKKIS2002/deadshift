@@ -25,11 +25,20 @@ function drawCanister(b){
  })
 }
 function drawInfected(t,title,spec){
+ const cull=!title&&!spec&&!deployed.some(q=>q.i===6)
+ const v=view(),w=525*v,h=327*v
  for(let m of z){
- if(!title&&(Math.abs(m.x-p.x)>525*view()||Math.abs(m.y-p.y)>327*view())){m.visible=false;continue}
+ if(!title&&(Math.abs(m.x-p.x)>w||Math.abs(m.y-p.y)>h||cull&&behindRoomWall(m))){m.visible=false;continue}
  m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
  if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&!glimpse(m))continue
- if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)}
+ if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)
+ if(m.visible&&m.frostUntil>time){
+  const x=m.x,y=m.y-(m.lift||0)
+  for(let k=0;k<5;k++){
+   const dx=x-10+5*k,dy=y+6+(k%3)*2
+   box(dx,dy-3,3,5,'#468ebf');box(dx,dy-5,2,5,'#acf4ff');box(dx,dy-6,1,2,'#efffff')
+  }
+ }}
  }
 }
 function draw(t){
@@ -50,7 +59,7 @@ function draw(t){
  drawContainers()}
  c.save()
  if(!title&&!spec)clipObservers()
- if(!title)ambientScene()
+ if(!title){ambientScene();drawTrails()}
  if(!title&&!spec&&denseOnScreen(z,12,525,327))drawClippedBatch(()=>drawInfected(t,title,spec))
  else drawInfected(t,title,spec)
  if(!title){utilityArt();scurry();sumpDetail(t)}
@@ -82,7 +91,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  c.globalCompositeOperation='screen';c.globalAlpha=.39*Math.min(1,elapsed*12)*Math.pow(1-elapsed/1.1,2)
  box(p.x-760,p.y-430,1520,860,'#a6c8fb');c.restore()
  }
- drawFeedback()
+ drawFeedback();drawTraitFX()
  for(let b of blasts)if(b.age<.28&&dist(b,p)<750&&clearSight(b)){
  let f=1-b.age/.28;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*.56;glow(b.x,b.y,b.radius*1.6,'#ff933c');c.restore()
  }
@@ -96,8 +105,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  }
  if(outside){
   c.save();clipOutdoors()
-  mist(t)
-  if(!title)drawVapor(t)
+  drawOutdoorMist(t,title)
   c.restore()
  }
  for(let b of shots)if(revealed(b)&&lit(b)){
@@ -128,7 +136,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  if(mode==='depart')return
  if(mode==='home')return
  if(spec){label('SPECTATOR · WASD fly · Shift fast · wheel zoom · F2 to exit',480,520,12,'#ffca80','center');return}
- dangerVignette();hud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
+ dangerVignette();hud();if(p.lastChance)lastChanceHud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
 let last=0
 function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);dt*=lab.speed
  if(mode==='depart')advanceDeparture(dt)
@@ -137,3 +145,49 @@ function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);
  if(mode==='perk'||mode==='lootperk'){requestAnimationFrame(frame);return}
  if(refreshPanel)refreshPanel();if(mode==='depart')departureFrame();else draw(mode==='home'?now/1000:time);requestAnimationFrame(frame)}
 // Session-only test tools. Never serialize overrides or scores from modified runs.
+
+// Short-lived, observer-clipped accents. Use deterministic geometry so effects don't advance gameplay RNG.
+function traitFX(kind,a,b){
+ if(Math.abs(p.x-a.x)>900||Math.abs(p.y-a.y)>540)return
+ const list=p.traitBursts??=[]
+ if(list.length>=36)list.shift()
+ list.push({kind,x:a.x,y:a.y,u:b?.x,v:b?.y,t:time,life:kind==='arc'?.21:kind==='frost'?.36:.48})
+}
+function drawTraitFX(){
+ const list=p.traitBursts
+ if(!list?.length)return
+ c.save();clipObservers()
+ for(let j=list.length-1;j>=0;j--){
+  const {kind,x,y,u,v,t,life}=list[j],f=(time-t)/life
+  if(f>=1){list.splice(j,1);continue}
+  c.globalAlpha=Math.min(1,2*(1-f))
+  if(kind==='arc'){
+   let ax=x,ay=y
+   for(let k=1;k<=8;k++){
+    const bend=k===8?0:Math.sin(k*17+Math.floor(f*4)*3)*7
+    const bx=x+(u-x)*k/8+bend,by=y+(v-y)*k/8-bend*.7
+    stroke(ax,ay,bx,by,5,'#7464ff91');stroke(ax,ay,bx,by,2,'#e8ffff')
+    if(k===3||k===6)stroke(bx,by,bx+bend*2,by-9,1,'#bbccff')
+    ax=bx;ay=by
+   }
+   continue
+  }
+  const small=kind==='frost',wood=kind==='wood',bolt=kind==='surge'
+  const col=wood?'#efb573':bolt?'#9485ff':kind==='pulse'?'#ff5637':kind==='revive'?'#65ffac':kind==='round'?'#ffac46':'#64ddff'
+  const count=small?6:16
+  glow(x,y,small?24:64,col+'66')
+  for(let i=0;i<count;i++){
+   const a=2*pi*i/count+i*.017,r=6+(small?15:wood?96:66)*(1-(1-f)**3)*(.82+.18*Math.sin(i*7))
+   const dx=Math.cos(a),dy=Math.sin(a),sx=x+r*dx,sy=y+r*dy
+   stroke(sx,sy,sx+dx*(wood?12:6),sy+dy*(wood?12:6),wood?3:2,col)
+   box(sx-1,sy-1,2,2,wood?'#ffdc9f':'#edffff')
+   if(small||kind==='shatter'){
+    const length=small?7:10+i%4*2
+    stroke(sx+dx*3,sy+dy*3,sx+dx*length,sy+dy*length,1,'#c9ffff')
+    stroke(sx+dx*4,sy+dy*4,sx+dx*6-dy*3,sy+dy*6+dx*3,1,'#a4faff')
+    box(sx+dx*length-1,sy+dy*length-1,2,2,'#bdfaff')
+   }
+  }
+ }
+ c.restore()
+}

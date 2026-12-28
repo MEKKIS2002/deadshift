@@ -12,6 +12,8 @@ function tick(dt){
  if(hurtLevel()>0)heartPhase+=dt*2*pi*(.95+.85*hurtLevel())
  else heartPhase=0
  p.zoom+=(Math.min(p.manualZoom??2,targetZoom())-p.zoom)*(1-Math.exp(-dt*9));if(Math.abs(p.zoom-Math.min(p.manualZoom??2,targetZoom()))<.002)p.zoom=Math.min(p.manualZoom??2,targetZoom());time+=dt;ttl-=dt;utilityTick(dt);if(!worldRunning())return
+ if(p.lastChance&&time>=p.lastChance.until){p.lastChance=null;p.h=0;end();return}
+ if(p.trails)updateTrails()
  woundTick(dt)
  recoverStamina(dt)
  weatherTick(dt)
@@ -51,21 +53,21 @@ let i=p.gun,w=guns[i]
  if(altFire[i]==='burst'){p.burst={i,left:Math.min(3,p.ammo[i])-1,next:time+.065};p.burst.pulse=fireRound(i,1,1);p.cd=.065*3+delay(i)*2.2}
  else{let n=Math.min(2,p.ammo[i]);fireRound(i,w[5]*n,n);p.cd=delay(i)*1.5;p.kick=Math.min(13,p.kick*1.35)}
  }
- else if(!p.burst&&ready&&fire){fireRound(i,w[5]*(p.echo&&p.count%10===0?2:1),1);p.cd=delay(i)+Math.max(-dt,p.cd)}
+ else if(!p.burst&&ready&&fire){fireRound(i,w[5],1);p.cd=delay(i)+Math.max(-dt,p.cd)}
  if(inBase())baseTick(dt);else{if(p.relay)relayTick(dt);facilityTick();bankTick(dt);extractTick(dt);if(p.departure)return}
  if(!lab.f5){precinctAlarm();waveTick(dt)}
  p.waveRemaining=queuedInfected()+alarmQueue+activeWaveCount()
 // Any combat event resets p.peace. After 30 calm seconds, slowly recover up to 25 HP.
 if(p.peace<(p.peaceSeen??0))p.calm=0
 p.calm=(p.calm||0)+dt
-p.peace+=dt;if(p.peace>=10){p.peace-=10;p.h=Math.min(p.max,p.h+(p.infected?0:p.heal)+(active('Parasite')?1:0))}
+p.peace+=dt;if(p.peace>=10){p.peace-=10;p.h=Math.min(p.max,p.h+(p.infected?0:p.heal+(active('Parasite')?2:0)))}
 if(!p.bleeding&&!p.infected&&p.calm>=30&&p.h>0&&p.h<(p.regenCap||25))p.h=Math.min(p.regenCap||25,p.h+dt/6*(p.regenSkill||1))
 p.peaceSeen=p.peace
  if(!inBase()){companionTick(dt)
 flow();supplyTick(dt);raidEvents(dt);if(!lab.f4){packFrame(dt);senseHunts()}}lodFrame=(lodFrame+1)%3;for(let m of z){if(m.dummy)continue;if(!lab.f4){let ox=m.x,oy=m.y,mdt=dt
  // Far from you and unaware: think every third step with the combined time.
  if(!m.trip&&!m.climb&&!m.flight&&(m.roamer?dist(m,p)>58:!m.tracking&&(m.precinctSpawn&&dist(m,p)>350||Math.abs(m.x-p.x)>1100||Math.abs(m.y-p.y)>800))){m.lodT=(m.lodT||0)+dt;if(((m.lodSeed??=Math.floor(rnd(3)))+lodFrame)%3)continue;mdt=Math.min(.1,m.lodT);m.lodT=0}else m.lodT=0
- chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
+ chase(m,mdt);if(m.heavy)wreckerStride(m,m.x-ox,m.y-oy);if(m.h>0&&(ox!==m.x||oy!==m.y)){let travel=Math.hypot(m.x-ox,m.y-oy);trackBlood(m,ox,oy,travel);if(p.ranks["Blood Trail"])leaveTrail(m);tripFooting(m,ox,oy,travel)}}if(!worldRunning())return}
 for(let b of shots){
  let sx=b.x,sy=b.y,spd=b.i===4?960:3900,segments=Math.ceil(dt*spd/3)
  const ex=sx+b.v*dt,ey=sy+b.u*dt
@@ -91,18 +93,31 @@ for(let b of shots){
  b.x=x;b.y=y
  for(let m of candidates)if(m.h>0&&!b.hit.includes(m)&&Math.abs(m.x-b.x)<(m.heavy?40:32)&&Math.abs(m.y-(m.lift||0)-b.y)<(m.heavy?40:32)){
  let zone=hitZone(m,b);if(!zone)continue
- b.hit.push(m);if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}else if(p.frost&&(m.slow<=0||m.chill>=.78)){m.slow=.65;m.chill=.78};directHit(m,b,zone)
+ b.hit.push(m)
+ if([9,18,22].includes(b.i)){m.slow=1.5;m.chill=.43}
+ if(p.ranks['Ice rounds']){
+  const duration=2*p.ranks['Ice rounds']
+  m.iceUntil=time+duration
+  if(m.slow<=0||m.chill>=.78){m.slow=duration;m.chill=.78}
+ }
+ if(m.iceUntil>time||[9,18,22].includes(b.i)){
+  m.frostUntil=Math.max(m.frostUntil||0,m.iceUntil||0,time+([9,18,22].includes(b.i)?1.5:0))
+  if(!(m.sparkAt>time)){traitFX('frost',m);m.sparkAt=time+.25}
+ }
+ if(b.vol?.last&&!b.vol.flared){traitFX('round',m);b.vol.flared=true}
+ directHit(m,b,zone)
  if(zone==='shield'){if(b.i===4)explode(b,122,power(b.i));break}
- if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){hurt(n,power(b.i)*.65,false,{i:b.i,vol:b.vol,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
+ if(b.i===12||b.i===21){let targets=z.filter(n=>n!==m&&n.h>0&&dist(n,m)<115&&(b.i===12||line(m,n,0))).slice(0,b.i===12?2:1);for(let n of targets){traitFX("arc",m,n);hurt(n,power(b.i)*.65,false,{i:b.i,vol:b.vol,v:b.v,u:b.u,force:power(b.i)*.65});burst(n.x,n.y,cyan,7)}}
  if(b.i===4){explode(b,122,power(b.i));b.dead=true;break}
  if(b.i===11)explode(b,94,power(b.i)*.22,false,false)
 let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
+ if(b.vol?.last)base+=2
  if(b.hit.length>base||b.hit.length===base&&rnd(100)>=(has("pierceRound",b.i)?18:0)){b.dead=true;break}
  }}
  if(!b.dead&&b.i===4&&Math.hypot(b.x-b.ox,b.y-b.oy)>=720){explode(b,122,power(b.i));b.dead=true}
  if(b.i===4&&!b.dead&&rnd(1)<.65&&lit(b))mote(b.x,b.y,Math.atan2(-b.u,-b.v)+rnd(.4)-.2,14+rnd(24),4.5+rnd(3),.16+rnd(.14),0)
  if(b.i!==4&&(inBase()||lit(b)&&clearSight(b))&&Math.hypot(sx-b.x,sy-b.y)>5){
-  let col=b.i===11?'#ff8b33':['#ffd978','#ffbe52','#ffa23e','#ffe596'][Math.floor(rnd(4))]
+  let col=b.vol?.last?'#ff9040':b.i===11?'#ff8b33':['#ffd978','#ffbe52','#ffa23e','#ffe596'][Math.floor(rnd(4))]
   traces.push({x:sx,y:sy,u:b.x,v:b.y,col,start:time,life:.042+rnd(.016)})
   if(traces.length>96)traces.shift()
  }
@@ -129,9 +144,16 @@ let fragments=[],tracks=[],marker=0,lethal=false,noiseBuffer,hitAudio=0
 
 // One trigger pull: spends `spend` rounds and sends `count` projectiles.
 function fireRound(i,count,spend,burstPulse){
+ const echo=p.ranks['Echo shot']
+ const last=spend>0&&p.ammo[i]===spend?p.ranks['Last Chamber']||0:0
+ if(echo){
+  p.echoCount=(p.echoCount||0)+1
+  if(p.echoCount>=11-echo){count*=2;p.echoCount=0}
+  else if(last)count*=2
+ }
  if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i,spend);p.shotAt=time;gunReport(has('silencer',i))
  // Follow-up rounds inherit the first round’s bonus without advancing the counter.
- let vol={hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
+ let vol={last,hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
  if(signature(i)?.base===20){
   p.collectorShots=((p.collectorShots||0)+1)%6
   vol.collector=p.collectorShots===0

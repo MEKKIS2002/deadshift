@@ -100,6 +100,45 @@ function clipOutdoors(){
  for(const g of cache.groups)c.clip(g.path,'evenodd')
  if(mode!=='home')clipView()
 }
+// Cache the outdoor falloff with the geometry, never blur the live scene.
+function fogFalloff(cache){
+ if(cache.fade)return cache.fade
+ const scale=4*cache.v,mask=document.createElement('canvas')
+ mask.width=400;mask.height=300
+ const g=mask.getContext('2d'),x=cache.tx*256+128-800*cache.v,y=cache.ty*256+128-600*cache.v
+ g.fillRect(0,0,400,300)
+ g.scale(1/scale,1/scale);g.translate(-x,-y)
+ g.globalCompositeOperation='destination-out'
+ g.lineJoin='round'
+ for(const group of cache.groups){
+  for(let j=10;j>=1;j--){
+   g.lineWidth=j*8;g.globalAlpha=1/j;g.stroke(group.path)
+  }
+ }
+ return cache.fade={mask,x,y,w:400*scale,h:300*scale}
+}
+let mistInk
+function drawOutdoorMist(t,title){
+ if(title||!weatherRegion?.groups.length){mist(t);if(!title)drawVapor(t);return}
+ if(p.y>2310&&!(p.weather?.fog>=.17))return
+ if(!mistInk){
+  const layer=document.createElement('canvas')
+  layer.width=cv.width/2;layer.height=cv.height/2
+  mistInk=layer.getContext('2d')
+ }
+ const dest=c,prior=ctx,g=mistInk,M=c.getTransform()
+ const a=fogFalloff(weatherRegion)
+ g.clearRect(0,0,g.canvas.width,g.canvas.height);g.save()
+ g.setTransform(M.a/2,M.b/2,M.c/2,M.d/2,M.e/2,M.f/2)
+ try{
+  c=ctx=g
+  mist(t);drawVapor(t)
+  g.globalCompositeOperation='destination-in'
+  g.drawImage(a.mask,a.x,a.y,a.w,a.h)
+ }finally{c=dest;ctx=prior;g.restore()}
+ c.save();c.resetTransform();c.imageSmoothingEnabled=true
+ c.drawImage(g.canvas,0,0,cv.width,cv.height);c.restore()
+}
 let vaporTile
 function drawWeather(t){
  const w=p.weather

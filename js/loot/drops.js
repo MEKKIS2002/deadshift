@@ -24,6 +24,29 @@ function bounceDrop(q,dt){
  if(q.vz<19)q.vz=0
  }
 }
+// Convert whole rounds only. Keep remainders across small pickups.
+function converting(q){return !q.repacked&&p.convert===(q.slot?-1:1)}
+function otherSpace(q){
+ const i=q.slot?p.side:p.main
+ return i==null?Infinity:Math.max(0,reserveMax(i)-p.reserve[i])
+}
+function pickupAmmo(q){
+ let n=q.n
+ const i=q.slot?p.main:p.side
+ if(converting(q)){
+  const total=n+(p.convertCarry||0),other=q.slot?p.side:p.main
+  const moved=Math.min(Math.floor(total/5),otherSpace(q))
+  p.convertCarry=total%5
+  n-=moved
+  const bonus=(p.convertBonus||0)+moved
+  const amount=moved+Math.floor(bonus/5)*Math.max(0,(p.ranks[q.slot?'Reserve swap':'Reclaim']||1)-1)
+  p.convertBonus=bonus%5
+  if(other==null)p[q.slot?'sideBank':'bank']+=amount
+  else addReserve(other,amount)
+ }
+ if(i==null)p[q.slot?'bank':'sideBank']+=n
+ else addReserve(i,q.repacked?n:Math.round(n*(p.ammoSkill||1)))
+}
 function grab(q){
  if(q.kind==='utility'){
  if((q.slot>=firstMedicine?suppliesFull():utilityFull()))return
@@ -36,9 +59,7 @@ function grab(q){
  if(q.kind==='hp'){q.n=Math.min(Math.round(q.n*(p.medic||1)),p.max-p.h);p.h+=q.n}
  else if(q.kind==='cash'){if(q.vaultCash)p.vaultCash=true;q.n=Math.round(q.n*(p.cashSkill||1));p.cash+=q.n;p.looted=(p.looted||0)+q.n}
  else if(q.kind==='scrap'){q.n=Math.round(q.n*(p.scrapSkill||1));p.scrap+=q.n;p.looted=(p.looted||0)+q.n*4}
- else if(q.slot&&p.main==null)p.bank+=q.n
- else if(!q.slot&&p.side==null)p.sideBank+=q.n
- else addReserve(q.slot?p.main:p.side,Math.round(q.n*(p.ammoSkill||1)))
+ else pickupAmmo(q)
  if(q.fromContainer)revealLoot({...q,n:Math.round(q.n*10)/10})
  playFX(q.kind==='cash'?'coin':'snap',.095)
 }

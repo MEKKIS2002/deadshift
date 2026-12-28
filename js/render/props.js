@@ -106,8 +106,9 @@ function vending(q,t){
 
 // Cache the illumination from each corridor in room coordinates.
 function entryLight(room){
+ if(room.door===null)return null
  const door=room.door??=doors.find(g=>!g.outer&&(g.v?g.y>room.y&&g.y<room.y+room.h&&Math.min(Math.abs(g.x-room.x),Math.abs(g.x-room.x-room.w))<10:g.x>room.x&&g.x<room.x+room.w&&Math.min(Math.abs(g.y-room.y),Math.abs(g.y-room.y-room.h))<10))
- if(!door)return null
+ if(!door){room.door=null;return null}
  return spillSource(room,door)
 }
 function glazing(room){

@@ -68,7 +68,7 @@ function actor(m,hero,t,c=screenInk){
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
-  if(z.length>=80&&m.group&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
+  if(z.length>=80&&(m.group||!restingGuard(m)&&dist(m,p)>100&&!m.pounce&&!m.sleeping)&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
      !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
      !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)&&dist(m,p)>55))return crowdPose(m,t,cycle)
  }

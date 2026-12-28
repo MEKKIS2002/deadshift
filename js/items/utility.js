@@ -107,7 +107,8 @@ p.peace=0
   shieldHit(m,{x:m.x-x*16,y:m.y-y*16},force);hits++;continue
  }
  m.pounce=null;m.climb=null;m.charging=null;m.wind=m.flight=m.lift=0;m.shove=p.attack.profile[4]*(p.attack.heavy?1.36:1)*(m.heavy?.28:1);m.px=x;m.py=y
- hurt(m,force*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
+ const finish=p.ranks["Chain Reaction"]&&p.ranks["Cold steel"]&&m.frostUntil>time&&m.h<m.hMax*.3
+ hurt(m,finish?m.h:force*(m.trip?1+.5*(p.ranks['Cold steel']||0):1)*backHit(m,p.x,p.y),false,{v:x,u:y,force,melee:true,shape:gear?.shape||'fist'});hits++
  if(m.h>0&&rnd(1)<knockChance())knockDown(m,Math.atan2(y,x))
  }
  if(hits&&tool){
@@ -149,6 +150,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
   if(g.h>0){
    // A destroyed leaf leaves a buildable opening, just like a zombie breach.
    if(g.wood){g.wasDoor=true;g.wood=false}
+   else{g.h=0;blastWall(g)}
    g.h=g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time;g.repairAfter=time+4;g.protectedUntil=0;g.reinforced=false;burst(g.x,g.y,'#8a6a48',16);playFX('break',.7,g,.8)}
  }
  lampRevision++;lastShadow=''
@@ -167,7 +169,7 @@ function explode(q,radius,damage,vehicle=false,knock=true){
   m.shove=m.heavy?.05*s:.1+.32*s;m.px=ux;m.py=uy
  }
  }
- if(!lab.f0&&vehicle&&d<radius&&visible(p)){p.h=Math.max(0,p.h-absorbHit(Math.ceil((q.playerDmg??42)*(1-d/radius))));p.hit=.66;if(!p.h&&worldRunning())end()}
+ if(!lab.f0&&!p.lastChance&&vehicle&&d<radius&&visible(p)){p.h=Math.max(0,p.h-absorbHit(Math.ceil((q.playerDmg??42)*(1-d/radius))));p.hit=.66;if(!p.h&&worldRunning())end()}
  let f=clamp(1-d/740,0,1)
  if(f){shake=Math.max(shake,10*f);impulse(Math.atan2(q.y-p.y,q.x-p.x),9*f);vibration(.88*f,220)}
  blasts.push({...a,age:0,radius,seed:rnd(7)})
@@ -322,31 +324,59 @@ function utilityTick(dt){
 return false
  })
 }
+// A single decision per infected and deployment. Never reroll on the next frame.
+function respondsTo(m,q){
+ const rolls=q.responses??=new WeakMap()
+ if(!rolls.has(m))rolls.set(m,rnd(1)<(q.i===7?.9:.8))
+ return rolls.get(m)
+}
+function lureGoal(m,q){
+ if(m.lureCheck>time&&m.lureGoal&&dist(m,m.lureGoal)>6)return m.lureGoal
+ m.lureCheck=time+.13+rnd(.08)
+ if(line(m,q)&&cellClear(m,q))return m.lureGoal=q
+ // Share short detours between neighbours. Budget failed searches too.
+ const paths=q.paths??=new Map(),key=Math.floor(m.x/64)*65536+Math.floor(m.y/64)
+ let route=paths.get(key)
+ if(!route||time>route.until){
+  if(routeBudget<=0){m.lureCheck=time+.04;return m.lureGoal=q}
+  routeBudget--
+  route={until:time+.85,path:raidPath(m,q,line,130)||[]}
+  paths.set(key,route)
+ }
+ for(let j=route.path.length-1;j>=0;j--){
+  const step=route.path[j]
+  if(dist(m,step)>5&&line(m,step)&&cellClear(m,step))return m.lureGoal=step
+ }
+ return m.lureGoal=q
+}
 function distracted(m,dt){
  if(m.flight>0)return false
- for(let q of deployed){
- if(m.blind&&!q.radio&&q.i!==3&&q.i!==7)continue
- if(!q.live||!utilityReach(q))continue
- if(q.radio){
- if(dist(m,q)>335||dist(m,p)<50||!line(m,q,0,eyeLevel)||!clearRoute(m,q))continue
- m.a=Math.atan2(q.y-m.y,q.x-m.x)
- if(dist(m,q)>29)steer(m,q,dt,dist(m,p))
+ let target=null,best=Infinity
+ for(const q of deployed){
+  if(!q.live)continue
+  const reach=q.radio?335:utilityReach(q)
+  if(!reach)continue
+  const d=dist(m,q),smoke=q.i===1||q.i===4
+  if(d>reach||d>=best||smoke&&(m.blind||!line(m,q)||!clearRoute(m,q))||!respondsTo(m,q))continue
+  target=q;best=d
+ }
+ if(!target){
+  if(m.decoy){m.decoy=m.lureGoal=m.goal=null;m.rethink=0}
+  return false
+ }
+ if(m.decoy!==target){
+  stopBashing(m);m.decoy=target;m.lureGoal=m.breachPlan=m.goal=null
+  m.rethink=m.wind=m.charge=0;m.searching=false
+ }
+ if(target.i===1||target.i===4){
+  m.a=(m.a||0)+dt*(1.4+Math.sin(time*2+design(m).phase))
+  const pace=dt*14*housePace(m),x=m.x+Math.cos(m.a)*pace,y=m.y+Math.sin(m.a)*pace
+  if(!blocked(x,y,10)&&!touchesPlayer(m,x,y)&&clearRoute(m,{x,y})){m.x=x;m.y=y}
+ }else if(best>(target.radio?29:18)){
+  const goal=lureGoal(m,target)
+  approachGoal(m,dt,best,goal,false,null,true)
+ }else m.a=Math.atan2(target.y-m.y,target.x-m.x)
  return true
- }
- let d=dist(m,q)
- if(d>utilityReach(q)||!line(m,q)||!clearRoute(m,q))continue
- m.wind=0;m.rethink=0
- if(q.i===3||q.i===7){
- m.a=Math.atan2(q.y-m.y,q.x-m.x)
- if(d>18)steer(m,q,dt,d)
- }else{
- m.a=(m.a||0)+dt*(1.4+Math.sin(time*2+design(m).phase))
- let pace=dt*14*housePace(m),x=m.x+Math.cos(m.a)*pace,y=m.y+Math.sin(m.a)*pace
- if(!blocked(x,y,10)&&!touchesPlayer(m,x,y)&&clearRoute(m,{x,y})){m.x=x;m.y=y}
- }
- return true
- }
- return false
 }
 function utilityIcon(i,x,y,scale=1){
  if(i>=4){const w=Math.round(32*scale);c.drawImage(utilitySprite(i),x-w/2,y-w*.4,w,w*.8);return}

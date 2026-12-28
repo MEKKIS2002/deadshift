@@ -40,17 +40,14 @@ function choose(j){
  if(mode!=='perk'||performance.now()<choiceReadyAt||!choices[j])return
  playFX('snap',.48)
  let a=choices[j]
- if(a[0]==='Loot drop')return lootMenu(true)
  if(deals.includes(a))setDeal(a[0])
- else{
- a[2]()
- if(perks.includes(a))p.ranks[a[0]]=(p.ranks[a[0]]||0)+1
- }
+ else if(perks.includes(a))grantTrait(a)
+ else a[2]()
  upgrade()
 }
 function upgrade(){
  if(!queue.length)return play()
- let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>!(p.convert&&['Reclaim','Reserve swap'].includes(a[0]))&&rank(a)<a[3]&&wave>=(a[4]||0))
+ let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>canRank(a)&&wave>=(a[4]||0))
  if(pool.length<3)pool.push(...reserves.filter(a=>a[0]!=='Bandages'||p.h<p.max))
  choices=Array.from({length:3},()=>{
   const weights=pool.map(a=>[1,.88,.68,.44,.23][traitTier(a)]*(traitLink(a)?1.45:1))
@@ -60,11 +57,11 @@ function upgrade(){
  if(!risk&&wave===vaultPerk[4]&&(+p.vault||0)<2&&!choices.includes(vaultPerk))choices[2]=vaultPerk
  const cards=choices.map((a,i)=>{
   const tier=traitTier(a),link=traitLink(a)
-  const rankText=risk?'5 WAVES':a[3]?'RANK '+(rank(a)+1)+' / '+a[3]:'ONE USE'
+  const rankText=risk?'5 WAVES':perks.includes(a)?'RANK '+rankLabel(a,1):'ONE USE'
   return `<article style="--ink:${rarities[tier].color};--n:${i}">
     <div class="traitGrade">${rarities[tier].name}<span>${rankText}</span></div>
     <div class="crest">${perkSymbol(a)}</div><h3>${a[0]}</h3>
-    <p>${a[0]==='Vault'?'Vault furniture and boarded doors with Space.':a[1]}</p>${risk?'<p class="cost">'+a[2]+'</p>':''}
+    <p>${a[1]}</p>${risk?'<p class="cost">'+a[2]+'</p>':''}
     <div class="link">${link?'◆ '+link:''}</div>
     <button onclick="choose(${i})"><kbd>${i+1}</kbd> Select</button></article>`
  }).join('')
@@ -76,8 +73,8 @@ function upgrade(){
 function loadout(){
  let owned=perks.filter(a=>rank(a)>0),r=deals.find(a=>active(a[0]))
  screen('stats',head('Raid upgrades')+`<p>${r?'<b>'+r[0]+'</b> through wave '+p.dealEnd+' · '+r[1]+' · '+r[2]:'No active trade-off'} · Stamina +${staminaRate()}/s after ${staminaDelay()}s</p>
- <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw;width:76cqw;text-align:left">${owned.map(a=>'<div style="padding:.65cqw;background:#172427"><b>'+a[0]+'</b> &nbsp; '+rank(a)+' / '+a[3]+'</div>').join('')}</div>
- <div style="font-size:1.1cqw">${Object.values(p.kit).map(g=>wearLabel(g)).join("<br>")}</div><p>Cash drop &nbsp; ${cashChance()}% &nbsp; · &nbsp; Scrap drop &nbsp; ${scrapChance()}% &nbsp; · &nbsp; Pickup range &nbsp; ${24+p.magnet*16} px<br>Ammo &nbsp; ${dropChance()}% per type &nbsp; · &nbsp; ${1+p.yieldBonus}–${4+p.yieldBonus} rounds per drop<br>Barricades &nbsp; ${p.wall} / ${2*p.wall} HP &nbsp; · &nbsp; Wave repair &nbsp; ${p.crew}%</p><button onclick="pause()">Back &nbsp; [Esc]</button></section>`)
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw;width:76cqw;text-align:left">${owned.map(a=>'<div style="padding:.65cqw;background:#172427"><b>'+a[0]+'</b> &nbsp; '+rankLabel(a)+'</div>').join('')}</div>
+ <div style="font-size:1.1cqw">${Object.values(p.kit).map(g=>wearLabel(g)).join("<br>")}</div><p>Cash drop &nbsp; ${cashChance()}% &nbsp; · &nbsp; Scrap drop &nbsp; ${scrapChance()}% &nbsp; · &nbsp; Pickup range &nbsp; ${24+p.magnet*16} px<br>Ammo &nbsp; ${dropChance()}% per type &nbsp; · &nbsp; ${1+Math.floor(1.5*p.yieldBonus)}–${4+Math.ceil(1.5*p.yieldBonus)} rounds per drop<br>Barricades &nbsp; ${p.wall} / ${2*p.wall} HP &nbsp; · &nbsp; Wave repair &nbsp; ${p.crew}%</p><button onclick="pause()">Back &nbsp; [Esc]</button></section>`)
 }
 function reload(){if(!p.re&&p.reserve[p.gun]>0&&p.ammo[p.gun]<cap(p.gun)){const i=p.gun,empty=!p.ammo[i],feed=feedType(i)
  p.re=reloadTime(i)*(empty&&(feed==='mag'||feed==='tube')?1.16:1)
@@ -132,7 +129,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
  if(mode==='settings'&&k==='escape')return backOptions()
  if(['stats','help','quit'].includes(mode)&&k==='escape')return pause()
  if(mode==='perk'&&['1','2','3'].includes(k))return choose(+k-1)
- if(mode==='lootperk'&&['1','2'].includes(k))return boostLoot(+k-1,true)
+
  if(mode==='end'&&k==='enter')return enterBase()
  if(mode==='rolling'&&k===' '){layer.querySelector('.receipt button')?.click();return}
  if(mode==='pause'&&k==='escape'||['shop','bench','field','crate','offer'].includes(mode)&&['e','escape'].includes(k))return play()
@@ -156,7 +153,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
 
  if(k==='e'&&!tearing)interact()
 }
-function end(){playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
+function end(){if(p.h<=0&&startLastChance())return;playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
 function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
 
 window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}
@@ -189,18 +186,24 @@ function hurt(m,d,passive=false,shot=null){
  m.feast=m.investigate=null;m.forageAt=time+5
  m.hMax??=m.h;m.h-=d;if(p.execute&&m.h>0&&m.h<m.hMax*p.execute&&!m.dummy)m.h=0;if(m.h>0&&!passive)impact(m,false,shot);if(!passive)m.flash=.09
  if(m.h<=0){
+ stopBashing(m)
+ traitKill(m)
  if(m.carrier)carrierLoot(m)
  if(m.riot)riotLoot(m)
  if(p.contract===4&&m.officer&&p.tags<3)p.badges.push({x:m.x,y:m.y})
  if(m.official)bankThumb(m);if(m.security&&typeof westSecurityDrop==='function')westSecurityDrop(m);kills++;impact(m,true,shot);dropAmmo(m);rewards(m)
 if(shot?.i!=null){
+ if(p.ranks['Dead reckoning']&&shot.hitPart==='head'){
+  p.ammo[shot.i]=Math.min(cap(shot.i),(p.ammo[shot.i]||0)+1)
+  p.deadeyeUntil=time+4
+ }
  fittingKill(shot.i,m,Math.random,shot.vol?.fitting)
  let i=sidearm(shot.i)?p.main:p.side
  if(i!=null){
  if(i===p.main&&rnd(100)<p.kickback)addReserve(i,1)
- if(p.relay&&(m.heavy||m.screamer)){let n=Math.min(p.reserve[i],cap(i)-p.ammo[i]);p.reserve[i]-=n;p.ammo[i]+=n}
+ if(p.ranks.Relay&&(m.heavy||m.screamer)){let n=Math.min(p.reserve[i],cap(i)-p.ammo[i],Math.ceil(cap(i)*p.ranks.Relay/4));p.reserve[i]-=n;p.ammo[i]+=n}
  }}
 
- if(p.nova&&kills%10===0){burst(m.x,m.y,cyan,38);for(let n of z)if(n!==m&&dist(n,m)<90&&line(m,n,0))hurt(n,52*.30,false,budget?{blastBudget:budget,v:n.x-m.x,u:n.y-m.y}:null)}
+ if(p.ranks.Overload&&kills%10===0){traitFX('surge',m);for(let n of z)if(n!==m&&n.h>0&&dist(n,m)<90&&line(m,n,0)){traitFX('arc',m,n);hurt(n,15.6+15*(p.ranks.Overload-1),false,budget?{blastBudget:budget,v:n.x-m.x,u:n.y-m.y}:null)}}
  }
 }

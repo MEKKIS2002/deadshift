@@ -1,9 +1,3 @@
-function convertRounds(){
- let i=p.convert===1?p.side:p.main,j=p.convert===1?p.main:p.side
- if(!p.convert||i==null||j==null)return
- let n=Math.min(10,Math.floor(p.reserve[i]/2),reserveMax(j)-p.reserve[j])
- if(n>0){p.reserve[i]-=2*n;addReserve(j,n);inventory()}
-}
 // Inventory-only overlays. Keep prize and ground sprites independent of the player's build.
 function equippedIcon(i){
  let mods=p.mods[i]
@@ -341,7 +335,7 @@ function inventory(trade=false,focus=null){
  <div class="carry">
  <div class="baggrid">${utility}${decor}${materials}${goods}</div>
  <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>
- ${p.convert&&!trade?`<button onclick="convertRounds()">2 ${p.convert===1?'sidearm → 1 primary':'primary → 1 sidearm'} · up to 10</button>`:''}</div>
+</div>
  <div><h5>${trade?'Sale':'Inspect'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Valuables pay full base price. Extract to bank your coins.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
@@ -399,7 +393,7 @@ function inventory(trade=false,focus=null){
  }
  v.remove()
  if(sale){if(v.q.type==='treasure')p.yachtCoins=(p.yachtCoins||0)+v.cost;p.coins+=v.cost;p.sold=(p.sold||0)+1}
- else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.ignored=36+16*p.magnet}
+ else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.repacked=true;q.ignored=36+16*p.magnet}
  else putOnFloor({...v.q,...dropSpot(),angle:-.3},false)
  playFX('snap',.35);inventory(trade)
  }

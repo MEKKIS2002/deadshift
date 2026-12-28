@@ -60,7 +60,7 @@ function ramTimber(from,to,smash=false){
  if(Math.abs(offset)>(g.span||48)+1)continue
  if(g.cell||(!g.wood&&g.protectedUntil>time)||!smash)return true
  let stage=wearStage(g),steel=g.reinforced
- g.h=g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time
+ g.h=0;blastWall(g);g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time
  g.repairAfter=time+4
  g.protectedUntil=0
  woodHit(g,from,stage)
@@ -182,7 +182,7 @@ function makeWrecker(m){
 function wreckImpact(q,x,y,damage){
  playFX('crunch',.84,q,.63);playFX('iron',.69,q,.65)
  impulse(Math.atan2(-y,-x),8);vibration(.87,165);shake=Math.max(shake,8)
- if(lab.f0||p.hit>0)return
+ if(lab.f0||p.lastChance||p.hit>0)return
  p.h=Math.max(0,p.h-absorbHit(damage*p.risk));p.hit=.68+p.guard
  if(!p.h)end()
 }

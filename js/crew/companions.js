@@ -375,7 +375,13 @@ function companionTick(dt){
 
  }
 }
-function roomFor(q){let i=q.slot?p.main:p.side;return i==null?Infinity:reserveMax(i)-p.reserve[i]}
+function roomFor(q){
+ const i=q.slot?p.main:p.side
+ if(i==null)return Infinity
+ const space=Math.max(0,reserveMax(i)-p.reserve[i])
+ // Four retained rounds allow one extra converted round.
+ return converting(q)?space+Math.min(otherSpace(q),Math.floor((space+(p.convertCarry||0))/4)):space
+}
 function shepherd(b,t){
  let gait=b.stride||0,pace=clamp(b.speed/82,0,1),sniff=b.task==='idle'||b.task==='fetch'&&b.goal&&dist(b,b.goal)<34
  let dig=t<(b.digging||0),wag=.36*Math.sin(5*t)+.14*Math.sin(2*t)+pace*.14*Math.sin(gait)

@@ -191,6 +191,17 @@ function sightDepth(map,w,h,x,y,u,v,limit){
  return limit
 }
 let lastShadow='',shadowRevision=0,shadowX,shadowY,shadowZoom,shadowRoom,gateCodes=new Uint8Array(0)
+// Conservative depth bounds: each bucket covers ten adjacent sight rays.
+const sectorDepth=new Float32Array(90)
+function behindRoomWall(m){
+ const x=m.x-viewX,y=m.y-viewY-(m.lift||0),d=Math.hypot(x,y)
+ const radius=m.heavy||m.trip||m.stalker||m.screamer?64:46
+ if(d<=radius+24)return false
+ const mid=Math.floor((Math.atan2(y,x)+2*pi)*45/pi)%90
+ const span=Math.ceil(Math.asin(radius/d)*45/pi)+1
+ for(let i=mid-span;i<=mid+span;i++)if(sectorDepth[(i+90)%90]>=d-radius)return false
+ return true
+}
 const sightBounds={left:0,right:0,top:0,bottom:0}
 const gateDepth=new Float64Array(rays.length)
 // Only rays in the angular span of a closed door can intersect it.
@@ -256,11 +267,14 @@ function prepareView(){
  sc.globalCompositeOperation='destination-out';sc.beginPath()
  let left=0,right=0,top=0,bottom=0
  const px=p.x+OX,py=p.y+OY,zoom=view()
+ sectorDepth.fill(0)
  for(let rayIndex=0;rayIndex<rays.length;rayIndex++){
  const u=rays[rayIndex][0],v=rays[rayIndex][1]
  let a=1/(u||1e-9),b=1/(v||1e-9),d=zoom*Math.min(Math.abs(570*a),Math.abs(335*b))
  d=Math.min(d,gateDepth[rayIndex])
  d=sightDepth(solids,X,Y,px,py,u,v,d)
+ const sector=Math.floor(rayIndex/10)
+ if(d>sectorDepth[sector])sectorDepth[sector]=d
  sightX[rayIndex]=u*d;sightY[rayIndex]=v*d
  left=Math.min(left,u*d);right=Math.max(right,u*d)
  top=Math.min(top,v*d);bottom=Math.max(bottom,v*d)

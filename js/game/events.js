@@ -164,7 +164,7 @@ function patrolLeg(m){
 }
 function marchHorde(m,dt,d){
  const g=m.group
- if(!g||m!==g.leader||d<42||g.lure||m.bashing||m.breachPlan)return false
+ if(!g||m!==g.leader||d<42||m.bashing||m.breachPlan)return false
  const contact=g.column.contact
  if(contact&&m.tracking&&(!crewClear(m,p)||d<90))return false
  if(g.waiting)return true

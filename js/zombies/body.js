@@ -70,7 +70,7 @@ function wavePace(m){
  if(m.k===1&&!m.heavy&&!m.stalker)return w<=20?1+.3*(w-1)/19:w<=50?1.3+.7*(w-20)/30:2
  return 1+.1*Math.min(1,(w-1)/19)
 }
-function mobility(m){return (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
+function mobility(m){return (m.trailUntil>time?.75:1)* (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 const nearbyCells=new Map()
@@ -342,7 +342,10 @@ function hitZone(m,b){
 function directHit(m,b,zone){
  if(b.i===11)b.blastBudget??={remaining:3}
  if(lab.f3&&!m.dummy)m.h=.001
- let dmg=power(b.i)*(b.vol?.collector?1.3:1)*(b.vol?.pulse?1.4:1)*(b.i===4?.35:1)*(p.fury&&p.h<p.max*.35?1.25:1)
+ let dmg=(1+(b.vol?.last||0))*power(b.i)*(b.vol?.collector?1.3:1)*(b.vol?.pulse?1.4:1)*(b.i===4?.35:1)*(p.h<p.max*.35?1+.25*(p.ranks['Last stand']||0):1)
+ if(zone==='head'&&p.deadeyeUntil>time&&!m.dummy){
+  dmg*=1+.25*p.ranks['Dead reckoning'];p.deadeyeUntil=0
+ }
  // Shotguns: each pellet loses punch with range, but pellets that land together on one
  // target hit far harder. Point blank with the whole pattern is devastating.
  if(shotguns.includes(b.i)&&b.ox!=null){

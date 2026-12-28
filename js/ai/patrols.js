@@ -101,8 +101,8 @@ function routeTo(m,t){
  if(line(m,t)&&clearRoute(m,t))return t
  let path=m.routePath
  if(!path||dist(m.routeEnd||{x:1e9,y:1e9},t)>90||time>m.routeAge){
-  if(routeBudget<=0&&path)return pick(path)||t
-  routeBudget--;m.routePath=path=raidPath(m,t);m.routeEnd={x:t.x,y:t.y};m.routeAge=time+2.5
+  if(routeBudget<=0)return pick(path)||t
+  routeBudget--;m.routePath=path=raidPath(m,t)||[];m.routeEnd={x:t.x,y:t.y};m.routeAge=time+(path.length?2.5:.55)
  }
  return pick(path)||hop()||t
  function pick(p){for(let i=(p?.length||0)-1;i>=0;i--){let q=p[i];if(dist(m,q)>3&&dist(m,q)<800&&line(m,q)&&cellClear(m,q))return q}}

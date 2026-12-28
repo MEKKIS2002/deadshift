@@ -1,8 +1,8 @@
-function dropChance(){return 1+.5*p.luck}
+function dropChance(){return Math.min(100,1+.75*p.luck)}
 function dropAmmo(m){
  if(m.heavy||m.stalker||m.k===3)utilityDrop(m,m.heavy?.05:.015,true)
  for(let slot of [0,1])if(rnd(100)<dropChance()+(m.officer?10:0)){
- scatter(m,'ammo',1+Math.floor(rnd(4))+p.yieldBonus,slot)
+ scatter(m,'ammo',1+Math.floor(rnd(4))+Math.floor(1.5*p.yieldBonus+rnd(1)),slot)
  }
 }
 let supplySites
@@ -107,10 +107,10 @@ if(q.ignored&&dist(p,q)>q.ignored)q.ignored=0;if(q.ignored)return true
  if(q.vz)bounceDrop(q,dt)
  if(q.kind==='utility'&&(q.slot>=firstMedicine?suppliesFull():utilityFull())){q.pull=0;return true}
  let d=dist(p,q),radius=24+16*p.magnet
-let receiver=q.slot?p.main:p.side
- if(d>radius+12||q.kind==='ammo'&&receiver!=null&&p.reserve[receiver]>=reserveMax(receiver)||!clearRoute(p,q)||!line(p,q,0)||!revealed(q)){q.pull=0;return true}
+ const ammoSpace=q.kind==='ammo'?roomFor(q):Infinity
+ if(d>radius+12||ammoSpace<=0||!clearRoute(p,q)||!line(p,q,0)||!revealed(q)){q.pull=0;return true}
  if(d<=radius)q.pull=(q.pull||0)+dt
- if(d<12||q.pull>=(q.fromContainer?.10:.16)){if(q.kind==='ammo'&&receiver!=null){let excess=q.n+p.reserve[receiver]-reserveMax(receiver);if(excess>0){grab({...q,n:q.n-excess});q.n=excess;q.pull=0;return true}}grab(q);return false}
+ if(d<12||q.pull>=(q.fromContainer?.10:.16)){if(q.kind==='ammo'){let excess=q.n-ammoSpace;if(excess>0){grab({...q,n:q.n-excess});q.n=excess;q.pull=0;return true}}grab(q);return false}
  let speed=q.fromContainer?205+p.magnet*44:d<=radius?85+p.magnet*44:24
  let f=Math.min(.95,speed*dt/d)
  q.x+=(p.x-q.x)*f;q.y+=(p.y-q.y)*f
@@ -161,28 +161,3 @@ function canopy(q){
 function drawAmmo(){
  for(let q of caches)faded(q,seenAlpha(q,18),()=>canopy(q))
 }
-
-function lootMenu(){
- screen('lootperk',head('Loot drop')+'<div class=row>'+['Drop chance','Drop amount'].map((name,j)=>{
- let l=j?p.yieldBonus:p.luck
- return '<article><div class=k>LEVEL '+l+' / 4</div><h3>'+name+'</h3><p>'+(j?'+1 round per ammo drop':'+0.5 percentage points per ammo type')+'</p><button '+(l>=4?'disabled':'')+' onclick="boostLoot('+j+')">'+(l>=4?'Maxed':'Choose')+'</button></article>'
- }).join('')+'</div></section>')
- lockChoices()
-}
-function boostLoot(j){if(performance.now()<choiceReadyAt)return;let key=j?'yieldBonus':'luck';if(mode!=='lootperk'||p[key]>=4)return;p[key]++;sound(810);upgrade()}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Visibility fades instead of popping: quick to appear, a little slower to go.

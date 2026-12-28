@@ -169,19 +169,20 @@ function loadPace(){
 }
 const staminaCosts={melee:12,heavy:24,build:15,vault:18,slide:22}
 function exert(action){
+ if(p.freeActions>0){p.freeActions--;return true}
  const cost=staminaCosts[action]
  if((p.stamina??100)<cost){say('Need '+cost+' stamina');return false}
  p.stamina=(p.stamina??100)-cost
  p.lastExertion=time
  return true
 }
-function staminaRate(){return 1+.25*skillLevel('m_endurance')+(active('Redline')?(p.ranks.Courier?1.5:1):0)}
-function staminaDelay(){return 8-(p.ranks?.['Catch breath']||0)}
+function staminaRate(){return 1+.25*skillLevel('m_endurance')+(active('Redline')?(p.ranks.Courier?5.5:5):0)}
+function staminaDelay(){return Math.max(2,8-2*(p.ranks?.['Catch breath']||0))}
 function recoverStamina(dt){
  if(!(p.stamina<100))return
  // Only credit the part of this frame after the cooldown expires.
  const elapsed=Math.min(dt,time-p.lastExertion-staminaDelay())
- if(elapsed>0)p.stamina=Math.min(100,p.stamina+staminaRate()*elapsed)
+ p.stamina=Math.min(100,p.stamina+staminaRate()*Math.max(0,elapsed||0)+dt*(p.ranks?.['Steady pulse']||0))
 }
 function startSlide(){
  if(p.h<=0||p.slide||p.vaulting||tearing||spectating()||time<p.nextSlide)return
@@ -213,7 +214,10 @@ function advanceSlide(dt){
   if(actual<d*.99){s.x=u/actual;s.y=v/actual;distance*=.82}
   distance-=d
  }
- if(t>=1)p.slide=null
+ if(t>=1){
+  p.slide=null
+  if(p.ranks?.['Ground zero'])landingShock(72,15*p.ranks['Ground zero'])
+ }
 }
 function plateSet(g){
  return g.plates??=Array.from({length:Math.min(3,1+Math.floor((g.tier+1)/2))},()=>24+6*g.tier)

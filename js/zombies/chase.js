@@ -40,7 +40,7 @@ function charged(m,target,dt){
  return true
 }
 function strikePlayer(m,dt){if(!charged(m,p,dt)){if(!m.climb)steer(m,p,dt*(m.charge?1.35:1),dist(m,p));return}damageFromZombie(m)}
-function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&p.hit<=0){p.hit=.55+p.guard;const injury=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);p.h-=injury;rollWound(m,injury);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0&&p.secondWind){p.secondWind=false;p.h=30;p.hit=1.2;say('SECOND WIND')}if(p.h<=0)end()}return}
+function damageFromZombie(m,factor=1){p.peace=0;if(m.stalker)m.lastAttack=time;if(!lab.f0&&!p.lastChance&&p.hit<=0){p.hit=.55+p.guard;const injury=absorbHit((m.damage??(12+m.k*4))*p.risk*factor);p.h-=injury;rollWound(m,injury);shake=5;impulse(Math.atan2(m.y-p.y,m.x-p.x),4);vibration(.88,110);sound(96,.3);if(p.h<=0&&p.secondWind){p.secondWind=false;p.h=30;p.hit=1.2;say('SECOND WIND')}if(p.h<=0)end()}return}
 // Wrecker throw: grab a nearby walker, hold it up for half a second, then hurl it
 // at where you are about to be. The thrown infected survives and gets back up.
 function tryThrow(m,d,dt){
@@ -103,12 +103,19 @@ function braceGate(m,g,side){
  g[key]={until:time+.24,force}
  return force
 }
+function stopBashing(m){
+ m.bashing=null
+ if(!m.bashSounds)return
+ for(const src of m.bashSounds)src?.stop()
+ m.bashSounds=null
+}
 function chase(m,dt){
  // Only consecutive ticks in range of the same target count toward the attack.
  m.lastTarget=m.charging;m.charging=null
  m.recovery=Math.max(0,(m.recovery||0)-dt*(m.huntBuff?1.45:1))
  
  m.stagger=Math.max(0,(m.stagger||0)-dt);m.flash-=dt;m.slow-=dt
+ if(m.slow<=0&&m.iceUntil>time){m.slow=m.iceUntil-time;m.chill=.78}
  if(m.h<=0||m.shove>0||m.pushed>time)return
  if(m.rise>0){
  m.rise=Math.max(0,m.rise-dt)
@@ -128,6 +135,7 @@ function chase(m,dt){
  if(m.startled>time)return
  if(m.k===3&&(m.wind>0||m.flight>0)){leap(m,dist(m,p),dt);return}
  let d=dist(m,p)
+ if((deployed.length||m.decoy)&&distracted(m,dt))return
  if(m.alarmGoal){
   while(m.alarmRoute?.length&&dist(m,m.alarmGoal)<=12)m.alarmGoal=m.alarmRoute.shift()
   if(time<m.alarmUntil&&dist(m,m.alarmGoal)>12&&d>38){
@@ -161,8 +169,6 @@ function chase(m,dt){
 let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&catchup(m,last,d,dt))return
  let follower=!last&&m.group&&m.group.leader!==m
  if(!last&&m.group?.waiting&&!follower&&d>24)return
- if(follower&&m.group.lure?.i===1){m.a+=dt*1.8;return}
- if(!follower&&deployed.length&&distracted(m,dt))return
  let gate=m.bashing
  if(gate&&(!gate.h||gate.cell||dist(m,gate)>(gate.span||48)+10||m.tracking&&clearRoute(m,p)&&line(m,p)))m.bashing=gate=null
  let entry=gate||(m.breaker||m.breachPlan)&&time>=(m.noiseFocus||0)&&seekBreach(m,last)
@@ -204,7 +210,11 @@ let last=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<15&&!rest;if(!m.blind&&cat
  m.goal=breachTarget(m)||(!last&&flankWaypoint(m))||waypoint(m);m.rethink=.18+rnd(.1)
  }}
  if(!m.goal)m.goal={x:m.x,y:m.y}
- let target=gate||m.breachPlan||m.blind?m.goal:doorwayLane(m,m.goal),dx=target.x-m.x,dy=target.y-m.y
+ const target=gate||m.breachPlan||m.blind?m.goal:doorwayLane(m,m.goal)
+ approachGoal(m,dt,d,target,follower,gate,false)
+}
+function approachGoal(m,dt,d,target,follower,gate,decoy){
+ const dx=target.x-m.x,dy=target.y-m.y
  // Never snap or spin on a goal that is (almost) where it already stands.
  // Turn toward the goal at a limited rate (about half a second for a full about-face).
  if(dx*dx+dy*dy>1){let want=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(want-(m.a||0)),Math.cos(want-(m.a||0)));m.a=(m.a||0)+clamp(diff,-6*dt,6*dt)}
@@ -213,10 +223,10 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  if(Math.abs(a)<(g.window?17:21)&&Math.abs(b)<(g.span||48)+1&&(a*(nx*dx+ny*dy)>0||gate===g)){
  if(g.cell||(!g.wood&&g.protectedUntil>time)){m.bashing=null;m.goal=null;m.rethink=0;return}
  // Station officers only break doors once they know you are inside the building.
- if(m.precinctHome&&!g.window&&!precinctAware(m)){m.bashing=null;m.goal=null;m.rethink=0;m.precinctIdle=true;m.wander=true;m.home=null;return}
+ if(!decoy&&m.precinctHome&&!g.window&&!precinctAware(m)){m.bashing=null;m.goal=null;m.rethink=0;m.precinctIdle=true;m.wander=true;m.home=null;return}
  if(g.window&&!g.h)return enterSash(m,g,a,dt)
  if(m.stalker&&g.wood&&stalkerEntrance(m,g))return
- if(!m.heavy&&(!m.stalker||g.wood&&occupiedDoor(g,inside(p.x,p.y))))m.bashing=g
+ if(!decoy&&!m.heavy&&(!m.stalker||g.wood&&occupiedDoor(g,inside(p.x,p.y))))m.bashing=g
  if(!charged(m,g,dt))return
  const pressure=g.wood||g.steel||m.heavy?0:braceGate(m,g,ma)
  let previous=wearStage(g)
@@ -224,10 +234,16 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  g.repairAfter=time+4
  woodHit(g,m,previous)
  if(!g.wood&&p.spikes)hurt(m,.5*p.spikes,true)
- if(g.thud<=0&&dist(g,p)<490){g.thud=.36+rnd(.18);playFX('wood'+Math.floor(rnd(3)),.8,g);if(g.reinforced)playFX('iron',.65,g,1,.02)}
- if(!g.h){m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
+ if(m.h>0&&g.thud<=0&&dist(g,p)<490){
+  g.thud=.36+rnd(.18)
+  const sounds=m.bashSounds??=new Set()
+  const track=src=>{if(src){sounds.add(src);src.onended=()=>sounds.delete(src)}}
+  track(playFX('wood'+Math.floor(rnd(3)),.8,g))
+  if(g.reinforced)track(playFX('iron',.65,g,1,.02))
+ }
+ if(!g.h){blastWall(g);m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
  return}}
- if(!m.bomber&&(m.tracking||m.blind&&m.goal===p)&&!m.group?.lure&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
+ if(!decoy&&!m.bomber&&(m.tracking||m.blind&&m.goal===p)&&d<Math.max((m.heavy?32:contactSize[m.k])+(m.lastTarget===p&&m.charge?16:9),20+m.k*2)&&line(m,p,0)&&clearRoute(m,p)){return strikePlayer(m,dt)}
  if(follower&&target!==p&&Math.hypot(dx,dy)<.05){m.follow=null;return}
  steer(m,target,dt,d)
 }

@@ -102,7 +102,8 @@ function fittingKill(i,m,roll=Math.random,record=fittingRecord(i)){
  else if(f.id==='frost'&&roll()<.01){
   for(const other of z)if(other.h>0&&dist(m,other)<=200&&line(m,other,0)&&clearRoute(m,other)){
    other.chill=other.slow>0?Math.min(other.chill,.7):.7;other.slow=Math.max(other.slow||0,2)
-   burst(other.x,other.y,f.color,5)
+   other.frostUntil=Math.max(other.frostUntil||0,time+2)
+   traitFX('frost',other)
   }
  }
 }

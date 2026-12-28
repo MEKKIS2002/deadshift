@@ -101,11 +101,10 @@ function labPanel(note=''){
  pair(items.map((a,j)=>btn('item',a[0]+'<i>×'+p.bag[j]+'</i>',j)))+'<small>Test grants can exceed normal carrying capacity.</small>'
  r=title('Attachments / '+guns[i][0])+pair(byName(parts.map((a,j)=>j),j=>parts[j][1]).map(j=>{let a=parts[j];return btn('mod',a[1]+'<i>'+(has(a[0])?'ON':'+')+'</i>',j,has(a[0])?'on':'',!compatible(a,i))}))+row(btn('kit','Fit full kit',0,'wide'),btn('strip','Remove all',0,'wide'))+'<small>Only compatible parts can be fitted. Select again to remove.</small>'
  }else if(tab===2){
- l=title('Field perks · add a rank')+perks.map((a,j)=>a[0]==="Loot drop"?'':btn('perk',a[0]+'<span>'+rank(a)+' / '+a[3]+'</span>',j,'perk',rank(a)>=a[3]||p.convert&&['Reclaim','Reserve swap'].includes(a[0]))).join('')
- r=title('Ammo drops')+row(btn('bonus','Chance '+p.luck+'/4',0,'wide',p.luck>=4),btn('bonus','Quantity '+p.yieldBonus+'/4',1,'wide',p.yieldBonus>=4))+
- '<hr>'+title('Trade-off')+row(values('deal',['None',...deals.map(a=>a[0])],1+deals.findIndex(a=>active(a[0]))),btn('deal','Apply'))+
+ l=title('Field perks · add a rank')+perks.map((a,j)=>btn('perk',a[0]+'<span>'+rankLabel(a)+'</span>',j,'perk',!canRank(a))).join('')
+ r= '<hr>'+title('Trade-off')+row(values('deal',['None',...deals.map(a=>a[0])],1+deals.findIndex(a=>active(a[0]))),btn('deal','Apply'))+
  '<small>'+(p.deal?deals.find(a=>active(a[0])).slice(1).join(' · '):'No active trade-off')+'</small><hr>'+title('Progression')+
- row(btn('max','Max all perks',0,'wide'),btn('choice','Roll perk',0,'wide'),btn('choice','Roll deal',1,'wide'))+
+ row(btn('max','+1 to all available traits',0,'wide'),btn('choice','Roll perk',0,'wide'),btn('choice','Roll deal',1,'wide'))+
  '<small>Perks apply immediately and bypass unlock waves. A new run resets all changes.</small>'
  r+='<hr>'+title('Ammo conversion')+row(...['Off','To primary','To sidearm'].map((s,j)=>btn('conversion',s,j,'wide '+((p.convert||0)===[0,1,-1][j]?'on':''))))
  }else if(tab===4){
@@ -193,10 +192,6 @@ function testRun(cmd,j){
  if(lab.tab===4)for(let id of ['tier','variant','condition','melee','valuable','quantity'])lab[id]=read(id)
  let msg='Updated',i=p.gun
  lab.used=true
- function addPerk(a){
- if(p.convert&&['Reclaim','Reserve swap'].includes(a[0])||rank(a)>=a[3]||a[0]==='Loot drop')return
- a[2]();p.ranks[a[0]]=(p.ranks[a[0]]||0)+1
- }
  function fit(a,remove){
  if(!compatible(a,i))return;let id=a[0]
  if(!p.built[i].includes(id))p.built[i].push(id)
@@ -259,7 +254,7 @@ function testRun(cmd,j){
  msg=cmd==='maxBuddy'?recruits[j][0][0]+' fully upgraded':j?'All companions maxed':'All companions recruited';break
  case 'ready':readyCrew();msg='Abilities ready on resume';break
  case 'conversion':
- p.convert=[0,1,-1][j];p.ranks.Reclaim=Number(j===1);p.ranks['Reserve swap']=Number(j===2);msg='Ammo conversion updated';break
+ p.convertCarry=p.convertBonus=0;p.convert=[0,1,-1][j];p.ranks.Reclaim=Number(j===1);p.ranks['Reserve swap']=Number(j===2);msg='Ammo conversion updated';break
 
  case 'toggle':
  lab['f'+j]=!lab['f'+j]
@@ -314,11 +309,10 @@ function testRun(cmd,j){
  if(cmd==='mod')fit(parts[j],has(parts[j][0]))
  else{p.mods[i]=[];if(cmd==='kit')for(let a of parts)if(compatible(a,i))fit(a,false)}
  addReserve(i,0);p.ammo[i]=cap(i);p.re=0;break
- case 'perk':addPerk(perks[j]);msg=perks[j][0]+' upgraded';break
- case 'bonus':p[j?'yieldBonus':'luck']++;break
+ case 'perk':grantTrait(perks[j]);msg=perks[j][0]+' upgraded';break
  case 'max':
- for(let a of perks)for(let k=0;k<a[3];k++)addPerk(a)
- p.luck=p.yieldBonus=4;msg='All perks maxed';break
+ for(const a of perks)grantTrait(a)
+ msg='Added one rank to each available trait';break
  case 'deal':setDeal(deals[read('deal')-1]?.[0]||null);break
  case 'choice':queue=[!!j];return upgrade()
  case 'travel':case 'coords':{

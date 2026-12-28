@@ -218,6 +218,7 @@ function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
   if(room>=0)pan.connect(roomReturns[room])
  }
  src.start(ac.currentTime+wait)
+ return src
 }
 function sound(f){
  if(f===340)playFX('siren',.43)
@@ -280,10 +281,7 @@ function unease(dt){
  let source={x:p.x+170*Math.cos(a),y:p.y+170*Math.sin(a)}
  let l=lights.filter(l=>l.post&&dist(l,p)<325&&clearSight(l)).sort((a,b)=>dist(p,a)-dist(p,b))[0]
  if(room&&rnd(1)<.52){
- let gate=doors.filter(g=>g.wood&&g.h&&dist(g,p)<240).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- if(gate){
- for(let j of [0,.26,1.02])playFX('knock',.44,gate,.83+rnd(.12),j)
- }else playFX('settle',.18,source,.91)
+ playFX('settle',.14,source,.91)
  }else if(!room&&l&&rnd(1)<.6){
  brownout={lamp:l,start:time,duration:2.3+rnd(2.7)}
  playFX('grid',.44,l)

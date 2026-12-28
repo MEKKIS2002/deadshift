@@ -156,12 +156,12 @@ function updateHorde(group,alive){
  leader.s=group.pace*clamp((limit-gap)/15,.52,1)*clamp(.35+(time-group.ready)*.55,.35,1)
  if(group.roaming)group.strungOut=gap>155
  group.waiting=time<group.ready
- group.lure=deployed.find(q=>q.live&&!q.radio&&dist(leader,q)<utilityReach(q)&&line(leader,q)&&clearRoute(leader,q))
+
 }
 function packTarget(m){
  let g=m.group
- if(m.roamer&&m.tracking&&!g.lure&&dist(m,p)<(m.slot<4?95:47)&&clearRoute(m,p))return p
- if(!g.lure&&dist(g.leader,p)<35&&dist(m,p)<40&&line(m,p)&&clearRoute(m,p))return p
+ if(m.roamer&&m.tracking&&dist(m,p)<(m.slot<4?95:47)&&clearRoute(m,p))return p
+ if(dist(g.leader,p)<35&&dist(m,p)<40&&line(m,p)&&clearRoute(m,p))return p
  return m.follow||g.leader
 }
 

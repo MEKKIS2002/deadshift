@@ -257,7 +257,7 @@ function hitTimber(b,x,y,gates=doors){
  if(g.cell){playFX('clang',.32,g);return true}
  if(signature(b.i)?.base===2&&!g.wood&&g.h>0){
   g.h=Math.max(0,g.h-32);g.hot=1
-  if(!g.h){g.paid=0;g.reinforced=false;lampRevision++;lastShadow='';playFX('break',.6,g)}
+  if(!g.h){blastWall(g);g.paid=0;g.reinforced=false;lampRevision++;lastShadow='';playFX('break',.6,g)}
  }
  contactFX(b,u,v,g)
  return true

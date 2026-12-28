@@ -199,6 +199,7 @@ function advanceVault(dt){
   if(playerBlocked(v.x,v.y)||z.some(m=>m.h>0&&!m.hidden&&dist(m,v)<(m.heavy?30:contactSize[m.k]-4))){
    Object.assign(p,v.from);return
   }
+  if(p.ranks.Vault)landingShock(60+12*(p.ranks.Vault-1),0)
   p.landed=time
   playFX('step',.5,p,.82);shake=Math.max(shake,.8);return
  }
