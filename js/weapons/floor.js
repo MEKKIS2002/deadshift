@@ -57,7 +57,7 @@ function valuableGlint(q){
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
  const flight=q.flight
- if(q.discoveryTier>=2){
+ if(q.type!=='component'&&q.discoveryTier>=2){
   if(flight)q.shineAt=flight.start+.26
   if(time-q.shineAt>.62)q.discoveryTier=0
   else findPulse(q,time-q.shineAt,q.discoveryTier)
@@ -73,12 +73,16 @@ function drawFloorGuns(){
    const travel=Math.max(0,1-elapsed/.29)**2
    c.save();c.translate((flight.dx||0)*travel,(flight.dy||0)*travel)
    oval(q.x,q.y+4,9+lift*.21,3,'#03090f65')
-   if(flight.dx!=null)glow(q.x,q.y-lift,22,'#ffda8840')
+   if(flight.dx!=null&&q.type!=='component'&&q.type!=='treasure')glow(q.x,q.y-lift,22,'#ffda8840')
    c.translate(q.x+flight.spin*4*(1-elapsed/.48),q.y-lift)
    c.rotate(flight.spin*(1-elapsed/.48)**2);c.translate(-q.x,-q.y)
   }
  }
  try{
+ if(q.type==='treasure'&&(!flight||time-flight.start>=.26)){
+  const tier=q.tier??0
+  glow(q.x,q.y+2,22+tier*1.5,rarities[tier].color+'59')
+ }
  if(q.coke){cokeArt(q);continue}
  if(q.type==='backpack'){
   c.drawImage(fieldSprite(q.index),q.x-19,q.y-16,38,32)
@@ -92,7 +96,6 @@ function drawFloorGuns(){
    c.imageSmoothingEnabled=false
    oval(0,5,11,5,'#060a0f99')
    c.drawImage(componentSprite(q.index),-12,-10,24,20)
-   box(-5,10,10,2,components[q.index].color)
   })
   continue
  }

@@ -139,6 +139,10 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  dangerVignette();hud();if(p.lastChance)lastChanceHud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
 let last=0
 function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);dt*=lab.speed
+ if(combatCue.pause>0){
+  const held=Math.min(dt,combatCue.pause)
+  dt-=held;combatCue.pause-=held
+ }
  if(mode==='depart')advanceDeparture(dt)
  while(dt>0&&worldRunning()){tick(Math.min(dt,.012));dt-=.012}
  // The paused draft animates in CSS over the last completed frame.

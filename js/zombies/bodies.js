@@ -176,7 +176,7 @@ function dropBody(m,angle,shot,look,tier=1,mood=rnd(1)){
  let facing=m.a??angle
  let a=Math.atan2(Math.sin(angle)+momentum*Math.sin(facing),Math.cos(angle)+momentum*Math.cos(facing))+rnd(.72)-.36
  let reach=(m.k===2?5:10)+rnd(9)+Math.min(force*.072,13)+(running?10:0)+(air?9:0)
- reach+=blast?20:tier===3?14:tier===2?6:0
+ reach+=(blast?32:tier===3?29:tier===2?10:0)*(m.heavy||m.k===2?.55:1)
  let dx=Math.cos(a),dy=Math.sin(a),wallHit=false
  for(let d=2;d<reach+18;d+=2){
  let q={x:m.x+dx*d,y:m.y+dy*d}

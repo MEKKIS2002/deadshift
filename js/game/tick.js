@@ -153,7 +153,7 @@ function fireRound(i,count,spend,burstPulse){
  }
  if(!lab.f1)p.ammo[i]=Math.max(0,p.ammo[i]-spend);p.count++;shotEffect(i,spend);p.shotAt=time;gunReport(has('silencer',i))
  // Follow-up rounds inherit the first round’s bonus without advancing the counter.
- let vol={last,hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
+ let vol={last,emptied:spend>0&&p.ammo[i]===0,hits:new Map(),pulse:burstPulse??false,fitting:fittingRecord(i)}
  if(signature(i)?.base===20){
   p.collectorShots=((p.collectorShots||0)+1)%6
   vol.collector=p.collectorShots===0

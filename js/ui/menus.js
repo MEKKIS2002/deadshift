@@ -34,7 +34,7 @@ function stockWalls(){
  }
 }
 citySteps.push(()=>{for(let [x,y] of [[330,235],[988,170],[1440,664],[2450,322],[3056,510],[155,794],[1160,856],[1900,828],[2440,1030],[3030,828],[120,1370],[1292,1500],[1838,1660],[2490,1374],[3080,1470],[166,2150],[840,2302],[1520,2120],[2140,2310],[2650,2140]])loot.push({x,y})})
-const prefs={volume:78,rain:100,shake:80,rumble:true,auto:false,reticle:'Ivory'}
+const prefs={volume:78,rain:100,shake:80,hitPause:true,rumble:true,auto:false,reticle:'Ivory'}
 try{
  let saved=JSON.parse(localStorage.shiftOptions||'{}')
  for(let key of Object.keys(prefs))if(typeof saved[key]===typeof prefs[key])prefs[key]=saved[key]
@@ -53,7 +53,7 @@ function settings(){
  <div class=k>BLACKWATER &nbsp; / &nbsp; PREFERENCES</div><h2>Settings</h2>
  ${[['volume','Master volume'],['rain','Rain volume'],['shake','Camera shake']].map(([key,title])=>`<label class=setting>${title}<input type=range min=0 max=100 value="${prefs[key]}" oninput="setOption('${key}',+this.value);this.nextElementSibling.textContent=this.value+'%'"><b>${prefs[key]}%</b></label>`).join('')}
  <label class=setting>Crosshair<select onchange="setOption('reticle',this.value)">${Object.keys(sights).map(k=>'<option '+(k===prefs.reticle?'selected':'')+'>'+k+'</option>').join('')}</select></label>
- ${[['rumble','Vibration on supported devices'],['auto','Swap when completely out of ammo']].map(([k,title])=>`<label class=setting>${title}<input type=checkbox ${prefs[k]?'checked':''} onchange="setOption('${k}',this.checked)"></label>`).join('')}
+ ${[['hitPause','Brief pause on heavy finishes'],['rumble','Vibration on supported devices'],['auto','Swap when completely out of ammo']].map(([k,title])=>`<label class=setting>${title}<input type=checkbox ${prefs[k]?'checked':''} onchange="setOption('${k}',this.checked)"></label>`).join('')}
  <div class=cmd><button class=go onclick="backOptions()">Back &nbsp; [Esc]</button></div></section>`)
 }
 function backOptions(){returnTo==='home'?home():pause()}

@@ -1,5 +1,7 @@
 const wallBlood=[],wallSplatCache=new Map()
+const combatCue={}
 function resetFeedback(){
+ Object.assign(combatCue,{count:0,at:-10,pause:0,next:0,sound:0})
  stompAt=-1;stompForce=0
  splinters.length=motes.length=traces.length=scuffs.length=wallBlood.length=0
  cameraX=cameraY=confirmTime=rumbleTime=0;critical=lethal=false;marker=0;hitKind=""
@@ -215,6 +217,15 @@ function drawWallBlood(){
   else ink.rotate(f.a)
   let hs=f.size/2
   ink.drawImage(f.art,-hs,-hs,f.size,f.size)
+  if(!f.car&&hs>6&&age<179){
+   ink.globalAlpha*=.78*Math.min(1,179-age)
+   ink.fillStyle='#530b14'
+   for(let j=-1;j<=1;j++){
+    const len=Math.floor(hs*(.46+j*.15)*Math.min(1,age/(2+j*.6)))
+    ink.fillRect(j*3,0,1,len)
+    if(len>2)ink.fillRect(j*3,len-1,2,2)
+   }
+  }
   ink.restore()
  }
  if(any)c.drawImage(ink.canvas,0,0,2*w,2*h,x,y,2*w,2*h)
@@ -290,6 +301,10 @@ function contactFX(b,x,y,gate=null){
  stations.some(q=>machineLocations[q.type]&&Math.abs(x-q.x)<27&&Math.abs(y-q.y)<37)
  let a=Math.atan2(-b.u,-b.v),weight=clamp(Math.sqrt(guns[b.i][3]/35),.65,1.7)
  if(lastClank<=0){
+ if(dist(b,p)<94&&clearSight(b)){
+  playFX(metal?'genhit3':'boxingpunch1',.21,b,metal?1.38:.83,.018)
+  if(motes.length<265)strikePixels(b.x,b.y,a,metal?3:g?7:4,.85)
+ }
  playFX(g?'wood'+Math.floor(rnd(3)):metal?'clang':'masonry',.42*weight,b,1.09-weight*.12);lastClank=.043
  }
  if(lit(b)&&clearSight(b)){
@@ -413,10 +428,52 @@ function shotEffect(i,spend=1){
  if(!p.ammo[i])playFX('snap',.29,null,1.35,.08)
  if(!retainsCases(i))ejectCases(i,spend,a)
 }
+// One cue per visible finish. Pellets share a magazine latch and bursts share an audio budget.
+function finishCue(m,shot,head,a){
+ const q=combatCue,tier=goreClass(shot,m)
+ q.count=time-q.at<2.4?q.count+1:1
+ q.at=time;q.head=head
+ if(shot?.vol?.emptied&&!shot.vol.latched){
+  shot.vol.latched=true
+  playFX('batrifle_cock',.19,null,1.28,.065)
+ }
+ if(time>=q.sound){
+  q.sound=time+.095
+  playFX(head?'pierce':tier>=2?'boxingpunch3':'boxingpunch2',head?.38:.29,m,.86+Math.min(8,q.count)*.035)
+  if(q.count===3||q.count===5||q.count%10===0)playFX('genhit3',.22,null,.85,.065)
+ }
+ if(head||tier>=2){
+  if(prefs.hitPause&&time>=q.next&&(tier>=2||q.count===3)){
+   q.pause=.036;q.next=time+1.25
+  }
+  if(motes.length<265)for(let j=0;j<9;j++)
+   mote(m.x,m.y-(m.lift||0),a+(j-4)*.105,170+rnd(230),1+rnd(1.6),.18+rnd(.18),5)
+ }
+}
+const chainSkull=[
+ '...#####...','..#wwwww#..','.#wwwwwww#.','#wwwwwwwww#',
+ '#wwwwwwwww#','#w###w###w#','#s###w###s#','.#ssw#wss#.',
+ '..#wwwww#..','..#s#w#s#..','...#####...']
+function drawChain(){
+ const {at,count,head}=combatCue,t=time-at
+ if(count<2||t<0||t>=2.4)return
+ const tone=count>=8?'#ff7955':count>=5||head?'#ffd272':'#f0ede0'
+ const x=clamp(mouse.x+29,10,878),y=clamp(mouse.y-37-Math.round(6*Math.sin(pi*Math.min(1,t*5))),12,503)
+ c.save();c.globalAlpha=Math.min(1,(2.4-t)*3)
+ for(let j=0;j<11;j++)for(let i=0;i<11;i++){
+  const k=chainSkull[j][i]
+  if(k!=='.')box(x+i*2,y+j*2,2,2,k==='#'?'#100f16':k==='s'?'#aa7960':tone)
+ }
+ label('×'+count,x+26,y+13,18,'#090c10')
+ label('×'+count,x+25,y+12,18,tone)
+ box(x,y+24,51,3,'#0c0e14');box(x,y+24,Math.ceil(51*(1-t/2.4)),2,tone)
+ c.restore()
+}
 function impact(m,dead,shot){
  let a=shot?Math.atan2(shot.u,shot.v):Math.atan2(m.y-p.y,m.x-p.x)
  if(clearSight(m)){
- let head=shot?.zone==='head'
+ let head=shot?.zone==='head'||shot?.hitPart==='head'
+ if(dead&&!m.dummy&&!inBase())finishCue(m,shot,head,a)
  markStrike(shot?.hitPart||shot?.zone||'torso',dead)
  if((dead||head)&&time>=confirmTime){
  playFX(head?'crunch':'finish',head?.53:.42,null,(head?1.12:.94)+rnd(.12))
@@ -577,6 +634,7 @@ function markStrike(kind,dead=false){
  hitKind=kind;lethal=dead;critical=kind==='head';marker=dead?.21:.128
 }
 function hitCross(){
+ drawChain()
  if(marker<=0)return
  let u=marker/(lethal?.21:.128),tone=critical?'#ffce59':lethal?'#ff674a':'#fffbe3'
  if(hitKind==='shield'||hitKind==='armor')tone='#87dafa'

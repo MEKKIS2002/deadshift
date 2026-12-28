@@ -64,20 +64,22 @@ function rummage(q){
  else if(n<.92)spill(q,'scrap',1)
  containerGear(q);queueRefill(f);utilityDrop(q,.005);if(mapName==='westbridge'&&typeof westStaffLoot==='function')westStaffLoot(f)
  // Keep pickup and collision coordinates at the validated landing spot.
- let order=0
+ let order=0,hasRewardFX=false
  for(let i=firstDrop;i<drops.length;i++){
+  if(drops[i].kind!=='scrap')hasRewardFX=true
   const toss=drops[i].toss
   if(toss)toss.delay=.07+.055*Math.min(order++,5)
  }
  for(let i=firstGear;i<floorGuns.length;i++){
   const item=floorGuns[i],flight=item.flight
   if(!flight||dist(item,p)>90)continue
+  if(item.type!=='component')hasRewardFX=true
   const from=line(q,item,0)&&clearRoute(q,item)?q:p
   flight.dx=from.x-item.x;flight.dy=from.y-item.y
   flight.start+=.07+.055*Math.min(order++,5)
  }
  if(order){
-  p.searchBurst={x:q.x,y:q.y,at:time}
+  if(hasRewardFX)p.searchBurst={x:q.x,y:q.y,at:time}
   const gear=floorGuns[firstGear]
   const heavy=gear&&['wear','dropped','backpack','melee'].includes(gear.type)
   playFX(heavy?'metal_thud1':'cloth',heavy?.12:.1,q,heavy?.88:1.06,.33)
