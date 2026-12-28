@@ -177,10 +177,13 @@ function dropBody(m,angle,shot,look,tier=1,mood=rnd(1)){
  let a=Math.atan2(Math.sin(angle)+momentum*Math.sin(facing),Math.cos(angle)+momentum*Math.cos(facing))+rnd(.72)-.36
  let reach=(m.k===2?5:10)+rnd(9)+Math.min(force*.072,13)+(running?10:0)+(air?9:0)
  reach+=(blast?32:tier===3?29:tier===2?10:0)*(m.heavy||m.k===2?.55:1)
- let dx=Math.cos(a),dy=Math.sin(a),wallHit=false
+ let dx=Math.cos(a),dy=Math.sin(a),wallHit=false,cover=false
  for(let d=2;d<reach+18;d+=2){
  let q={x:m.x+dx*d,y:m.y+dy*d}
- if(blocked(q.x,q.y,0)||!clearRoute(m,q)||blocked(q.x-dy*7,q.y+dx*7,0)||blocked(q.x+dy*7,q.y-dx*7,0)){reach=Math.max(0,d-18);wallHit=true;break}
+ const hit=blocked(q.x,q.y,0)||blocked(q.x-dy*7,q.y+dx*7,0)||blocked(q.x+dy*7,q.y-dx*7,0)
+ if(hit||!clearRoute(m,q)){
+  cover=!!(hit&4);reach=Math.max(0,d-18);wallHit=true;break
+ }
  }
  let pool=wallHit?[6,10,10,13]:air?[8,14,14,2]:blast?[8,5,14,15]:
  m.k===2?[11,11,7,16]:running?[4,9,9,15,3]:zone==='head'?[0,1,12,13,8]:
@@ -192,7 +195,7 @@ function dropBody(m,angle,shot,look,tier=1,mood=rnd(1)){
   else if(zone==='head')motion=12
   else if(zone===1||zone===2)motion=2
  }
- const wounds=(m.wounds||0)|(zone===1?1:zone===2?2:4)
+ const wounds=m.wounds||0
  
 if(motion===4)a+=pi
  if(bodies.length>=BODY_LIMIT){
@@ -200,6 +203,7 @@ if(motion===4)a+=pi
  }
  bodies.push({slot:poseCursor++%BODY_LIMIT,motion,wounds,x:m.x,y:m.y,dx:dx*reach,dy:dy*reach,a,lost,look,lift:m.lift||0,start:time,wallHit,span:[.32,.59,.43,.4,.36,.52,.44,.48,.46,.52,.46,.33,.58,.63,.54,.57,.52][motion]+rnd(.13),scale:(m.heavy?1.28:look.size)*[1,.94,.89,1.12][m.k],twist:(zone===1?-1:zone===2?1:look.lead||1)*(.09+rnd(.42)),limbs:Array.from({length:6},()=>rnd(1)),face:motion!==4&&rnd(1)<.52,head:zone==='head'})
  const body=bodies.at(-1)
+ body.cover=cover;body.deepWounds=m.deepWounds;body.chestSide=m.chestSide
  fitFall(body)
  falling.push(body)
 }

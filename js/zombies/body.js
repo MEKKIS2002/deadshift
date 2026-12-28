@@ -70,7 +70,14 @@ function wavePace(m){
  if(m.k===1&&!m.heavy&&!m.stalker)return w<=20?1+.3*(w-1)/19:w<=50?1.3+.7*(w-20)/30:2
  return 1+.1*Math.min(1,(w-1)/19)
 }
-function mobility(m){return (m.trailUntil>time?.75:1)* (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
+function crawlPace(m){
+ const age=time-m.collapseAt
+ if(age<.38)return .12+.5*age
+ // The remaining hand pulls once per cycle. Two hands alternate.
+ const phase=stepPhase(m,time,design(m))
+ return 1+(m.lost&3?.28*Math.sin(phase)*(m.lost&1?1:-1):.23*Math.cos(phase*2))
+}
+function mobility(m){return (m.clippedLeg?crawlPace(m):1)* (m.trailUntil>time?.75:1)* (m.limpSide&&m.k!==2?.66:1)*wavePace(m)*.85*[1,.7,.5][armCount(m)]*housePace(m)*(m.stalker&&m.rush>time?1.45:m.alertRun>time&&!m.tracking?1.3:1)*(m.huntBuff?1.45:1)}
 function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 const nearbyCells=new Map()
@@ -154,6 +161,13 @@ function steer(m,target,dt,d){
  if(!blocked(pos.x,pos.y,10)){m.x=pos.x;m.y=pos.y}
  else{if(!blocked(pos.x,m.y,10)&&clearRoute(m,{x:pos.x,y:m.y})&&!touchesPlayer(m,pos.x,m.y))m.x=pos.x;if(!blocked(m.x,pos.y,10)&&clearRoute(m,{x:m.x,y:pos.y})&&!touchesPlayer(m,m.x,pos.y))m.y=pos.y;m.rethink=0}
  m.stepTime=(m.stepTime??time)+Math.min(dt*1.35,step/Math.max(15,m.s))
+ if(m.clippedLeg&&dist(m,p)<320){
+  const dx=m.x-(m.dragX??m.x),dy=m.y-(m.dragY??m.y)
+  if(m.dragX==null||dx*dx+dy*dy>196){
+   m.dragX=m.x;m.dragY=m.y
+   if(clearSight(m))stain(m.x,m.y,m.a,3.2,13)
+  }
+ }
  // Living infected with severed limbs or heavy wounds drip & spurt blood as they move
  if((m.lost&3)||(m.hMax&&m.h<m.hMax*.45)){
   m.bleedT=(m.bleedT||0)-dt
@@ -234,7 +248,12 @@ function moveTripRig(f,dt){
 function startTrip(m,hit,cause=hit?'shot':'step',depth=0){
  if(m.h<=0||m.trip||m.steadyUntil>time||m.k===2||m.rise>0||m.climb||m.flight>0||m.wind>0||
     m.ram||m.stunned>time||m.shove>0||m.pounce||m.hidden||m.scatter)return
- if(hit&&rnd(1)>(m.heavy?.05:.13))return
+ if(hit){
+  if(m.tripCheck>time)return
+  m.tripCheck=time+.18
+  const leg=m.limpSide&&m.k!==2
+  if(rnd(1)>(m.heavy?.05:leg?.42:m.recoilScale>=35?.24:.13))return
+ }
  let fall=!m.heavy&&rnd(1)<(cause==='tangle'?.68:cause==='corpse'?.52:hit?.47:.34),side=rnd(1)<.5?-1:1
  let style=tripStyles[Math.floor(rnd(tripStyles.length))]
  let steps=(fall?2:1)+Math.floor(rnd(2)),run=steps*(.14+rnd(.055))
@@ -315,7 +334,10 @@ function pose(m,t){
  // Fast displacement followed by a smaller counter-swing, shared with hit testing.
  const phase=m.stagger>0?clamp(m.stagger/(m.hitDuration||.16),0,1):0
  const offset=phase*(m.hitDuration||.16)*(m.recoilScale||37)*Math.cos((1-phase)*3.8)
- return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.062*(m.hitSide??r.lead),cycle,scale,bob:2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
+ const buckle=m.clippedLeg?Math.sin(pi*clamp((t-m.collapseAt)/.38,0,1)):0
+ const twist=m.clippedLeg?(m.lost&4?-1:1)*buckle*.48+Math.sin(cycle)*.15:0
+ const drag=m.clippedLeg?-4*buckle-1.5*Math.cos(cycle*2):0
+ return {x:Math.round(m.x+Math.cos(m.impact||0)*offset),y:Math.round(m.y+Math.sin(m.impact||0)*offset-(m.lift||0)),angle:(m.a||0)+twist+(m.trip?.sway||0)*.19+Math.sin(cycle)*g[2]+g[4]*r.lead+Math.sin(cycle*.43)*.055+offset*.062*(m.hitSide??r.lead),cycle,scale,bob:drag+2*(m.trip?.rebound||0)+3*(m.trip?.lean||0)+2*(m.trip?.down||0)+Math.sin(cycle*2)*.8+Math.cos(cycle)*g[1]*4}
 }
 function hitZone(m,b){
  if(m.dummy)return Math.hypot(b.x-m.x,b.y-m.y)<=16?'torso':null

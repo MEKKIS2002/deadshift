@@ -322,6 +322,22 @@ function joint(tile,x,y,u,v,c=ctx){
  c.drawImage(tile,-(length+4)*.625,-6,(length+4)*1.25,12);c.restore()
 }
 
+// Small shared, hand-pixelled marks. Final poses bake these into the corpse atlas.
+const injuryTiles=[
+ ['...a....','.abbbb..','..bccba.','.abddcb.','..bccea.','...ab...','....b...','........'],
+ ['.a...b..','..bbbcba','.bcddcb.','abcdecba','.bbddcb.','..acbba.','.b.bca..','....b...']
+].map(rows=>{
+ const tile=document.createElement('canvas');tile.width=tile.height=8
+ const g=tile.getContext('2d'),colors={a:'#362327bd',b:'#45101b',c:'#802032',d:'#af3740',e:'#dc9276'}
+ rows.forEach((row,y)=>[...row].forEach((k,x)=>{
+  if(colors[k]){g.fillStyle=colors[k];g.fillRect(x,y,1,1)}
+ }))
+ return tile
+})
+function injury(g,m,bit,x,y){
+ const deep=!!(m.deepWounds&bit),size=deep?7:5
+ g.drawImage(injuryTiles[+deep],Math.round(x-size/2),Math.round(y-size/2),size,size)
+}
 function decayLevel(age){
  let u=clamp((age-6)/68,0,1)
  return u*u*(3-2*u)
@@ -360,7 +376,14 @@ function drawBody(b,settle){
  case 8: slide=1.1*t;impact=9*arc;turn+=s*.55*arc;armLag=arc*7;break
  }
  turn+=(b.settleTurn||0)*f*f*(3-2*f)
- if(b.wallHit){slide=Math.min(1,slide);side=0}
+ if(b.wallHit){
+  // Arrest travel at contact, then let the knees and shoulders buckle in place.
+  const buckle=Math.sin(pi*clamp((f-.38)/.62,0,1))
+  slide=Math.min(1,slide*1.45);side=0
+  knee+=buckle*(b.cover?10:6);armLag+=buckle*6
+  roll*=1-.22*buckle;turn+=s*.19*buckle
+  if(b.cover){impact+=5*buckle;reach-=6*t;knee+=4*t}
+ }
  let x=b.x+b.dx*slide-Math.sin(b.a)*side,y=b.y+b.dy*slide+Math.cos(b.a)*side
  // Rhythmic arterial blood spurts from severed neck/shoulder stumps while the corpse collapses!
  if(!settle&&(b.lost&19)&&f<.85&&(time-(b.lastSpurt||0))>.085){
@@ -376,12 +399,12 @@ function drawBody(b,settle){
  if(!b.wallHit)stain(x+b.dx*.36,y+b.dy*.36,b.a,11+rnd(9),6+Math.floor(rnd(6)),true)
  stain(x,y,b.a,7+rnd(5),15+Math.floor(rnd(3)))
  if(b.lost&16)stain(x+Math.cos(b.a)*11,y+Math.sin(b.a)*11,b.a,8+rnd(5),Math.floor(rnd(6)),true)
- if(b.wallHit)castWallSpatter(x,y,b.a,34,2)
+ if(b.wallHit&&!b.cover)castWallSpatter(x,y,b.a,34,2)
  if(dist(b,p)<390&&time-b.start<b.span+.13&&clearSight({x,y})){
  let wet=!shelter(b)&&rainPower(time)>.22
  playFX('flesh',.14+.09*b.scale,b,.52+rnd(.21))
  if(wet)playFX('splash',.115,b,.66+rnd(.3))
- if(b.wallHit)playFX('masonry',.115,b,.7)
+ if(b.wallHit)playFX(b.cover?'wood1':'masonry',.115,b,b.cover?.84:.7)
  if(wet){
   for(let j=0;j<6;j++)mote(x,y,b.a+rnd(5)-2.5,24+rnd(68),1.05,.16+rnd(.15),6)
  }else{
@@ -411,6 +434,8 @@ function drawBody(b,settle){
  if(b.lost&(sign<0?4:8)){oval(hip,sign*4,4.2,3.4,'#520d19',0,ink);oval(hip-1,sign*4,2.4,1.8,'#9c222a',0,ink);dot(hip-1.2,sign*4,1,'#ded0b8');continue}
  joint(art.thigh,hip,sign*3.7,kx,ky,ink);joint(art.calf,kx,ky,fx,fy,ink)
  stamp(art.boot,fx,fy,pi+sign*(.66+v[j]*.74),1,ink)
+ const leg=sign<0?16:32
+ if(b.wounds&leg)injury(ink,b,leg,kx,ky)
  }
  for(let sign of [-1,1]){
  let j=sign<0?0:1,sx=4*t,sy=sign*7.7
@@ -423,15 +448,15 @@ function drawBody(b,settle){
  }
  ink.save();ink.scale(1,r.build||1);stamp(art.torso,0,0,b.twist*.28*t,.95,ink)
  if(art.gear)stamp(art.gear,2,0,b.twist*.28*t,.95,ink)
- if(b.wounds&4)oval(-3,2,5,3,'#56101bc4',.32,ink)
- for(const sign of [-1,1])if(b.wounds&(sign<0?1:2))oval(2,sign*7,3.6,2.2,'#731520',0,ink)
+ if(b.wounds&4)injury(ink,b,4,-3,(b.chestSide||1)*3)
+ for(const sign of [-1,1])if((b.wounds&~b.lost)&(sign<0?1:2))injury(ink,b,sign<0?1:2,2,sign*7)
  ink.restore()
  let nx=3+12*t,ny=(v[0]-.5)*5*t
  if(b.lost&16){oval(10,0,4.6,4.8,'#4f0c18',0,ink);oval(10.6,0,3,3.2,'#a8222a',0,ink);oval(10.8,0,1.4,1.4,'#e6d8be',0,ink)}
  else{
  stroke(8*t,0,nx,ny,5,'#69544a',ink)
  stamp(b.face?art.skull:art.crown,nx,ny,(v[1]-.5)*1.85*t,.94,ink)
- if(b.head){oval(nx+1,ny-1,2,2.8,'#611122cc',0,ink);stroke(nx+1,ny-2,nx+3,ny-4,1,'#7b232c',ink)}
+ if(b.wounds&8)injury(ink,b,8,nx+1,ny-1)
  }
  }
  }

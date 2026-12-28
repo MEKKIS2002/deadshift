@@ -114,6 +114,8 @@ function actor(m,hero,t,c=screenInk){
 
  joint(art.thigh,-2,3*s,knee,kneeY);joint(art.calf,knee,kneeY,foot,fy)
  stamp(art.boot,foot,fy,boot,.95)
+ const leg=s<0?16:32
+ if(m.wounds&leg)injury(c,m,leg,knee,kneeY)
  continue
  }
  let k=p.crouch||0,L=limp(),bad=s>0,stride=s*swing*9*(1-.45*k)*(bad?1-.55*L:1)-(bad?3*L:0)
@@ -155,7 +157,7 @@ if(hero&&p.crouch>.01){let k=p.crouch;c.scale(1-.2*k,1-.13*k);c.translate(-3.5*k
  if(m.heavy){c.translate(-3*m.braced+(m.stunned>time?2:0),0);c.rotate(m.stunned>time?.12*Math.sin(time*6):.18*m.braced)}
  if(m.screamer){if(m.inhaleUntil){c.translate(-4,0);c.rotate(.06*Math.sin(t*29))}else if(m.screaming>time){c.translate(-3,0);c.rotate(.04*Math.sin(t*37))}else if(!m.screamed){c.translate(2,0);c.rotate(.06*Math.sin(t*11)*Math.max(0,Math.sin(t*1.7)))}}
  c.save();c.scale(.84+.28*down,1.22*r.build);stamp(art.torso,-3,0,0);c.restore()
- if(m.wounds&4){oval(-4,3,4,2.8,"#54121dbb");box(-6,1,3,2,"#84212b")}
+
  if(m.roamer){
   oval(-5,0,7,9,skin,0,c);box(-9,-6,6,11,'#56443e')
   for(let y=-5;y<=4;y+=3){box(-9,y,5,1,'#cbc4a4');box(-5,y+1,2,1,'#908977')}
@@ -187,7 +189,10 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
   }
  }
  for(let s of [-1,1]){
- if(m.lost&(s<0?1:2)){oval(0,s*9,3.5,3,'#681622');continue}
+ if(m.lost&(s<0?1:2)){
+  oval(0,s*9,3.5,3,'#40101b');injury(c,m,s<0?1:2,0,s*9)
+  box(-1,s*10,2,1,'#d1b89c');continue
+ }
  let g=gaits[r.gait],drag=s===r.lead?g[3]:0,swat=clamp(1-(dist(p,m)-22)/28,0,1)
  let elbow=6+s*swing*2-drag*.64,reach=13+Math.sin(cycle+s*1.6)*4+(k===2?6+swing*s*5:k===3&&m.flight>0?9:0)-drag+swat*(5+drag)
  if(m.pounce){
@@ -223,6 +228,11 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
   else if(m.screaming>time){elbow=1;elbowY=s*15;reach=-4;hy=s*18+Math.sin(t*40)*1.2}
   else if(!m.screamed){elbow=7;elbowY=s*11;reach=5+.5*Math.sin(t*9+s);hy=s*3.4}
  }
+ if(m.clippedLeg&&!swat){
+  const pull=s*Math.sin(cycle),plant=s*Math.cos(cycle)
+  elbow=1+5*pull;elbowY=s*(13+3*plant)
+  reach=10+8*pull;hy=s*(9+3*plant);hand=s*(plant*.55-.3)
+ }
  if(brace){reach=13+brace*3;elbow=4+brace*3;hy=s*8;elbowY=s*13}
  if(tumble){reach+=tumble*6;hy+=s*tumble*7}
  if(offset&&m.hitSide*s>0){reach-=offset*40;hy+=s*offset*24}
@@ -249,7 +259,7 @@ if(m.security){box(-12,-10,14,20,'#17293c');box(-10,-9,10,18,'#c8d638');for(let 
  }
  joint(art.sleeve,-2,s*9,elbow,elbowY);joint(art.forearm,elbow,elbowY,reach,hy)
  stamp(art.hand,reach,hy,hand)
- if(m.wounds&arm)stroke(-2,s*9,elbow,elbowY,2.3,"#63131c")
+ if(m.wounds&arm)injury(c,m,arm,elbow,elbowY)
 if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');stroke(elbow,elbowY,reach,hy,5,'#17202e')}
  if(m.heavy){
  oval(elbow,s*12,4.1,3.6,'#302f31');oval(elbow,s*12-.6,3.5,2.8,'#856d54')
@@ -270,9 +280,11 @@ if(m.helmeted){oval(-1,s*10,6,4,'#111922');stroke(-4,s*12,2,s*12,2,'#6e8393');st
  for(let j=0;j<3;j++)stroke(-10,-3+j*3,-6,-2+j*3,1.1,'#cc8c77')
  }
  if(art.gear)stamp(art.gear,0,0)
+ if(m.wounds&4)injury(c,m,4,-7,(m.chestSide||1)*5)
  if(down)c.translate(8*down,0)
  stamp(art.live,1,idle?sway*.7:0,(idle?.47*scan+.31*twitch:0)+.13*Math.sin(cycle*.61)+.08*r.lead+loose*.56*scan+(trip?trip.side*(down*.46+trip.rebound*.35):0))
 if(m.helmeted){oval(0,0,8,8,'#101824');oval(-1,0,6.2,7,'#3d4c5f');box(2,-7,5,14,'#0a121b');box(4,-6,3,12,'#669ab1');box(6,-5,1,7,'#cbf0f5')}
+ if(m.wounds&8)injury(c,m,8,2,-3)
  if(m.riot)riotArt(m)
  if(m.official){oval(-2,0,5.5,5,'#8d8a82');stroke(3,-3.4,3,3.4,1,'#0c0f12');dot(3.6,-2.6,1.5,'#a9c9d6');dot(3.6,2.6,1.5,'#a9c9d6')}
  if(m.screamer){

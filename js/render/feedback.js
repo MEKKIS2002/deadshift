@@ -482,7 +482,11 @@ function impact(m,dead,shot){
  m.recoilScale=(m.heavy?.38:1)*[21,30,35,40][tier]
  m.hitSide=part===1?-1:part===2?1:Math.sin(a-m.a)
  m.impact=a
- m.wounds=(m.wounds||0)|(part===1?1:part===2?2:4)
+ // Separate arm, chest, head and left/right leg marks from the lost-limb mask.
+ const bit=part==='head'?8:part==='legs'?(shot.legBit===4?16:32):part===1||part===2?part:4
+ m.wounds|=bit
+ if(bit===4)m.chestSide=m.hitSide<0?-1:1
+ if(tier>=2||m.h<m.hMax*.4)m.deepWounds|=bit
  scatterHit(m,dead,a,shot)
 }
 function motion(dt,x,y){

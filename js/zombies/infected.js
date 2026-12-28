@@ -129,7 +129,7 @@ function investigateBeam(m){
 }
 function loseLeg(m,bit){
  if(m.lost&bit)return
- m.lost|=bit;m.k=2;m.s=speedFor(2);m.trip=null;m.clippedLeg=true
+ m.lost|=bit;m.k=2;m.s=speedFor(2);m.trip=null;m.clippedLeg=true;m.collapseAt=time;m.charge=0;m.charging=null
  m.biting=0;m.feast=null;m.investigate=null
  const a=m.a+pi+(bit===4?.38:-.38)
  piece(m.x+8*Math.cos(a),m.y+8*Math.sin(a),a,88,'leg',design(m).shirt,44,design(m),0)
