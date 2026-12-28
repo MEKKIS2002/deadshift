@@ -66,7 +66,7 @@ function extracted(site=extractSites[2]){
  bankFacilities(r);evacSurvivor(r);storeValuables(r)
  r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*rescueCoins
  r.displayExp=r.exp+profile.exp-beforeExp+(p.rescues||0)*20
- profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
+ profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++;crewReturn(true)
  if(!lab.used){
   if(r.total>profile.bestScore){r.record=true;profile.bestScore=r.total;profile.bestGrade=r.grade}
   profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.name});profile.history.length=Math.min(12,profile.history.length)
@@ -135,5 +135,5 @@ function showResults(r){
 // Death: the raid's loot, XP and coins are lost.
 function runLost(){
  heliLevel(0)
- if(profile.activeRun){profile.activeRun=false;profile.runs++;saveProfile()}
+ if(profile.activeRun){crewReturn(false);profile.activeRun=false;profile.runs++;saveProfile()}
 }

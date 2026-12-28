@@ -3,6 +3,7 @@ function audioInit(){
  master=ac.createGain();let limit=ac.createDynamicsCompressor()
  limit.threshold.value=-14;limit.knee.value=12;limit.ratio.value=5;limit.attack.value=.002;limit.release.value=.14
  master.connect(limit).connect(ac.destination);master.gain.value=muted?0:prefs.volume/100
+ scoutAudio()
  let rate=32000
  sample('inhale',1.05,L=>{
  L(0,.81,.31,370,1650,'noise',.33,1.9)

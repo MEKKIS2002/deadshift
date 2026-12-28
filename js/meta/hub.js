@@ -57,13 +57,13 @@ function quartermaster(cat){
  }else{
   qmSel??=0
   let crew=profile.crew
-  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+money(crewPrices[i][0]),crew.owned.includes(i),"",row[0][2]))
+  tiles=recruits.map((row,i)=>tile(`qmPick(${i})`,qmSel===i,['#ffc378','#74dfd5','#adc7ff'][i],`<img src="${crewPortrait(i)}">`,row[0][0],crew.owned.includes(i)?(resting(i)?'RECOVERING':crew.equipped===i?'DEPLOYED':'HIRED'):'◈ '+money(crewPrices[i][0]),crew.owned.includes(i),"",row[0][2]))
   let i=qmSel,row=recruits[i],owned=crew.owned.includes(i),perks=crew.perks[i]||[false,false],eq=crew.equipped===i,tone=['#ffc378','#74dfd5','#adc7ff'][i]
   detail=`<div class="dHead" style="--tone:${tone}"><small>${['RETRIEVER','AIR SUPPORT','ENGINEER'][i]} · COMPANION</small><b>${row[0][0]}</b></div>
   <div class="dArt" style="--tone:${tone}"><img src="${crewPortrait(i)}"></div>
-  <p class="dNote">${row[0][2]}</p>
+  <p class="dNote">${row[0][2]}</p><button onclick="crewDesk(${i})" style="color:var(--tone);padding:.45em;background:#203437;font:inherit">${resting(i)?"Recovering · Treat":owned?"Bond "+crewRank(i)+" · Training":"View training"} →</button>
   <div class="upgs">${[1,2].map(k=>`<div class="upg ${perks[k-1]?'on':''}"><span><b>${row[k][0]}</b><small>${row[k][2]}</small></span>${perks[k-1]?'<em>INSTALLED</em>':`<button ${!owned||profile.coins<crewPrices[i][k]?'disabled':''} onclick="upgradeCompanion(${i},${k})">◈ ${money(crewPrices[i][k])}</button>`}</div>`).join('')}</div>
-  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>Deployed</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${money(crewPrices[i][0])}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
+  <div class="dBuy">${owned?(eq?`<button onclick="equipCompanion(null)">Leave at safehouse</button><button class="go" disabled>${resting(i)?"Recovering":"Deployed"}</button>`:`<button class="go" onclick="equipCompanion(${i})">Bring on next raid</button>`):`<span class="price">◈ ${money(crewPrices[i][0])}</span><button class="go" ${profile.coins<crewPrices[i][0]?'disabled':''} onclick="hireCompanion(${i})">Hire</button>`}</div>`
  }
  const prev=layer.querySelector('.qmCatalog[data-cat="'+qmCat+'"] .grid')?.scrollTop||0
  const title=qmCats.find(([id])=>id===qmCat)[1]
@@ -145,7 +145,7 @@ function raidMeter(name,value,tone){
 }
 function truckPage(){
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
- let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null?recruits[eq][0][0]:null].filter(Boolean)
+ let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null&&!resting(eq)?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
@@ -236,7 +236,7 @@ function applyProfile(){
   p.bag[j]+=load;stores().supplies[j]+=n-load
  })
  let eq=profile.crew.equipped
- if(eq!=null&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
+ if(eq!=null&&!resting(eq)&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
  contractStart()
  profile.kit={main:null,side:null,armor:{},bag:Array(items.length).fill(0)};profile.activeRun=true;saveProfile()
 }

@@ -1,0 +1,16 @@
+.bondRoom{display:grid;grid-template-columns:1fr 1.1fr;gap:1.3cqw;padding:2cqw;overflow:auto;height:100%;box-sizing:border-box;font-size:1.65cqw}
+.bondRoom section{background:#131d22;border-top:3px solid var(--tone);padding:2cqw}
+.bondRoom section:first-child{background:repeating-linear-gradient(0deg,#18242a 0 23px,#202e34 23px 24px)}
+.bondRoom img{display:block;width:100%;image-rendering:pixelated;margin:1cqw auto 2cqw}
+.bondRoom small,.bondRoom b{color:var(--tone);letter-spacing:.06em}
+.bondRoom b{display:inline-block;width:2em}
+.bondRoom h2{margin:.3em 0;font-size:3cqw}
+.bondRoom h2 small{font-size:1.5cqw}
+.bondRoom p{border-bottom:1px solid #344148;padding:.65em 0;margin:0}
+.bondRoom p:last-of-type{margin-bottom:.8em}
+.bondRoom button{font:inherit;color:white;background:#304549;border:2px solid #496267;padding:.4em .8em;min-width:3em;min-height:2em;vertical-align:middle}
+.bondRoom button:hover{border-color:var(--tone);color:var(--tone)}
+.bondRoom button:disabled{opacity:.45}
+.roster .unit:has(.scoutOrders){overflow-y:auto}
+.scoutOrders{display:grid;grid-template-columns:1fr 1fr;gap:.35cqw}
+.scoutOrders .order{height:auto;min-height:3cqw}

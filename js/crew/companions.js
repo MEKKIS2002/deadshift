@@ -3,7 +3,7 @@ function issueOrder(i,order){
  let home=inside(p.x,p.y)
  for(let b of p.crewBots)if(b&&(i===-1||i===b.i)){
  if(order==='fortify'&&(!home||b.i!==2))continue
- if(order==='follow')dropDelivery(b)
+ if(['stay','follow','guard','recall'].includes(order))dropDelivery(b)
  Object.assign(b,{order,fetch:null,focus:null,working:null,goal:null,task:'idle',digging:0,route:null,wait:0,planAt:0,scanHome:0,nextJob:0,home:null,lostSince:null,tryEntry:0,
  post:order==='fortify'?{home,x:p.x,y:p.y}:null})
  }
@@ -20,6 +20,7 @@ function crewPage(shop=false,note=''){
  <button class="order" style="flex:0 0 auto;height:auto" onclick="equipCrew(${i})"><span>Equip ${row[0][0]} <b>○</b></span><small>Sends the current companion back to base.</small></button></div>`
  let b=p.crewBots[i]||(shop?bench:null),name=row[0][0],current=b?.order||'auto'
  let actions=[...orders[i],['follow','Follow only',['No collecting or digging.','No shooting or decoys.','No construction or repairs.'][i]]]
+ if(!i)actions.push(['stay','Stay','Hold position'],['guard','Guard','Stay close and warn'],['recall','Return','Come back, then resume'])
  function button(k){
  let [label,price,desc]=row[k],owned=b?.[k],off=owned||(!b&&k)||price>p.coins
  return `<button class="purchase ${!k?'hire':''}" ${off?'disabled':''} onclick="recruit(${i},${k})"><span>${k?label:owned?'Recruited':'Recruit '+name}<b>${owned?'✓ Owned':'◈ '+money(price)}</b></span>${k?'<small>'+desc+'</small>':''}</button>`
@@ -29,10 +30,10 @@ function crewPage(shop=false,note=''){
  <div class="unitArt"><span>0${i+1} / ${['Retriever','Air support','Engineer'][i]}</span><img src="${crewPortrait(i)}"></div>
  <div class="unitName">${name}<b>${status}</b></div>
  ${shop?`<div class="brief">${row[0][2]}</div>${button(0)}${button(1)}${button(2)}`:
- b?`<div class="brief">${b.post?'Stationed at '+(b.post.home.name||'assigned building')+' · '+Math.round(dist(p,b))+' px away':row.slice(1).filter((q,k)=>b[k+1]).map(q=>q[0]).join('  /  ')||'Base abilities'}</div>${actions.map(([id,title,text])=>{
+ b?`<div class="brief">${b.post?'Stationed at '+(b.post.home.name||'assigned building')+' · '+Math.round(dist(p,b))+' px away':row.slice(1).filter((q,k)=>b[k+1]).map(q=>q[0]).join('  /  ')||'Base abilities'}</div>${!i?'<div class="scoutOrders">':''}${actions.map(([id,title,text])=>{
  let off=id==='fortify'&&!home
  return `<button class="order" aria-pressed="${current===id}" onclick="issueOrder(${i},'${id}')" ${off?'disabled':''}><span>${title} <b>${current===id?'●':'○'}</b></span><small>${off?(b.post?'Active until recalled.':'Enter a building to assign a post.'):text}</small></button>`
- }).join('')}`:`<div class="unhired">${row[0][2]}<br><br>Hire at the safehouse quartermaster</div>`}
+ }).join('')}${!i?'</div>':''}`:`<div class="unhired">${row[0][2]}<br><br>Hire at the safehouse quartermaster</div>`}
  </div>`
  }
  screen(shop?'trade':'inventory',`<div class="locker operations">
@@ -58,7 +59,7 @@ function enterPost(b){
  return !b.goal
 }
 
-function joinCrew(i){return p.crewBots[i]??={i,order:"auto",0:true,x:p.x,y:p.y,a:0,next:time+1,dig:time+41,shield:0,lure:time+10}}
+function joinCrew(i){return p.crewBots[i]??={i,rank:crewRank(i),order:"auto",0:true,x:p.x,y:p.y,a:0,next:time+1,dig:time+41,shield:0,lure:time+10}}
 // Only one companion is out with you; the rest wait on the bench with their upgrades.
 function benchCrew(i){
  let b=p.crewBots[i];if(!b)return
@@ -138,7 +139,7 @@ function bringLoot(b){
 function scoutFind(b){
  let target=null,score=Infinity
  for(let q of drops){
- if(q.vz||q.toss||q.ignored||dist(q,p)>(b.order==='search'?(b[2]?355:245):(b[2]?225:130)))continue
+ if(q.vz||q.toss||q.ignored||dist(q,p)>(b.rank>=4?1.4:1)*(b.order==='search'?(b[2]?355:245):(b[2]?225:130)))continue
  if(q.kind==='hp'?p.h>=p.max:q.kind==='ammo'?roomFor(q)<q.n:!['scrap','cash'].includes(q.kind))continue
  let cost=dist(b,q)-(q.kind==='hp'&&p.h<p.max*.6?130:q.kind==='scrap'?22:0)-(q===b.fetch?44:0)
  if(cost<score&&crewClear(b,q)&&clearRoute(p,q)){target=q;score=cost}
@@ -169,10 +170,14 @@ function crewPlan(b,d){
  }
  b.lostSince=null
  if(b.cargo){b.task='return';b.goal=p;return}
+ if(b.order==='recall'&&d<38)b.order='auto'
+ if(b.order==='guard'||b.order==='recall'||!i&&b.rank>=3&&!b.rescued&&p.h<=p.max*.25){
+  b.task='return';b.goal=d>32?p:null;return
+ }
  if(b.order==='follow'){b.task='return';b.goal=d>80?crewPoint(b,Math.atan2(b.y-p.y,b.x-p.x),58):null;return}
  let job
  if(!i){
- b.fetch=d<(b.order==='search'?370:235)?scoutFind(b):null
+ b.fetch=d<(b.rank>=4?1.4:1)*(b.order==='search'?370:235)?scoutFind(b):null
  job=b.fetch
  }
  if(job){b.task=i?'repair':'fetch';b.goal=job;return}
@@ -275,10 +280,10 @@ function axleRepair(b,g,dt){
  if(!g.wood&&b[1]&&time>=b.shield&&g.h){g.protectedUntil=time+60;b.shield=time+180}
  if(hp>=max)return false
  b.working=g
- b.workTime=(b.workTime||0)+dt
+ b.workTime=(b.workTime||0)+dt*(b.rank>=3?1.2:1)
  if(b.workTime>=.4){
  b.workTime-=.4
- let level=wearStage(g),n=Math.min(max,hp+(g.wood?12:6))
+ let level=wearStage(g),n=Math.min(max,hp+Math.round((g.wood?12:6)*(b.rank>=4?2:b.rank>=2?1.25:1)))
  if(g.wood)g.leaf=n
  if(!g.wood||g.h)g.h=n
  if(!hp||level!==wearStage(g)){lampRevision++;lastShadow=''}
@@ -329,8 +334,13 @@ function companionTick(dt){
  if(!p.crewBots.length)return
  crewTrail()
  for(let b of p.crewBots)if(b){
- let i=b.i;moveCrew(b,dt);if(i===2)b.extend=clamp((b.extend||0)+(b.working?dt:-dt)*3.5,0,1)
- if(b.order==='follow'||i===1&&keys.shift){b.focus=null;continue}
+ let i=b.i
+ if(!i){
+  scoutDuty(b)
+  if(b.order==='stay'){b.speed=0;continue}
+ }
+ moveCrew(b,dt);if(i===2)b.extend=clamp((b.extend||0)+(b.working?dt:-dt)*3.5,0,1)
+ if((!i&&(b.order==='guard'||b.order==='recall'))||b.order==='follow'||i===1&&keys.shift){b.focus=null;continue}
  if(b.cargo){bringLoot(b);continue}
 
 
@@ -352,16 +362,16 @@ function companionTick(dt){
  if(b.fetch&&drops.includes(b.fetch)&&!b.fetch.ignored&&dist(b,b.fetch)<18&&clearRoute(p,b.fetch)&&crewClear(b,b.fetch)&&!(b.fetch.kind==='hp'&&p.h>=p.max||b.fetch.kind==='ammo'&&roomFor(b.fetch)<b.fetch.n)){b.cargo=b.fetch;drops.splice(drops.indexOf(b.fetch),1);b.fetch=b.goal=null;b.planAt=0}
 
  }else if(i===1){
- let near=z.filter(m=>m.h>0&&(b.order!=='guard'||dist(m,p)<125)&&!m.rise&&dist(b,m)<275&&clearSight(m)&&line(b,m,0,eyeLevel)&&clearRoute(b,m)).sort((a,c)=>dist(b,a)-dist(b,c))
+ let near=z.filter(m=>m.h>0&&(b.order!=='guard'||dist(m,p)<125)&&!m.rise&&dist(b,m)<(b.rank>=3?315:275)&&clearSight(m)&&line(b,m,0,eyeLevel)&&clearRoute(b,m)).sort((a,c)=>dist(b,a)-dist(b,c))
  if(!near.length){b.focus=null;continue}
  let m=b.focus=near.reduce((a,n)=>dist(n,p)<dist(a,p)?n:a)
 
  if(b[1]&&near.length>2&&time>b.lure){
  deployed.push({x:m.x,y:m.y,sx:b.x,sy:b.y,age:0,travel:.36,duration:3,i:3,lure:true,pulse:0,live:false});b.lure=time+52
  }
- b.next=time+(b[2]?.85:1.3)
+ b.next=time+(b[2]?.85:1.3)*(b.rank>=4?.8:1)
  traces.push({x:b.x,y:b.y,u:m.x,v:m.y,col:'#82e4ff',start:time,life:.09})
- hurt(m,15,false,{u:m.y-b.y,v:m.x-b.x,force:15});startTrip(m,true);playFX('snap',.34,b)
+ hurt(m,b.rank>=2?20:15,false,{u:m.y-b.y,v:m.x-b.x,force:15});startTrip(m,true);playFX('snap',.34,b)
  }
 
 
@@ -436,29 +446,42 @@ function scoutCoat(){
  }
 }
 function shepherd(b,t){
+ const scarf=scarves[profile.crew.scarf||0]
  const art=scoutTiles??=scoutCoat()
  const gait=b.stride||0,pace=clamp((b.speed||0)/82,0,1),sniff=b.task==='idle'||b.task==='fetch'&&b.goal&&dist(b,b.goal)<34
- const dig=t<(b.digging||0),wag=.26*Math.sin(5*t)+.12*Math.sin(2*t)+pace*.14*Math.sin(gait)
+ const asleep=b.task==='rest',idle=b.task==='idle'&&!b.happy
+ const stretch=idle&&t%15<2?Math.sin(t%15*pi/2):0
+ const scratch=idle&&t%15>13?Math.sin(t*22):0
+ const dig=t<(b.digging||0),wag=b.happy?.51*Math.sin(14*t):.26*Math.sin(5*t)+.12*Math.sin(2*t)+pace*.14*Math.sin(gait)
  for(const s of [-1,1])for(const f of [-1,1]){
   const stride=s*f*Math.sin(gait)*pace*(f===1?5:4)+(dig&&f===1?s*Math.sin(t*29)*5:0)
-  const hip=f*7,paw=hip+stride+f*2
+  const hip=f*7,paw=hip+stride+f*2+(f===1?stretch*6:s===1&&scratch?11+scratch*3:0)
   stroke(hip,s*4,paw,s*6,4,'#45362e')
   stroke(hip,s*4,paw,s*6,3,'#c6af92')
   box(paw-1,s*6-1,4,3,'#f9ebd3');box(paw+2,s*6,1,1,'#af9881')
  }
  ctx.save();ctx.imageSmoothingEnabled=false
  ctx.drawImage(art.coat,-13,-7)
- rot(-10,0,wag,()=>ctx.drawImage(art.plume,-8,-9))
+ if((b.rank||crewRank(0))>=3){
+  for(const side of [-1,1]){
+   const y=side*4-2
+   box(-6,y,8,5,'#302c29');box(-5,y+1,6,3,'#837451')
+   box(-5,y+1,6,1,'#baaa7d');box(-3,y+1,2,3,'#494539')
+   box(-3,y+2,2,1,'#dfcfaa')
+  }
+  if(!b.rescued){box(-4,-6,3,1,'#fff3e2');box(-3,-7,1,3,'#fff3e2')}
+ }
+ rot(-10,0,asleep?-.9:wag,()=>ctx.drawImage(art.plume,-8,-9))
  // Crimson knot with two short trailing folds.
  rot(5,5,.2*wag,()=>{
-  poly([[2,-2],[-7,2],[-4,3],[-5,5],[2,1]],'#ad2430','#501a23',1)
-  box(-4,2,4,1,'#ed5246')
+  poly([[2,-2],[-7,2],[-4,3],[-5,5],[2,1]],scarf[1],scarf[0],1)
+  box(-4,2,4,1,scarf[2])
  })
- rot(8,0,sniff?.32*Math.sin(t*7):.08*Math.sin(gait)*pace,()=>{
-  ctx.translate(sniff?1.4+Math.sin(t*11):Math.sin(gait*2)*pace*.55,0)
-  poly([[-2,-7],[2,-6],[1,5],[-3,7],[-5,0]],'#741d26','#411823',1)
-  poly([[-2,-6],[1,-5],[0,5],[-2,6],[-4,0]],'#d63732')
-  box(-3,-3,1,5,'#ff6750');box(-3,5,3,2,'#ac2029')
+ rot(8,0,asleep?1.18:scratch?.35+scratch*.12:sniff?.32*Math.sin(t*7):.08*Math.sin(gait)*pace,()=>{
+  ctx.translate(asleep?-3:sniff?1.4+Math.sin(t*11):Math.sin(gait*2)*pace*.55,0)
+  poly([[-2,-7],[2,-6],[1,5],[-3,7],[-5,0]],scarf[0],'#411823',1)
+  poly([[-2,-6],[1,-5],[0,5],[-2,6],[-4,0]],scarf[1])
+  box(-3,-3,1,5,scarf[2]);box(-3,5,3,2,scarf[0])
   ctx.drawImage(art.face,1,-6)
   if(b.cargo)rot(15,0,pi/2,()=>{ctx.scale(.63,.63);itemSprite(b.cargo)})
  })
@@ -533,6 +556,11 @@ function axleBody(b,t){
 
 function drawCompanions(t){
  for(let b of p.crewBots)if(b){
+ if(!b.i){
+  const y=b.y-22
+  if(b.aidUntil>time){box(b.x-5,y,10,4,'#86efbc');box(b.x-2,y-3,4,10,'#86efbc')}
+  else if(b.alertUntil>time){box(b.x-1,y-4,3,6,'#ffd078');box(b.x-1,y+4,3,2,'#ffd078')}
+ }
  oval(b.x,b.y,(b.i===1?17:15)*companionScale,(b.i===2?13:8)*companionScale,b.i===1?'#0308145c':'#03081499',b.a)
  rot(b.x,b.y-(b.i===1?16+Math.sin(t*4)*2:0),b.a,()=>{
  ctx.scale(companionScale,companionScale)
