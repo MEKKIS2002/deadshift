@@ -202,7 +202,7 @@ function sightDepth(map,w,h,x,y,u,v,limit){
  }
  return limit
 }
-let lastShadow='',shadowRevision=0,shadowX,shadowY,shadowZoom,shadowRoom,gateCodes=new Uint8Array(0)
+let lastShadow='',shadowRevision=0,shadowX,shadowY,shadowZoom,shadowRoom,gateCodes=new Uint16Array(0)
 // Conservative depth bounds: each bucket covers ten adjacent sight rays.
 const sectorDepth=new Float32Array(90)
 function behindRoomWall(m){
@@ -243,7 +243,7 @@ function prepareView(){
  // Avoid allocating a map-wide state string and copying it into the beam key.
  const x=Math.round(p.x),y=Math.round(p.y),zoomKey=view(),room=shelter(p)
  let dirty=!lastShadow||x!==shadowX||y!==shadowY||zoomKey!==shadowZoom||room!==shadowRoom||gateCodes.length!==doors.length
- if(gateCodes.length!==doors.length)gateCodes=new Uint8Array(doors.length)
+ if(gateCodes.length!==doors.length)gateCodes=new Uint16Array(doors.length)
  for(let i=0;i<doors.length;i++){
   const gate=doors[i],state=gate.seeThrough?0:gateState(gate)
   if(gateCodes[i]!==state){

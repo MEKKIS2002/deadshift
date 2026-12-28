@@ -264,6 +264,7 @@ function changeSets(){
  }
  }
  }
+ stageCabinets()
  // Only rebuild adjacency lists touched by these footprints.
  for(let a of nodes){
  if(!a.baseLinks&&!a.links.some(e=>e[2]))continue

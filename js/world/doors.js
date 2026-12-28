@@ -142,7 +142,7 @@ function drawDoor(g){
  }
 }
 
-function gateMax(g){return g.wood?8*p.wall:p.wall*(g.reinforced?2:1)}
+function gateMax(g){return g.wood?8*p.wall:p.wall*siegeTier(g)}
 let tearing=null,tearTime=0
 function nearbyBarricade(){
  let target=null,best=68
@@ -171,7 +171,8 @@ reportNoise(g,440)
 }
 function price(g){
  let hp=gateMax(g)
- return Math.ceil((!g.h?155:g.h<hp?35+Math.ceil((1-g.h/hp)*(g.reinforced?195:105)):225)*p.cost)
+ const repair=35+Math.ceil(Math.min(g.underAttack>time?.25:1,1-g.h/hp)*[0,105,195,285][siegeTier(g)])
+ return Math.ceil((!g.h?155:g.h<hp?repair:g.reinforced?335:225)*p.cost)
 }
 function plank(x,y,a,w,col,steel=false){
  rot(x,y,a,()=>{
@@ -211,18 +212,7 @@ function barricade(g,showHealth=true){
  c.save()
  if(g.flexUntil>time)c.translate(0,g.flexSide*3*Math.sin((g.flexUntil-time)*pi/.27))
  if(g.hot>.76)c.translate(0,Math.sin(time*62)*1.3)
- wornWood(g,0,()=>{
- for(let s of [-1,1]){
- box(s*43-4,-8,8,17,'#2a2824')
- for(let j=-6;j<7;j+=5)box(s*43-4,j,8,2,'#4e4335')
- }
- if(ratio>.45)plank(1,-4,.036*sign,94,'#55402f')
- plank(-1,3,-.057*sign,95,'#5f4836')
- plank(-17,-1,.22*sign,59,'#68503b')
- if(ratio>.22)plank(22,0,-.19*sign,48,'#4a372a')
- if(g.reinforced){plank(2,0,.015,90,'#56646a',true);plank(-24,0,-.21*sign,40,'#5c7376',true)}
- for(let x of [-34,29])rot(x,0,-.1,()=>{for(let i=0;i<3;i++)box(i*2,-6,1,13,'#242b2d')})
- })
+ siegeArt(g)
  if(showHealth&&(g.hot>0||dist(p,g)<87)){
  box(-23,-16,46,4,'#0a131c');box(-22,-15,44*ratio,2,g.hot>0?'#ff8060':g.reinforced?cyan:'#dac19c')
  }

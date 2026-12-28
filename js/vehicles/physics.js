@@ -77,7 +77,7 @@ function damageBox(q,dmg,hx=q.x,hy=q.y){
  if(!q||!q.breakable||q.broken)return false
  q.hp-=dmg
  burst(hx,hy,'#9c7850',q.hp<=0?15:5)
- playFX(q.hp<=0?'break':'wood'+Math.floor(rnd(3)),q.hp<=0?.55:.32,q,q.hp<=0?.95:1.1)
+ playFX(q.cabinet?'wood_destroy2':q.hp<=0?'break':'wood'+Math.floor(rnd(3)),q.hp<=0?.55:.32,q,q.hp<=0?.95:1.1)
  if(q.hp<=0){
   q.broken=true;q.active=false;q.launch=null;q.holder=null
   if(!inBase())ruins.push({x:q.x-q.rx,y:q.y-q.ry,w:2*q.rx,h:2*q.ry,fragile:{material:q.kind==='case'?'fabric':'wood'}})
@@ -130,7 +130,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  if(q.broken)return false
  if(!dx&&!dy&&!turn)return true
  let x=q.x+dx,y=q.y+dy,a=(q.turn||0)+turn,f=frameOf(q,x,y,a),w=f.w,h=f.h
- if(!placing&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
+ if(!placing&&mapName!=='westbridge'&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
  if(x-w<4-OX||y-h<4-OY||x+w>X-OX-4||y+h>Y-OY-4)return false
  if(p.vaulting&&containsBody(f,p.vaulting.x,p.vaulting.y,11))return false
  if([...doors,...stations,...vents,...loot,...floorGuns,...caches,...(q.launch?[]:drops)].some(t=>containsBody(f,t.x,t.y,18)))return false
@@ -181,7 +181,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  if(ok){
  q.x=x;q.y=y;q.turn=a;q.moved=true
 if(!q.small){lastShadow='';lampRevision++;changedBodies.add(q);if(time-lastBodyFlow>.24||lastBodyFlow>time){guide=streetGrid=null;destination.x=-10000;lastBodyFlow=time}}
- if(!placing&&time>q.grind){playFX(q.small?'clang':'hinge',q.small?.16:.24,q,q.small?1.34:.68);q.grind=time+1.7}
+ if(!placing&&time>q.grind){playFX(q.cabinet?'metal_scrape1':q.small?'clang':'hinge',q.small?.16:.24,q,q.small?1.34:.68);q.grind=time+1.7}
  }
  carMask(q,true);for(let b of neighbors)bodyPixels(frameOf(b),10,pads,2,true);return true
 }
@@ -214,13 +214,14 @@ function vehicleTick(dt){
  let f=frameOf(q)
  if(q.armed&&containsBody(f,p.x,p.y,13))alarm(q)
  if(q.timer>0){q.timer-=dt;q.beep-=dt;if(q.beep<=0){q.beep=.45;playFX('alarm',.38,q)}}
- if(q.hp<355&&dist(q,p)<720&&rnd(1)<dt*(q.wreck?2:6)){
+ if(!q.kind&&q.hp<355&&dist(q,p)<720&&rnd(1)<dt*(q.wreck?2:6)){
  let exhaust=nose(q,33);mote(exhaust.x,exhaust.y,-1.57,80,22,.9,0)
  }
  let contacts=[]
  for(let m of nearby){
  if(m.h<=0||m.rise||m.trip||m.flight>0||m.ram||m.setup?.q===q||m.stunned>time||!containsBody(f,m.x,m.y,42))continue
  let u=Math.cos(m.a),v=Math.sin(m.a)
+ if(q.kind&&!clearRoute(m,q))continue
  if((q.x-m.x)*u+(q.y-m.y)*v>0)contacts.push({at:bodyFace(q,m),u,v,heavy:m.heavy})
  }
  // Two infected are enough to shove a car out of the way; a crowd moves it fast.

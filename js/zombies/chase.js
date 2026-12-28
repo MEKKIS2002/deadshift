@@ -230,7 +230,10 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  if(!charged(m,g,dt))return
  const pressure=g.wood||g.steel||m.heavy?0:braceGate(m,g,ma)
  let previous=wearStage(g)
- g.h=Math.max(0,g.h-(m.heavy?68:.5*(19+m.k*5))*(1+.12*pressure));g.hot=1;if(g.wood)g.leaf=g.h
+ const impact=(m.heavy?68:.5*(19+m.k*5))*(1+.18*pressure)
+ if(g.wood||g.steel)g.h=Math.max(0,g.h-impact)
+ else siegeHit(g,m,ma,b,impact)
+ g.hot=1;if(g.wood)g.leaf=g.h
  g.repairAfter=time+4
  woodHit(g,m,previous)
  if(!g.wood&&p.spikes)hurt(m,.5*p.spikes,true)
@@ -238,8 +241,8 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
   g.thud=.36+rnd(.18)
   const sounds=m.bashSounds??=new Set()
   const track=src=>{if(src){sounds.add(src);src.onended=()=>sounds.delete(src)}}
-  track(playFX('wood'+Math.floor(rnd(3)),.8,g))
-  if(g.reinforced)track(playFX('iron',.65,g,1,.02))
+  track(playFX(g.wood?'wood'+Math.floor(rnd(3)):g.reinforced?'metal_thud1':'wood_destroy2',g.wood?.8:.26,g,g.wood?1:1.3+rnd(.18)))
+  if(g.reinforced)track(playFX('metal_scrape1',.11,g,.87,.02))
  }
  if(!g.h){blastWall(g);m.bashing=null;g.protectedUntil=0;lampRevision++;g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,m);g.wood=false;g.paid=0;g.reinforced=false;if(dist(p,g)<480)playFX('break',.92,g)}
  return}}
