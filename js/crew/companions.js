@@ -416,22 +416,20 @@ function scoutCoat(){
    'kwcgtbk...kcck',
    'kccgtbk....ksk',
    '.ksgttbk....k',
-   '..ksgtttk',
-   '...kstrrbk',
-   '....kbbbk']),
+   '..ksgtttt',
+   '...ksttrrt',
+   '....strrt']),
   face:tile([
    'kk',
-   'kckk..kkk',
-   'kcsbkkggck',
-   '.krtgtgcwck',
-   '.ktgttcwkkck',
-   'kggttgwwkwwwkk',
-   'kgtttgcwwwwwwwkk',
-   'kgttggcwwwwwwckk',
-   'kgtttgccwwwwcckk',
-   'ktttgtcwkcccssk',
-   'kgttrtcckkckkk',
-   '.krtgtgccsk',
+   'kckk',
+   'kcsbkkkkk',
+   '.krtgtggck',
+   '.ktgttcwkkk',
+   'kggttgcwwwwwwkkk',
+   'kgttggcwwwwwwwkk',
+   'kgtttgccwwwwwkkk',
+   'ktttgtcwkcckk',
+   '.krtgtcckkk',
    'kcsbkksssk',
    'kckk..kkk',
    'kk'])
@@ -461,7 +459,7 @@ function shepherd(b,t){
   poly([[-2,-7],[2,-6],[1,5],[-3,7],[-5,0]],'#741d26','#411823',1)
   poly([[-2,-6],[1,-5],[0,5],[-2,6],[-4,0]],'#d63732')
   box(-3,-3,1,5,'#ff6750');box(-3,5,3,2,'#ac2029')
-  ctx.drawImage(art.face,1,-7)
+  ctx.drawImage(art.face,1,-6)
   if(b.cargo)rot(15,0,pi/2,()=>{ctx.scale(.63,.63);itemSprite(b.cargo)})
  })
  ctx.restore()
