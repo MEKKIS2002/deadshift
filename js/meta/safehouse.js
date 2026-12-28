@@ -130,7 +130,8 @@ function baseSpotList(){return [
  {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · choose map',available:insideVan,use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
- {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
+ {x:BX+1355,y:BY+415,r:72,label:'Kennel · companions',use:()=>crewDesk()},
+ {x:BX+1321,y:BY+330,r:58,pet:true,label:'Pet Scout',available:()=>profile.crew.owned.includes(0),use:()=>petScout(true)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
  {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and rewards',use:()=>{playFX('staticBurst',.15,null,1.3);radioPage()}},
@@ -575,13 +576,18 @@ function targetDamage(m,d){
  playFX('snap',.12,m,1.6)
 }
 function baseTick(dt){
+ homeScoutTick(dt)
  baseStationTick()
  dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
  for(let s of baseSpots){
+  if(s.pet&&p.homeScout){
+   s.x=p.homeScout.x;s.y=p.homeScout.y;s.r=40
+   if(basePrompt)continue
+  }
   // Players can use a long shelf from anywhere along its front edge.
   const d=s.span?Math.hypot(Math.max(0,Math.abs(p.x-s.x)-s.span),p.y-s.y):dist(s,p)
-  if(d<s.r&&d<best&&(!s.available||s.available())){best=d;basePrompt=s}
+  if(d<s.r&&(d<best||basePrompt?.pet)&&(!s.available||s.available())){best=d;basePrompt=s}
  }
 }
 function baseUse(){if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
@@ -766,15 +772,25 @@ function baseStationArt(t,cx,cy,zoom){
   }
  }
  for(const i of profile.crew.owned){
-  const u=[1321,1454,1536][i],v=[330,330,451][i]
+  const dog=i===0?p.homeScout:null
+  const u=dog?dog.x-BX:[1321,1454,1536][i],v=dog?dog.y-BY:[330,330,451][i]
   if(!near(u,v))continue
   const awake=Math.hypot(p.x-BX-u,p.y-BY-v)<105
-  rot(u,v,[2.82,.38,pi/2][i],()=>{
+  rot(u,v,dog?.a??[2.82,.38,pi/2][i],()=>{
    c.scale(1.05,1.05)
    if(i===0){
     c.scale(1,.92+.04*Math.sin(t*2.3))
-    dockedCrew[0].task=awake?'idle':'rest'
-    shepherd(dockedCrew[0],awake?t:t*.18)
+    const scout=dog||dockedCrew[0]
+    scout.task=scout.speed?'follow':awake?'idle':'rest'
+    scout.happy=p.petUntil>time
+    shepherd(scout,awake||scout.speed?t:t*.18)
+    if(p.petUntil>time){
+     rot(0,0,-(dog?.a??2.82),()=>{
+      const y=-16-(p.petUntil-time<1?1-p.petUntil+time:0)*9
+      box(-4,y,3,2,'#ff7764');box(1,y,3,2,'#ff7764')
+      for(let j=0;j<4;j++)box(-4+j,y+2+j,8-2*j,1,'#eb4841')
+     })
+    }
    }else if(i===1)kiteBody(dockedCrew[1],0)
    else axleBody(dockedCrew[2],t)
   })
