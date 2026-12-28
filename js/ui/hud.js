@@ -100,7 +100,7 @@ function hud(){
   box(30,44,10,2,'#ebc770');box(37,46,2,3,'#ebc770')
   label(p.cellKeys.size,44,49,12,'#ebc770')
  }
- waveBanner()
+ serviceHud();waveBanner()
  if(rest>0){
   label(Math.ceil(rest)+'s',391,29,15,'#f4f6e5')
   label('[N] +$'+earlyStartBonus(),569,29,12,'#ffd17c','right')

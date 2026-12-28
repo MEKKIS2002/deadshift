@@ -43,6 +43,7 @@ const gunLooks={1:[],2:['nomag','woodfurn','pump'],3:['longbar'],4:['nomag','fat
  13:[],14:['longslide'],15:[],16:['woodgrip'],17:['cyl','woodgrip'],18:[],19:['tri','woodfurn'],20:['cyl','longslide'],21:[],22:['cyl'],
  23:[],24:['tri','nomag','woodfurn'],25:['woodfurn'],26:['woodfurn'],27:[]}
 function assemblyArt(i,real,fixed=fixedFitting(i)){
+ const weapon=i,finish=profile.mastery?.[i]?.finish
  const unique=signature(i)
  i=frameGun(i)
  let mods=[...new Set([...real,...(gunLooks[i]||[])])]
@@ -50,6 +51,7 @@ function assemblyArt(i,real,fixed=fixedFitting(i)){
  const bull=[6,9,10,12].includes(i),woodStock=[2,4,24,25].includes(i),revolver=[17,20,22].includes(i)
  const heavy=[2,7,8,10,11,14,17,22].includes(i),tech=[3,4,6,9,10,11,12,18,21,22].includes(i)
  let tone=['#8f775d','#5e6870','#ad7041','#6c8aa9','#a86c3c','#59646d','#6a5e78','#5e694d','#5c6947','#5b6e5c','#545c63','#6e5a48','#418784','#7b888e','#906141','#586962','#8c725b','#526e8c','#434b54','#8a5c38','#787084','#35424f','#676478','#5c656b','#7a5233','#7a5233','#8a5a32','#49525c'][i]
+ if(finish)tone=serviceFinishes[finish][2]
  if(has('woodfurn')||has('woodgrip'))tone='#7a4f2c'
  let html=''
  const add=s=>html+=s,rep=(n,fn)=>{for(let j=0;j<n;j++)fn(j)}
@@ -61,6 +63,10 @@ function assemblyArt(i,real,fixed=fixedFitting(i)){
  function group(transform,fn){add('<g transform="'+transform+'">');fn();add('</g>')}
  let defs=''
  for(let [name,colors] of Object.entries({steel:['#9ba2a2','#62686b','#383e43','#484e52','#22272d','#0f1419','#4a5051'],black:['#676d71','#393e41','#272d32','#181d23','#0c1014','#393f42'],alloy:['#d1cdbe','#a5aaad','#626c73','#31363b','#161a1d','#696d6d'],coat:['#d0c9a8',tone,tone,'#34383a','#191e20'],glass:['#12191d','#5198a3','#243e4a','#0b1419']})){
+ if(finish&&name==='steel'){
+  const [,edge,body]=serviceFinishes[finish]
+  colors=[edge,body,'#333a3f','#23262a',body,'#111418','#44474a']
+ }
  defs+='<linearGradient id="'+name+'" x2="0" y2="1">'+colors.map((c,j)=>'<stop offset="'+j/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>'
  }
  let front=profileFront(i),rear=pistol?646:665
@@ -514,6 +520,13 @@ function assemblyArt(i,real,fixed=fixedFitting(i)){
  if(has('pump')){r(front+18,278,150,24,'coat',6);rep(10,j=>line(front+28+j*13,281,front+28+j*13,299,'#2a1d14',2))}
  if(has('carry')){let cx=i===10?345:470,cw=i===10?315:130;r(cx,182,cw,16,'black',4);r(cx+8,187,cw-16,7,'steel');r(cx+2,196,12,30,'black');r(cx+cw-14,196,12,30,'black');if(i===10)r(cx+cw/2-10,196,16,28,'black')}
  if(has('bolt')){r(590,270,26,7,'steel',2);add('<circle cx="618" cy="274" r="9" fill="url(#black)" stroke="#0b0f12" stroke-width="2"/>')}
+ if(finish){
+  const [,edge,body]=serviceFinishes[finish],x=pistol?515:490
+  r(x,235,76,18,body,2);line(x+2,237,x+73,237,edge,2)
+  rep(finish,j=>line(x+5+j*5,250,x+9+j*5,240,edge,2))
+  add(stampPath(engraving(weapon)||'NW-'+String(weapon).padStart(2,'0'),x+31,241,edge))
+  screw(x+69,244,3)
+ }
  if(unique)signatureFinish(unique,{r,line,shape,screw,rep,add})
  // Rail gear goes on last so built-in shrouds never hide it; on a fat bore it clamps on top, on pistols underbarrel.
  let railShift=has('fatbore')?'translate(0 -44)':pistol?(i===15?'translate(0 16)':revolver||i===19?'translate(0 18)':'translate(0 30)'):''
@@ -667,7 +680,10 @@ function pixelWorkshop(){
  let root=layer.querySelector('.assembly'),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[]
  while(walker.nextNode())if(walker.currentNode.nodeValue.trim()&&!walker.currentNode.parentNode.closest('svg'))nodes.push(walker.currentNode)
  for(let el of nodes)el.replaceWith(pixelWords(el.nodeValue))
- let src=root.querySelector('.hero'),dst=document.createElement('canvas'),im=new Image()
+ pixelGunPreview(root.querySelector('.hero'))
+}
+function pixelGunPreview(src){
+ let dst=document.createElement('canvas'),im=new Image()
  dst.width=320;dst.height=180;dst.className='pixelGun'
  src.setAttribute('xmlns','http://www.w3.org/2000/svg');src.setAttribute('width','640');src.setAttribute('height','360')
  src.querySelector('use')?.remove()

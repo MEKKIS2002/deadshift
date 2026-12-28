@@ -95,7 +95,7 @@ function showResults(r){
  <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP, coins & valuables</div>
  <div class="kept"><b>${nextGradeHint(r)}</b><br>${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
  <div class="rewards"><div class="reward" id="rExp"><small>XP</small><b>+0</b></div><div class="reward cn" id="rCoin"><small>COINS</small><b>+0</b></div></div>
- <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
+ <button class="go show" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)
  drawOperator(layer.querySelector(".raidPortrait"))
  const panel=layer.querySelector('.results')
@@ -112,7 +112,7 @@ function showResults(r){
   if(mode!=='results'||!panel.isConnected)return
   if(step<rows.length){
    let row=rows[step++],b=row.querySelector('b'),pts=+b.dataset.pts
-   row.classList.add('show');row.scrollIntoView({block:'nearest'});playFX('terminalKey',.13,null,1.08)
+   row.classList.add('show');const list=row.parentNode;list.scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom);playFX('terminalKey',.13,null,1.08)
    count(b,0,pts,520,'',()=>{row.classList.add('done')})
    count(totalEl,running,running+pts,Math.min(500,3200/rows.length));running+=pts
    return setTimeout(next,Math.min(560,3400/rows.length))
@@ -126,7 +126,7 @@ function showResults(r){
     let e=layer.querySelector('#rExp'),k=layer.querySelector('#rCoin')
     e.classList.add('show');count(e.querySelector('b'),0,r.displayExp??r.exp,900,'+');playFX('snap',.14,null,1.16)
     setTimeout(()=>{if(!panel.isConnected)return;k.classList.add('show');count(k.querySelector('b'),0,r.displayCoins??r.coins,900,'+');playFX('coin',.22,null,.9)},350)
-    setTimeout(()=>panel.querySelector('#toBase')?.classList.add('show'),1300)
+
    },900)
   },450)
  }

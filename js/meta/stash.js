@@ -238,7 +238,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  <h3>Backpack ${vestCapacity()?'+ vest':''} <small>${packedTotal()}/${packCapacity(rig().pack)+vestCapacity()} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
  <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
  <p>${kit.side==null?'P1911 issued at deployment. ':''}Drag to arrange. Shift-click to equip or store one item.</p></div>
- <div class="stkShelf"><h3>Reserve <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
+ <div class="stkShelf"><h3>Reserve <button class="sortStock" onclick="masteryPage()">Mastery</button> <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
  <div class="stkGrid" data-slot="reserve"><div class="stockBoard" style="grid-template-rows:repeat(${height},8.333333cqw)">${rows.map(a=>filter==='All'||filter===a.category?tile(a):`<i class="stockHidden" title="Occupied · Show All" style="grid-area:${stockArea(a,layout[a.uid])}"></i>`).join('')}<i class="stockGhost"  hidden></i></div></div></div>
  <div class="stkInfo" >${pick?`<div class="stkHero ${pick.category==='Materials'?'ingredient':''}">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?armorSale?'Sell this armor permanently?':'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
@@ -303,7 +303,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   e.stopPropagation();transfer(a)
  },true)
  if(!confirmSale&&(pick?.slot==='bag'||pick?.category==='Armor'))root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
- root.querySelector('.sortStock').onclick=()=>{
+ root.querySelector('.sortStock:last-of-type').onclick=()=>{
   stashSort=1-stashSort
   s.stockLayout=stockLayout(rows.slice().sort(compare),{}).layout
   saveProfile();stashPage(filter)

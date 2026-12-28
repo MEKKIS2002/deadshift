@@ -10,6 +10,7 @@ const waveAwards={
  50:['Last sentinel','Sentinel trophy · Living quarters',4]
 }
 function completeWave(){
+ saveService()
  const award=waveAwards[wave]
  let reward=award?.[1]||''
  if(wave===5||wave===15||wave===25)queue.push({grade:award[2]})

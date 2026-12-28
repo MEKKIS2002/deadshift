@@ -450,23 +450,13 @@ function finishCue(m,shot,head,a){
    mote(m.x,m.y-(m.lift||0),a+(j-4)*.105,170+rnd(230),1+rnd(1.6),.18+rnd(.18),5)
  }
 }
-const chainSkull=[
- '...#####...','..#wwwww#..','.#wwwwwww#.','#wwwwwwwww#',
- '#wwwwwwwww#','#w###w###w#','#s###w###s#','.#ssw#wss#.',
- '..#wwwww#..','..#s#w#s#..','...#####...']
 function drawChain(){
- const {at,count,head}=combatCue,t=time-at
- if(count<2||t<0||t>=2.4)return
- const tone=count>=8?'#ff7955':count>=5||head?'#ffd272':'#f0ede0'
- const x=clamp(mouse.x+29,10,878),y=clamp(mouse.y-37-Math.round(6*Math.sin(pi*Math.min(1,t*5))),12,503)
- c.save();c.globalAlpha=Math.min(1,(2.4-t)*3)
- for(let j=0;j<11;j++)for(let i=0;i<11;i++){
-  const k=chainSkull[j][i]
-  if(k!=='.')box(x+i*2,y+j*2,2,2,k==='#'?'#100f16':k==='s'?'#aa7960':tone)
- }
- label('×'+count,x+26,y+13,18,'#090c10')
- label('×'+count,x+25,y+12,18,tone)
- box(x,y+24,51,3,'#0c0e14');box(x,y+24,Math.ceil(51*(1-t/2.4)),2,tone)
+ const {at,count}=combatCue,t=time-at
+ if(count<5||t<0||t>=2.4)return
+ const x=clamp(mouse.x+22,10,922),y=clamp(mouse.y-16,18,525)
+ c.save();c.globalAlpha=.83*Math.min(1,(2.4-t)*3)
+ label(count,x+1,y+1,16,'#090c10')
+ label(count,x,y,16,'#eee3c9')
  c.restore()
 }
 function impact(m,dead,shot){

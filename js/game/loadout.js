@@ -130,7 +130,7 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
  if(k==='m'){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
  if(mode==='home'&&k==='enter')return enterBase()
  if(mode==='hub'&&['e','escape'].includes(k))return play()
- if(mode==='results'&&k==='enter'&&layer.querySelector('#toBase.show'))return enterBase()
+ if(mode==='results'&&!e.repeat&&(k==='escape'||k==='enter')){e.preventDefault();return enterBase()}
  if(mode==='settings'&&k==='escape')return backOptions()
  if(['stats','help','quit'].includes(mode)&&k==='escape')return pause()
  if(mode==='perk'&&['1','2','3'].includes(k))return choose(+k-1)
@@ -202,6 +202,7 @@ if(shot?.i!=null){
   p.ammo[shot.i]=Math.min(cap(shot.i),(p.ammo[shot.i]||0)+1)
   p.deadeyeUntil=time+4
  }
+ recordGunKill(shot.i,m,shot)
  fittingKill(shot.i,m,Math.random,shot.vol?.fitting)
  let i=sidearm(shot.i)?p.main:p.side
  if(i!=null){

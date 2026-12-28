@@ -127,6 +127,12 @@ function heldGunArt(i,l,trim,fixed=fixedFitting(i),action=null){
   box(u-1,-3,7,6,ink);box(u,-2,5,4,metal)
   for(let j=0;j<3;j++)box(u+j*2,-2,1,4,fixed.color)
  }
+ const finish=profile.mastery?.[weapon]?.finish
+ if(finish){
+  const [,edge,body]=serviceFinishes[finish]
+  box(1,-2,side?5:9,3,body);box(1,-2,side?5:9,1,edge)
+  for(let j=0;j<finish;j++)box(1+j*2,0,1,2,edge)
+ }
  if(unique){
   box(3,-2,side?9:13,1,unique.color)
   for(let j=0;j<3;j++)box(l-7+j*2,-2,1,4,unique.color)

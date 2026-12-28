@@ -160,7 +160,7 @@ section.hub{width:92cqw;height:52cqw;display:flex;flex-direction:column;text-ali
 
 /* ---------------------------------------------------------------- extraction results */
 #layer.results{background:#0d1114e6}
-section.results{width:86cqw;display:grid;grid-template-columns:1fr 26cqw;grid-template-rows:auto 1fr;gap:0 1.6cqw;text-align:left}
+section.results{width:90cqw;height:52cqw;max-height:96%;display:grid;grid-template-columns:minmax(0,1fr) 26cqw;grid-template-rows:auto minmax(0,1fr);gap:0 1.6cqw;text-align:left}
 section.results.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translate(-.6cqw,.3cqw)}40%{transform:translate(.5cqw,-.4cqw)}60%{transform:translate(-.3cqw,.2cqw)}80%{transform:translate(.2cqw,0)}}
 .rTop{grid-column:1/3;display:flex;align-items:flex-end;justify-content:space-between;gap:1.6cqw;border-bottom:var(--bw) solid var(--l2);padding-bottom:.9cqw;margin-bottom:1cqw}
@@ -169,7 +169,7 @@ section.results.shake{animation:shake .35s}
 @keyframes stampIn{0%{transform:translateX(-3cqw);opacity:0}100%{transform:none;opacity:1}}
 .rTop .k{margin-bottom:.4cqw;animation:fadeUp .5s .4s both}
 .scoreRows,.kept{overflow-y:auto;min-height:0}
-.rLeft{min-height:0;display:flex;flex-direction:column;gap:.3cqw}
+.rLeft{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.3cqw}
 .srow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:.45cqw 1cqw;background:linear-gradient(90deg,#15181b 0 25%,color-mix(in srgb,#15181b 67%,#0f1113) 25% 50%,color-mix(in srgb,#15181b 33%,#0f1113) 50% 75%,#0f1113 75%);border:var(--bw) solid var(--l1);border-left:.22cqw solid var(--l3);opacity:0;transform:translateX(-2cqw)}
 .srow.show{opacity:1;transform:none;transition:transform .3s steps(5),opacity .2s}
 .srow.done{border-left-color:var(--a)}
@@ -180,7 +180,7 @@ section.results.shake{animation:shake .35s}
 @keyframes pop{50%{transform:scale(1.2)}}
 .total{display:flex;justify-content:space-between;align-items:center;padding:.7cqw 1cqw;margin-top:.3cqw;background:#0b0d0f;border:var(--bw) solid var(--l2)}
 .total span{font:700 1.4cqw var(--fh);letter-spacing:.24em;color:var(--t2)}.total b{font:800 2.6cqw var(--fh);color:var(--a)}
-.rRight{display:flex;flex-direction:column;gap:.6cqw}
+.rRight{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6cqw}
 .gradeBox{height:15cqw;display:grid;place-items:center;background:var(--p0) var(--dither);border:var(--bw) solid var(--l1);position:relative}
 .gradeBox:before{content:"RAID GRADE";position:absolute;top:.6cqw;left:.9cqw;font:600 .8cqw var(--fh);letter-spacing:.3em;color:var(--d)}
 .grade{font:400 calc(var(--px)*110)/1 var(--fh);color:var(--tone);opacity:0;text-shadow:calc(var(--px)*4) calc(var(--px)*4) 0 #000,calc(var(--px)*-2) calc(var(--px)*-2) 0 color-mix(in srgb,var(--tone) 40%,#000)}
@@ -193,8 +193,10 @@ section.results.shake{animation:shake .35s}
 .reward.show{opacity:1;transform:none;transition:all .4s steps(5)}
 .reward small{display:block;letter-spacing:.24em;color:var(--d);font:600 .78cqw var(--fh)}.reward b{font:800 2.3cqw var(--fh);color:var(--blue)!important}
 .reward.cn{border-top-color:var(--a)}.reward.cn b{color:var(--a)!important}
-#toBase{opacity:0;pointer-events:none;margin-top:auto;width:100%}
-#toBase.show{opacity:1;pointer-events:auto;transition:opacity .4s}
+.rLeft .scoreRows{flex:1;overscroll-behavior:contain}
+.rRight .kept{flex:1;overflow-wrap:anywhere}
+#toBase{flex:none;margin-top:auto;width:100%}
+
 @keyframes fadeUp{0%{opacity:0;transform:translateY(1cqw)}100%{opacity:1;transform:none}}
 p.lost{color:#ff9f8a}
 /* small pixel sprites (armor, supplies) scale up to fill their frame like the guns do */
@@ -616,3 +618,40 @@ p.lost{color:#ff9f8a}
 #layer .saleSlip .mxSell:hover{background:#366055}
 #layer .caseTitle button.tidyBag{font:1.1cqw var(--fh);letter-spacing:.04em;text-transform:uppercase;color:#b3dfd4;background:#213331;padding:.12cqw .5cqw;min-height:0;border:1px solid #405654}
 #layer .caseTitle button.tidyBag:hover{color:white;border-color:#8cddc2}
+
+/* Armory service records */
+.serviceBook{display:grid;grid-template-columns:26cqw 1fr;flex:1;min-height:0;background:#0d1418;color:#e8e6d9}
+.serviceBook aside,.serviceBook .servicePanel{display:flex;flex-direction:column;min-height:0}
+.serviceBook aside{border-right:2px solid #324047}
+.serviceBook header,.serviceMeter,.serviceStats>div{display:flex;justify-content:space-between;align-items:center}
+.serviceBook header{padding:1cqw 1.4cqw;font-size:1.55cqw;text-transform:uppercase;background:#1b272d}
+.serviceBook header b,.serviceName small,.serviceList small,.serviceBook .serviceOptions small{display:block;font-size:1.18cqw;color:#93aaa9;letter-spacing:.06em}
+.serviceList{overflow:auto;flex:1}
+.serviceList button{display:grid;grid-template-columns:8cqw 1fr 2.5cqw;align-items:center;width:100%;gap:1cqw;text-align:left;padding:.4cqw 1cqw;height:5.35cqw;background:#121b20;border:0;border-bottom:1px solid #283339;font-size:1.65cqw;color:#eeeade}
+.serviceList button:hover,.serviceList button.on{background:#25363a;box-shadow:inset .25cqw 0 var(--finish)}
+.serviceBook img{image-rendering:pixelated;width:100%;max-height:4.4cqw;object-fit:contain}
+.serviceWall{height:20cqw;position:relative;overflow:hidden;background:radial-gradient(#070d10 12%,transparent 15%) 0 0/.72cqw .72cqw,radial-gradient(ellipse at top,#485357,#1b282c 60%,#101619);border-bottom:.22cqw solid var(--finish)}
+.serviceWall .pixelGun{position:absolute;inset:-4cqw auto auto 50%;margin-left:-25cqw;width:50cqw;height:28.125cqw;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 .5cqw .1cqw #030709aa)}
+.serviceName,.serviceBadge,.serviceWall>button{position:absolute;z-index:1}
+.serviceName{top:1.3cqw;left:1.6cqw;text-transform:uppercase}
+.serviceName h2{font-size:3cqw;margin:0;color:#fff4d7}
+.serviceBadge{right:1.5cqw;top:1.2cqw;text-align:center;color:var(--finish);text-transform:uppercase;font-size:1.4cqw}
+.serviceBadge img{display:block;height:4cqw}
+.serviceWall>button{bottom:1cqw;right:1.3cqw;font-size:1.2cqw;padding:.4cqw 1.3cqw}
+.serviceStats,.serviceBook .serviceOptions{display:flex;gap:.5cqw;padding:1cqw 1.4cqw}
+.serviceStats>div{flex:1;padding:0 1cqw;color:#a2b6b6;text-transform:uppercase;font-size:1.35cqw;border-right:1px solid #334146}
+.serviceStats b{font-size:2.2cqw;color:#ffefc9}
+.serviceBook .servicePanel header b,.serviceMeter b{color:var(--finish)}
+.serviceMeter{margin:.8cqw 1.5cqw;flex-wrap:wrap;font-size:1.45cqw}
+.serviceMeter div{width:100%;height:.36cqw;background:#293338;margin-top:.3cqw}
+.serviceMeter i{display:block;height:100%;background:var(--finish)}
+.serviceBook .serviceOptions{margin-top:auto}
+.serviceBook .serviceOptions button{flex:1;background:#1a252a;color:#f1e9d9;padding:.5cqw;font-size:1.35cqw;border:1px solid #3a474c}
+.serviceBook .serviceOptions button:is(.on,:hover){border-color:var(--hi)}
+.serviceBook .serviceOptions i{display:block;height:1.6cqw;margin-bottom:.45cqw;background:repeating-linear-gradient(115deg,transparent 0 12%,#12191b55 12% 16%,transparent 16% 24%),linear-gradient(var(--hi) 12%,var(--lo) 15% 70%,#101819 75%)}
+.serviceBook .serviceOptions button.on small{color:var(--hi)}
+
+.servicePanel{min-width:0}
+.stampGun{position:absolute;bottom:1cqw;left:1.4cqw;display:flex;gap:.4cqw}
+.stampGun input,.stampGun button{color:#f4cb83;background:#121b20;border:1px solid #495458;font:inherit;font-size:1.25cqw;padding:.4cqw .8cqw;text-transform:uppercase}
+.stampGun input{width:6cqw;letter-spacing:.14em}

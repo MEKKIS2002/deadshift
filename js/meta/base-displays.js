@@ -74,6 +74,8 @@ function paintGunRack(s){
     const w=Math.round(spr.width*scale),h=Math.round(spr.height*scale)
     const left=x+Math.floor((54-w)/2),top=y+Math.floor((17-h)/2)
     ctx.drawImage(spr,left,top,w,h)
+    const rank=serviceRank(serviceRecord(n))
+    if(rank)ctx.drawImage(servicePin(rank),x+43,y+1,10,11)
     box(x+4,y+22,5,2,rarity(n).color)
     shelfText(guns[n][0].toUpperCase(),x+31,y+25,43,'#d7dace')
    }else rot(x+16,y+10,0,()=>heldGunArt(n,gunLength(n),'#bd995a',fittingSpec(s.stockFits[i])))

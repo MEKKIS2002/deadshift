@@ -87,7 +87,7 @@ function equippedIcon(i){
 // cropped to the weapon so it fills the slot. Rendered once per weapon and fitted parts.
 const gunPortraits=new Map(),gunCaseSprites=new Map()
 function gunCaseSprite(i,fit=null){const key=portraitKey(i,[],fit);if(!gunCaseSprites.has(key))benchIcon(i,[],fit);return gunCaseSprites.get(key)}
-function portraitKey(i,mods,fit=fixedFitting(i)){return i+':'+mods.join(',')+':'+(fit?.id||'')}
+function portraitKey(i,mods,fit=fixedFitting(i)){return i+':'+(profile.mastery?.[i]?.finish||0)+':'+engraving(i)+':'+mods.join(',')+':'+(fit?.id||'')}
 function benchIcon(i,mods,fit=fixedFitting(i)){
  let key=portraitKey(i,mods,fit)
  let hit=gunPortraits.get(key)
