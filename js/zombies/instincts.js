@@ -48,7 +48,7 @@ function tryGrab(m){
 function rushTick(m,d,dt){
  const a=m.rushAttack
  if(!a){
-  if(d<39||d>83||!m.tracking||m.recovery>0||m.bashing||m.roamer||m.lost||m.rushCheck>time||
+  if(d<39||d>64||!m.tracking||m.recovery>0||m.bashing||m.roamer||m.lost||m.rushCheck>time||
      !ordinaryInfected(m))return false
   m.rushCheck=time+2.6+rnd(2)
   if(rnd(1)>(m.feral?.65:m.k===1?.37:.18)||!line(m,p)||!clearRoute(m,p))return false
@@ -59,7 +59,9 @@ function rushTick(m,d,dt){
  }
  const age=time-a.at
  if(age<.32)return true
- let travel=age<.56?dt*320:0
+ // Only count the part of this frame inside the 150 ms dash.
+ let travel=Math.max(0,Math.min(age,.47)-Math.max(.32,age-dt))*320
+ if(!travel&&age<.47)return true
  while(travel>0){
   const n=Math.min(3,travel),x=p.x-m.x,y=p.y-m.y
   if(x*x+y*y<25*25&&x*a.dx+y*a.dy>0&&Math.abs(x*a.dy-y*a.dx)<17&&line(m,p)&&clearRoute(m,p)){

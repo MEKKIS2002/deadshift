@@ -1,5 +1,7 @@
 # Nightwatch
 
+[Changelog](CHANGELOG.md) · Also available from the main menu.
+
 Top-down pixel-art zombie survival game in plain HTML, CSS and JavaScript. No build step.
 
 Play: https://mekkis2002.github.io/deadshift/ (or open `index.html` locally; it works straight from disk).

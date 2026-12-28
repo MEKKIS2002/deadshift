@@ -1,0 +1,26 @@
+.archive{width:min(94vw,1180px);height:min(88vh,800px);padding:0;background:#10171c;color:#edece5;border:2px solid #354148;font:clamp(17px,1.7vw,23px)/1.15 var(--fh);box-sizing:border-box;overflow:hidden}
+.archive::backdrop{background:#020608dc}
+.archive[open]{display:flex;flex-direction:column}
+.archive header,.archiveBody{display:flex}
+.archive header{align-items:center;justify-content:space-between;padding:.6em 1em;background:#182127;border-left:4px solid #ffb532;letter-spacing:.08em}
+.archive span,.archive small,.archive section b{color:#ffbc49}
+.archive button,.archive input{font:inherit;color:inherit;background:#192329;border:1px solid #354148;padding:.42em .7em;cursor:pointer;text-transform:none}
+.archive button:hover,.archive button[aria-current=true]{background:#293a40}
+.archive button[aria-current=true]{box-shadow:inset 4px 0 #ffb532}
+.archiveBody{min-height:0;flex:1}
+.archive aside{width:32%;display:flex;flex-direction:column;background:#0b1115}
+.archive input{width:calc(100% - 1em);margin:.5em;cursor:text}
+.archive nav,.archive article{overflow:auto;scrollbar-color:#52646b #0d1519}
+.archive nav button{display:flex;width:100%;text-align:left;align-items:baseline;gap:.65em;padding:.7em;border:0;border-bottom:1px solid #273138;background-color:transparent;font-size:.94em}
+.archive nav span{min-width:1.6em}
+.archive article{flex:1;padding:1.3em 2em}
+.archive small{letter-spacing:.14em}
+.archive h2{font:inherit;font-size:2em;margin:.18em 0 .4em}
+.archive section{border-top:1px solid #314049;padding:.65em 0}
+.archive section b{font-weight:400}
+.archive p{color:#c7d2d4;margin:.15em 0;line-height:1.23}
+@media(max-width:760px){.archive article{padding:1em}.archive nav button{display:block}.archive nav span{display:block}}
+.archive article,.archive section{text-align:left;background:none;cursor:auto;text-transform:none}.archive article{border:none;width:auto}.archive p{font:inherit;line-height:1.23}
+.archive nav button:hover,.archive nav button:focus-visible{background:#293a40!important;color:#fff!important}
+.archive nav button[aria-current=true]{background:#26363d}
+.archive nav button:hover span{color:#ffc153}

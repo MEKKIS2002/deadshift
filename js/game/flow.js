@@ -154,7 +154,7 @@ if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mous
  let last=profile.history[0]
  screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>NIGHT<em>WATCH</em></h1>
  <p class="pitch">Gear up in the safehouse, raid the drowned city, and get out before the night takes you.</p>
- <nav class="mmNav"><button class="go" onclick="enterBase()">Enter safehouse <small>▶</small></button><button onclick="settings()">Settings <small>AUDIO · CONTROLS</small></button></nav></div>
+ <nav class="mmNav"><button class="go" onclick="enterBase()">Enter safehouse <small>▶</small></button><button onclick="settings()">Settings <small>AUDIO · CONTROLS</small></button><button onclick="openArchive()">Changelog <small>V${gameReleases[0].version}</small></button></nav></div>
  <aside class="mmCard"><div class="k">OPERATOR PROFILE</div><div class="who">Survivor · Day 47</div><dl>
  <dt>COINS</dt><dd class="cn">${amount('coin',profile.coins)}</dd><dt>XP</dt><dd class="xpv">${amount('xp',profile.exp)}</dd>
  <dt>EXTRACTIONS</dt><dd>${profile.extractions} / ${profile.runs}</dd><dt>BEST GRADE</dt><dd style="color:${profile.bestGrade?gradeColor(profile.bestGrade):'var(--t)'}">${profile.bestGrade||'—'}</dd>
