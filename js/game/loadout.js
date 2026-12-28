@@ -105,7 +105,7 @@ function askReload(){askConfirm('Reload the game?','Your current raid on wave '+
 // F1 normally opens the browser's help page in a new window.
 function askHelp(){askConfirm('Open browser help?','F1 opens your browser\'s help page in a new window.','Open help',()=>window.open('https://support.google.com/chrome','_blank'))}
 window.onkeydown=e=>{
- if(mode==='depart')return
+ if(mode==='depart'||mode==='dying')return
  let reloadKey=e.key==='F5'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'
  if(reloadAsk){e.preventDefault();if(e.key==='Escape')reloadAsk.close(false);else if(e.key==='Enter'||reloadKey||e.key==='F1')reloadAsk.close(true);return}
  if(reloadKey&&runActive()){e.preventDefault();askReload();return}
@@ -158,7 +158,15 @@ if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].include
 
  if(k==='e'&&!tearing)interact()
 }
-function end(){if(p.h<=0&&startLastChance())return;playFX('siren',.6,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${clock()} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`);runLost()}
+function end(source){
+ if(p.fallen||mode==='end'||p.h<=0&&startLastChance())return
+ beginFall(source)
+}
+function showOverrun(){
+ playFX('siren',.24,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${p.fallen.clock} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  layer.animate([{opacity:0},{opacity:1}],{duration:1150,easing:'ease-out'})
+}
 function clock(){return Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')}
 
 window.onkeyup=e=>{if(e.key==='Shift')shiftHeld=false;let k=e.key.toLowerCase();keys[k]=false;if(k==='v'&&tearing){tearing=null;if(tearTime<.25&&mode==='play')swingWeapon()}}

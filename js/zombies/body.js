@@ -100,7 +100,16 @@ function steer(m,target,dt,d){
  let free=target===p,look=design(m),room=free?clamp((d-23)/54,0,1):clamp((len-10)/66,0,.38)
  let side=room*(m.lane*.43+.16*Math.sin(time*1.37+look.phase)),brake=0
  const passing=m.passage&&(target===m.passage||target===m.passage.entry)
- if(!m.group&&!passing)for(let n of zombiesNear(m.x,m.y)){
+ // In a crowd, stagger neighbour scans across simulation ticks. Only reuse
+ // lateral pressure and braking while heading and movement mode agree.
+ if(!m.group&&!passing){
+ const reuse=z.length>=48&&time<m.pressureUntil&&time>=m.pressureAt&&
+  m.pressureSearch===m.searching&&ux*m.pressureX+uy*m.pressureY>.985
+ if(reuse){
+  side+=m.pressureSide;brake=m.pressureBrake
+ }else{
+ const baseSide=side
+ for(let n of zombiesNear(m.x,m.y)){
  if(n===m||n.sleeping||n.h<=0||n.flight>0)continue
  let a=m.x-n.x,b=m.y-n.y,r2=a*a+b*b
  if(r2>(m.searching?122*122:82*82))continue
@@ -111,6 +120,13 @@ function steer(m,target,dt,d){
  side+=dir*(influence*1.65+(front>0&&Math.abs(cross)<24?.62*(1-front/85):0))
  if(front>0&&Math.abs(cross)<25&&r<38)brake+=.56*(1-r/38)
  }
+ if(z.length>=48){
+  m.pressureAt=time;m.pressureUntil=time+.027+look.phase*.002
+  m.pressureX=ux;m.pressureY=uy;m.pressureSearch=m.searching
+  m.pressureSide=side-baseSide;m.pressureBrake=brake
+ }
+ }
+ }else m.pressureUntil=0
  side=m.group||m.breachPlan?.home?0:clamp(side,-1.55,1.55)*(free?clamp((d-18)/20,.18,1):room)
  if(passing){
   side=0

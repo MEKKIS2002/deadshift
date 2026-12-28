@@ -13,7 +13,7 @@
 <svg width="0" height="0" style="position:absolute"><filter id="wear" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".42" numOctaves="3" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0.32" result="holes"/><feComposite operator="in" in="SourceGraphic" in2="holes"/></filter></svg>
 <main><canvas width="960" height="540"></canvas><div id="layer"></div><div id="bootScreen"><b>NIGHT<i>WATCH</i></b><span>LOADING<em></em></span></div></main>
 <template id="boot">
-<script src="js/core/canvas.js?v=crowd4"></script>
+<script src="js/core/canvas.js?v=crowd5"></script>
 <script src="js/world/walls.js?v=finish1"></script>
 <script src="js/world/surfaces.js?v=finish1"></script>
 <script src="js/vehicles/cars.js?v=immersion1"></script>
@@ -38,13 +38,13 @@
 <script src="js/ai/navigation.js?v=patrol2"></script>
 <script src="js/zombies/riot.js?v=gunplay1"></script>
 <script src="js/zombies/infected.js?v=damage1"></script>
-<script src="js/zombies/body.js?v=damage1"></script>
+<script src="js/zombies/body.js?v=crowd2"></script>
 <script src="js/zombies/spawning.js?v=doors2"></script>
 <script src="js/ai/hordes.js?v=traits3"></script>
 <script src="js/ai/search.js?v=horde1"></script>
 <script src="js/ai/patrols.js?v=traits3"></script>
 <script src="js/zombies/stalker.js?v=patrol2"></script>
-<script src="js/zombies/chase.js?v=traits3"></script>
+<script src="js/zombies/chase.js?v=fall1"></script>
 <script src="js/world/roofs.js?v=finish1"></script>
 <script src="js/weapons/recoil.js?v=gunplay1"></script>
 <script src="js/meta/fittings.js?v=traits3"></script>
@@ -54,7 +54,7 @@
 <script src="js/loot/supply.js?v=wave1"></script>
 <script src="js/render/visibility.js?v=fieldactions1"></script>
 <script src="js/world/doors-wood.js?v=20261218wbi38"></script>
-<script src="js/render/lighting.js?v=home30"></script>
+<script src="js/render/lighting.js?v=home31"></script>
 <script src="js/loot/furniture.js?v=immersion1"></script>
 <script src="js/bank/vault.js?v=survivor1"></script>
 <script src="js/bank/cells.js?v=wave1"></script>
@@ -86,7 +86,7 @@
 <script src="js/audio/fog-samples.js?v=2"></script>
 <script src="js/audio/immersion-samples.js?v=immersion1"></script>
 <script src="js/audio/sound.js?v=home30"></script>
-<script src="js/game/flow.js?v=immersion1"></script>
+<script src="js/game/flow.js?v=fall1"></script>
 <script src="js/weapons/workbench.js?v=mastery2"></script>
 <script src="js/game/perks.js?v=traits3"></script>
 <script src="js/ui/menus.js?v=combat1"></script>
@@ -101,13 +101,15 @@
 <script src="js/loot/crate.js?v=weathertraits1"></script>
 <script src="js/items/special.js?v=nightwatch1"></script>
 <script src="js/items/medicine.js?v=loot1"></script>
-<script src="js/items/utility.js?v=traits3"></script>
+<script src="js/items/utility.js?v=fall1"></script>
 <script src="js/items/vendor.js?v=20261217193746"></script>
 <script src="js/items/wearables.js?v=quiet1"></script>
 <script src="js/ui/shop.js?v=packs1"></script>
 <script src="js/game/milestones.js?v=mastery1"></script>
-<script src="js/game/loadout.js?v=mastery1"></script>
-<script src="js/game/tick.js?v=wave1"></script>
+<script src="js/zombies/spacing.js?v=1"></script>
+<script src="js/player/death.js?v=1"></script>
+<script src="js/game/loadout.js?v=fall1"></script>
+<script src="js/game/tick.js?v=fall2"></script>
 <script src="js/render/ground.js?v=home30"></script>
 <script src="js/zombies/bodies.js?v=damage1"></script>
 <script src="js/zombies/art.js?v=damage1"></script>
@@ -118,7 +120,7 @@
 <script src="js/player/hero.js?v=survivor1"></script>
 <script src="js/render/actors.js?v=damage1"></script>
 <script src="js/render/ambient.js?v=1"></script>
-<script src="js/render/draw.js?v=wave1"></script>
+<script src="js/render/draw.js?v=fall1"></script>
 <script src="js/meta/maps.js?v=home30"></script>
 <script src="js/meta/base-displays.js?v=mastery1"></script>
 <script src="js/meta/profile.js?v=coins1"></script>

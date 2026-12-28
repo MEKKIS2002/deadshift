@@ -246,7 +246,11 @@ function prepareView(){
  if(gateCodes.length!==doors.length)gateCodes=new Uint8Array(doors.length)
  for(let i=0;i<doors.length;i++){
   const gate=doors[i],state=gate.seeThrough?0:gateState(gate)
-  if(gateCodes[i]!==state){dirty=true;gateCodes[i]=state}
+  if(gateCodes[i]!==state){
+   // A distant siege cannot change this view. Movement rebuilds it on approach.
+   if(Math.abs(gate.x-p.x)<=910&&Math.abs(gate.y-p.y)<=530)dirty=true
+   gateCodes[i]=state
+  }
  }
  if(dirty){
  shadowX=x;shadowY=y;shadowZoom=zoomKey;shadowRoom=room
@@ -382,7 +386,14 @@ function roomOcclusion(){
  c.globalAlpha=1
  }
  c.restore()
- for(let g of doors)if(g.h&&dist(p,g)<600*view())faded(g,fadeSeen(g,doorSeen(g),'_fo'),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
+ const reach=600*view()
+ for(const g of doorsNear(p.x-reach,p.y-reach,p.x+reach,p.y+reach)){
+  if(!g.h||dist(p,g)>=reach)continue
+  const margin=(g.span||48)*.8+4
+  const near=g.x>=sightBounds.left-margin&&g.x<=sightBounds.right+margin&&
+   g.y>=sightBounds.top-margin&&g.y<=sightBounds.bottom+margin
+  faded(g,fadeSeen(g,near&&doorSeen(g),'_fo'),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
+ }
 }
 function beamDistance(angle){
  let u=Math.cos(angle),v=Math.sin(angle),limit=Math.min(565*view()/Math.abs(u),330*view()/Math.abs(v))
