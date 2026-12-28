@@ -60,6 +60,7 @@ function draw(t){
  c.save()
  if(!title&&!spec)clipObservers()
  if(!title){ambientScene();drawTrails()}
+ if(p.fallen)drawFallen()
  if(!title&&!spec&&denseOnScreen(z,12,525,327))drawClippedBatch(()=>drawInfected(t,title,spec))
  else drawInfected(t,title,spec)
  if(!title){utilityArt();scurry();sumpDetail(t)}
@@ -95,12 +96,12 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  for(let b of blasts)if(b.age<.28&&dist(b,p)<750&&clearSight(b)){
  let f=1-b.age/.28;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=f*.56;glow(b.x,b.y,b.radius*1.6,'#ff933c');c.restore()
  }
- if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec)aimBeam()
+ if(!spec){roomOcclusion();maps[mapName]?.drawExterior?.(t)}drawChips();if(splinters.length){c.save();if(!spec)clipView();drawSplinters();c.restore()}if(!spec&&!p.fallen)aimBeam()
  }
  if(!title)vehicleSignals(t)
  if(!title&&!spec)drawScreamWaves()
  if(!title&&!spec)drawEvac(t)
- if(!p.departure){
+ if(!p.departure&&!p.fallen){
  if(spec||peek){let ex=p.x,ey=p.y;p.x=realX;p.y=realY;actor(p,true,t);p.x=ex;p.y=ey}else actor(p,true,t)
  }
  if(outside){
@@ -133,12 +134,15 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
  if(outside)rain(t,weatherCamera)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}
- if(mode==='depart')return
+ if(mode==='depart'||p.fallen)return
  if(mode==='home')return
  if(spec){label('SPECTATOR · WASD fly · Shift fast · wheel zoom · F2 to exit',480,520,12,'#ffca80','center');return}
  dangerVignette();hud();if(p.lastChance)lastChanceHud();extractHud(t);if(mode!=='atlas'){compass();hitCross()}}
 let last=0
-function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);dt*=lab.speed
+function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;acoustics(dt);if(mode==='dying'){
+  aftermath(dt)
+  dt=0
+ }else dt*=lab.speed
  if(combatCue.pause>0){
   const held=Math.min(dt,combatCue.pause)
   dt-=held;combatCue.pause-=held

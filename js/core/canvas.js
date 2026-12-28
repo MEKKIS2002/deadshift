@@ -113,7 +113,7 @@ function textSprite(t,size,col){
    for(let y=0;y<7;y++){let bits=parseInt(code.slice(y*2,y*2+2),16);for(let j=0;j<5;j++)if(bits&(16>>j))g.fillRect(n*6+j+1,y+1,1,1)}})
   sp={c:m,w:s.length*6-1,base:8,small:true};textSprites.set(key,sp);return sp
  }
- let m=document.createElement('canvas'),g=m.getContext('2d'),font=gameFont(size)
+ let m=document.createElement('canvas'),g=m.getContext('2d',{willReadFrequently:true}),font=gameFont(size)
  g.font=font;let w=Math.max(1,Math.ceil(g.measureText(t).width)+2),px=fontPx(size),h=Math.ceil(px*1.3)+2
  m.width=w;m.height=h;g.font=font;g.textBaseline='alphabetic';g.fillStyle='#fff';let base=Math.ceil(px*.95)+1;g.fillText(t,1,base)
  let im=g.getImageData(0,0,w,h),a=im.data
