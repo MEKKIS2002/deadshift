@@ -25,6 +25,8 @@ function useMap(name){
  let m=maps[name]
  if(!m)return
  ;({OX,OY,X,Y,solids,pads}=m)
+ for(const tile of lampTiles.values())tile.canvas.width=1
+ lampTiles.clear();lampRevision++
  mapName=name;lastShadow=''
 }
 function inBase(){return mapName==='safehouse'}

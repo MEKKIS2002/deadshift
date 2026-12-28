@@ -169,16 +169,18 @@ function indexBody(b,x,y,a,roll){
  b.meal={x,y}
  let cs=Math.cos(a),sn=Math.sin(a),cx=x-3*cs,cy=y-3*sn
  let rx=1/(b.scale*(b.lost&12?19:24)+4)**2,ry=1/(b.scale*10*roll+5)**2
- let keys=b.print=[]
+ let keys=footprintScratch,count=0
  let i0=Math.floor(cx/4),j0=Math.floor(cy/4)
  for(let j=j0-8;j<=j0+8;j++)for(let i=i0-8;i<=i0+8;i++){
  let dx=i*4+2-cx,dy=j*4+2-cy
  if((cs*dx+sn*dy)**2*rx+(cs*dy-sn*dx)**2*ry>1)continue
  if(b.wallHit&&!line({x,y},{x:i*4+2,y:j*4+2},0,eyeLevel))continue
  let key=j*4096+i
- keys.push(key);footing.set(key,(footing.get(key)||0)+1)
+ keys[count++]=key;footing.set(key,(footing.get(key)||0)+1)
  }
+ b.print=keys.slice(0,count)
 }
+const footprintScratch=new Int32Array(17*17)
 function unindexBody(b){
  if(!b.print)return
  for(let k of b.print){
@@ -357,6 +359,7 @@ function drawGround(){
  for(let i=Math.floor((p.x-w)/CELL);i<=Math.floor((p.x+w)/CELL);i++){
  let key=j*128+i,cell=groundCells.get(key)
  if(!cell)continue
+ if(!spectating()&&(cell.x>sightBounds.right||cell.x+CELL<sightBounds.left||cell.y>sightBounds.bottom||cell.y+CELL<sightBounds.top))continue
  let ink=recentGround.get(key)
  if(!ink){
  if(recentGround.size>=84){
@@ -390,6 +393,11 @@ function drawBodies(){
  }
  falling.length=pending
  drawGround()
- for(let b of falling)if(!b.removed)drawBody(b,false)
+ // A complex window/door clip per joint is expensive on tiled GPUs.
+ if(falling.length>=8)drawClippedBatch(paintFalls)
+ else paintFalls()
+}
+function paintFalls(){
+ for(const b of falling)if(!b.removed)drawBody(b,false)
 }
 

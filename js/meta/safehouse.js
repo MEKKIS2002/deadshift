@@ -133,7 +133,7 @@ function baseSpotList(){return [
  {x:BX+1355,y:BY+415,r:72,label:'Quartermaster · companions',use:()=>quartermaster(2)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and rewards',use:()=>radioPage()},
+ {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and rewards',use:()=>{playFX('staticBurst',.15,null,1.3);radioPage()}},
  {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
  {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
@@ -478,12 +478,10 @@ function paintBase(){
  // 5f. Kennel Bay & Firing Range
  // Companion kennels (SCOUT hound bed, KITE quad-rotor pad, AXLE charging bay + feeding bowls)
  pixPanel(1285,305,72,50,'#3a2a20',{shadow:true,mat:'wood',seed:1285});O(1321,330,28,18,'#7a5a3a');O(1321,330,20,12,'#9a7a4a')
- O(1321,332,16,9,'#8a5a2a');O(1310,327,7,6,'#9a6a3a');O(1306,323,3,4,'#5a3a1a');O(1332,337,5,3,'#7a4a1a')
  O(1366,348,6,6,'#555');O(1366,348,4,4,'#3a6a8a');label('SCOUT',1321,299,8,'#ffc378','center')
  pixPanel(1418,305,72,50,'#1c2226',{shadow:true,mat:'metal',seed:1418});O(1454,330,22,22,'#2a3a44');g.strokeStyle='#74dfd5';g.lineWidth=1.5;g.beginPath();g.arc(1454,330,19,0,pi*2);g.stroke()
- rot(1454,330,.35,()=>{box(-12,-2.5,24,5,'#c9d4d8');box(-2.5,-12,5,24,'#c9d4d8');for(let [u,v] of [[-12,-12],[12,-12],[-12,12],[12,12]]){O(u,v,5.5,5.5,'#20282c');O(u,v,3.8,3.8,'#55656c')}O(0,0,5,5,'#2f3b40');dot(0,0,1.8,'#74dfd5')});label('KITE',1454,299,8,'#74dfd5','center')
- pixPanel(1510,415,52,72,'#1c2226',{shadow:true,mat:'metal',seed:1510});box(1516,421,40,60,'#2c363e');box(1522,428,28,22,'#7f97b0');dot(1530,437,2.2,'#adc7ff');dot(1542,437,2.2,'#adc7ff')
- box(1522,456,28,16,'#d79a3a');box(1524,458,24,4,'#f0b85a');for(let u of [1524,1533,1542])O(u+3,474,4,4,'#111');label('AXLE',1536,409,8,'#adc7ff','center')
+ label('KITE',1454,299,8,'#74dfd5','center')
+ pixPanel(1510,415,52,72,'#1c2226',{shadow:true,mat:'metal',seed:1510});box(1516,421,40,60,'#2c363e');label('AXLE',1536,409,8,'#adc7ff','center')
  // Range Arms Locker & Target Controls & Sandbag Trap
  drawLockerRow(1214,536,3,22,28,'#3a4a52','S');label('LOCKER',1248,554,8,'#d8e8f0','center')
  pixPanel(1348,935,74,34,'#5d4736',{shadow:true,mat:'wood',seed:1348});box(1364,944,42,16,'#1e2e24');label('RESET',1385,955,7,'#78e69a','center')
@@ -577,6 +575,7 @@ function targetDamage(m,d){
  playFX('snap',.12,m,1.6)
 }
 function baseTick(dt){
+ baseStationTick()
  dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
  for(let s of baseSpots){
@@ -630,6 +629,7 @@ function drawBase(t){
   box(BX+690,BY+785,296,210,outpost().paint===1?'#306548':'#284580');c.restore()
  }
  drawFacilityDisplays()
+ baseStationArt(t,cx,cy,cz)
  drawDecor(c,BX,BY)
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
@@ -696,6 +696,92 @@ function drawBase(t){
  if(!spec){drawReticle(p.gun);hitCross()}
  if(basePrompt){
   keyCue('E',480,478)
+ }
+ c.restore()
+}
+
+function baseSignalReady(){
+ const s=outpost()
+ return s.ready||dailyIds.some(i=>dailyReady(s,i))
+}
+function baseStationTick(){
+ if(time>=(p.nextSignal??2)){
+  p.nextSignal=time+11+rnd(10)
+  const radio={x:BX+1100,y:BY+230}
+  if(dist(p,radio)<310){
+   p.receiving=time+1.05
+   playFX('staticBurst',.17,radio,.92)
+   playFX('snap',.09,radio,.81,.96)
+  }
+ }
+ if(time>=(p.nextTap??1)){
+  p.nextTap=time+3+rnd(4)
+  const tap={x:BX+1213,y:BY+1024}
+  if(dist(p,tap)<180){
+   p.dripAt=time
+   playFX('drip',.14,tap,.86,.21)
+  }
+ }
+}
+const dockedCrew=[{speed:0,task:'rest'},{},{}]
+function baseStationArt(t,cx,cy,zoom){
+ const x=cx-BX,y=cy-BY,w=480/zoom+82,h=270/zoom+70
+ const near=(u,v)=>Math.abs(u-x)<w&&Math.abs(v-y)<h
+ c.save();c.translate(BX,BY)
+ if(near(1100,230)){
+  const ready=baseSignalReady(),receiving=p.receiving>time,frame=Math.floor(t*12)
+  const col=ready?'#ffd17a':'#82ffcc'
+  box(1075,221,40,18,'#0b2324')
+  for(let j=0;j<19;j++){
+   const peak=Math.floor((receiving?8:3)*Math.abs(Math.sin(j*2+frame*.51)*Math.cos(j*.27+frame*.24)))
+   box(1076+j*2,230-peak,1,1+peak*2,col)
+  }
+  box(1076+frame%38,222,1,16,'#b5ffe35c')
+  for(let k=0;k<9;k++)if((k*17+frame)%11<3)box(1014+k%3*5,218+Math.floor(k/3)*18,3,2,'#78dcc3')
+  if(ready||receiving){
+   box(1141,220,5,3,col);glow(1143,222,20,ready?'#ffad4080':'#8effcf66')
+   if(ready){
+    box(1118,241,29,9,'#181c1b')
+    label('CLAIM',1133,248,8,col,'center')
+   }
+  }
+ }
+ if(near(798,336))box(785,330+Math.floor(t*9)%11,27,1,'#dcffdf59')
+ if(insideVan()){
+  box(418+Math.floor(t*15)%44,590,1,14,'#99ffff79')
+  if(Math.sin(t*5)>0)box(453,592,3,3,'#fff194')
+ }
+ if(near(556,851)){
+  box(537,834,19,10,'#102220')
+  for(let i=0;i<5;i++)box(539+i*3,837,2,5,i<4||Math.sin(t*9)>0?'#86dc94':'#365341')
+  box(564,839,4,3,'#ffb654');glow(566,840,15,'#ffab4140')
+ }
+ if(near(1213,1019)){
+  const dt=time-p.dripAt
+  box(1211,1023,4,7,'#788793');box(1212,1022,2,6,'#c0d2cd')
+  if(dt>=0&&dt<.21)box(1212,1021-8*(dt/.21)**2,2,3,'#afe6ff')
+  else if(dt>=.21&&dt<.62){
+   const r=(dt-.21)*18
+   for(const side of [-1,1])box(1212+side*r,1013,2,1,'#a6deff')
+  }
+ }
+ for(const i of profile.crew.owned){
+  const u=[1321,1454,1536][i],v=[330,330,451][i]
+  if(!near(u,v))continue
+  const awake=Math.hypot(p.x-BX-u,p.y-BY-v)<105
+  rot(u,v,[2.82,.38,pi/2][i],()=>{
+   c.scale(1.05,1.05)
+   if(i===0){
+    c.scale(1,.92+.04*Math.sin(t*2.3))
+    dockedCrew[0].task=awake?'idle':'rest'
+    shepherd(dockedCrew[0],awake?t:t*.18)
+   }else if(i===1)kiteBody(dockedCrew[1],0)
+   else axleBody(dockedCrew[2],t)
+  })
+  if(i>0){
+   const n=Math.floor(t*2)%5
+   for(let j=0;j<4;j++)box(u-8+j*4,v+17,3,2,j<n?'#7dffc1':'#344843')
+  }
  }
  c.restore()
 }

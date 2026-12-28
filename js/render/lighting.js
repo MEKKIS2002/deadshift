@@ -60,9 +60,11 @@ function lampStamp(dest,l,style){
  const key=style+':'+l.x+':'+l.y+':'+r+':'+l.col+':'+l.kind
  let tile=lampTiles.get(key)
  if(!tile||tile.revision!==lampRevision){
-  const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=Math.ceil(r*1.3)
+  const canvas=tile?.canvas||document.createElement('canvas')
+  if(!tile)canvas.width=canvas.height=Math.ceil(r*1.3)
   const g=canvas.getContext('2d'),scale=canvas.width/(2*r)
+  if(tile)g.clearRect(0,0,canvas.width,canvas.height)
+  g.save()
   g.setTransform(scale,0,0,scale,(r-l.x)*scale,(r-l.y)*scale)
   g.clip(lightShape(l,r))
   g.translate(l.x,l.y)
@@ -75,8 +77,16 @@ function lampStamp(dest,l,style){
     if(l.kind!=='ambient'){layer(42,'43');g.scale(1,.48);layer(22,'92')}
    }else{layer(l.radius,'53');layer(46,'44');layer(16,'8c')}
   }
-  if(lampTiles.size>=80)lampTiles.delete(lampTiles.keys().next().value)
+  g.restore()
+  if(!tile&&lampTiles.size>=80){
+   const oldest=lampTiles.keys().next().value
+   lampTiles.get(oldest).canvas.width=1
+   lampTiles.delete(oldest)
+  }
   tile={canvas,revision:lampRevision};lampTiles.set(key,tile)
+ }
+ if(tile.frame!==time){
+  lampTiles.delete(key);lampTiles.set(key,tile);tile.frame=time
  }
  dest.drawImage(tile.canvas,l.x-r,l.y-r,2*r,2*r)
 }
@@ -117,6 +127,7 @@ function atmosphere(t,title){
   if(pulse>.02)box(p.x-lhw,p.y-lhh,lhw*2,lhh*2,'rgba(220,24,20,'+(0.13*pulse).toFixed(3)+')')
  }
  c.globalCompositeOperation='lighter'
+ const indoors=!title&&inside(p.x,p.y)
  let _v=view(),_lx=500*_v,_ly=285*_v
  if(!title&&mapName==='westbridge'&&p?.beacon&&typeof westAlarmBeacons!=='undefined'){
   for(const b of westAlarmBeacons){
@@ -133,10 +144,11 @@ function atmosphere(t,title){
  for(let l of lights){
   let r=(l.radius||95)*(l.kind?1.35:1.52)
   if(Math.abs(l.x-p.x)>_lx+r||Math.abs(l.y-p.y)>_ly+r)continue
+  if(indoors&&!spectating()&&(l.x+r<sightBounds.left||l.x-r>sightBounds.right||l.y+r<sightBounds.top||l.y-r>sightBounds.bottom))continue
   let {x,y,col,radius}=l,phase=t*1.7+x*.17+y,lv=current(l)
   if(lv<=0)continue
   const room=inside(x,y)
-  if(!title&&(room||inside(p.x,p.y))&&!clearSight(l))continue
+  if(!title&&(room||indoors)&&!clearSight(l))continue
   c.globalAlpha=(.8+.09*Math.sin(phase)+(Math.sin(phase*.8)>.985?.09*Math.sin(t*48):0))*lv
   if(l.post){lampStamp(c,l,'street');continue}
   if(room&&!title){lampStamp(c,l,'room');continue}
@@ -307,6 +319,7 @@ function roomOcclusion(){
  let _vw=560*view()+90,_vh=330*view()+90
  for(let r of walls){
  if(r.low||Math.abs(r.x+r.w/2-p.x)>r.w/2+_vw||Math.abs(r.y+r.h/2-p.y)>r.h/2+_vh)continue
+ if(!r.seenBox&&!r.fading&&(r.x>sightBounds.right+8||r.x+r.w<sightBounds.left-8||r.y>sightBounds.bottom+8||r.y+r.h<sightBounds.top-8))continue
  if(r.shelfBox){
   let vis=0,faces=[]
   if(p.x<r.x)faces.push([r.x-3,r.y,r.x-3,r.y+r.h])
@@ -353,6 +366,7 @@ function roomOcclusion(){
  }
  let any=false
  for(let k=0;k<n;k++){let s=r.seen[k];s+=(vis[k]-s)*Math.min(1,fdt*(vis[k]?11:2.8));r.seen[k]=s<.01?0:s;if(r.seen[k])any=true}
+ r.fading=any
  if(!any)continue
  let ex=hz?1:0,ey=hz?0:1
  for(let k=0;k<n;k++){

@@ -396,6 +396,7 @@ function drawBody(b,settle){
  }
  }
  if(!settle&&(Math.abs(p.x-x)>480*view()+48||Math.abs(p.y-y)>270*view()+48))return
+ if(!settle&&!spectating()&&(x+54<sightBounds.left||x-54>sightBounds.right||y+54<sightBounds.top||y-54-(b.lift||0)>sightBounds.bottom))return
  let r=b.look,a=b.a+turn,ink=settle?poseSlot(b,x,y):c
  ink.save();ink.globalAlpha=1;ink.translate(x,y);ink.rotate(a);ink.scale(b.scale,b.scale)
  oval(-1,2,13+14*t,11,'#0509126b',0,ink)

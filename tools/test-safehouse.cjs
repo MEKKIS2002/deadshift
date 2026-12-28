@@ -25,7 +25,17 @@ async function test(){
      if(!pads[j]&&!seen[j]){seen[j]=1;queue.push(j)}
     }
    }
-   for(let s of baseSpots)if(!seen[(s.y-BY)*SW+s.x-BX])throw Error('Unreachable '+s.label)
+   // Some interaction anchors sit on furniture. Reach a walkable tile
+   // where the actual interaction wins over every neighbouring prompt.
+   for(const s of baseSpots){
+    let reached=false
+    for(let dy=-s.r;dy<=s.r&&!reached;dy+=4)for(let dx=-s.r;dx<=s.r;dx+=4){
+     if(!seen[(s.y+dy-BY)*SW+s.x+dx-BX])continue
+     p.x=s.x+dx;p.y=s.y+dy;baseTick(0)
+     if(basePrompt===s){reached=true;break}
+    }
+    if(!reached)throw Error('Unreachable '+s.label)
+   }
    for(let [x,y] of [[660,645],[990,510],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1248,905],[1320,612],[1098,905],[1085,420]]){
     if(!seen[y*SW+x])throw Error('Blocked door '+x+','+y)
    }
@@ -67,7 +77,7 @@ async function test(){
   await page.waitForFunction(()=>!insideVan()&&p.x>BX+596,null,{timeout:4000})
   await page.keyboard.up('d')
   assert.equal(await page.evaluate(()=>basePrompt),null)
-  for(const [x,y,selector] of [[800,390,'.market .tile'],[936,800,'.skills .node']]){
+  for(const [x,y,selector] of [[800,390,'.qmCatalog .tile'],[936,800,'.skills .node']]){
    await place(x,y)
    await page.waitForFunction(()=>basePrompt&&dist(p,basePrompt)<basePrompt.r)
    await page.keyboard.press('e')

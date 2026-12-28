@@ -190,7 +190,7 @@ sample('boom',2.2,L=>{
  })
  }
  ambient=ac.createBufferSource();ambient.buffer=library.rain;ambient.loop=true
- ambGain=ac.createGain();ambGain.gain.value=.08;ambient.connect(ambGain).connect(master);ambient.start()
+ ambGain=ac.createGain();ambGain.gain.value=0;ambient.connect(ambGain).connect(master);ambient.start()
  ambGain.outdoor=fogBed(fogRainPCM,false)
  ambGain.indoor=fogBed(fogInsidePCM,true)
 }
@@ -327,7 +327,7 @@ function rainTarget(node,value){
  node.gain.setTargetAtTime(value,ac.currentTime,.22)
 }
 function mixRain(running,inside,fog,power){
- const volume=prefs.rain/100
+ const volume=inBase()?0:prefs.rain/100
  rainTarget(ambGain,!running?.012*volume:fog?0:(inside?.043:.175)*power*volume)
  rainTarget(ambGain.outdoor,fog&&!inside?.155*power*volume:0)
  rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
@@ -335,6 +335,7 @@ function mixRain(running,inside,fog,power){
 function acoustics(dt){
  if(!master)return
  const running=worldRunning()
+ if(baseMotor||inBase())baseAmbience(running&&inBase())
  mixRain(running,running&&(inBase()||shelter(p)||inDrain(p)),running&&!inBase()&&p.weather?.type===2,running?rainPower(time):0)
  if(!worldRunning())return
  if(!muted)fieldAudio()
@@ -362,3 +363,39 @@ layer.addEventListener('click',e=>{
  clearTimeout(pendingMenuClick)
  pendingMenuClick=setTimeout(()=>{pendingMenuClick=0;playFX('snap',.105,null,pitch)},0)
 },true)
+
+// One positional engine, disconnected when leaving the garage or opening a menu.
+let baseMotor=null
+function baseAmbience(on){
+ const dx=on?BX+556-p.x:0,d=on?Math.hypot(dx,BY+851-p.y):Infinity
+ if(d>=365||muted){
+  if(baseMotor){
+   const {source,gain}=baseMotor
+   gain.gain.setTargetAtTime(0,ac.currentTime,.035)
+   source.stop(ac.currentTime+.18);baseMotor=null
+  }
+  return
+ }
+ if(!baseMotor){
+  if(!library.baseMotor){
+   const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),out=buf.getChannelData(0)
+   // Whole cycles at both ends. The engine beats against the alternator.
+   for(let i=0;i<out.length;i++){
+    const a=2*pi*i/ac.sampleRate,r=25*a+.12*Math.sin(2*a)+.04*Math.sin(4.5*a)
+    out[i]=.31*Math.sin(2*r)+.23*Math.sin(4*r)+.12*Math.sin(6*r)+.07*Math.sin(8*r)+.04*Math.sin(199*a)+.04*Math.sin(301*a)
+   }
+   library.baseMotor=buf
+  }
+  const source=ac.createBufferSource(),gain=ac.createGain(),pan=ac.createStereoPanner()
+  source.buffer=library.baseMotor;source.loop=true;gain.gain.value=0
+  source.connect(gain).connect(pan).connect(master);source.start()
+  baseMotor={source,gain,pan}
+ }
+ const {gain,pan}=baseMotor
+ const volume=.094*(1-d/365)**2*(d<75||line(p,{x:BX+556,y:BY+812},0,eyeLevel)?1:.34)
+ if(Math.abs((baseMotor.level??-1)-volume)>.0005){
+  baseMotor.level=volume;gain.gain.setTargetAtTime(volume,ac.currentTime,.07)
+ }
+ const side=Math.round(clamp(dx/180,-.8,.8)*40)/40
+ if(baseMotor.side!==side){baseMotor.side=side;pan.pan.setTargetAtTime(side,ac.currentTime,.06)}
+}
