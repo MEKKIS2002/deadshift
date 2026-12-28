@@ -382,47 +382,89 @@ function roomFor(q){
  // Four retained rounds allow one extra converted round.
  return converting(q)?space+Math.min(otherSpace(q),Math.floor((space+(p.convertCarry||0))/4)):space
 }
+// Scout faces right. Keep the plume and head separate for wagging and sniffing.
+let scoutTiles
+function scoutCoat(){
+ const colors={k:'#211e23',b:'#704331',r:'#a66239',t:'#cd8951',g:'#e7b577',s:'#ab9886',c:'#e3d2b7',w:'#fff3da'}
+ function tile(rows){
+  const sheet=pixSheet(Math.max(...rows.map(row=>row.length)),rows.length)
+  rows.forEach((row,y)=>[...row].forEach((id,x)=>{if(colors[id])sheet.set(x,y,colors[id])}))
+  return sheet.canvas(false)
+ }
+ return {
+  coat:tile([
+   '.............kkkkkkkk',
+   '...kkkkkkkkkkgggggccck',
+   '..kccgggggggggttggcwwwk',
+   '.kcgggtttttttttttggcwwck',
+   'kcgtttttgtttttttttggcwck',
+   'kgttttttttttrrttttgggcck',
+   'kgtttrrrtttttttttttgccck',
+   'kgttrrrtttttttrrrttggcck',
+   'kcttrtttrrrrrrrrrttgccsk',
+   '.kggttgrrrbbrrrtttgccsk',
+   '.kccgggccssssrttggcwcck',
+   '..ksccsskkkkksggccwcsk',
+   '...kkkkk.....kssccssk',
+   '..............kkkkkk']),
+  plume:tile([
+   '....kkkkkk',
+   '..kkcwwwwwkk',
+   '.kcwwwwccwwwk',
+   'kcwwwcgttgcwck',
+   'kwwcgtbkkkccwk',
+   'kwcgtbk...kcck',
+   'kccgtbk....ksk',
+   '.ksgttbk....k',
+   '..ksgtttk',
+   '...kstrrbk',
+   '....kbbbk']),
+  face:tile([
+   'kk',
+   'kckk..kkk',
+   'kcsbkkggck',
+   '.krtgtgcwck',
+   '.ktgttcwkkck',
+   'kggttgwwkwwwkk',
+   'kgtttgcwwwwwwwkk',
+   'kgttggcwwwwwwckk',
+   'kgtttgccwwwwcckk',
+   'ktttgtcwkcccssk',
+   'kgttrtcckkckkk',
+   '.krtgtgccsk',
+   'kcsbkksssk',
+   'kckk..kkk',
+   'kk'])
+ }
+}
 function shepherd(b,t){
- let gait=b.stride||0,pace=clamp(b.speed/82,0,1),sniff=b.task==='idle'||b.task==='fetch'&&b.goal&&dist(b,b.goal)<34
- let dig=t<(b.digging||0),wag=.36*Math.sin(5*t)+.14*Math.sin(2*t)+pace*.14*Math.sin(gait)
- let tan='#b57743',cream='#e4b57b',fur='#392b27',ink='#16191c'
- // Tapered, jointed brush tail and a diagonal four-paw trot.
- let x=-9,y=0
- for(let j=0;j<6;j++){
- let a=wag*(1+j*.23)+.11*j,u=x-2.65*Math.cos(a),v=y+2.65*Math.sin(a),w=5-j*.55
- stroke(x,y,u,v,w+1.2,ink);stroke(x,y,u,v,w,j<4?'#785039':fur);stroke(x,y-.7,u,v-.7,w*.36,j<4?tan:'#604438');x=u;y=v
+ const art=scoutTiles??=scoutCoat()
+ const gait=b.stride||0,pace=clamp((b.speed||0)/82,0,1),sniff=b.task==='idle'||b.task==='fetch'&&b.goal&&dist(b,b.goal)<34
+ const dig=t<(b.digging||0),wag=.26*Math.sin(5*t)+.12*Math.sin(2*t)+pace*.14*Math.sin(gait)
+ for(const s of [-1,1])for(const f of [-1,1]){
+  const stride=s*f*Math.sin(gait)*pace*(f===1?5:4)+(dig&&f===1?s*Math.sin(t*29)*5:0)
+  const hip=f*7,paw=hip+stride+f*2
+  stroke(hip,s*4,paw,s*6,4,'#45362e')
+  stroke(hip,s*4,paw,s*6,3,'#c6af92')
+  box(paw-1,s*6-1,4,3,'#f9ebd3');box(paw+2,s*6,1,1,'#af9881')
  }
- for(let s of [-1,1])for(let f of [-1,1]){
- let stride=s*f*Math.sin(gait)*pace*(f===1?5:4)+(dig&&f===1?s*Math.sin(t*29)*5:0)
- let hip=f*7,knee=hip+stride*.57-f*1.5,paw=hip+stride+f*2
- stroke(hip,s*4,knee,s*6.1,4.2,fur);stroke(knee,s*6.1,paw,s*6.2,3.1,tan)
- oval(paw+1,s*6.2,2.5,1.5,cream);dot(paw+2,s*6.7,.5,fur)
- }
- let sway=Math.sin(gait)*pace*.8
- oval(-7,sway,6.7,5.8,ink);oval(-7,sway,6,5,'#96603b')
- oval(3,0,9.8,6.8,ink);oval(3,0,9.2,6.2,tan)
- for(let s of [-1,1]){
- oval(6,s*4.1,4.9,2.2,'#c4894c',s*.21)
- stroke(6,s*5.3,9,s*4.7,1,cream)
- }
- poly([[-12,0],[-9,-3],[-4,-4],[0,-3],[5,-5],[9,-3],[9,3],[5,5],[0,3],[-6,4],[-10,2]],'#292427')
- stroke(-9,-1,3,-2,2,'#463a33');stroke(-3,0,6,1,1,'#584538')
- for(let j=0;j<6;j++)stroke(j*2-8,-2+(j%3),j*2-6,-3+(j%3),.7,'#71563b')
- rot(8,0,sniff?.32*Math.sin(t*7):.08*Math.sin(gait)*pace,()=>{
- let bob=sniff?1.4+Math.sin(t*11):Math.sin(gait*2)*pace*.55
- c.translate(bob,0)
- oval(1,0,4.2,5.8,fur);box(0,-5,3,10,'#254b50');box(1,-5,1,10,'#76b9b0');box(0,-2,3,4,'#e6b660')
- oval(7,0,5.8,5.2,ink);oval(7,0,5.1,4.7,'#b4743e')
- for(let s of [-1,1]){
- let ear=2+Math.sin(t*4+s)*.62
- poly([[4,s*1.4],[ear,s*6.8],[8,s*4.1]],fur,ink,1)
- poly([[4,s*3],[ear+.7,s*5.6],[6,s*4]],'#b07b58')
- oval(9,s*3,2.4,1.35,cream);dot(9.6,s*2.65,.94,ink)
- }
- oval(10,0,4.4,2.65,'#503932');oval(13,0,3.3,2.35,'#2b2422')
- oval(15.4,0,1.55,2.1,'#10161b');dot(15.5,-.65,.48,'#a29d93')
- if(b.cargo)rot(15,0,pi/2,()=>{c.scale(.63,.63);itemSprite(b.cargo)})
+ ctx.save();ctx.imageSmoothingEnabled=false
+ ctx.drawImage(art.coat,-13,-7)
+ rot(-10,0,wag,()=>ctx.drawImage(art.plume,-8,-9))
+ // Crimson knot with two short trailing folds.
+ rot(5,5,.2*wag,()=>{
+  poly([[2,-2],[-7,2],[-4,3],[-5,5],[2,1]],'#ad2430','#501a23',1)
+  box(-4,2,4,1,'#ed5246')
  })
+ rot(8,0,sniff?.32*Math.sin(t*7):.08*Math.sin(gait)*pace,()=>{
+  ctx.translate(sniff?1.4+Math.sin(t*11):Math.sin(gait*2)*pace*.55,0)
+  poly([[-2,-7],[2,-6],[1,5],[-3,7],[-5,0]],'#741d26','#411823',1)
+  poly([[-2,-6],[1,-5],[0,5],[-2,6],[-4,0]],'#d63732')
+  box(-3,-3,1,5,'#ff6750');box(-3,5,3,2,'#ac2029')
+  ctx.drawImage(art.face,1,-7)
+  if(b.cargo)rot(15,0,pi/2,()=>{ctx.scale(.63,.63);itemSprite(b.cargo)})
+ })
+ ctx.restore()
 }
 
 function kiteBody(b,t){

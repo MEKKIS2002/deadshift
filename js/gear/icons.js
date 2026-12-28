@@ -395,23 +395,7 @@ function crewIcon(i){
  if(crewIcons[i])return crewIcons[i]
  let S=pixSheet(48,32)
  if(i===0){
-  // Scout: a German shepherd standing in profile: tan body, black saddle, upright ears, teal collar
-  let fur='#b8743e',dark='#2a2224',tan='#dca066'
-  // tail, hanging in a curve
-  S.part([[13,8,10],[14,7,9],[15,6,8],[16,5,7],[17,5,7],[18,5,7],[19,6,7]],shadeHex(fur,-.15))
-  // legs (back pair darker), drawn first so the body overlaps them
-  for(let [x,t] of [[12,1],[16,0],[27,1],[31,0]]){let rows=[];for(let y=19;y<=24;y++)rows.push([y,x,x+2]);rows.push([25,x,x+3]);S.part(rows,t?shadeHex(fur,-.3):fur)}
-  // body: deep chest at the front, tucked belly
-  let body=[];for(let y=10;y<=21;y++){let a=y<12?14:10,b=y<19?34:y<21?33:30;if(y>=19)a=y<21?11:12;body.push([y,a,b])}
-  S.part(body,fur)
-  S.part([[10,14,30],[11,12,31],[12,11,31],[13,11,30],[14,12,27],[15,14,24]],dark,{light:.18})
-  // neck and head
-  S.part([[5,31,39],[6,30,40],[7,30,42],[8,30,45],[9,31,46],[10,31,46],[11,32,44],[12,33,39],[13,33,36]],fur)
-  S.part([[0,33,33],[1,32,34],[2,32,34],[3,31,35],[4,31,35]],dark);S.part([[0,37,37],[1,36,38],[2,36,38],[3,36,39],[4,36,39]],dark)
-  S.part([[7,33,37],[8,33,36],[6,34,36]],dark,{light:.15})
-  S.rect(45,8,2,2,'#14100e');S.set(38,6,'#f2e6c8');S.set(39,6,'#14100e');S.rect(41,11,4,1,shadeHex(fur,-.45))
-  S.rect(34,12,3,2,'#55e0c8')
-  S.rect(14,20,17,1,tan)
+  return crewPortrait(0)
  }else if(i===1){
   // Kite: a quad drone seen slightly from the side, four rotors on arms and a camera pod
   let body='#c9cfd1',dark='#2a2f33'
