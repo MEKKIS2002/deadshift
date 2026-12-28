@@ -27,7 +27,7 @@ const assert=require('node:assert/strict')
   await inspect(page.locator('[data-key="m3"]'),'materials')
   for(const map of ['city','westbridge']){
    await page.evaluate(map=>{play();deploy(map)},map)
-   await page.waitForFunction(map=>mapName===map&&wave===1&&time>.2,map,{timeout:60000})
+   await page.waitForFunction(map=>typeof mapName!=='undefined'&&mapName===map&&wave===1&&time>.2,map,{timeout:60000})
    const result=await page.evaluate(()=>{
     lab.f0=lab.f5=true
     const results=[]

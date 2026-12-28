@@ -585,3 +585,34 @@ p.lost{color:#ff9f8a}
 #layer .stationMain:has(.care){grid-template-rows:minmax(0,1fr);height:0} #layer .stationMain section:has(.care){overflow-y:scroll;min-height:0;max-height:100%}
 #layer .locker .baggrid .vestPocket{background:#233031;box-shadow:inset 0 2px #748c7d}
 #layer .locker .baggrid .vestLabel{grid-column:1/-1;display:flex;align-items:center;background:#121b20;color:#abcbba;padding:.45cqw;font-size:1.55cqw;text-transform:uppercase}
+
+/* Recovered goods retain the exit modifier. The market quotes them later. */
+.haul,.saleSlip{font-family:var(--fh);text-align:left;min-height:0}
+.haul{flex:none;margin-bottom:.55cqw;background:#0a1317;border:1px solid #344449;padding:.68cqw .9cqw}
+.haul header,.saleSlip header,.saleSlip .saleBalance{display:flex;justify-content:space-between;align-items:center;letter-spacing:.07em;font-size:1.22cqw;color:#a5c8c4}
+.haul header span,.saleSlip .saleBalance b{color:#ffca68}
+.haul>div{display:flex;gap:.45cqw;overflow:auto;scrollbar-width:thin;scrollbar-color:#496063 #0b1216;padding-top:.48cqw}
+.haul article{flex:0 0 9.6cqw;text-align:center;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 11%,#111a20),#151e23);border-bottom:.18cqw solid var(--ink);padding:.36cqw .18cqw}
+.haul img,.saleSlip img{image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 .2cqw #05090ba1)}
+.haul img{height:3.3cqw;width:6cqw}
+.haul article span,.haul article b{display:block;font-size:1.15cqw;line-height:1.1;color:#e5edea}
+.haul article b{color:var(--ink);font-size:1.32cqw}
+.saleSlip{display:flex;flex-direction:column;height:100%;gap:.72cqw;padding:.35cqw}
+.saleSlip header span{color:#78ebbd;border:1px solid;padding:.18cqw .44cqw}
+.saleSlip strong{color:#85efc2;font-size:2.8cqw;line-height:1}
+.saleLines{flex:1;min-height:0;overflow:auto;border-block:2px dashed #44545b;scrollbar-width:thin}
+.saleLines>div{display:flex;align-items:center;gap:.5cqw;padding:.34cqw 0;border-bottom:1px solid #314047;font-size:1.25cqw}
+.saleLines img{width:2.45cqw;height:2cqw}
+.saleLines b{margin-left:auto;color:#f9cc79}
+@keyframes recoveredItem{from{opacity:0;transform:translateY(.85cqw);filter:brightness(2)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:no-preference){
+ .haul article,.saleLines>div{animation:recoveredItem .22s steps(6) calc(.06s * var(--i)) backwards}
+ .saleSlip strong{animation:pop .36s steps(8)}
+}
+#layer.drag .inHand{opacity:.44}
+#layer.drag .snapHere,#layer.drag .badFit{outline:2px solid #77edc2;outline-offset:-3px;box-shadow:inset 0 0 1.4cqw #54dcae55}
+#layer.drag .badFit{outline-color:#ff8875;box-shadow:inset 0 0 1.4cqw #f7625440}
+#layer .saleSlip .mxSell{background:#25453d;color:#adf6d6;border:1px solid #528575;min-height:3cqw}
+#layer .saleSlip .mxSell:hover{background:#366055}
+#layer .caseTitle button.tidyBag{font:1.1cqw var(--fh);letter-spacing:.04em;text-transform:uppercase;color:#b3dfd4;background:#213331;padding:.12cqw .5cqw;min-height:0;border:1px solid #405654}
+#layer .caseTitle button.tidyBag:hover{color:white;border-color:#8cddc2}

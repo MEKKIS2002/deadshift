@@ -29,7 +29,7 @@ function sellArmor(key,tier){
  const slot=key.slice(1),source=key[0]==='p'?profile.kit:stores()
  if(!inBase()||mode!=='hub'||!armorSlots.includes(slot.split(':')[0])||!tier||source.armor?.[slot]!==tier)return
  delete source.armor[slot];delete source.gear?.[slot]
- profile.coins+=armorRefund(tier);saveProfile();playFX('coin',.4);stashPage('Armor')
+ profile.coins+=armorRefund(tier);saveProfile();saleFoley();stashPage('Armor')
 }
 function savedArmor(g){
  // Exclude floor position, toss and rendering state from the save.
@@ -126,7 +126,7 @@ function sellGun(key,n){
   delete kit.purchased[slot];delete kit.fits[slot];kit[slot]=null
  }
  profile.coins+=payout
- saveProfile();playFX('coin',.4);stashPage('Weapons')
+ saveProfile();saleFoley();stashPage('Weapons')
 }
 // Quantities stay compatible with crafting and old saves. Each copy has its own cell.
 const stockCols=12
@@ -294,7 +294,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
    }
    storeGun(fromBag?a.slot:Number(a.key.slice(1)))
   }
-  playFX('rack',.26)
+  handleItem(a)
  }
  root.addEventListener('click',e=>{
   const key=e.target.closest('[data-key]')?.dataset.key
@@ -316,7 +316,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   dx=rows.includes(source)?Math.floor((e.clientX-rect.left)*source.w/rect.width):0
   dy=rows.includes(source)?Math.floor((e.clientY-rect.top)*source.h/rect.height):0
   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',source.name)
-  el.classList.add('lifting')
+  handleItem(source,true);el.classList.add('lifting')
   if(rows.includes(source)&&!source.disabled&&(source.field!=null||source.category==='Armor'))operator.classList.add('valid')
   if(rows.includes(source)&&source.slot&&!source.disabled)
    root.querySelectorAll('[data-slot="'+source.slot+'"]').forEach(q=>q.classList.add('valid'))
@@ -349,7 +349,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   clear()
   if(wear)return transfer(a)
   if(pos&&rows.includes(a)){
-   layout[a.uid]=pos;s.stockLayout=layout
+   handleItem(a);layout[a.uid]=pos;s.stockLayout=layout
    saveProfile();stashPage(filter,a.key)
   }else if(pos||e.target.closest('[data-slot]')?.dataset.slot===a.slot&&rows.includes(a))transfer(a,pos)
  }

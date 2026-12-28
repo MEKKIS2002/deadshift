@@ -307,7 +307,28 @@ function searchAudio(f){
  playFX(metal?'latch':bag?'zip':'drag',metal?.135:bag?.14:.09,f,.79+rnd(.13))
  playFX('cloth',.11,f,.88+rnd(.2),.11)
  if(metal)playFX('metal_thud1',.092,f,.93+rnd(.23),.32)
- else if(/desk|drawer|filing/i.test(f.name))playFX('metal_scrape1',.055,f,1.36,.06)
+ else if(/desk|drawer|filing/i.test(f.name)){
+  playFX('metal_scrape1',.055,f,1.36,.06)
+  playFX('metal_thud1',.064,f,.74,.29)
+ }
  else if(!bag)playFX('snap',.073,f,.69,.22)
  else playFX('cloth',.078,f,1.18,.19)
+}
+
+// Keep equipment foley below weapon actions. Recorded metal and magazine
+// transients sit over the same cloth bed as the player's field gear.
+function handleItem(q,lift=false){
+ const metal=q?.type==='dropped'||q?.type==='melee'||q?.category==='Weapons'||q?.type==='reserve'
+ const hard=metal||q?.type==='wear'||q?.category==='Armor'||q?.type==='key'
+ playFX('cloth',lift?.085:.062,null,lift?1.14:.88)
+ if(lift)return
+ if(q?.type==='treasure')playFX('coin',.10,null,1.07,.035)
+ else if(hard)playFX(metal?'revolver_magin':'metal_thud1',metal?.13:.085,null,metal?1.12:1.35,.032)
+ else playFX('snap',.085,null,.84,.042)
+}
+function saleFoley(count=1){
+ playFX('terminalKey',.15,null,.85)
+ playFX('revolver_magout',.13,null,1.18,.075)
+ playFX('coin',.2,null,.93,.15)
+ if(count>1)playFX('coin',.11,null,1.12,.235)
 }

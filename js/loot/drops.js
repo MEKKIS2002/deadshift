@@ -50,7 +50,7 @@ function pickupAmmo(q){
 function grab(q){
  if(q.kind==='utility'){
  if((q.slot>=firstMedicine?suppliesFull():utilityFull()))return
- p.bag[q.slot]++;revealLoot(q);playFX('cloth',.13);return
+ p.bag[q.slot]++;revealLoot(q);pocketLoot(q);return
  }
  if(q.kind==='cash'||q.kind==='scrap'){
  let last=p.receipts[q.kind]
@@ -61,7 +61,7 @@ function grab(q){
  else if(q.kind==='scrap'){q.n=Math.round(q.n*(p.scrapSkill||1));p.scrap+=q.n;p.looted=(p.looted||0)+q.n*4}
  else pickupAmmo(q)
  if(q.fromContainer)revealLoot({...q,n:Math.round(q.n*10)/10})
- playFX(q.kind==='cash'?'coin':'snap',.095)
+ pocketLoot(q)
 }
 function itemSprite(q){
  if(q.kind==='utility')return utilityIcon(q.slot,0,0,1.08)

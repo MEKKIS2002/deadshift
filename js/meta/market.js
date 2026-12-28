@@ -3,11 +3,13 @@ const marketPeriod=6*3600000,marketRecovery=72*3600000
 function marketBook(){return profile.exchange??={stock:{},fills:[]}}
 function storeValuables(result){
  const book=marketBook(),stock=book.stock,n=p.valuables.length
+ const recovered=result.recovered=[]
  const rate=Math.round((result.mult??1)*100)
  book.rates??={}
  for(const q of p.valuables){
   const id=tradeGoods.findIndex(g=>g.name===q.name)
   if(id<0)continue
+  recovered.push({id,value:Math.round(tradeGoods[id].price*rate/100)})
   stock[id]=(stock[id]||0)+1
   if(rate!==100){
    const rates=book.rates[id]??={}
@@ -87,7 +89,7 @@ function fillOrder(basket,expected,at=Date.now()){
  }
  book.fills=book.fills.filter(f=>at-f.at<marketRecovery+28*marketPeriod).concat(order.lines)
  profile.coins+=order.total
- saveProfile();playFX('coin',.52)
+ saveProfile();saleFoley(order.count)
  return true
 }
 const marketIcon=[]
@@ -103,7 +105,7 @@ function trendLine(id,at,large=false){
 function openMarket(id){
  if(!inBase())return
  const book=marketBook(),stock=book.stock,owned=g=>stock[g.id]||0
- let basket={},selected=id??tradeGoods.find(owned)?.id??3,filter='all',status='',sort='owned'
+ let receipt=null,basket={},selected=id??tradeGoods.find(owned)?.id??3,filter='all',status='',sort='owned'
  const fmt=n=>n.toLocaleString('en-US')
  quarterFrame(true,'<div class="exchange"></div>')
  const root=layer.querySelector('.exchange')
@@ -132,11 +134,21 @@ function openMarket(id){
   ${skill.appraise()>1?'<p>Appraiser adds 10%.</p>':''}
   <div class="mxOrder"><div><small>${status||'ORDER · '+order.lines.length+' TYPES'}</small><button data-action="clear">Clear</button></div>
   <button class="mxSell" data-action="sell" ${order.count?'':'disabled'}>Sell ${order.count} item${order.count===1?'':'s'} &nbsp; · &nbsp; ◈ ${fmt(order.total)}</button></div></aside>`
+  if(receipt){
+   const lines=receipt.lines.slice().sort((a,b)=>b.total-a.total)
+   root.querySelector('.mxRight').innerHTML=`<section class="saleSlip">
+    <header>QUARTERMASTER <span>✓ SETTLED</span></header>
+    <small>${receipt.count} SOLD &nbsp; / &nbsp; ${lines.length} ITEM TYPES</small>
+    <strong>+ ◈ ${fmt(receipt.total)}</strong>
+    <div class="saleLines">${lines.map(({id,qty,total},i)=>`<div style="--i:${Math.min(i,6)}"><img src="${marketArt(tradeGoods[id])}"><span>${tradeGoods[id].name} ×${qty}</span><b>${fmt(total)}</b></div>`).join('')}</div>
+    <div class="saleBalance">WALLET <b>◈ ${fmt(profile.coins)}</b></div>
+    <button class="mxSell" data-action="done">Back to market</button></section>`
+  }
   root.querySelector('.mxList').scrollTop=scroll
   root.onclick=e=>{
    const b=e.target.closest('button'),d=b?.dataset||{},row=e.target.closest('[data-row]')
    if(!b&&!row||b?.disabled)return
-   status=''
+   receipt=null;status=''
    if(d.filter)filter=d.filter
    if(d.sort)sort=d.sort
    if(row)selected=+row.dataset.row
@@ -149,7 +161,7 @@ function openMarket(id){
     case 'max':basket[selected]=owned(g);break
     case 'sell':
      if(!fillOrder(basket,order.total)){status='PRICE CHANGED · REVIEW';break}
-     status='SOLD '+order.count+'   /   +'+fmt(order.total)+' COINS'
+     receipt=order
      basket={};layer.querySelector('.wCoin').innerHTML=amount('coin',profile.coins)
    }
    paint()

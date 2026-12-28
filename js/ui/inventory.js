@@ -265,6 +265,28 @@ function arrangeBackpack(list){
   }
  }
  const packGrid=section(currentPack(),packUsed(),packCapacity())
+ if(mode==='inventory'&&slots.length>0){
+  const tidy=document.createElement('button')
+  tidy.className='tidyBag';tidy.textContent='Compact'
+  tidy.title='Close empty gaps without changing item order'
+  packGrid.parentElement.previousElementSibling.insertBefore(tidy,packGrid.parentElement.previousElementSibling.lastChild)
+  tidy.onclick=()=>{
+   const cells=[...packGrid.children]
+   const filled=cells.filter(node=>node.dataset.id!=null)
+   const free=cells.filter(node=>node.dataset.id==null)
+   const ordered=filled.concat(free)
+   ordered.forEach((node,k)=>{
+    if(node.dataset.id!=null){
+     layout[list[node.dataset.id].uid]=k
+     if(+node.dataset.place!==k&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      node.animate([{transform:'translateY(-4px)',filter:'brightness(1.7)'},{transform:'none',filter:'none'}],{duration:160,delay:Math.min(k,8)*22,easing:'steps(5)'})
+    }
+    node.dataset.place=k
+   })
+   packGrid.replaceChildren(...ordered)
+   playFX('zip',.11,null,1.24);playFX('snap',.085,null,.92,.12)
+  }
+ }
  for(let k=0;k<count;k++){
   const el=used.get(k)||document.createElement('div')
   if(!used.has(k))el.className='slot vacant'
@@ -287,6 +309,8 @@ function arrangeBackpack(list){
    from.replaceWith(spacer);el.replaceWith(from);spacer.replaceWith(el)
   }
   bag.scrollTop=prev
+  handleItem(list[i].q)
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)from.animate([{transform:'scale(.88)',filter:'brightness(1.6)'},{transform:'scale(1.04)'},{transform:'none',filter:'none'}],{duration:190,easing:'steps(6)'})
  }
 }
 function inventory(trade=false,focus=null){
@@ -395,7 +419,8 @@ function inventory(trade=false,focus=null){
  if(sale){if(v.q.type==='treasure')p.yachtCoins=(p.yachtCoins||0)+v.cost;p.coins+=v.cost;p.sold=(p.sold||0)+1}
  else if(v.q.type==='reserve'){spill(p,'ammo',v.q.n,v.q.slot);let q=drops.at(-1);q.toss=null;q.height=0;q.repacked=true;q.ignored=36+16*p.magnet}
  else putOnFloor({...v.q,...dropSpot(),angle:-.3},false)
- playFX('snap',.35);inventory(trade)
+ if(sale)saleFoley();else handleItem(v.q)
+ inventory(trade)
  }
  for(let e of layer.querySelectorAll('[data-id]')){
  let i=+e.dataset.id
@@ -407,12 +432,27 @@ function inventory(trade=false,focus=null){
    note:good?'Extract to sell at the market.':detail.replace(/<[^>]*>/g,' ')}))
  }
  e.onclick=()=>{locked=trade;inspect(i);for(let o of layer.querySelectorAll('.slot.picked'))o.classList.remove('picked');e.classList.add('picked')}
- e.ondragstart=ev=>{drag=i;ev.dataTransfer.setData('text/plain','gear');layer.classList.add('drag')}
- e.ondragend=()=>{drag=-1;layer.classList.remove('drag')}
+ e.ondragstart=ev=>{drag=i;handleItem(list[i].q,true);e.classList.add('inHand');ev.dataTransfer.setData('text/plain','gear');layer.classList.add('drag')}
+ e.ondragend=()=>{clearAim();drag=-1;layer.classList.remove('drag')}
  }
 
- layer.ondragover=e=>{if(drag>=0)e.preventDefault()}
+ let aim=null
+ function clearAim(){
+  aim?.classList.remove('snapHere','badFit')
+  layer.querySelector('.inHand')?.classList.remove('inHand')
+  aim=null
+ }
+ layer.ondragover=e=>{
+  if(drag<0)return
+  e.preventDefault()
+  const next=e.target.closest('[data-place],[data-pocket],.dropzone')
+  if(next===aim)return
+  aim?.classList.remove('snapHere','badFit');aim=next
+  const src=layer.querySelector('.inHand')
+  if(aim&&aim!==src)aim.classList.add(aim.matches('.dropzone')||src?.matches(aim.hasAttribute('data-place')?'[data-place]':'[data-pocket]')?'snapHere':'badFit')
+ }
  layer.ondrop=e=>{
+  clearAim()
   e.preventDefault()
   if(mode==='inventory'&&drag>=0){
    if(e.target===layer||e.target.closest('.dropzone'))release(drag,false)

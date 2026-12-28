@@ -68,7 +68,7 @@ function extracted(site=extractSites[2]){
  r.displayExp=r.exp+profile.exp-beforeExp+(p.rescues||0)*20
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++
  if(!lab.used){
-  if(r.total>profile.bestScore){profile.bestScore=r.total;profile.bestGrade=r.grade}
+  if(r.total>profile.bestScore){r.record=true;profile.bestScore=r.total;profile.bestGrade=r.grade}
   profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.name});profile.history.length=Math.min(12,profile.history.length)
  }
  profile.activeRun=false
@@ -76,11 +76,21 @@ function extracted(site=extractSites[2]){
  playFX('staticBurst',.5);playFX('siren',.25,null,1.4)
  showResults(r)
 }
+function recoveryStrip(r){
+ if(!r.recovered?.length)return ''
+ const sorted=r.recovered.slice().sort((a,b)=>b.value-a.value)
+ const face=sorted.reduce((n,q)=>n+q.value,0)
+ return `<div class="haul"><header>VALUABLES STORED · ${sorted.length}<span>BASE VALUE &nbsp; ◈ ${money(face)}</span></header>
+ <div>${sorted.map(({id,value},i)=>{
+  const g=tradeGoods[id]
+  return `<article style="--i:${Math.min(i,7)};--ink:${rarities[g.tier].color}"><img src="${marketArt(g)}"><span>${g.name}</span><b>◈ ${money(value)}</b></article>`
+ }).join('')}</div></div>`
+}
 function showResults(r){
  screen('results',`<section class="results">
  <div class="rTop"><div><div class="k">RAID SUMMARY · ${mapName==='city'?'BLACKWATER':'WESTBRIDGE'} · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
- <div class="rLeft"><div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
- <div class="total"><span>TOTAL SCORE</span><b id="totalPts">0</b></div></div>
+ <div class="rLeft">${recoveryStrip(r)}<div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
+ <div class="total"><span>${r.record?'PERSONAL BEST':'TOTAL SCORE'}</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><canvas class="raidPortrait"></canvas><div class="grade" id="grade"></div></div>
  <div class="mult ${r.mult<1?'down':'up'}">${r.site.name} · ${r.mult<1?'−'+Math.round((1-r.mult)*100):'+'+Math.round((r.mult-1)*100)}% XP, coins & valuables</div>
  <div class="kept"><b>${nextGradeHint(r)}</b><br>${r.kept.length?'Banked · '+r.kept.join(' · '):'Nothing bought came back with you'}</div>
@@ -88,31 +98,35 @@ function showResults(r){
  <button class="go" id="toBase" onclick="enterBase()">Return to safehouse ▶</button></div>
  </section>`)
  drawOperator(layer.querySelector(".raidPortrait"))
+ const panel=layer.querySelector('.results')
+ panel.querySelectorAll('.haul article').forEach((el,i)=>{
+  if(i<5)el.onanimationstart=()=>{if(panel.isConnected)playFX('terminalKey',.09,null,.86+i*.05)}
+ })
  let rows=[...layer.querySelectorAll('.srow')],totalEl=layer.querySelector('#totalPts'),running=0,step=0
  function count(el,from,to,ms,prefix='',done){
   let t0=performance.now()
-  function f(now){let k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=prefix+Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f);else done?.()}
+  function f(now){if(!panel.isConnected)return;let k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=prefix+Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f);else done?.()}
   requestAnimationFrame(f)
  }
  function next(){
-  if(mode!=='results')return
+  if(mode!=='results'||!panel.isConnected)return
   if(step<rows.length){
    let row=rows[step++],b=row.querySelector('b'),pts=+b.dataset.pts
-   row.classList.add('show');row.scrollIntoView({block:'nearest'});playFX('snap',.35,null,1.2)
-   count(b,0,pts,520,'',()=>{if(pts)playFX('coin',.4,null,.9+step*.05);row.classList.add('done')})
-   count(totalEl,running,running+pts,520);running+=pts
-   return setTimeout(next,700)
+   row.classList.add('show');row.scrollIntoView({block:'nearest'});playFX('terminalKey',.13,null,1.08)
+   count(b,0,pts,520,'',()=>{row.classList.add('done')})
+   count(totalEl,running,running+pts,Math.min(500,3200/rows.length));running+=pts
+   return setTimeout(next,Math.min(560,3400/rows.length))
   }
   setTimeout(()=>{
-   if(mode!=='results')return
+   if(mode!=='results'||!panel.isConnected)return
    let g=layer.querySelector('#grade');g.textContent=r.grade;g.style.setProperty('--tone',gradeColor(r.grade));g.parentNode.style.setProperty('--tone',gradeColor(r.grade));g.classList.add('slam')
-   playFX('stomp0',.55);playFX('iron',.4,null,.8);layer.querySelector('.results').classList.add('shake')
+   playFX('metal_thud1',.35,null,.85);playFX('latch',.21,null,.93,.08);layer.querySelector('.results').classList.add('shake')
    setTimeout(()=>{
-    if(mode!=='results')return
+    if(mode!=='results'||!panel.isConnected)return
     let e=layer.querySelector('#rExp'),k=layer.querySelector('#rCoin')
-    e.classList.add('show');count(e.querySelector('b'),0,r.displayExp??r.exp,900,'+');playFX('coin',.5,null,1.3)
-    setTimeout(()=>{k.classList.add('show');count(k.querySelector('b'),0,r.displayCoins??r.coins,900,'+');playFX('coin',.5,null,.8)},350)
-    setTimeout(()=>layer.querySelector('#toBase')?.classList.add('show'),1300)
+    e.classList.add('show');count(e.querySelector('b'),0,r.displayExp??r.exp,900,'+');playFX('snap',.14,null,1.16)
+    setTimeout(()=>{if(!panel.isConnected)return;k.classList.add('show');count(k.querySelector('b'),0,r.displayCoins??r.coins,900,'+');playFX('coin',.22,null,.9)},350)
+    setTimeout(()=>panel.querySelector('#toBase')?.classList.add('show'),1300)
    },900)
   },450)
  }

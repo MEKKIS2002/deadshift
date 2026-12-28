@@ -57,9 +57,14 @@ function valuableGlint(q){
 function drawFloorGuns(){
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
  const flight=q.flight
+ if(q.discoveryTier>=2){
+  if(flight)q.shineAt=flight.start+.26
+  if(time-q.shineAt>.62)q.discoveryTier=0
+  else findPulse(q,time-q.shineAt,q.discoveryTier)
+ }
  if(flight){
   const elapsed=time-flight.start
-  if(elapsed<0)continue
+  if(elapsed<0){c.globalAlpha=1;continue}
   if(elapsed>=.48)delete q.flight
   else{
    const hop=elapsed<.26?0:elapsed<.40?1:2
@@ -108,4 +113,54 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  }finally{if(q.flight)c.restore()}
  }
  c.globalAlpha=1
+}
+
+// A landing pulse travels along the floor. A short break in each corner
+// keeps the item's silhouette visible even over very dark tiles.
+function findPulse(q,age,tier){
+ if(age<0||age>.62||!clearSight(q))return
+ const u=age/.62,color=rarities[tier].color
+ c.save();clipView();c.globalAlpha*=1-u*u
+ glow(q.x,q.y,30+10*tier,color+'55')
+ for(let i=0;i<24;i++){
+  if(i%6===0)continue
+  const a=i*pi/12,r=10+(1-(1-u)**3)*17
+  box(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r*.61,2,1,color)
+ }
+ for(let j=0;j<tier+2;j++){
+  const a=j*2.4,x=q.x+Math.cos(a)*(14+11*u),y=q.y+Math.sin(a)*10-u*(14+j*3)
+  box(x,y,2,2,color)
+  if(j%2===0&&u<.65){box(x-1,y,4,1,'#fff6da');box(x,y-1,1,4,'#fff6da')}
+ }
+ c.restore()
+}
+function pocketLoot(q){
+ const list=p.pocketFX??=[]
+ if(list.length>=5)list.shift()
+ const sprite=q.kind?null:q.type==='treasure'?valuableSprite(q):q.type==='component'?componentSprite(q.index):utilitySprite(q.slot)
+ if(Number.isFinite(q.x)&&Number.isFinite(q.y)&&dist(p,q)<150)list.push({x:q.x,y:q.y,t:time,sprite,kind:q.kind,slot:q.slot})
+ if(q.kind){
+  if(p.nextPickupSound>time)return
+  p.nextPickupSound=time+.055
+  if(q.kind==='ammo')playFX('revolver_magin',.12,null,1.18)
+  else if(q.kind==='scrap')playFX('metal_thud1',.108,null,1.36)
+  else if(q.kind==='cash'){playFX('cloth',.095);playFX('coin',.068,null,.93,.04)}
+  else playFX('cloth',.12,null,1.07)
+  return
+ }
+ handleItem(q)
+}
+function drawPocketLoot(){
+ const list=p.pocketFX
+ if(!list?.length)return
+ c.save();clipView();c.imageSmoothingEnabled=false
+ for(let i=list.length-1;i>=0;i--){
+  const q=list[i],u=(time-q.t)/.26
+  if(u>=1){list.splice(i,1);continue}
+  const k=u*u,w=22*(1-k),x=q.x+(p.x-q.x)*k,y=q.y+(p.y-q.y)*k-14*Math.sin(u*pi)
+  c.globalAlpha=1-k
+  if(q.kind){rot(x,y,u*.24,()=>{c.scale(1-k,1-k);itemSprite(q)});continue}
+  c.drawImage(q.sprite,Math.round(x-w/2),Math.round(y-w*.4),Math.ceil(w),Math.ceil(w*.8))
+ }
+ c.restore()
 }

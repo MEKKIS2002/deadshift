@@ -183,10 +183,10 @@ function putOnFloor(q,discovery=true,since=wave){
  const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?fieldTier(q.index):
   q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'||q.type==='treasure'?q.tier||0:0
  const spin=Math.sin(q.x*7+q.y*13)
- floorGuns.push({...q,since,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})
+ floorGuns.push({...q,since,discoveryTier:discovery?tier:0,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})
  if(discovery&&tier>=2&&dist(q,p)<145&&time>=(p.nextFindSound||0)){
   p.nextFindSound=time+.65
-  playFX('iron',.14,q,.84,.24)
+  playFX('metal_thud1',heavy?.125:.061,q,heavy?.94:1.36,.26)
   playFX('brass',.17,q,1.08,.32)
   if(q.type==='treasure'){
    playFX('coin',tier===4?.23:.13,q,tier===4?.86:1.14,.42)

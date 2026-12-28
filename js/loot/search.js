@@ -78,7 +78,10 @@ function rummage(q){
  }
  if(order){
   p.searchBurst={x:q.x,y:q.y,at:time}
-  playFX(firstGear<floorGuns.length?'snap':'cloth',.105,q,1.06,.31)
+  const gear=floorGuns[firstGear]
+  const heavy=gear&&['wear','dropped','backpack','melee'].includes(gear.type)
+  playFX(heavy?'metal_thud1':'cloth',heavy?.12:.1,q,heavy?.88:1.06,.33)
+  if(order>1)playFX('cloth',.075,q,.77,.44)
  }
 
 }
