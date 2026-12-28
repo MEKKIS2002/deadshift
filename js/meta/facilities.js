@@ -415,9 +415,21 @@ function openBlueprint(j,crafted=false){
  facilityPage(1,crafted?'crafted':null)
  document.querySelector('.bpList .on')?.scrollIntoView({block:'nearest'})
 }
+function forgeWaveRifle(){
+ const s=stores()
+ if(!profile.waveAwards?.[40]||s.parts<15||!hasMaterials(s,[4,5,11])||s.stock.length>=rackSize())return
+ s.parts-=15;spendMaterials(s,[4,5,11])
+ s.stock.push(8);s.stockBought.push(false);s.stockFits.push(null)
+ saveProfile();playFX('ltrifle_magin',.4);facilityPage(1)
+}
 function blueprintBench(s,nav,pending){
+ if(profile.waveAwards?.[40]){
+  const full=s.stock.length>=rackSize(),ready=!full&&s.parts>=15&&hasMaterials(s,[4,5,11])
+  nav+=`<div class="waveForge"><img src="${staticIcon(prizeArt(8,true))}"><div>AWM · Wave 40<small>15 salvage · Steel spring · Optical lens · Servo motor</small></div><button onclick="forgeWaveRifle()" ${ready?'':'disabled'}>${full?'Rack full':ready?'Craft AWM':'Missing materials'}</button></div>`
+ }
  const owned=radioPlans.map((_,j)=>j).filter(j=>s.patterns?.[j])
  const ready=j=>s.parts>=2&&hasMaterials(s,radioPlans[j][1])
+ if(!owned.length&&profile.waveAwards?.[40])return `<aside><b>Weapon blueprint</b></aside><section>${nav}</section>`
  if(!owned.length)return `<aside><div class="stationArt"><img src="${serviceArt(1)}"></div><b>Blueprints</b><p>Earn permanent recipes from Radio Room missions.</p></aside>
  <section>${nav}<div class="bpEmpty"><small>WORKSHOP &nbsp; / &nbsp; RECIPE BOOK</small><h2>No blueprints yet</h2><p>Look for a Workshop blueprint in a mission’s rewards. Collect the reward after extraction, then return here to craft components. Daily rewards unlock automatically.</p><button onclick="radioPage()">Open Radio Room →</button></div></section>`
  if(!owned.includes(selectedBlueprint))selectedBlueprint=owned.find(ready)??owned[0]

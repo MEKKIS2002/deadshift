@@ -16,11 +16,12 @@ const furnishings=[
  {name:'After Hours pinball',w:42,h:60,light:'#fa536847'},
  {name:'Inlaid chess table',w:44,h:44},
  {name:'Upright piano',w:80,h:38},
- {name:'Field surgeon’s trunk',w:54,h:34}
+ {name:'Field surgeon’s trunk',w:54,h:34},
+ {name:'Sentinel trophy',w:44,h:52,light:'#ffbb4640'}
 ]
 function rollFurniture(roll=rnd(1)){
  if(inBase()||roll>=.0005*qualityFactor())return
- const index=Math.floor(rnd(furnishings.length))
+ const index=Math.floor(rnd(furnishings.length-1))
  putOnFloor({...dropSpot(),type:'decor',index,w:30,h:30,angle:0})
 }
 function takeDecor(q){
@@ -127,6 +128,10 @@ function decorSprite(id){
   for(const x of [6,42]){bevel(x,1,6,32,'#81512f');r(x+1,21,4,6,gold);r(x+2,22,2,3,ink)}
   bevel(18,8,18,12,'#17241e');r(25,9,4,9,'#c9c8a6');r(22,12,10,3,'#c9c8a6')
   bevel(20,26,14,5,'#95876a');r(23,28,8,2,ink)
+ }else if(id===10){
+  bevel(1,38,42,13,'#69422c');bevel(5,35,34,6,'#92663a')
+  r(10,42,24,6,gold);r(12,44,20,2,ink)
+  g.drawImage(waveMedal(50),2,0)
  }
  return decorArt[id]=k
 }

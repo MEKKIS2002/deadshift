@@ -47,7 +47,12 @@ function choose(j){
 }
 function upgrade(){
  if(!queue.length)return play()
- let risk=queue.shift(),pool=risk?deals.slice():perks.filter(a=>canRank(a)&&wave>=(a[4]||0))
+ const draft=queue.shift(),grade=draft?.grade
+ let risk=draft===true,pool=risk?deals.slice():perks.filter(a=>canRank(a)&&wave>=(a[4]||0))
+ if(grade){
+  const eligible=pool.filter(a=>traitTier(a)>=grade)
+  pool=eligible.concat(pool.filter(a=>traitTier(a)<grade).sort((a,b)=>traitTier(b)-traitTier(a)).slice(0,Math.max(0,3-eligible.length)))
+ }
  if(pool.length<3)pool.push(...reserves.filter(a=>a[0]!=='Bandages'||p.h<p.max))
  choices=Array.from({length:3},()=>{
   const weights=pool.map(a=>[1,.88,.68,.44,.23][traitTier(a)]*(traitLink(a)?1.45:1))
@@ -65,7 +70,7 @@ function upgrade(){
     <div class="link">${link?'◆ '+link:''}</div>
     <button onclick="choose(${i})"><kbd>${i+1}</kbd> Select</button></article>`
  }).join('')
- screen('perk',`<section class="draft"><div class=k>WAVE ${wave} CLEARED</div><h2>${risk?'Trade-off':'Field trait'}</h2><div class=row>${cards}</div><div class="fuse"></div></section>`)
+ screen('perk',`<section class="draft">${p.waveClear?.n===wave&&waveAwards[wave]?`<div class="waveSeal" style="--medal:${rarities[waveAwards[wave][2]].color}"><img src="${waveMedal(wave).toDataURL()}"><div>WAVE ${wave} &nbsp; / &nbsp; ${waveAwards[wave][0]}<strong>${p.waveClear.reward}</strong></div></div>`:`<div class=k>WAVE ${wave} CLEARED</div>`}<h2>${grade?'Bonus field trait':risk?'Trade-off':'Field trait'}</h2><div class=row>${cards}</div><div class="fuse"></div></section>`)
  lockChoices()
  playFX('rack',.26)
 

@@ -52,14 +52,14 @@ async function test(){
     try{
      putOnFloor({type:'component',index:3,x:p.x+58,y:p.y,angle:0})
      floorGuns[0].flight.dx=5
-     drawFloorGuns()
-     if(colors.length)throw Error('component glow')
+     drawFloorGuns();drawFloorHalos()
+     if(colors.length||floorHalos.length)throw Error('component glow')
      for(const [j,id] of [0,2,3,5,18].entries()){
       putOnFloor({...treasure(id),x:p.x+65,y:p.y+(j-2)*12},false)
      }
      time+=.6
-     drawFloorGuns()
-     for(const tier of rarities)if(!colors.includes(tier.color+'59'))throw Error('missing '+tier.name)
+     drawFloorGuns();drawFloorHalos()
+     for(let i=0;i<5;i++)if(!floorHalos.some(q=>q.tier===i)||!haloArt[i])throw Error('missing '+i)
     }finally{glow=realGlow}
     resetFeedback()
     prefs.hitPause=false

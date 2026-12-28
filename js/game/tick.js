@@ -132,7 +132,7 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
    if((rest-=dt)<=0)next()
   }else if(waveCleared()){
    rest=waveBreakSeconds();repairWave();refillSupply();if(wave%5===0)setDeal(null)
-   p.cash+=45
+   p.cash+=45;completeWave()
    if(wave%2===0)queue.push(false)
    if(wave%5===0)queue.push(true)
    if(queue.length)upgrade()

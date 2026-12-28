@@ -392,3 +392,12 @@ button:focus-visible{outline:2px solid ivory;outline-offset:3px}
 @keyframes draft-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes deal-up{from{opacity:0;transform:translateY(2cqw)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#layer.perk .draft article{animation:none;transition:none}}
+
+.waveSeal,.waveForge{display:flex;align-items:center;justify-content:center;gap:1cqw}
+.waveSeal{width:38cqw;margin:auto;text-align:left;text-transform:uppercase;color:var(--medal);font-size:1.25cqw;letter-spacing:.12em;background:linear-gradient(90deg,transparent,#101b23 32% 68%,transparent);animation:seal-in .36s ease-out}
+.waveSeal img{width:5cqw;image-rendering:pixelated;filter:drop-shadow(0 .2cqw #050a10)}
+.waveSeal strong{display:block;color:#fff2d2;font-size:1.8cqw;letter-spacing:.03em}
+@keyframes seal-in{from{opacity:0;transform:translateY(-.8cqw)}}
+.waveForge{background:#182730;color:#ffc669;padding:.4cqw;font-size:1.65cqw}
+.waveForge img{width:9cqw;image-rendering:pixelated}
+.waveForge small{display:block;color:#c4d6dc;font-size:1.15cqw}

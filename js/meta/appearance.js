@@ -3,7 +3,7 @@ const mirrorOptions={
  gender:['Gender',['Male','Female']],
  skin:['Skin tone',['Warm','Ivory','Sand','Honey','Bronze','Umber','Ebony'],['#c48d68','#efc6ac','#dca784','#bc7951','#965b3b','#74432e','#513126']],
  hair:['Hair',['Chestnut','Black','Ash brown','Copper','Blond','Silver','White'],['#3c2b20','#211f23','#675446','#994627','#cfa658','#888783','#dedad1']],
- jacket:['Jacket',['Slate','Olive','Sand','Rust','Wine','Navy','Charcoal','Snow'],['#46545e','#636a46','#ae906b','#ac5534','#783641','#344972','#34363a','#b3bfba']],
+ jacket:['Jacket',['Slate','Olive','Sand','Rust','Wine','Navy','Charcoal','Snow','Rescue orange'],['#46545e','#636a46','#ae906b','#ac5534','#783641','#344972','#34363a','#b3bfba','#ed7029']],
  pants:['Trousers',['Graphite','Ranger','Khaki','Denim','Brown','Black','Stone','Moss'],['#383f47','#494e33','#927a56','#405b77','#57453d','#27282b','#878580','#485f52']]
 }
 function outfitPalette(options={}){
@@ -35,7 +35,7 @@ function bathroomMirror(){
   <div class="mirrorControls">
    ${Object.entries(mirrorOptions).map(([k,[label,names,colors]])=>`<div data-option="${k}">
     <div class="mirrorLabel">${label}<span></span></div>
-    <div class="mirrorChoices">${names.map((name,i)=>`<button data-choice="${i}" title="${name}" aria-label="${label} · ${name}">${colors?`<i style="background:${colors[i]}"></i>`:name}</button>`).join('')}</div>
+    <div class="mirrorChoices">${names.slice(0,k==="jacket"&&!profile.waveAwards?.[30]?8:names.length).map((name,i)=>`<button data-choice="${i}" title="${name}" aria-label="${label} · ${name}">${colors?`<i style="background:${colors[i]}"></i>`:name}</button>`).join('')}</div>
    </div>`).join('')}
    <div class="mirrorActions"><button data-reset>Defaults</button><button data-cancel>Cancel</button><button data-save>Save look</button></div>
   </div></div>`)

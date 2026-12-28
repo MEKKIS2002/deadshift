@@ -54,7 +54,29 @@ function valuableGlint(q){
  box(x-r,y,2*r+1,1,q.color);box(x,y-r,1,2*r+1,q.color)
  box(x-1,y-1,3,3,'#fff6d8')
 }
+const floorHalos=[]
+const haloArt=[]
+function floorHalo(tier){
+ if(haloArt[tier])return haloArt[tier]
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=64
+ const g=canvas.getContext('2d'),col=rarities[tier].color
+ const gradient=g.createRadialGradient(32,32,0,32,32,32)
+ for(const [offset,alpha] of [[0,'00'],[.21,'12'],[.46,'bb'],[.55,'64'],[1,'00']])gradient.addColorStop(offset,col+alpha)
+ g.fillStyle=gradient;g.fillRect(0,0,64,64)
+ return haloArt[tier]=canvas
+}
+function drawFloorHalos(){
+ if(!floorHalos.length)return
+ c.save();clipView();c.globalCompositeOperation='screen'
+ for(const q of floorHalos){
+  const tier=q.type==='evidenceCash'?1:q.tier??tradeGoods.find(g=>g.name===q.name)?.tier??0
+  c.globalAlpha=q._fa*(.21+.012*Math.sin(time*2+q.x))
+  c.drawImage(floorHalo(tier),q.x-19,q.y-15,38,32)
+ }
+ c.restore()
+}
 function drawFloorGuns(){
+ floorHalos.length=0
  for(let q of floorGuns){let fa=seenAlpha(q,12);if(!fa)continue;c.globalAlpha=fa
  const flight=q.flight
  if(q.type!=='component'&&q.discoveryTier>=2){
@@ -79,10 +101,7 @@ function drawFloorGuns(){
   }
  }
  try{
- if(q.type==='treasure'&&(!flight||time-flight.start>=.26)){
-  const tier=q.tier??0
-  glow(q.x,q.y+2,22+tier*1.5,rarities[tier].color+'59')
- }
+ if((q.type==='treasure'||q.type==='evidenceCash')&&(!flight||time-flight.start>=.26))floorHalos.push(q)
  if(q.coke){cokeArt(q);continue}
  if(q.type==='backpack'){
   c.drawImage(fieldSprite(q.index),q.x-19,q.y-16,38,32)

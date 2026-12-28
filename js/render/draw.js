@@ -79,7 +79,7 @@ if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay()
    c.restore()
   }
  }
-}lootEdges()
+}drawFloorHalos();lootEdges()
 if(dist(p,broker)<720&&(spec||clearSight(broker))){
   if(mapName==='westbridge')rot(broker.x-4800,broker.y-3058,0,()=>drawBroker(t))
   else drawBroker(t)

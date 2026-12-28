@@ -119,6 +119,7 @@ if(q.ignored&&dist(p,q)>q.ignored)q.ignored=0;if(q.ignored)return true
 }
 function collect(q){
  if(q.fall>0||!caches.includes(q))return
+ if(q.milestone)openWaveCache(q)
  let a=120,b=p.main==null?75:Math.ceil(2.5*Math.max(18,Math.round(packs[p.main]*.3)))
  if(p.main!=null)b=Math.min(b,reserveMax(p.main)-p.reserve[p.main])
  spill(q,'ammo',b,1);spill(q,'ammo',Math.min(a,roomFor({slot:0})),0)
@@ -154,8 +155,9 @@ function canopy(q){
  }
  c.restore()
  }
- if(q.military)militaryCase()
+ if(q.military||q.milestone===20)militaryCase()
  else fieldCase(false,0,Math.abs(Math.floor(q.phase||0))%3)
+ if(q.milestone)c.drawImage(waveMedal(q.milestone),-10,-11,20,20)
  })
 }
 function drawAmmo(){
