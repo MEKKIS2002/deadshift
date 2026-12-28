@@ -135,11 +135,13 @@ function hud(){
   box(426,517,108,3,'#364144');box(426,517,108*tearTime,3,lime)
  }else{
   comparison(find||q)
+  const waiting=q?.repairAfter>time&&!q.cell&&!q.steel
   const cues=[]
   if(find)cues.push('F')
-  if(find?.type!=='wear'&&q&&!siegeReady(q))cues.push('E')
-  if(q?.wood&&q.leaf<gateMax(q))cues.push('T')
+  if(find?.type!=='wear'&&q&&(!waiting||q.wood)&&!siegeReady(q))cues.push('E')
+  if(!waiting&&q?.wood&&q.leaf<gateMax(q))cues.push('T')
   if(q?.type==='wall')label('$'+q.price,480,488,12,'#ffc978','center')
+  else if(waiting)label(Math.ceil(q.repairAfter-time)+'s',480,488,12,'#ffc978','center')
   else if(q?.wood&&q.leaf<gateMax(q))label('$'+doorPrice(q),480,488,12,'#ffc978','center')
   else if(q&&q.h!=null&&!q.type&&!q.wood&&!q.steel&&!q.cell&&!siegeReady(q))label(siegeLabel(q)+' $'+price(q),480,488,12,'#ffc978','center')
   if(find?.type!=='wear'&&(hop||openSill(q)&&!p.vaulting))cues.push('Space')

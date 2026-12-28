@@ -61,7 +61,7 @@ function ramTimber(from,to,smash=false){
  if(g.cell||(!g.wood&&g.protectedUntil>time)||!smash)return true
  let stage=wearStage(g),steel=g.reinforced
  g.h=0;blastWall(g);g.leaf=g.paid=g.thud=0;g.hot=1;g.changed=time
- g.repairAfter=time+4
+ delayRepair(g)
  g.protectedUntil=0
  woodHit(g,from,stage)
  g.wasDoor=g.wasDoor||g.wood;reportNoise(g,440);rallyBreach(g,from);g.wood=g.reinforced=false

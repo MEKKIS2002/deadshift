@@ -231,10 +231,9 @@ for(let g of doorsNear(m.x-64,m.y-64,m.x+64,m.y+64))if(!g.auto&&!g.cell&&(g.h>0|
  const pressure=g.wood||g.steel||m.heavy?0:braceGate(m,g,ma)
  let previous=wearStage(g)
  const impact=(m.heavy?68:.5*(19+m.k*5))*(1+.18*pressure)
- if(g.wood||g.steel)g.h=Math.max(0,g.h-impact)
+ if(g.wood||g.steel){g.h=Math.max(0,g.h-impact);delayRepair(g)}
  else siegeHit(g,m,ma,b,impact)
  g.hot=1;if(g.wood)g.leaf=g.h
- g.repairAfter=time+4
  woodHit(g,m,previous)
  if(!g.wood&&p.spikes)hurt(m,.5*p.spikes,true)
  if(m.h>0&&g.thud<=0&&dist(g,p)<490){

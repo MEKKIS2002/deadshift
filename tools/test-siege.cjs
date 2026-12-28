@@ -41,6 +41,11 @@ const {pathToFileURL}=require('node:url')
     const g=window.testGate
     if(stage==='scrap'){
      p.y=g.y+46
+     const hp=g.h,cash=p.cash
+     time=g.repairAfter-.01
+     p.crew=40;repairWave();siegeAction(g)
+     if(g.h!==hp||p.cash!==cash)throw Error('early repair')
+     time=g.repairAfter
      siegeAction(g)
      if(g.h!==gateMax(g)||openSlit(g,0))throw Error('patch')
      siegeAction(g)
@@ -51,8 +56,21 @@ const {pathToFileURL}=require('node:url')
      if(g.h!==3*p.wall||!siegeReady(g))throw Error('steel')
      siegeHit(g,z[0],-16,0,g.h*.55)
      siegeAction(g)
-     if(Math.abs(g.h/gateMax(g)-.7)>.001)throw Error('emergency')
-     time+=2; siegeAction(g)
+     if(Math.abs(g.h/gateMax(g)-.45)>.001)throw Error('emergency repair allowed')
+     time+=4
+     siegeHit(g,z[0],-16,0,10)
+     const hp=g.h
+     time+=4.99; siegeAction(g)
+     if(g.h!==hp)throw Error('timer did not restart')
+     time=g.repairAfter; siegeAction(g)
+     if(!siegeReady(g))throw Error('repair still blocked')
+     g.wood=true;g.leaf=g.h=100;delayRepair(g)
+     mouse.y=270-46/view()
+     time+=4.99;repairDoor()
+     if(g.leaf!==100)throw Error('early door repair')
+     time=g.repairAfter;repairDoor()
+     if(g.leaf!==gateMax(g))throw Error('door repair still blocked')
+     g.wood=false;g.h=gateMax(g)
     }
     draw(time)
    },stage)
@@ -75,7 +93,8 @@ const {pathToFileURL}=require('node:url')
    siegeHit(pane,z[0],-16,0,gateMax(pane)*.22)
    if(!openSlit(pane,0))throw Error('window damage')
    siegeHit(pane,z[0],-16,0,gateMax(pane))
-   if(pane.h)throw Error('window collapse')
+   siegeAction(pane)
+   if(pane.h)throw Error('early window rebuild')
    z=[];p.x=desk.x;p.y=desk.y+38;mouse.y=125;mouse.x=480
    draw(time)
   })

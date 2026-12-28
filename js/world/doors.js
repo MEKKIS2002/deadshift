@@ -1,7 +1,7 @@
 function doorPrice(g){return Math.ceil(115*p.cost*(1-g.leaf/gateMax(g)))}
 function repairDoor(){
  let g=interactable()
- if(!g?.wood||g.leaf<=0||g.leaf>=gateMax(g))return
+ if(!g?.wood||g.repairAfter>time||g.leaf<=0||g.leaf>=gateMax(g))return
  let cost=doorPrice(g)
  if(p.cash<cost)return say('Need $ '+(cost-p.cash)+' more')
  p.cash-=cost;g.leaf=gateMax(g);if(g.h)g.h=g.leaf
@@ -171,7 +171,7 @@ reportNoise(g,440)
 }
 function price(g){
  let hp=gateMax(g)
- const repair=35+Math.ceil(Math.min(g.underAttack>time?.25:1,1-g.h/hp)*[0,105,195,285][siegeTier(g)])
+ const repair=35+Math.ceil((1-g.h/hp)*[0,105,195,285][siegeTier(g)])
  return Math.ceil((!g.h?155:g.h<hp?repair:g.reinforced?335:225)*p.cost)
 }
 function plank(x,y,a,w,col,steel=false){

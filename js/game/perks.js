@@ -35,7 +35,7 @@ function setDeal(name){
  setStrength(p.fort)
 }
 function repairWave(){
- for(let g of doors)if(!g.wood&&g.h>0&&g.h<gateMax(g)){
+ for(let g of doors)if(!(g.repairAfter>time)&&!g.wood&&g.h>0&&g.h<gateMax(g)){
  let max=gateMax(g)
  g.h=Math.min(max,g.h+Math.round(max*p.crew/100))
  }
