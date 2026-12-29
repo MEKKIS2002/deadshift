@@ -130,7 +130,7 @@ function moveMotor(q,dx,dy,turn=0,placing=false){
  if(q.broken)return false
  if(!dx&&!dy&&!turn)return true
  let x=q.x+dx,y=q.y+dy,a=(q.turn||0)+turn,f=frameOf(q,x,y,a),w=f.w,h=f.h
- if(!placing&&mapName!=='westbridge'&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
+ if(!placing&&mapName==='city'&&(x-w<-140||y-h<-2140||x+w>11380||y+h>2530||nearWater({x,y},4)))return false
  if(x-w<4-OX||y-h<4-OY||x+w>X-OX-4||y+h>Y-OY-4)return false
  if(p.vaulting&&containsBody(f,p.vaulting.x,p.vaulting.y,11))return false
  if([...doors,...stations,...vents,...loot,...floorGuns,...caches,...(q.launch?[]:drops)].some(t=>containsBody(f,t.x,t.y,18)))return false

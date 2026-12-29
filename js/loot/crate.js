@@ -7,7 +7,7 @@ function take(i,cost,material='cash',rolled=false){
  leaveWeapon(slotOf(i))
  installWeapon(i,cap(i),packs[i]);play();say(guns[i][0]+' equipped')
 }
-const head=title=>`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} &nbsp; / &nbsp; $ ${p.cash} &nbsp; / &nbsp; ⚙ ${p.scrap}</div><h2>${title}</h2>`
+const head=title=>`<section><div class=k>${mapName==='sunburn'?'SUNBURN':mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} &nbsp; / &nbsp; $ ${p.cash} &nbsp; / &nbsp; ⚙ ${p.scrap}</div><h2>${title}</h2>`
 const closeStation='<button class=go onclick="play()">Leave &nbsp; [E]</button></section>'
 function offer(i,rolled,price){
  let [name,cost,,,d,n]=guns[i],desc=gunDesc(i);if(price!=null)cost=price
@@ -213,7 +213,7 @@ function ticket(i){
  return '<div class="ticket" style="--tone:'+r.color+'"><small>'+r.name+'</small><img '+gunImg(i)+'><span>'+guns[i][0]+'</span></div>'
 }
 function nightPanel(content){
- return '<section class="night"><div class="nr">' + (mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER') + ' &nbsp; // &nbsp; AFTER HOURS <span>$ '+p.cash+'</span></div><h2>Night Crate</h2>'+content+'</section>'
+ return '<section class="night"><div class="nr">' + (mapName==='sunburn'?'SUNBURN':mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER') + ' &nbsp; // &nbsp; AFTER HOURS <span>$ '+p.cash+'</span></div><h2>Night Crate</h2>'+content+'</section>'
 }
 function crate(q){
  if(!q||q.type!=='crate'||!stations.includes(q))return

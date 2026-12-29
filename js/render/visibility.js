@@ -133,6 +133,7 @@ if(!looting&&dist(p,broker)<83&&p.y<3044&&aimed(broker)&&clearSight(broker))retu
   for(const q of loot)if(!q.used)consider(q)
   for(const q of searches())consider(q)
  }else{
+  if(mapName==='sunburn')for(const q of sunSwitches)consider(q)
   for(const q of stations)if(q.type!=='crate')consider(q)
   for(const q of doors)consider(q,true)
  }

@@ -18,7 +18,7 @@ function supplyObjective(ids,goal){
  const n=ids.reduce((sum,j)=>sum+(p.components?.[j]||0),0)
  return n>=goal?null:'Components · '+n+'/'+goal
 }
-const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Either map')
+const callMap=i=>({city:'Blackwater',westbridge:'Westbridge'}[contracts[i][1]]||'Any map')
 function contractStart(){
  p.foundPack=null;p.foundVest=null
  p.decorLoot=[];p.bagLayout={}
@@ -27,7 +27,7 @@ function contractStart(){
  if(id!=null&&!s.ready&&(!contracts[id][1]||contracts[id][1]===mapName)){
   p.contract=id;p.tags=0;p.badges=[]
   if(id===0)setBankPower(false)
-  if(weeklyIds.includes(id)&&radioLegs(s,{week:s.accepted}).includes(mapName))p.contract=null
+  if(weeklyIds.includes(id)&&(mapName==='sunburn'||radioLegs(s,{week:s.accepted}).includes(mapName)))p.contract=null
   if(p.contract===21)p.relay=relaySite()
  }
  p.max+=5*facilityRank(2,s);p.h=p.max

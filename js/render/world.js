@@ -1,6 +1,7 @@
 function world(t){
  let v=view(),hw=520*v+160,hh=300*v+160
- if(mapName!=='westbridge'&&(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY)){
+ if(mapName==='sunburn')sunHorizon()
+ else if(mapName!=='westbridge'&&(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY)){
   let x0=p.x-hw,y0=p.y-hh,w=hw*2,h=hh*2,coastY=p.x<5600?2640:2550
   if(y0<coastY){c.fillStyle=skyline;c.fillRect(x0,y0,w,Math.min(h,coastY-y0))}
   if(y0+h>coastY){
@@ -17,7 +18,8 @@ function world(t){
  const _sx=Math.max(0,Math.floor(p.x-_hw+OX)),_sy=Math.max(0,Math.floor(p.y-_hh+OY))
  const _sw=Math.min(X-_sx,Math.ceil(_hw*2)),_sh=Math.min(Y-_sy,Math.ceil(_hh*2))
  if(_sw>0&&_sh>0)c.drawImage(floor,_sx,_sy,_sw,_sh,_sx-OX,_sy-OY,_sw,_sh)
- if(mapName==='westbridge')westDetails(t)
+ if(mapName==='sunburn')sunDetails(t)
+ else if(mapName==='westbridge')westDetails(t)
  else{tide(t);wetStreet(t);drainMotion(t)}
  drawCabinets()
  manholes()

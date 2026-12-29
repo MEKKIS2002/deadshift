@@ -328,7 +328,7 @@ function rainTarget(node,value){
  node.gain.setTargetAtTime(value,ac.currentTime,.22)
 }
 function mixRain(running,inside,fog,power){
- const volume=inBase()?0:prefs.rain/100
+ const volume=inBase()||mapName==='sunburn'?0:prefs.rain/100
  rainTarget(ambGain,!running?.012*volume:fog?0:(inside?.043:.175)*power*volume)
  rainTarget(ambGain.outdoor,fog&&!inside?.155*power*volume:0)
  rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)

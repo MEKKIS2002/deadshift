@@ -47,7 +47,7 @@ function draw(t){
  if(peek){p.x+=p.peekX;p.y+=p.peekY}
  if(spec){p.x=spectate.x;p.y=spectate.y}
  c.save();c.translate(Math.round((cameraX+(rnd(2)-1)*shake)*prefs.shake/100),Math.round((cameraY+stompOffset()+(rnd(2)-1)*shake)*prefs.shake/100));let title=mode==='home';box(0,0,960,540,'#081518');c.translate(title?600:480-(spec?0:Math.round(lookX)),270-(title||spec?0:Math.round(lookY)));c.scale(1/view(),1/view());c.translate(-Math.round(p.x),-Math.round(p.y));if(!title)prepareView();const outside=title||outdoorVisible();world(t)
- atmosphere(t,title)
+ if(mapName!=='sunburn')atmosphere(t,title)
  if(!title&&!spec){shadows()
  if(inside(p.x,p.y)?.name==='Arcade')for(let q of arcScreens)if(line(p,{x:q.x-19*Math.sin(q.a),y:q.y+19*Math.cos(q.a)},0,eyeLevel)){
  rot(q.x,q.y,q.a,()=>{
@@ -66,7 +66,7 @@ function draw(t){
  if(!title){utilityArt();scurry();sumpDetail(t)}
 if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay();drawCompanions(t);drawTreeCanopies()}
  c.restore()
- drawDrops();if(!title){drawFloorGuns();drawPocketLoot();if(!spec){nightStreets(t);darkness();zombieShadows()
+ drawDrops();if(!title){drawFloorGuns();drawPocketLoot();if(!spec){if(mapName!=='sunburn')nightStreets(t);darkness();zombieShadows()
  // Faint close-proximity awareness in pitch-black rooms so you don't back blindly into a zombie.
  if(!nvVision()){
   let nearDark=z.filter(m=>m.h>0&&!m.hidden&&!(m.rise>.8)&&dist(p,m)<68&&!lit(m)&&clearSight(m))
@@ -85,7 +85,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   if(mapName==='westbridge')rot(broker.x-4800,broker.y-3058,0,()=>drawBroker(t))
   else drawBroker(t)
  }
- drawWeather(t)
+ if(mapName!=='sunburn')drawWeather(t)
  let elapsed=time-stormTime
  if(outside&&elapsed>=0&&elapsed<1.1){
  c.save();clipOutdoors()
@@ -123,7 +123,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   c.restore()
  }
  const weatherCamera=outside&&c.getTransform()
- c.restore();c.save();drawVignette()
+ c.restore();c.save();if(mapName!=='sunburn')drawVignette()
  if(!title&&!spec)drawScreamShock()
  if(!title&&mapName==='westbridge'&&p?.beacon){
   const bp=Math.max(0,Math.sin(t*6.2))**2
@@ -131,7 +131,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
    c.save();c.globalCompositeOperation='screen';box(0,0,960,540,'rgba(255,24,18,'+(0.19*bp).toFixed(3)+')');c.restore()
   }
  }
- if(outside)rain(t,weatherCamera)
+ if(outside&&mapName!=='sunburn')rain(t,weatherCamera)
  c.restore()
  if(spec||peek){p.x=realX;p.y=realY}
  if(mode==='depart'||p.fallen)return

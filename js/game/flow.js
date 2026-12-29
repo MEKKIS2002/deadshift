@@ -53,6 +53,7 @@ function reset(randomStart=true){clearBlackwaterRoutes();resetRunState();for(let
  resetDestruction()
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
+ if(mapName==='sunburn')return resetSunburn()
  if(mapName==='westbridge')return resetWestbridge()
  if(randomStart&&playedOnce){refreshHomes();resetDestruction()}
  if(randomStart)playedOnce=true

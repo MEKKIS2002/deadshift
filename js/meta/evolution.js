@@ -65,7 +65,7 @@ function homeRecord(ok,site){
  const a=homeCollection()
  a.kills+=kills
  if(!ok){
-  a.deaths.unshift({city:mapName==='city',wave,kills,at:Date.now()});a.deaths.length=Math.min(a.deaths.length,12)
+  a.deaths.unshift({sunburn:mapName==='sunburn',city:mapName==='city',wave,kills,at:Date.now()});a.deaths.length=Math.min(a.deaths.length,12)
   return
  }
  a.exits[site.name]=(a.exits[site.name]||0)+1
@@ -122,9 +122,9 @@ function livingDesk(tab=0){
    title('Extraction log','Best score · '+money(profile.bestScore))+
    '<div class="exPhotos">'+(a.photos||[]).map(photo=>/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(photo.src)?`<figure><img src="${photo.src}"><figcaption>${safe(photo.site)} · W${+photo.wave}</figcaption></figure>`:'').join('')+'</div>'+
    profile.history.slice().sort((a,b)=>b.score-a.score).slice(0,5).map(r=>'<p>'+safe(r.grade)+' · '+safe(r.site)+' / Wave '+(+r.wave)+' / '+money(r.score)+'</p>').join('')+
-   title('Memorial','Last 12 losses')+(a.deaths.map(r=>'<p>'+new Date(r.at).toLocaleDateString()+' · '+(r.city?'Blackwater':'Westbridge')+' / Wave '+(+r.wave)+' / '+(+r.kills)+' kills</p>').join('')||'<p>No losses recorded since the archive opened.</p>')
+   title('Memorial','Last 12 losses')+(a.deaths.map(r=>'<p>'+new Date(r.at).toLocaleDateString()+' · '+(r.sunburn?'Sunburn':r.city?'Blackwater':'Westbridge')+' / Wave '+(+r.wave)+' / '+(+r.kills)+' kills</p>').join('')||'<p>No losses recorded since the archive opened.</p>')
  }else{
-  body=title('Northline emergency band','Opening conditions')+raidMaps.filter(m=>m.open).map(m=>`<div class="exStation"><b>${m.name}</b><p>Drizzle · Difficulty ${m.difficulty}/5 · Loot ${m.lootValue}/5</p></div>`).join('')+
+  body=title('Northline emergency band','Opening conditions')+raidMaps.filter(m=>m.open).map(m=>`<div class="exStation"><b>${m.name}</b><p>${m.id==='sunburn'?'Clear daylight':'Drizzle'} · Difficulty ${m.difficulty}/5 · Loot ${m.lootValue}/5</p></div>`).join('')+
    title('Field reports')+'<p>Watch for downed aircraft, abandoned convoys and emergency radio calls.</p>'
  }
  hubFrame('Living quarters','Safehouse',`<div class="exRoom">${body}</div>`,nav)

@@ -94,6 +94,7 @@ for(let b of shots){
  const candidates=z.length>24&&segments>2?sweptTargets(b,dt):z
  for(let j=0;j<segments&&!b.dead;j++){
  let x=b.x+b.v*dt/segments,y=b.y+b.u*dt/segments
+ if(mapName==='sunburn')sunShot(x,y,b)
  if(hitTimber(b,x,y,gates)){if(b.i===4)explode(b,122,power(b.i));b.dead=true;break}
  const furnishingHit=!inBase()&&(solids[(Math.floor(y)+OY)*X+Math.floor(x)+OX]&4)&&propAt(x,y)
  if(furnishingHit){

@@ -43,8 +43,10 @@ function raidAnnounce(msg){
  playFX('staticBurst',.4);say('NORTHLINE · '+msg)
 }
 function beginRaidEvent(kind){
+ const count=mapName==='sunburn'?18:roamingSize
+ if(mapName==='sunburn'&&kind===1&&wave<4)return false
  const events=p.events
- if(events[kind]||kind===1&&(rest||lab.f5||z.length+roamingSize>320))return false
+ if(events[kind]||kind===1&&(rest||lab.f5||z.length+count>320))return false
  const q=eventLocation(kind)
  if(!q)return false
  if(kind===0){
@@ -53,13 +55,13 @@ function beginRaidEvent(kind){
   raidAnnounce('Military supplies inbound · orange smoke')
  }else if(kind===1){
   // Subgroups keep formation searches small. Leaders follow a shared column.
-  q.members=[];q.packs=[];q.count=roamingSize
+  q.members=[];q.packs=[];q.count=count
   const dx=q.destination.x-q.x,dy=q.destination.y-q.y,len=Math.hypot(dx,dy)
   for(let j=0;j<6;j++){
    const offset=j*len*.104
    const origin={x:q.x+dx*offset/len,y:q.y+dy*offset/len,street:true}
    const start=z.length
-   spawnHorde(roamingSize/6,origin,0)
+   spawnHorde(count/6,origin,0)
    const group=z[start].group
    group.pace*=roamingPace;group.roaming=true
    group.march={goal:q.destination};group.column=q

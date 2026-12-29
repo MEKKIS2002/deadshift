@@ -121,7 +121,7 @@ function drawGps(cv2){
  for(let b of p.crewBots||[])if(b&&near(b.x,b.y)&&!inside(b.x,b.y))dot(b.x*s,b.y*s,3,'#79efdd')
  g.restore()
  // Stations only when they are inside the visible area.
- for(let q of stations)if(machineLocations[q.type]&&(mapName==="westbridge"||!inside(q.x,q.y))){
+ for(let q of stations)if(machineLocations[q.type]&&(mapName!=="city"||!inside(q.x,q.y))){
   let [,col,sym]=info[q.type],x=W/2+(q.x-p.x)*s,y=H/2+(q.y-p.y)*s
   if(x<10||y<10||x>W-10||y>H-10)continue
   dot(x,y,9.5,'#08121c');dot(x,y,8,col);label(sym,x,y+4,12,'#08121c','center')
@@ -155,7 +155,7 @@ function drawGps(cv2){
  ctx=old
 }
 function radar(){
- if(mode!=='atlas')return;let big=true,s=mapName==='westbridge' ? .052 : .0525,w=X*s,h=Y*s,x=36,y=110
+ if(mode!=='atlas')return;let big=true,s=mapName==='sunburn'?.21:mapName==='westbridge' ? .052 : .0525,w=X*s,h=Y*s,x=36,y=110
  if(big)box(0,0,960,540,'#040b13f5')
  rot(x,y,0,()=>{
  box(-4,-4,w+8,h+8,'#08111b');box(0,0,w,h,'#243340')
@@ -168,11 +168,16 @@ function radar(){
  for(let [a,b] of [[-400,740]])box(a*s,-OY*s,(b-a)*s,(OY-375)*s,'#08121c')
  for(let pts of roofs)if(!pts.outskirts)poly(pts.map(([x,y])=>[x*s,y*s]),'#0e1923','#394452')
  for(let r of blocks)if(r.shape)poly(r.shape.map(([u,v])=>[(r.x+u)*s,(r.y+v)*s]),'#29434a');else box(r.x*s,r.y*s,r.w*s,r.h*s,'#29434a')
- for(let r of walls)if(!r.low&&(mapName==="westbridge"||!inside(r.x+r.w/2,r.y+r.h/2)))box(r.x*s,r.y*s,Math.max(1,r.w*s),Math.max(1,r.h*s),r.w===300?'#0c1d35':'#687981')
+ for(let r of walls)if(!r.low&&(mapName!=="city"||!inside(r.x+r.w/2,r.y+r.h/2)))box(r.x*s,r.y*s,Math.max(1,r.w*s),Math.max(1,r.h*s),r.w===300?'#0c1d35':'#687981')
  for(let q of streetSites)if(q.active)box((q.x-q.w/2)*s,(q.y-q.h/2)*s,q.w*s,q.h*s,"#9e7959")
  for(let q of cars)rot(q.x*s,q.y*s,heading(q),()=>box(-51*s,-23*s,102*s,46*s,q.wreck?'#1c242a':'#7b898a'))
  for(let b of buses)rot(b.x*s,b.y*s,b.v?pi/2:0,()=>{box(-120*s,-42*s,240*s,84*s,'#bb9246');if(big)box(-12*s,-17*s,24*s,34*s,'#634a2a')})
- if(mapName==='westbridge')westAtlas(s)
+ if(mapName==='sunburn'){
+  box(sunX*s,(sunY+1250)*s,X*s,254*s,'#485662')
+  for(const [u,v,name] of [[365,280,'MOTEL'],[932,568,'DINER'],[1780,460,'AUTO'],[788,915,'GAS']]){
+   label(name,(sunX+u)*s,(sunY+v)*s,12,'#ffcf75','center')
+  }
+ }else if(mapName==='westbridge')westAtlas(s)
  else for(let [x,y,text,col] of [[4800,2990,'EXCHANGE','#ffcf75'],[4020,-1370,'POLICE HQ','#bedbff'],[6470,-1260,'PARK','#aeecbb']]){box(x*s-text.length*3.6-4,y*s-9,text.length*7.2+8,17,'#07131dea');label(text,x*s,y*s+4,11,col,'center')}
 ctx.restore();ctx.save();ctx.translate(OX*s,OY*s);for(let g of doors)if(g.h&&dist(g,p)<600*view()&&clearSight(g))box(g.x*s-1,g.y*s-1,3,3,g.hot>0?'#fc4b33':'#dbb075')
  mapRoutes(s)
@@ -186,8 +191,8 @@ ctx.restore();ctx.save();ctx.translate(OX*s,OY*s);for(let g of doors)if(g.h&&dis
  mapPins(s);eventPins(s)
  dot(p.x*s,p.y*s,7,'#09111b');dot(p.x*s,p.y*s,5,'white');ctx.restore()
  if(big){
- label(mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER',0,-28,33,lime,'left','Impact')
- label(mapName==='westbridge'?'TERMINAL 2   /   TAB · KIT':'CITY MAP   /   TAB · KIT',w,-29,13,'#b4c5cc','right')
+ label(mapName==='sunburn'?'SUNBURN':mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER',0,-28,33,lime,'left','Impact')
+ label(mapName==='sunburn'?'ROUTE 9   /   TAB · KIT':mapName==='westbridge'?'TERMINAL 2   /   TAB · KIT':'CITY MAP   /   TAB · KIT',w,-29,13,'#b4c5cc','right')
  let a=mapName==='westbridge'?660:w+32
  label('STATIONS',a,-27,26,'#f2f4dd','left','Impact')
  for(let [i,type] of ['bench','shop','field'].entries()){

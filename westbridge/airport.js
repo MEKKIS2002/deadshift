@@ -21,7 +21,7 @@ function deployWestbridge(){
 function resumeDeployment(){
  let id
  try{id=sessionStorage.getItem('deadshiftDeploy');sessionStorage.removeItem('deadshiftDeploy')}catch{}
- if(id==='city'||id==='westbridge')deploy(id)
+ if(id==='city'||id==='westbridge'||id==='sunburn')deploy(id)
 }
 // Local offsets let the terminal modules share their original construction
 // coordinates. The same transform is applied to geometry, fixtures and loot.

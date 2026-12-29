@@ -52,7 +52,7 @@ function extractTick(dt){
  if(!e.blocked)e.t=Math.min(q.time,e.t+dt)
  const k=Math.min(1,e.t/q.time)
  // The checkpoint reverse alarm carries locally. The fishing boat stays quiet.
- if(q.id==='truck'&&e.t>=q.time-7&&time>=e.call){
+ if(q.id==='truck'&&q.loud&&e.t>=q.time-7&&time>=e.call){
   reportNoise(q,540);e.call=time+2.4
  }
  evacEngine(q,k,e.lift)

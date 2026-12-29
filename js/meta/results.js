@@ -23,7 +23,7 @@ function runScore(){
  let rows=[]
  let mins=Math.floor(time/60)
  rows.push(['Waves survived',wave+(wave===1?' wave':' waves'),wave*300])
- rows.push([mapName==='westbridge'?'Time in terminal':'Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
+ rows.push([mapName==='sunburn'?'Time on Route 9':mapName==='westbridge'?'Time in terminal':'Time in the city',mins+' min '+String(Math.floor(time%60)).padStart(2,'0')+' s',mins*120+Math.floor(time%60)*2])
  rows.push(['Infected killed',kills+' kills',kills*12])
  let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
  rows.push(['Loot collected',[p.cash&&'$ '+p.cash,p.valuables.length&&p.valuables.length+' valuables',p.sold&&p.sold+' sold'].filter(Boolean).join(' · ')||'Recovered',Math.round((p.looted||0)*.8+(valuables*18+(p.coins||0)*6)/coinScale)])
@@ -55,7 +55,7 @@ function runScore(){
  const face=Math.min(p.coins||0,p.yachtCoins||0)
  return {face,rows,total,grade:gradeFor(total),exp:Math.floor(total/EXP_PER_POINT),coins:face+Math.floor(((p.coins||0)-face)*COIN_RATE)}
 }
-function extracted(site=extractSites[2]){
+function extracted(site=extractSites.at(-1)){
  heliLevel(0)
  let r=runScore()
  // The extraction point scales what you take home (boat −50%, west −20%, evac pad +15%).
@@ -91,7 +91,7 @@ function recoveryStrip(r){
 }
 function showResults(r){
  screen('results',`<section class="results">
- <div class="rTop"><div><div class="k">RAID SUMMARY · ${mapName==='city'?'BLACKWATER':'WESTBRIDGE'} · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
+ <div class="rTop"><div><div class="k">RAID SUMMARY · ${mapName==='sunburn'?'SUNBURN':mapName==='city'?'BLACKWATER':'WESTBRIDGE'} · ${r.site.name.toUpperCase()}${lab.used?' · TEST RAID, RECORDS NOT KEPT':''}</div><div class="stamp">Extracted <i>successfully</i></div></div></div>
  <div class="rLeft">${recoveryStrip(r)}<div class="scoreRows">${r.rows.map(([name,detail,pts],i)=>`<div class="srow" data-i="${i}"><span>${name}<small>${detail}</small></span><b data-pts="${pts}">0</b></div>`).join('')}</div>
  <div class="total"><span>${r.record?'PERSONAL BEST':'TOTAL SCORE'}</span><b id="totalPts">0</b></div></div>
  <div class="rRight"><div class="gradeBox"><canvas class="raidPortrait"></canvas><div class="grade" id="grade"></div></div>

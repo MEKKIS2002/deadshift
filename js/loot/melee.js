@@ -1,5 +1,5 @@
 // Scale the probability mass above common. Keep the mix within that pool.
-function qualityFactor(){return mapName==='westbridge'?1.32:mapName==='city'?.50:1}
+function qualityFactor(){return mapName==='westbridge'?1.32:mapName==='sunburn'?.36:mapName==='city'?.50:1}
 function qualityRoll(){return 1-(1-rnd(1))/qualityFactor()}
 function meleeRoll(){
  let n=qualityRoll()

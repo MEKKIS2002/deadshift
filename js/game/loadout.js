@@ -163,7 +163,7 @@ function end(source){
  beginFall(source)
 }
 function showOverrun(){
- playFX('siren',.24,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${p.fallen.clock} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`)
+ playFX('siren',.24,null,.57);if(!lab.used){best=Math.max(wave,best);try{localStorage.deadshift=best}catch{}}screen('end',`<section><div class=k>${mapName==='sunburn'?'SUNBURN':mapName==='westbridge'?'WESTBRIDGE':'BLACKWATER'} / OVERRUN</div><h2>Raid over</h2><p>WAVE ${wave} &nbsp; · &nbsp; ${kills} KILLS &nbsp; · &nbsp; ${p.fallen.clock} SURVIVED<br>BEST WAVE ${best}</p><p class="lost">You didn't make it to an extraction point.<br>Everything from this raid is lost.</p><button class=go onclick="enterBase()">Back to safehouse</button></section>`)
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   layer.animate([{opacity:0},{opacity:1}],{duration:1150,easing:'ease-out'})
 }

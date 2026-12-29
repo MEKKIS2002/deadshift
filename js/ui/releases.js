@@ -1,6 +1,12 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.3 — Sunburn Gas & Diner
+
+- Route 9 — A third raid at high noon. Explore the diner, motel and garage with difficulty and loot value both rated 2/5.
+- Interactions — Raise the garage lift, restore corridor lighting or ignite spilled fuel.
+- Exits — Take the quiet Back Alley pickup from wave 3 for half payout or hold the Route 9 barricade from wave 6 for full payout.
+
 ## 2.2.1 — Dispatch & Rewards
 
 - Van computer — Open Contracts, Daily or Weekly beside Maps. The former radio room is now open armory space. Retired radio upgrades return their coins, salvage and materials on safehouse entry.

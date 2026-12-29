@@ -529,7 +529,7 @@ function screenPatch(w,h,scale=1,pad=0){
 }
 function shadows(){
  let q=screenPatch(1800,1044,.5,1)
- c.save();excludeTripods();c.globalAlpha=.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
+ c.save();excludeTripods();c.globalAlpha=mapName==='sunburn'?.24:.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 
 const shells=[]

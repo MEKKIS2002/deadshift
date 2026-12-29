@@ -107,7 +107,7 @@ async function test(){
    await page.locator('.noteNav button').last().click()
   }
   await page.evaluate(()=>truckPage())
-  assert.deepEqual(await page.locator('.raidMeter').evaluateAll(a=>a.map(m=>m.querySelectorAll('.filled').length)),[2,3,4,5])
+  assert.deepEqual(await page.locator('.raidMeter').evaluateAll(a=>a.map(m=>m.querySelectorAll('.filled').length)),[2,3,4,5,2,2])
   assert.deepEqual(errors,[])
   console.log('Safehouse checks passed')
  }finally{await browser.close()}

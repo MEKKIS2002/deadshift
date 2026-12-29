@@ -3,18 +3,19 @@ function planWave(n){
  let late=Math.max(0,n-5),ramp=Math.min(1,late/45),mult=typeof p!=='undefined'&&p?.beacon?2:1
  // Ease Blackwater into the full cadence over ten waves. Keep the live AI cap.
  const city=mapName==='city',airport=mapName==='westbridge'
- const intro=city?Math.max(0,10-n)/9:0
- const count=city?.90-.25*intro:airport?1.18:1
- const pace=city?1+.22*intro:airport?.88:1
+ const intro=city||mapName==='sunburn'?Math.max(0,10-n)/9:0
+ const count=mapName==='sunburn'?.76-.25*intro:city?.90-.25*intro:airport?1.18:1
+ const pace=mapName==='sunburn'?1.28:city?1+.22*intro:airport?.88:1
  const base=12+n*5+late*3+Math.floor(late*Math.min(4,late*.08))
  let regular=Math.min(Number.MAX_SAFE_INTEGER-2000,Math.round(base*count)*mult)
  let packs=(n<=5?0:n<10?Number(rnd(1)<(n-5)*.18):Math.min(36,1+Math.floor((n-10)/8)))*mult
+ if(mapName==='sunburn'&&n<=8)packs=0
  let size=hordeSize(n)
  return {regular,packs,size,total:regular+packs*size,
   interval:pace*(n<=5?1.03-n*.024:Math.max(.115,.91/(1+.125*late)-.025))/(mult>1?1.5:1),
   jitter:n<=5?.36:.36/(1+.12*late),
   pause:2.5/(1+.075*late),pauseJitter:2.3/(1+.12*late),
-  batch:3+Math.min(32,Math.floor(late*.48)),runners:(.012+.011*(Math.min(n,5)-1)+.295*ramp)*(city?1-.8*intro:airport?1.18:1),
+  batch:3+Math.min(32,Math.floor(late*.48)),runners:(.012+.011*(Math.min(n,5)-1)+.295*ramp)*(mapName==='sunburn'?.4:city?1-.8*intro:airport?1.18:1),
   limit:Math.min(320,Math.round((54+3*late)*(mult>1?1.8:1)))}
 }
 function scheduleHordes(){

@@ -7,6 +7,7 @@ const crewPrices=[[1200,450,330],[1750,600,480],[1500,520,550]].map(row=>row.map
 const raidMaps=[
  {id:'city',difficulty:2,lootValue:3,name:'Blackwater',sub:'Flooded city · night · storm',open:true},
  {id:'westbridge',difficulty:4,lootValue:5,name:'Westbridge International Airport',sub:'Terminal 2 · Night · Prototype',open:true},
+ {id:'sunburn',difficulty:2,lootValue:2,name:'Sunburn Gas & Diner',sub:'Route 9 · High noon',open:true},
  {id:'isle',name:'Harbor Isle',sub:'Container port',open:false},
  {id:'mall',name:'Pinewood Mall',sub:'Shopping centre',open:false}
 ]
@@ -148,18 +149,18 @@ function truckPage(){
  let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null&&!resting(eq)?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
- let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
+ let exits=m.open?(m.id==='sunburn'?sunExits:m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b>${outpost().active!=null||baseSignalReady()?`<button class="routeTask" onclick="radioPage()">${dispatchCall(m.id)} →</button>`: ""}</div>
- <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
+ <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='sunburn'?'sunburn/preview.png':m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>
  <aside class="detail"><div class="termHead">02 &nbsp; EXTRACTION POINTS</div><div class="exits">${exits||'<p class="dNote">No routes available.</p>'}</div>
  <div class="termHead">03 &nbsp; LOADOUT</div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
  <p class="dNote">Death means losing everything carried on this raid.</p>
  <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">${m.open?'DEPLOY ▶':'OFFLINE'}</button></div></aside></div>
-`,m.open?'ROUTE '+(m.id==='city'?'BLACKWATER':'WESTBRIDGE'):'AWAITING ROUTE')
+`,m.open?'ROUTE '+(m.id.toUpperCase()==='CITY'?'BLACKWATER':m.id.toUpperCase()):'AWAITING ROUTE')
 }
 function dispatchScreen(body,command,board=null){
  const s=outpost(),pending=radioRewards(s)
@@ -181,14 +182,15 @@ function dispatchScreen(body,command,board=null){
  },true)
 }
 function deploy(id){
- if(!['city','westbridge'].includes(id))return
+ if(!['city','westbridge','sunburn'].includes(id))return
  // Each map builds permanent global collision, lighting and pathfinding tables.
  // A cross-map deployment starts with clean tables. No kit is spent until start().
- if((cityLoaded&&id!=='city')||(maps.westbridge&&id!=='westbridge')){
+ if((maps.sunburn&&id!=='sunburn')||(cityLoaded&&id!=='city')||(maps.westbridge&&id!=='westbridge')){
   sessionStorage.setItem('deadshiftDeploy',id)
   location.reload()
   return
  }
+ if(id==='sunburn')return deploySunburn()
  if(id==='westbridge')return deployWestbridge()
  playFX('rack',.5,null,.7)
  if(!cityLoaded){
