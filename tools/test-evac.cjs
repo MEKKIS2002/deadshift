@@ -15,7 +15,13 @@ const path=require('node:path')
  await page.evaluate(()=>{enterBase()})
  await page.evaluate(()=>{facilityPage(2)})
  await shot('field-care')
- assert.deepEqual(await page.evaluate(()=>Array.from(document.querySelectorAll('.care button'),el=>fieldMedicine[+el.getAttribute('onclick').match(/\d+/)[0]][3])),[1,1,1,2,2,3,3,3,3,4])
+ // Field medicine is now sorted by ingredient count, then salvage cost.
+ const costs=await page.evaluate(()=>Array.from(document.querySelectorAll('.care button'),el=>{
+  const i=+el.getAttribute('onclick').match(/\d+/)[0]
+  return [medicineNeeds[i].length,fieldMedicine[i][3]]
+ }))
+ assert.equal(costs.length,10)
+ assert.deepEqual(costs,[...costs].sort((a,b)=>a[0]-b[0]||a[1]-b[1]))
  await page.evaluate(()=>{const s=document.querySelector('.stationMain>section');s.scrollTop=s.scrollHeight;if(!s.scrollTop)throw Error('scroll')})
  await shot('field-advanced')
  for(const map of ['city','westbridge']){
@@ -55,7 +61,7 @@ const path=require('node:path')
      p.events[2]=escort
      const cash=profile.coins
      followSurvivor(escort,.01)
-     if(profile.coins!==cash+40||p.events[2])throw Error('rescue')
+     if(profile.coins!==cash+coinsFromLegacy(40)||p.events[2])throw Error('rescue')
      p.rescueRide.at=time-1.9
     }
     p.extract.t=q.time-.001;extractTick(.01)

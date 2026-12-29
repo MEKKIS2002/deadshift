@@ -1,6 +1,15 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.1 — Dynamic Events 2.0
+
+- Blackwater and Westbridge — Downed helicopters, abandoned convoys and emergency radio calls now appear in random order alongside existing events. Follow the colored markers or check the map.
+- Crash sites — Search the flight case for a valuable and a control chip. The impact draws infected before you arrive.
+- Military convoys — Recover a rare firearm, ammunition and a servo motor between the vehicles. Opening either type of case makes noise and drops the contents on the ground.
+- Vehicle art — Rebuilt the military cargo truck, Humvee and patrol truck with folded canvas, equipment racks, weathered bodywork and split windshields.
+- Emergency broadcasts — Answer the field radio within 150 seconds to open a one-minute helicopter pickup. Hold the zone for 14 seconds for full extraction value. The signal attracts infected.
+- Raid reports — Recovering a flight case, searching a convoy and answering a relay earn separate score entries. Added recorded vehicle and impact sounds, hazard lights, smoke and animated radio displays.
+
 ## 2.0 — Companion 2.0
 
 - Kennel bay — Scout, Kite and Axle now have four bond ranks. Earn 10 points per successful extraction and another two for petting Scout once between raids.

@@ -21,7 +21,7 @@ function updateFlyoff(e,dt,target){
 function extractTick(dt){
  if(!inRun()||p.h<=0){heliLevel(0);return}
  let e=p.extract??={t:0,site:null,horde:0,call:0,runner:0,lift:0,velocity:0}
- let q=extractSites.find(s=>dist(s,p)<s.r&&siteOpen(s))
+ let q=p.emergency&&time<p.emergency.until&&dist(p,p.emergency)<p.emergency.r?p.emergency:extractSites.find(s=>dist(s,p)<s.r&&siteOpen(s))
  if(!q){
   if(e.site){
    e.returning=e.site;e.site=null;e.blocked=false
@@ -171,7 +171,7 @@ function windsockArt(x,y,t){
  })
 }
 function drawExtraction(t){
- for(let q of extractSites){
+ for(let q of p.emergency?[...extractSites,p.emergency]:extractSites){
   if(Math.abs(q.x-p.x)>1200||Math.abs(q.y-p.y)>850)continue
   let open=siteOpen(q),held=p.extract?.site===q||p.extract?.returning===q,k=held?p.extract.t/q.time:0
   if(q.id==='truck'&&!p.departure){

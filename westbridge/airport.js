@@ -4157,47 +4157,7 @@ function westFenceMasks(){
  }
 }
 function westMilitaryVehicle(x,y,heading,variant='humvee',solid=true){
- rot(x,y,heading,()=>{
-  if(variant==='truck'){
-   box(-78,-33,156,66,'#070e15aa')
-   for(const d of [-1,1])for(const u of [-58,-28,44]){
-    box(u-12,d*29-6,24,12,'#090f12')
-    for(let i=-10;i<12;i+=4)box(u+i,d*29-5,2,10,'#212925')
-   }
-   pixPanel(-74,-29,148,58,'#455135',{mat:'metal',cut:5})
-   // Heavy ribbed olive canvas troop/cargo canopy + crates peeking out rear
-   pixPanel(-70,-24,96,48,'#6c6a4d',{mat:'fabric',cut:3})
-   for(let rx=-56;rx<=16;rx+=14)box(rx,-23,3,46,'#333a28')
-   cargoCrate(-68,-14,18,22,'#7c6642')
-   // Armored cab hood, split windshield & brush guard
-   box(28,-22,38,44,'#38442c');box(64,-24,10,48,'#1b2318')
-   for(let i=0;i<6;i++)box(38,-14+5*i,22,2,'#161e16')
-   for(const d of [-1,1]){
-    box(28,d*11-8,10,16,'#11212a');box(30,d*11-7,3,12,'#4b6b7a')
-    box(70,d*18-4,4,8,'#ebd696');box(-74,d*18-3,3,6,'#be4c2f')
-   }
-   for(const u of [-66,24,62])for(const v of [-25,25])westRivet(u,v)
-   return
-  }
-  // Matte olive armored Humvee (HMMWV) with slanted hood, turret cupola & spare wheel.
-  box(-58,-28,118,58,'#070e15aa')
-  for(const d of [-1,1])for(const u of [-36,28]){
-   box(u-11,d*25-5,22,11,'#090f12')
-   for(let i=-9;i<11;i+=4)box(u+i,d*25-4,2,9,'#1f2723')
-  }
-  pixPanel(-54,-25,108,50,'#4c563a',{mat:'metal',cut:5})
-  box(16,-19,32,38,'#3a442d')
-  for(let i=0;i<5;i++)box(24,-12+5*i,19,2,'#172017')
-  pixPanel(-44,-20,58,40,'#5d6646',{mat:'fabric',cut:3,shadow:false})
-  for(const d of [-1,1]){
-   box(10,d*10-8,9,15,'#11212a');box(12,d*10-7,3,12,'#4c6c7c')
-   box(50,d*16-3,4,6,'#ebd696');box(-54,d*15-3,3,6,'#be4c2f')
-  }
-  // Rear mounted spare tire & roof turret ring
-  box(-58,-10,8,20,'#111815');box(-57,-8,5,16,'#2d362c')
-  dot(-10,0,14,'#1c261d');dot(-10,0,11,'#6b7352');dot(-10,0,7,'#38422d')
-  box(-20,-2,18,4,'#878b68');box(-12,-10,4,20,'#878b68')
- })
+ militaryBody(x,y,heading,variant)
  if(solid){
   const ang=Math.abs(Math.sin(heading))>.5
   const rw=variant==='truck'?(ang?62:148):(ang?54:108)
@@ -4259,27 +4219,7 @@ function westCheckpointBooth(x,y){
  box(x+2,y+44,106,4,'#8c9170');lamp(x+55,y+28,'#ffd89c',170)
 }
 function westPatrolTruck(x,y,heading,solid){
- rot(x,y,heading,()=>{
-  box(-63,-32,132,72,'#070e15aa')
-  for(let d of [-1,1])for(let u of [-43,33]){
-   box(u-13,d*30-7,26,14,'#0a1014')
-   for(let i=-11;i<13;i+=4)box(u+i,d*30-6,2,12,'#222a26')
-  }
-  pixPanel(-62,-30,124,60,'#505838',{mat:'metal',cut:6})
-  for(let v of [-26,22])box(-60,v,119,4,'#848458')
-  box(23,-20,34,40,'#343e2a')
-  for(let i=0;i<7;i++)box(29,-15+5*i,22,2,'#131d18')
-  for(let d of [-1,1]){
-   box(57,20*d-4,5,8,'#ebd594');box(-62,18*d-3,4,6,'#c05132')
-   box(8,d*30-3,7,6,'#1b251a')
-   box(8,d*10-9,12,18,'#10212a');box(10,d*10-8,3,14,'#476171')
-  }
-  pixPanel(-54,-21,32,42,'#737351',{mat:'fabric'})
-  for(let u of [-50,-27])box(u,-21,3,42,'#252d20')
-  dot(-7,0,16,'#202b22');dot(-7,0,13,'#777e57');dot(-7,0,10,'#464f34')
-  box(-17,-1,20,3,'#90936c');box(-9,-10,4,20,'#90936c')
-  for(let u of [-57,0,50])for(let v of [-25,25])westRivet(u,v)
- })
+ militaryBody(x,y,heading,'patrol')
  if(solid){
   const vertical=Math.abs(Math.sin(heading))>.7,w=vertical?64:122,h=vertical?122:64
   furnitureRect(x-w/2,y-h/2,w,h)
