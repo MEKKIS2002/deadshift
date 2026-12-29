@@ -4,7 +4,7 @@
 // 150% more XP than before: 800 points per XP became 320.
 const EXP_PER_POINT=320
 // Share of in-raid sales that turns into banked coins.
-const COIN_RATE=.6
+const COIN_RATE=.3
 // Grade requirements are independent of XP and the extraction site's payout.
 const grades=[['F-',0,1],['F',800,1],['F+',1500,1],['D-',2300,1],['D',3200,1],['D+',4200,1],
  ['C-',5800,2],['C',7600,3],['C+',9800,5],['B-',13000,7],['B',16500,9],['B+',20500,12],

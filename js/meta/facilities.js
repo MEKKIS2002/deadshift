@@ -91,9 +91,8 @@ function bankFacilities(r){
 function dispatchCall(map){
  const s=outpost();syncRadio(s)
  const {active,ready}=s
- if(dailyIds.some(i=>dailyReady(s,i)))return 'RADIO · DAILY REWARD'
+ if(ready||dailyIds.some(i=>dailyReady(s,i)))return 'CLAIM REWARDS'
  if(active==null)return 'CONTRACTS'
- if(ready)return 'RADIO · CLAIM REWARD'
  if(weeklyIds.includes(active)&&radioLegs(s,radioCycle()).includes(map))return 'OPERATION · MAP CLEARED'
  const [name,route]=contracts[active]
  return name.toUpperCase()+' / '+(route&&route!==map?'PAUSED · '+callMap(active).toUpperCase():'ACTIVE')
@@ -343,10 +342,10 @@ function facilityPage(i,pending=null){
  if(i===1&&benchMode===1)html=fittingPanel(s,pending)
  const improve=()=>row('Facility level '+(facilityRank(i,s)+1)+' / 5',installations[i][facilityRank(i,s)]?.[1]||'All upgrades installed.','upgradePage('+i+')','Upgrades')
  if(i===2)html=clinicPlans(s)+(clinicTab===1?improve():'')
- if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','radioPage()','Contracts')
+ if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','stashPage()','Storage')
  if(i===4)html=row('Safehouse · '+homeStages[s.renovation||0].name,'Restore every room and arrange recovered furniture.','homeEditor()','Renovate')+improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
- const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')+tabBtn(false,'Radio room','radioPage()')
+ const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')
  const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
  const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab===1?'Treatments stack and last one raid. They take no pouch space.':'Pack medicine from Storage. In a raid, open Inventory [I], select it and choose Use. Medicine fits in your utility vest or backpack.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
  const nav=i===2?'<nav>'+['Field Medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings','Blueprints'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
@@ -430,8 +429,8 @@ function blueprintBench(s,nav,pending){
  const owned=radioPlans.map((_,j)=>j).filter(j=>s.patterns?.[j])
  const ready=j=>s.parts>=2&&hasMaterials(s,radioPlans[j][1])
  if(!owned.length&&profile.waveAwards?.[40])return `<aside><b>Weapon blueprint</b></aside><section>${nav}</section>`
- if(!owned.length)return `<aside><div class="stationArt"><img src="${serviceArt(1)}"></div><b>Blueprints</b><p>Earn permanent recipes from Radio Room missions.</p></aside>
- <section>${nav}<div class="bpEmpty"><small>WORKSHOP &nbsp; / &nbsp; RECIPE BOOK</small><h2>No blueprints yet</h2><p>Look for a Workshop blueprint in a mission’s rewards. Collect the reward after extraction, then return here to craft components. Daily rewards unlock automatically.</p><button onclick="radioPage()">Open Radio Room →</button></div></section>`
+ if(!owned.length)return `<aside><div class="stationArt"><img src="${serviceArt(1)}"></div><b>Blueprints</b><p>Earn permanent recipes from missions at the van computer.</p></aside>
+ <section>${nav}<div class="bpEmpty"><small>WORKSHOP &nbsp; / &nbsp; RECIPE BOOK</small><h2>No blueprints yet</h2><p>Look for a Workshop blueprint in a mission’s rewards. Collect the reward after extraction, then return here to craft components. Claim daily rewards at the van computer.</p></div></section>`
  if(!owned.includes(selectedBlueprint))selectedBlueprint=owned.find(ready)??owned[0]
  const j=selectedBlueprint,[name,ids,id,n]=radioPlans[j],item=components[id]
  const list=owned.map(k=>{
@@ -439,7 +438,7 @@ function blueprintBench(s,nav,pending){
   return `<button class="${k===j?'on':''}" onclick="openBlueprint(${k})"><img src="${blueprintIcon(k)}"><span>${components[out].name}<small>${ready(k)?'Ready to craft':'Missing materials'}</small></span>×${qty}</button>`
  }).join('')
  const row=(label,src,have,need,icon)=>`<div class="bpRow">${icon}<span>${label}<small>${src}</small></span><strong class="${have<need?'short':''}">${have} / ${need}</strong></div>`
- return `<aside class="bpList"><small>MY RECIPES &nbsp; / &nbsp; ${owned.length}</small>${list}<p>Complete Radio Room missions to learn more recipes.</p></aside>
+ return `<aside class="bpList"><small>MY RECIPES &nbsp; / &nbsp; ${owned.length}</small>${list}<p>Complete missions at the van computer to learn more recipes.</p></aside>
  <section>${nav}<div class="bpSheet">
  <header><img src="${blueprintIcon(j)}"><div><small>${name} &nbsp; / &nbsp; ${s.materials[id]} in storage</small><b>${n} × ${item.name}</b>Used for ${item.use}</div></header>
  <small>Ingredients <strong>Owned / Needed</strong></small>

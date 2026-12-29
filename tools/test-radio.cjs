@@ -23,10 +23,10 @@ async function test(){
    if(!document.querySelector('.bpEmpty')||document.querySelector('.bpRow'))throw Error('Unearned recipes')
    printPart(0)
    radioPage()
-   if(document.querySelector('.hTabs').innerText.includes('BLUEPRINTS'))throw Error('Old library')
+   if(document.querySelector('.sysbar').innerText.includes('BLUEPRINTS'))throw Error('Old library')
    const s=stores(),c=radioCycle(),ids=fieldCalls(s,c)
    if(ids.length>4||!ids.includes(9)||ids.includes(10)||ids.join()===fieldCalls(s,{...c,day:c.day+1}).join())throw Error('Contract rotation')
-   if(document.querySelector('.hTabs').innerText.includes('STORY'))throw Error('Old tab')
+   if(document.querySelector('.sysbar').innerText.includes('STORY'))throw Error('Old tab')
    for(let j=0;j<4;j++){
     const state={done:Object.fromEntries(storyIds.slice(0,j).map(i=>[i,1]))}
     if(fieldCalls(state,c).filter(i=>storyIds.includes(i)).join()!==String(9+j))throw Error('Convoy order')

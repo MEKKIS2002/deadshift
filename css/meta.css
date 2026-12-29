@@ -655,3 +655,51 @@ p.lost{color:#ff9f8a}
 .stampGun{position:absolute;bottom:1cqw;left:1.4cqw;display:flex;gap:.4cqw}
 .stampGun input,.stampGun button{color:#f4cb83;background:#121b20;border:1px solid #495458;font:inherit;font-size:1.25cqw;padding:.4cqw .8cqw;text-transform:uppercase}
 .stampGun input{width:6cqw;letter-spacing:.14em}
+
+/* Radio rewards */
+.radioCount,.radioReceipt{color:#85efd0;background:#17372f}
+.radioCount{display:inline-block;min-width:1.6em;padding:.1em .3em;margin-left:.35em}
+.radioRow{display:flex;gap:.2cqw}
+#layer .frequency .radioRow button:first-child{min-width:0;flex:1;gap:.65cqw}
+.radioRow span{line-height:1.05;text-wrap:balance}
+.radioRow em{margin-left:auto;text-transform:uppercase}
+#layer .frequency .radioRow.ready button:first-child{background:linear-gradient(105deg,#164339,#142e2b);border-color:#74e7b6;color:#dbfff0}
+#layer .frequency .radioRow.ready button.tuned{box-shadow:inset 0 0 0 1px #70ceae}
+.radioRow.ready small,.radioRow.ready em,.frequency .payout.ready small{color:#83efbe!important}
+.radioRow.ready small{font-size:1.9cqw}
+.radioRow.paid{opacity:.65}
+#layer .frequency .calls .quickClaim,#layer .frequency .calls .collectAll,#layer .frequency .payout.ready button{background:linear-gradient(#ffd47a,#efa930);color:#241a0e;border:0;box-shadow:inset 0 .16cqw #fff0b2,inset 0 -.25cqw #a86420;text-transform:uppercase;justify-content:center}
+#layer .frequency .calls .quickClaim{width:auto;font-size:1.35cqw;flex:none}
+#layer .frequency .calls .collectAll{justify-content:space-between;margin-bottom:1.2cqw}
+#layer .frequency .collectAll b{font-size:1.36cqw;color:#462c0e}
+#layer .frequency :is(.quickClaim,.collectAll,.payout.ready button):hover{filter:brightness(1.16)}
+.frequency .payout.ready{border-color:#63cfa4;background:linear-gradient(100deg,#20403788,transparent);padding:1cqw}
+.radioReceipt{padding:1cqw;border-left:.3cqw solid #85efd0;margin-bottom:1cqw;font-size:1.6cqw;text-transform:uppercase}
+.radioReceipt strong{display:block;color:#ffca60;font-size:1.9cqw}
+.radioReceipt i{color:#77caff;font-style:normal}
+.radioCoin{position:fixed;pointer-events:none;z-index:99999;color:#ffcc4f;font-size:clamp(14px,1.65vw,32px);line-height:1;filter:drop-shadow(0 2px #a96119) drop-shadow(0 0 5px #ffac3580)}
+.radioCoin svg{display:block;height:1em}
+
+/* Dispatch runs the route planner and the task boards on the same CRT. */
+#layer.hub .dispatch .sysbar button{font-size:1.32cqw;text-transform:uppercase;padding:.36cqw .8cqw;white-space:nowrap}
+#layer.hub .dispatch .sysbar button.on{background:#164b33;color:#ffcf79;box-shadow:inset 0 -.18cqw currentColor}
+#layer.hub .dispatch .sysbar button .radioCount{margin-left:.45cqw;background:#ffca69;color:#102719;padding:0 .25cqw}
+.dispatchFunds{display:flex;gap:1.6cqw;align-items:center}
+.dispatchFunds b{display:flex;align-items:center;gap:.5cqw}
+#layer.hub .dispatch .routeTask{background:#123a2a;color:var(--a);padding:.35cqw .7cqw;margin-top:.45cqw;font-size:1.23cqw;border:0}
+.dispatch .frequency{flex:1;height:auto;min-height:0;--signal:#a6efba;grid-template-rows:minmax(0,1fr)}
+.dispatch .frequency .calls{padding:1.1cqw;background:#081e17;border-color:#28583e}
+.dispatch .frequency .calls>small{background:#153d30;padding:.65cqw;color:#b4e5c2;margin-bottom:.6cqw}
+.dispatch .frequency .opsBody{padding:1.15cqw 1.55cqw;background:#04150f;color:var(--t)}
+.dispatch .frequency h2{font-size:3cqw;color:#d3ffdb}
+.dispatch .frequency .radioArt{height:10.5cqw;border-color:#25513b;filter:grayscale(1) sepia(.95) hue-rotate(88deg) saturate(1.5) brightness(1.25)}
+.dispatch .frequency p,.dispatch .frequency small,.dispatch .frequency em{color:var(--t2);border-color:var(--l1)}
+#layer .dispatch .frequency .calls button:not(.quickClaim,.collectAll){color:var(--t);background:#0d2b21;border-color:#235a40;font-size:1.6cqw}
+#layer .dispatch .frequency .calls button:is(.tuned,:hover){background:#194831;border-color:var(--a)}
+#layer .dispatch .frequency .calls .ready button:first-child{background:#153e2e;border-color:#7af3b6}
+.dispatch .frequency .payout{border-color:#30684a;padding-top:.55cqw}
+.dispatch .frequency .payout strong{font-size:1.95cqw;color:var(--a)}
+#layer .dispatch .frequency .payout button{clip-path:none;background:var(--a);color:#122419;padding:.6cqw 1.1cqw;font-size:1.45cqw}
+#layer .dispatch .frequency .payout button:disabled{background:#163e30;color:var(--t2)}
+.dispatch .frequency .legList b{background:#113327;padding:.3cqw .6cqw}
+.dispatch .frequency .legList{margin:.5cqw 0}

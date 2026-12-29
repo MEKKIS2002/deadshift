@@ -12,7 +12,7 @@ async function test(){
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href)
   await page.waitForFunction(()=>typeof lab!=='undefined'&&typeof enterBase==='function')
-  await page.evaluate(()=>enterBase())
+  await page.evaluate(()=>{profile.crew.owned=[0];enterBase()})
   await page.evaluate(()=>{
    for(let r of baseRects.filter(r=>r.low))for(let b of baseRects){
     if(b!==r&&b.x<r.x+r.w&&b.y<r.y+r.h&&b.x+b.w>r.x&&b.y+b.h>r.y)

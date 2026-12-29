@@ -149,12 +149,9 @@ function truckPage(){
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
- screen('hub',`<section class="hub dispatch">
- <div class="crt">
- <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong><button onclick="radioPage()">${dispatchCall(m.id)}</button><button onclick="facilityPage(0)">LOADOUT</button><button onclick="play()">ESC · EXIT</button></header>
- <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
+ dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
- <div class="mapCap"><b>${m.name}</b></div>
+ <div class="mapCap"><b>${m.name}</b>${outpost().active!=null||baseSignalReady()?`<button class="routeTask" onclick="radioPage()">${dispatchCall(m.id)} →</button>`: ""}</div>
  <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>
@@ -162,7 +159,21 @@ function truckPage(){
  <div class="termHead">03 &nbsp; LOADOUT</div><div class="lo">${loadout.map(x=>`<span>${x}</span>`).join('')}</div>
  <p class="dNote">Death means losing everything carried on this raid.</p>
  <div class="dBuy"><button class="go big" ${m.open?'':'disabled'} onclick="deploy('${m.id}')">${m.open?'DEPLOY ▶':'OFFLINE'}</button></div></aside></div>
- <div class="command">A:\\OPS&gt; ${m.open?'ROUTE '+(m.id==='city'?'BLACKWATER':'WESTBRIDGE'):'AWAITING ROUTE'} ▮ <span>${amount('coin',profile.coins)} &nbsp; ${amount('xp',profile.exp)}</span></div>
+`,m.open?'ROUTE '+(m.id==='city'?'BLACKWATER':'WESTBRIDGE'):'AWAITING ROUTE')
+}
+function dispatchScreen(body,command,board=null){
+ const s=outpost(),pending=radioRewards(s)
+ const tabs=radioTiers.map((name,j)=>{
+  if(!name)return ''
+  const n=pending.reduce((sum,i)=>sum+(radioBoard(i)===j?radioPending(s,i):0),0)
+  return tabBtn(board===j,name+(n?' <b class="radioCount">'+n+'</b>':''),'radioPage(null,'+j+')')
+ }).join('')
+ screen('hub',`<section class="hub dispatch"><div class="crt">
+ <header class="sysbar"><strong>▣ NORTHLINE / DISPATCH</strong>
+ ${tabBtn(board==null,'Maps','truckPage()')}${tabs}
+ <button onclick="facilityPage(0)">Loadout</button><button onclick="play()">ESC · Exit</button></header>
+ ${body}
+ <div class="command">A:\\OPS&gt; ${command} ▮ <span class="dispatchFunds"><b class="wCoin">${amount('coin',profile.coins)}</b><b class="wXp">${amount('xp',profile.exp)}</b></span></div>
  </div><div class="bezel"><i></i> NORTHLINE &nbsp; / &nbsp; NT-04 <span></span></div></section>`)
  layer.querySelector(".dispatch").addEventListener("click",e=>{
   const b=e.target.closest("button")

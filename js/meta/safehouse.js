@@ -127,14 +127,13 @@ function paintDispatchVan(){
 
 function baseSpotList(){return [
  {x:BX+1213,y:BY+1008,r:52,label:'Bathroom mirror · appearance',available:()=>p.x>BX+1181,use:bathroomMirror},
- {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · choose map',available:insideVan,use:()=>truckPage()},
+ {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · maps and missions',available:insideVan,use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
  {x:BX+1355,y:BY+415,r:72,label:'Kennel · companions',use:()=>crewDesk()},
  {x:BX+1321,y:BY+330,r:58,pet:true,label:'Pet Scout',available:()=>profile.crew.owned.includes(0),use:()=>petScout(true)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1105,y:BY+281,r:60,label:'Radio · missions and rewards',use:()=>{playFX('staticBurst',.15,null,1.3);radioPage()}},
  {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
  {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
@@ -292,10 +291,8 @@ function paintBase(){
  box(276,558,319,164,'#262d34');g.strokeStyle='#b4933488';g.lineWidth=2;g.strokeRect(278,560,315,160)
  for(let s of [-1,1])for(let x=284;x<560;x+=12)box(x,634+s*22,7,5,'#15191c55') // damp tire tracks behind van
 
- // 2b. North-West Armory & Radio Wing (Industrial stone slab tile)
- area(660,190,330,400,'#3f4448',24)
- area(990,190,190,230,'#353d42',20) // Comms room dark technical floor
- // NE Hall Vestibule (weathered dark slate/walnut)
+ // Open armory floor extends to the kennel entrance.
+ area(660,190,520,400,'#3f4448',24)
  const woodFloor=(fx,fy,fw,fh,base='#6c523b',hi='#ffe7a70d')=>{
   box(fx,fy,fw,fh,base)
   for(let j=0;j<fh;j+=8){
@@ -307,8 +304,6 @@ function paintBase(){
    }
   }
  }
- woodFloor(990,420,190,170,'#4b3d35')
-
  // 2c. Central Spine Hallway (Walnut timber flooring)
  woodFloor(660,590,520,110,'#4e3e34')
 
@@ -367,7 +362,7 @@ function paintBase(){
  box(262,570,16,200,'#1e2428');for(let y=574;y<768;y+=10)box(264,y,12,6,'#485258')
  box(258,664,22,12,'#283036');box(259,666,20,3,'#9aa4aa')
  extV(660,190,430,310,true,1) // Armory W (boarded window)
- extH(660,190,1180,835,true,1) // Armory/Comms N (boarded window)
+ extH(660,190,1180,835,true,1) // Armory N (boarded window)
  extV(1180,190,280,null,false,3)
  extH(1180,280,1580,1385,false,3) // Kennel N (boarded window)
  extV(1580,280,520,null,false,3) // Kennel E
@@ -388,9 +383,7 @@ function paintBase(){
 
  // Interior walls & doorways
  intW(654,430,12,270,645,true);intW(654,700,12,210,null,true) // x=660 Garage/Armory/Hall/Living
- intW(984,190,12,400,510,true) // x=990 Armory / Comms+Vestibule
- intW(990,414,190,12,1085,false)
- intW(1174,280,12,240,470,true) // Vestibule -> Kennel door
+ intW(1174,280,12,240,470,true) // Armory -> Kennel door
  intW(1174,520,12,180,645,true) // Hallway -> Range Prep door
  intW(1180,514,400,12,null,false) // Kennel / Range wall
  intW(660,584,382,12,760,false);dw(1128,584,52,12);rot(1085,590,0,()=>{box(-42,-5,84,10,'#1a1512c0');box(-40,-3,80,6,'#524234')}) // Hallway N
@@ -407,7 +400,7 @@ function paintBase(){
  bfurn(524,454,96,34);bfurn(626,496,26,58)
  bfurn(522,824,68,54);bfurn(593,813,22,22);bfurn(619,849,22,22)
  bfurn(914,324,42,42);bfurn(686,522,42,36);bfurn(882,520,44,36)
- bfurn(1008,208,34,74);bfurn(1008,292,34,74);bfurn(1142,546,20,20)
+ bfurn(1142,546,20,20)
  bfurn(924,760,24,24);bfurn(684,716,40,48)
  bfurn(1032,714,30,36);bfurn(1211,757,18,18);bfurn(1248,722,46,88)
  bfurn(1285,305,72,50);bfurn(1418,305,72,50);bfurn(1510,415,52,72)
@@ -440,14 +433,7 @@ function paintBase(){
  for(let [x,y] of [[684,606],[1146,606]])box(x,y,8,14,'#8f2424') // wall extinguishers
  box(910,694,40,6,'#5a4a38')
 
- // NE Vestibule & Radio Room (using prop instead of wood-desk furnishing)
- drawServerRack(1008,208,34,74);drawServerRack(1008,292,34,74)
- prop(1062,216,96,34,'desk','S')
- pixPanel(1070,218,78,27,'#414c49',{mat:'metal'})
- box(1075,221,40,18,'#0a211d')
- for(let k=0;k<18;k++){let h=2+Math.round(5*Math.abs(Math.sin(k*4)*Math.cos(k*.3)));box(1077+k*2,230-h,1,h*2,'#80e6b3')}
- for(let u of [1123,1138]){dot(u,230,6,'#111920');dot(u,230,4,'#85948b');box(u,226,1,5,'#fff4cd')}
- for(const [x,y,name] of [[1108,205,'RADIO'],[1096,935,'INFIRMARY'],[1219,935,'MIRROR'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
+ for(const [x,y,name] of [[1096,935,'INFIRMARY'],[1219,935,'MIRROR'],[568,502,'WORKSHOP'],[553,815,'GENERATOR'],[745,962,'QUARTERS']]){
   box(x-36,y-10,72,14,'#0f171b');box(x-36,y-10,2,14,'#e4a54a');label(name,x,y,10,'#f1d7a1','center')
  }
  plant(1152,556,false)
@@ -533,7 +519,7 @@ const baseLights=[
  [805,285,190,.96,'#ffc87728'],[820,445,230,.95,'#ffb35a24'],[890,645,220,.92,'#ffb35a22'],
  [944,742,116,.9,'#ffd07722','desk'],[845,838,250,1,'#ffaa522a'],[984,1006,168,.95,'#ff962947','floor'],
  [696,947,140,.95,'#ffa94a46','floor'],[1120,775,190,.95,'#ffd89a22'],
- [1100,315,150,.92,'#74dfd530'],[1100,977,122,.85,'#bfe6ff24'],
+ [1060,317,218,.96,'#ffc87728'],[1100,977,122,.85,'#bfe6ff24'],
  [1360,410,200,.9,'#ffb35a1e'],[1248,590,140,.85,'#bfe6ff14'],
  ...[597,728,851,975].map(y=>[1550,y,220,.94,'#bfe6ff21']),
  ...[[450,365],[410,970],[570,288],[842,125],[590,985],[884,1152],[1390,209],[1520,1102]].map(([x,y])=>[x,y,185,.96,'#ffc27732','street'])
@@ -554,6 +540,7 @@ function initBaseScene(){
  walkers=[guard]
 }
 function enterBase(){
+ refundRadioUpgrades()
  syncRadio(outpost())
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
  if(profile.activeRun)runLost()
@@ -717,15 +704,6 @@ function baseSignalReady(){
  return s.ready||dailyIds.some(i=>dailyReady(s,i))
 }
 function baseStationTick(){
- if(time>=(p.nextSignal??2)){
-  p.nextSignal=time+11+rnd(10)
-  const radio={x:BX+1100,y:BY+230}
-  if(dist(p,radio)<310){
-   p.receiving=time+1.05
-   playFX('staticBurst',.17,radio,.92)
-   playFX('snap',.09,radio,.81,.96)
-  }
- }
  if(time>=(p.nextTap??1)){
   p.nextTap=time+3+rnd(4)
   const tap={x:BX+1213,y:BY+1024}
@@ -740,26 +718,13 @@ function baseStationArt(t,cx,cy,zoom){
  const x=cx-BX,y=cy-BY,w=480/zoom+82,h=270/zoom+70
  const near=(u,v)=>Math.abs(u-x)<w&&Math.abs(v-y)<h
  c.save();c.translate(BX,BY)
- if(near(1100,230)){
-  const ready=baseSignalReady(),receiving=p.receiving>time,frame=Math.floor(t*12)
-  const col=ready?'#ffd17a':'#82ffcc'
-  box(1075,221,40,18,'#0b2324')
-  for(let j=0;j<19;j++){
-   const peak=Math.floor((receiving?8:3)*Math.abs(Math.sin(j*2+frame*.51)*Math.cos(j*.27+frame*.24)))
-   box(1076+j*2,230-peak,1,1+peak*2,col)
-  }
-  box(1076+frame%38,222,1,16,'#b5ffe35c')
-  for(let k=0;k<9;k++)if((k*17+frame)%11<3)box(1014+k%3*5,218+Math.floor(k/3)*18,3,2,'#78dcc3')
-  if(ready||receiving){
-   box(1141,220,5,3,col);glow(1143,222,20,ready?'#ffad4080':'#8effcf66')
-   if(ready){
-    box(1118,241,29,9,'#181c1b')
-    label('CLAIM',1133,248,8,col,'center')
-   }
-  }
- }
  if(near(798,336))box(785,330+Math.floor(t*9)%11,27,1,'#dcffdf59')
  if(insideVan()){
+  if(baseSignalReady()){
+   box(420,591,34,12,'#16251d')
+   label('CLAIM',437,600,9,'#ffd17a','center')
+   glow(438,598,24,'#ffad4040')
+  }
   box(418+Math.floor(t*15)%44,590,1,14,'#99ffff79')
   if(Math.sin(t*5)>0)box(453,592,3,3,'#fff194')
  }

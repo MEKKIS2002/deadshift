@@ -46,7 +46,7 @@ async function test(){
   await shot('room-blueprint')
   await page.evaluate(()=>{
    const s=stores()
-   for(let i=0;i<6;i++){
+   for(let i=0;i<blueprintCalls.length;i++){
     s.active=blueprintCalls[i];s.ready=true;radioAction(s.active)
     for(let j=facilityRank(i);j<4;j++)installRoom(i,j)
     if(facilityRank(i)!==4)throw Error('Failed room '+i)
@@ -59,7 +59,7 @@ async function test(){
   await page.waitForFunction(()=>typeof upgradePage==='function')
   await page.evaluate(()=>{
    enterBase()
-   if(!facilityNames.slice(0,6).every((_,i)=>facilityRank(i)===4))throw Error('Persistence')
+   if(!facilityNames.slice(0,blueprintCalls.length).every((_,i)=>facilityRank(i)===4))throw Error('Persistence')
    p.x=BX+550;p.y=BY+544
   })
   await page.waitForTimeout(650)
@@ -79,7 +79,7 @@ async function test(){
     if(!s.ready||s.parts!==parts+4)throw Error('Extraction bonus')
     const coins=profile.coins
     radioAction(id)
-    if(profile.coins!==coins+contracts[id][3]+20000||!s.done[id])throw Error('Radio bonus')
+    if(profile.coins!==coins+contracts[id][3]||!s.done[id])throw Error('Unexpected mission payout')
    },id)
   }
   assert.deepEqual(errors,[])

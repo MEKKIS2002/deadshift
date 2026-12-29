@@ -232,7 +232,7 @@ function paintRecoveryRooms(s){
 
 // Mounted equipment stays on existing benches and walls. Render only on save changes.
 function paintInstallations(s){
- const [store,work,med,power,rest,radio]=facilityNames.map((_,i)=>facilityRank(i,s))
+ const [store,work,med,power,rest]=facilityNames.map((_,i)=>facilityRank(i,s))
  const ink='#10191f',steel='#859598',amber='#efb559',mint='#77edc8'
  const panel=(x,y,w,h,col)=>pixPanel(x,y,w,h,col,{mat:'metal',cut:2,shadow:false})
  function meter(x,y,w,h,col){
@@ -305,20 +305,5 @@ function paintInstallations(s){
   panel(715,964,58,10,'#bbc5b9')
   for(let j=0;j<12;j++)box(718+4*j,967,2,5,'#3a494e')
   box(767,968,3,2,mint)
- }
- if(radio){
-  for(let j=0;j<Math.min(2,radio);j++){
-   const y=216+84*j
-   meter(1011,y,28,18,mint)
-   for(let i=0;i<5;i++){box(1013,y+21+i*8,24,5,ink);box(1015,y+22+i*8,3,2,i===j?amber:mint)}
-  }
-  if(radio>=3)meter(1071,218,46,26,mint)
-  if(radio>=4){
-   panel(1121,218,31,26,'#3b4c52')
-   for(let u=0;u<4;u++){
-    box(1125+7*u,221,2,19,ink);box(1124+7*u,224+u*4,5,3,amber)
-   }
-   rackLamp(1073,248,78,true)
-  }
  }
 }
