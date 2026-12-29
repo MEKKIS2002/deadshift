@@ -36,6 +36,7 @@ function beginDeparture(site){
 function advanceDeparture(dt){
  const d=p.departure
  d.t+=dt
+ if(d.t>1&&d.t<4)departurePhoto()
  lookX*=Math.exp(-dt*5);lookY*=Math.exp(-dt*5)
  evacEngine(d.site,1,clamp((d.t-2)/2.6,0,1))
  if(d.t>=4.6){

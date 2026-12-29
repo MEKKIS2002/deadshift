@@ -127,7 +127,7 @@ if((k==='tab'||k==='i')&&['play','hub'].includes(mode)&&inBase()){
 }
 if((k==='tab'||k==='i')&&['play','atlas'].includes(mode)&&!p.vaulting&&!inBase())return inventory()
 if(['inventory','trade','atlas'].includes(mode)){if(['tab','i','escape'].includes(k))play();return}
- if(k==='m'){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
+ if(k==='m'){muted=!muted;roomVolume();if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.013);say(muted?'SOUND OFF':'SOUND ON')}
  if(mode==='home'&&k==='enter')return enterBase()
  if(mode==='hub'&&['e','escape'].includes(k))return play()
  if(mode==='results'&&!e.repeat&&(k==='escape'||k==='enter')){e.preventDefault();return enterBase()}

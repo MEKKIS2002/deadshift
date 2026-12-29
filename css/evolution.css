@@ -1,0 +1,22 @@
+.exRoom{height:100%;overflow:auto;padding:1cqw 2.5cqw 3cqw;background:linear-gradient(130deg,#182428,#0d1418 65%);font-size:1.55cqw;color:#e5e9df}
+.exRoom h3{display:flex;align-items:center;gap:1.3cqw;text-transform:uppercase;letter-spacing:.08em;font-size:1.65cqw;margin:1.3cqw 0 .65cqw}
+.exRoom small,.exRoom p{color:#a3c2bb;font-size:1.32cqw;letter-spacing:.02em;margin:.25em 0}
+.exGrid,.exBuild,.exPhotos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55cqw}
+.exRoom img{image-rendering:pixelated}
+.exRoom button,.exTile,.exBuild>div,.exStation,.exMedals span{background:#1c292e;color:#efece1;border:1px solid #35464c;padding:.7cqw;font:inherit}
+.exRoom button:enabled:hover,.exRoom button.mounted{background:#30433f;border-color:#eab44d;color:#ffd167}
+.exRoom .exTile{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:9cqw;line-height:1.05;text-transform:none}
+.exRoom .exTile img{width:90%;height:4.6cqw;object-fit:contain;margin-bottom:.4cqw}
+.exTile.vacancy{background:#0b1316;color:#516468;font-size:2cqw}
+.exBuild{grid-template-columns:1fr 1fr}
+.exBuild>div,.exMedals span{display:flex;align-items:center;gap:1cqw;min-height:7.6cqw}
+.exBuild img{width:9cqw;height:5cqw;object-fit:contain}
+.exBuild section{flex:1}
+.exBuild b,.exStation b{color:#ffc465}
+.exBuild button,.exSwatch button{background:#101b20;font-size:1.4cqw}
+.exMedals,.exSwatch{display:flex;gap:.7cqw;flex-wrap:wrap;align-items:center}
+.exMedals span{min-height:4cqw}
+.exMedals img{width:3cqw}
+.exSwatch button{width:24%}
+.exPhotos figure{margin:0;background:#ddd2bb;padding:.38cqw;color:#282424;font-size:1.1cqw}
+.exPhotos img{width:100%}

@@ -149,7 +149,7 @@ function screen(m,html=''){layer.ondrop=layer.ondragover=null;tearing=null;refre
  if(m==='perk')layer.querySelectorAll('article').forEach((card,i)=>card.onclick=ev=>{if(!ev.target.closest('button'))choose(i)})}
 let shiftHeld=false;function play(){screen('play');keys.shift=shiftHeld}
 function start(id='city'){useMap(id);ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();reset();placeRaidTraces();applyProfile();stockStrongrooms();play();next()}
-function home(){{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
+function home(){silenceRoom();{let bs=document.getElementById("bootScreen");if(bs)requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>bs.remove())))}
 if(profile.activeRun)runLost();heliLevel(0);resetRunState();initBaseScene();mouse={x:690,y:167}
  let last=profile.history[0]
  screen('home',`<div class="mm"><div class="tag">BLACKWATER · EXTRACTION SURVIVAL</div><h1>NIGHT<em>WATCH</em></h1>

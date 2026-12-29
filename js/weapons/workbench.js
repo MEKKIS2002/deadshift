@@ -31,7 +31,7 @@ function softLimit(k,start,floor){
  let span=start-floor
  return floor+span*span/(span+start-k)
 }
-function kickScale(i){return (signature(i)?.base===5&&!p.walking?.7:1)*softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
+function kickScale(i){return (p.cleaned&&time<300?.9:1)*(signature(i)?.base===5&&!p.walking?.7:1)*softLimit(tune(i,4),.72,.51)*(p.recoilSkill||1)}
 // Original side elevations for the workshop, drawn in local design coordinates.
 function profileFront(i){
  i=frameGun(i)
