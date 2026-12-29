@@ -1,6 +1,13 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.2.1 — Dispatch & Rewards
+
+- Van computer — Open Contracts, Daily or Weekly beside Maps. The former radio room is now open armory space. Retired radio upgrades return their coins, salvage and materials on safehouse entry.
+- Extraction — Regular raid coin payouts are halved. Valuable sales and mission and rescue rewards retain their base values.
+- Completed missions — Finished contracts, daily tasks and weekly operations rise to the top with green checkmarks and a gold Claim button. Tab badges count unclaimed rewards.
+- Claim all — Collect every pending reward across all boards at once, including previous days. Coins fly into your wallet and the receipt lists XP and new blueprints.
+
 ## 2.2 — Safehouse Evolution
 
 - Living quarters — Arrange a free curio cabinet and legendary weapon mount. Display up to six valuables safely outside market stock and return them at their original extraction rates.

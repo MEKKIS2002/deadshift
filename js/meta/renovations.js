@@ -323,7 +323,7 @@ function placementIssue(q,index,commit=false){
  if(q.x<270||q.y<190||q.x>1780||q.y>1090||!maps.safehouse)return 'Outside safehouse'
  if(touches(vanBay,20)||q.x>1420&&q.y>520)return 'Keep the van and firing lanes clear'
  if([...baseRects,...other].some(r=>touches(r,4)))return 'Overlaps a wall or furniture'
- if([[660,645],[990,510],[1085,420],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1098,905],[1248,905],[1320,612],[796,1090]].some(([x,y])=>touches({x,y,w:0,h:0},38)))return 'Keep doorways clear'
+ if([[660,645],[1180,470],[1180,645],[760,590],[1085,590],[760,700],[1100,700],[1020,805],[1098,905],[1248,905],[1320,612],[796,1090]].some(([x,y])=>touches({x,y,w:0,h:0},38)))return 'Keep doorways clear'
  if(baseSpots.some(v=>touches({x:v.x-BX-(v.span||0),y:v.y-BY,w:2*(v.span||0),h:0},26)))return 'Keep station access clear'
  if([[845,875],[p.x-BX,p.y-BY]].some(([x,y])=>touches({x,y,w:0,h:0},20)))return 'Keep player space clear'
  if(commit){

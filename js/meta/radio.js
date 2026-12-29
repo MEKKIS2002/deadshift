@@ -62,11 +62,11 @@ function recordObjective(s,i,r){
   s.operation={week:c.week,maps}
   if(maps.length<2){r.kept.push('Operation 1/2 · '+(mapName==='city'?'Westbridge':'Blackwater')+' next');return}
  }
- s.ready=true;r.kept.push('Report to radio')
+ s.ready=true;r.kept.push('Claim at van computer')
 }
 function payRadio(s,i,period){
  const a=contracts[i],c=radioCycle()
-  profile.coins+=a[3]+coinsFromLegacy(5)*facilityRank(5,s);profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
+  profile.coins+=a[3];profile.exp+=a[4];s.done[i]=(s.done[i]||0)+1
   if(radioPeriod(i,c)!=null){s.paid??={};s.paid[i]=period}
   if(i>=9){
    const [plan,id,n]=radioDrops[i-9]
@@ -80,20 +80,98 @@ function recordDailies(s,r,c=radioCycle()){
   const a=contracts[i]
   if(s.dailyPending[i]?.includes(c.day)||radioPaid(s,i,c)||a[1]&&a[1]!==mapName||a[5]()!==null)continue
   ;(s.dailyPending[i]??=[]).push(c.day)
-  r.kept.push('Daily · '+a[0]+' · Claim at Radio Room')
+  r.kept.push('Daily · '+a[0]+' · Claim at van computer')
  }
+}
+function radioPending(s,i){
+ return dailyIds.includes(i)?s.dailyPending?.[i]?.length||0:Number(s.ready&&s.active===i)
+}
+function radioRewards(s){
+ return [...new Set([s.active,...dailyIds])].filter(i=>i!=null&&radioPending(s,i))
+}
+function claimRadio(button,id=null){
+ if(!inBase()||button&&!button.isConnected)return
+ const s=stores(),ids=radioRewards(s).filter(i=>id==null||id===i)
+ if(!ids.length)return
+ const origin=button?.getBoundingClientRect(),coins=profile.coins,xp=profile.exp,plans=new Set()
+ let count=0
+ for(const i of ids){
+  const drop=radioDrops[i-9]
+  if(drop&&!s.patterns?.[drop[0]])plans.add(radioPlans[drop[0]][0])
+  if(dailyIds.includes(i)){
+   const pending=s.dailyPending[i]
+   // Pay oldest first so today's completion is still recorded after a rollover.
+   const periods=id==null?pending.splice(0):[pending.shift()]
+   for(const period of periods){payRadio(s,i,period);count++}
+  }else{
+   payRadio(s,i,s.accepted);count++
+   s.active=null;s.ready=false
+  }
+ }
+ saveProfile()
+ const next=radioRewards(s)[0]??ids[0]
+ radioPage(next)
+ radioCelebration(origin,coins,xp,count,[...plans])
+}
+function radioCelebration(origin,coins,xp,count,plans){
+ const panel=layer.querySelector('.frequency'),wallet=layer.querySelector('.wCoin'),meter=layer.querySelector('.wXp')
+ // A second click on the same spot should never accept a different mission.
+ const action=panel.querySelector('.payout:not(.ready) button:enabled')
+ if(action){action.disabled=true;setTimeout(()=>{if(action.isConnected)action.disabled=false},550)}
+ const delta=profile.coins-coins,gain=profile.exp-xp
+ const note=document.createElement('div')
+ note.className='radioReceipt';note.setAttribute('role','status')
+ note.innerHTML='<b>✓ '+(count===1?'Reward claimed':count+' rewards claimed')+'</b><strong>+'+money(delta)+' coins &nbsp; <i>+'+money(gain)+' XP</i></strong>'+
+  (plans.length?'<small>Blueprint · '+plans.join(' · ')+'</small>':'')
+ panel.querySelector('.calls').prepend(note)
+ saleFoley(count)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ note.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:220})
+ const target=wallet.getBoundingClientRect(),from=origin||note.getBoundingClientRect()
+ const x=from.left+from.width/2,y=from.top+from.height/2,dx=target.left+target.height*.63-x,dy=target.top+target.height/2-y
+ const duration=510,n=Math.min(19,10+count*2)
+ const flights=[]
+ for(let j=0;j<n;j++){
+  const token=document.createElement('div'),angle=j*2.4,r=28+j%4*13
+  token.className='radioCoin';token.innerHTML=iconSVG('coin')
+  token.style.left=x+'px';token.style.top=y+'px'
+  document.body.append(token)
+  const pose=(u,v,s)=>'translate(-50%,-50%) translate('+u+'px,'+v+'px) scale('+s+')'
+  token.animate([
+   {transform:pose(0,0,.3),opacity:0},
+   {transform:pose(Math.cos(angle)*r,Math.sin(angle)*r-24,1.2),opacity:1,offset:.23},
+   {transform:pose(dx*.55+Math.cos(angle)*r,dy*.67-38,1),opacity:1,offset:.7},
+   {transform:pose(dx,dy,.55),opacity:1}
+  ],{duration,delay:j*22,fill:'both',easing:'cubic-bezier(.32,0,.75,.9)'}).onfinish=()=>token.remove()
+  flights.push(token)
+ }
+ const digits=document.createElement('b')
+ wallet.innerHTML=iconSVG('coin');wallet.append(digits)
+ digits.textContent=money(coins);meter.textContent=money(xp)+' XP'
+ wallet.style.minWidth=target.width+'px'
+ const start=performance.now(),span=(n-1)*22
+ let last=0
+ function tick(now){
+  if(!panel.isConnected){flights.forEach(el=>el.remove());return}
+  const t=Math.min(1,Math.max(0,(now-start-duration)/span))
+  if(t>0){
+   digits.textContent=money(coins+delta*t);meter.textContent=money(xp+gain*t)+' XP'
+   const beat=Math.ceil(t*4)
+   if(beat>last){
+    last=beat;playFX('coin',.14,null,.93+beat*.09)
+    wallet.animate([{background:'#81581b',transform:'scale(1.09)'},{background:'#0b0d0f',transform:'none'}],{duration:190})
+   }
+  }
+  if(t<1)requestAnimationFrame(tick)
+  else{wallet.style.minWidth='';meter.animate([{transform:'scale(1.14)'},{transform:'none'}],{duration:220})}
+ }
+ requestAnimationFrame(tick)
 }
 function radioAction(i){
  const s=stores(),a=contracts[i],c=radioCycle()
  syncRadio(s,c)
- if(dailyReady(s,i)){
-  if(!inBase())return
-  payRadio(s,i,s.dailyPending[i].shift())
-  playFX('coin',.5)
- }else if(s.ready&&s.active===i){
-  payRadio(s,i,s.accepted)
-  s.active=null;s.ready=false;playFX('coin',.5)
- }else if(!dailyIds.includes(i)&&!s.ready&&!radioLocked(s,i,c)&&!radioPaid(s,i,c)){
+ if(radioPending(s,i))return claimRadio(null,i)
+ if(!dailyIds.includes(i)&&!s.ready&&!radioLocked(s,i,c)&&!radioPaid(s,i,c)){
   s.active=s.active===i?null:i;s.accepted=radioPeriod(i,c)
   if(s.active!=null&&a[1])mapSel=a[1]
  }
@@ -179,10 +257,6 @@ function radioScene(board){
  for(let j=0;j<370;j++){const x=rand()*360,y=rand()*88;line(x,y,x-2,y+4,'#ccedff22')}
  return radioScenes[board]=k.toDataURL()
 }
-function radioTabs(board){
- return radioTiers.map((t,j)=>!t?'':tabBtn(j===board,j===2&&dailyIds.some(i=>dailyReady(outpost(),i))?'Daily •':t,'radioPage(null,'+j+')')).join('')
-}
-// Keep the next sequential job and any accepted job visible across UTC resets.
 function fieldCalls(s,c){
  const ids=[],next=storyIds.find(j=>!s.done[j])
  if(next!=null)ids.push(next)
@@ -200,23 +274,30 @@ function radioPage(i=null,board=null){
  if(board===1)board=0
  const ids=[fieldCalls(s,c),null,[...new Set([...dailyIds.filter(j=>dailyReady(s,j)),...c.daily])],[c.weekly]][board]
  if(s.ready&&radioBoard(s.active)===board&&!ids.includes(s.active))ids.unshift(s.active)
+ ids.sort((a,b)=>Number(!!radioPending(s,b))-Number(!!radioPending(s,a)))
  if(!ids.includes(i))i=ids.find(j=>dailyReady(s,j))??(ids.includes(s.active)?s.active:ids.find(j=>!radioPaid(s,j,c)&&!radioLocked(s,j,c))??ids[0])
- const a=contracts[i],selected=s.active===i,closed=radioPaid(s,i,c),claim=dailyReady(s,i)||selected&&s.ready,locked=!claim&&radioLocked(s,i,c)
- const rows=ids.map((j,n)=>`<button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>0${n+1}</small><span>${contracts[j][0]}</span><em>${dailyReady(s,j)?'CLAIM':j===s.active?s.ready?'CLAIM':'LIVE':radioPaid(s,j,c)?'DONE':radioLocked(s,j,c)?'LOCKED':j===6?'SOS':board===3?'Both maps':callMap(j)}</em></button>`).join('')
+ const a=contracts[i],selected=s.active===i,closed=!radioPending(s,i)&&radioPaid(s,i,c),claim=dailyReady(s,i)||selected&&s.ready,locked=!claim&&radioLocked(s,i,c)
+ const total=radioRewards(s).reduce((n,j)=>n+radioPending(s,j),0)
+ const collect=total>1?'<button class="collectAll" onclick="claimRadio(this)">Claim all <b>'+total+' rewards</b></button>':''
+ const rows=ids.map((j,n)=>{
+  const pending=radioPending(s,j),paid=radioPaid(s,j,c)
+  const tag=pending?'Complete':j===s.active?'Live':paid?'Claimed':radioLocked(s,j,c)?'Locked':j===6?'SOS':board===3?'Both maps':callMap(j)
+  return `<div class="radioRow ${pending?'ready':paid?'paid':''}"><button class="${i===j?'tuned':''}" onclick="radioPage(${j})"><small>${pending||paid?'✓':'0'+(n+1)}</small><span>${contracts[j][0]}</span><em>${tag}</em></button>${pending?`<button class="quickClaim" aria-label="Claim ${contracts[j][0]}" onclick="claimRadio(this,${j})">Claim${pending>1?' ×'+pending:''}</button>`:''}</div>`
+ }).join('')
  const reset=['Rotates daily · 00:00 UTC',null,'Resets daily · 00:00 UTC','Resets Monday · 00:00 UTC'][board]
  const legs=radioLegs(s,board===3&&claim?{week:s.accepted}:c)
  const hint=['Claim each convoy reward to reveal the next job. Accepted jobs stay on the board.','Follow the missing convoy from Blackwater to Westbridge. Collect each reward to decode the next tape.','All three track automatically alongside your active mission. Extract, then collect each reward here. Unclaimed rewards carry over.','Only successful extractions count. Switching contracts keeps your cleared routes until reset.'][board]
  const reward=radioDrops[i-9],facility=blueprintCalls.indexOf(i)
- const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Already learned':'Workshop blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:'Repeatable distress call'
- const action=claim?'Collect reward':closed?'Completed':board===2?'Tracking automatically':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
+ const plan=reward?`${reward[2]} × ${components[reward[1]].name} &nbsp; / &nbsp; ${s.patterns?.[reward[0]]?'Already learned':'Workshop blueprint'} · ${radioPlans[reward[0]][0]}`:facility>=0?'LV 5 blueprint · '+installations[facility][3][0]+' / '+facilityNames[facility]:i===6?'Repeatable distress call':'Field contract'
+ const action=claim?'Claim reward':closed?'Completed':board===2?'Tracking automatically':locked?'Previous tape required':s.ready?'Claim active reward':selected?'Stand down':s.active!=null?'Switch mission':'Accept mission'
  const active=s.active!=null&&!selected?`<button class="tuned" onclick="radioPage(${s.active})">${s.ready?'Claim':'Active'} · ${contracts[s.active][0]} →</button>`:''
- hubFrame('Radio room','Field operations',`<div class="ops frequency band${board}"><div class="calls"><small>${reset}</small>${rows}
+ dispatchScreen(`<div class="ops frequency band${board}"><div class="calls">${collect}<small>${reset}</small>${rows}
  <p>${hint}</p>${active&&!ids.includes(s.active)?active:''}</div>
  <div class="opsBody"><small>${storyIds.includes(i)?'CONVOY JOB':['FIELD FILE',null,'DAILY','OPERATION'][board]} 0${storyIds.includes(i)?i-8:ids.indexOf(i)+1} &nbsp; // &nbsp; ${board===3?'BOTH MAPS':callMap(i)}</small>
  <h2>${a[0]}</h2><img class="radioArt" src="${radioScene(board)}" alt="">
  <p>${a[2]}</p>
  ${board===3?`<div class="legList">${['city','westbridge'].map((m,j)=>`<b>${legs.includes(m)?'✓':'□'} &nbsp; ${j?'Westbridge':'Blackwater'}</b>`).join('')}</div>`:''}
- <div class="payout"><small>${closed?'Reward collected':claim?'Transmission confirmed':'Extract to complete'}</small>
- <p class="radioPlan">${plan}</p><strong>◈ ${money(a[3]+coinsFromLegacy(5)*facilityRank(5,s))} coins &nbsp; +${a[4]} XP</strong>
- <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected&&!claim?'disabled':''} onclick="radioAction(${i})">${action} ▶</button></div></div></div>`,radioTabs(board)+upgradeTab(5)+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):''))
+ <div class="payout ${claim?'ready':''}"><small>${closed?'Reward collected':claim?'✓ Mission complete · Reward ready':'Extract to complete'}</small>
+ <p class="radioPlan">${plan}</p><strong>◈ ${money(a[3])} coins &nbsp; +${a[4]} XP</strong>
+ <button class="go" ${closed||board===2&&!claim||locked||s.ready&&!selected&&!claim?'disabled':''} onclick="${claim?'claimRadio(this,'+i+')':'radioAction('+i+')'}">${action} ▶</button></div></div></div>`,'TASKS / '+radioTiers[board].toUpperCase(),board)
 }
