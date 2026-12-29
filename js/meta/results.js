@@ -71,6 +71,7 @@ function extracted(site=extractSites[2]){
  profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++;crewReturn(true)
  if(!lab.used){
   if(r.total>profile.bestScore){r.record=true;profile.bestScore=r.total;profile.bestGrade=r.grade}
+  homeRecord(true,site)
   profile.history.unshift({score:r.total,grade:r.grade,wave,kills,at:Date.now(),site:site.name});profile.history.length=Math.min(12,profile.history.length)
  }
  profile.activeRun=false
@@ -137,5 +138,5 @@ function showResults(r){
 // Death: the raid's loot, XP and coins are lost.
 function runLost(){
  heliLevel(0)
- if(profile.activeRun){crewReturn(false);profile.activeRun=false;profile.runs++;saveProfile()}
+ if(profile.activeRun){if(p.fallen)homeRecord(false);crewReturn(false);profile.activeRun=false;profile.runs++;saveProfile()}
 }

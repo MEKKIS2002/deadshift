@@ -17,11 +17,12 @@ const furnishings=[
  {name:'Inlaid chess table',w:44,h:44},
  {name:'Upright piano',w:80,h:38},
  {name:'Field surgeon’s trunk',w:54,h:34},
- {name:'Sentinel trophy',w:44,h:52,light:'#ffbb4640'}
+ {name:'Sentinel trophy',w:44,h:52,light:'#ffbb4640'},
+ ...homeBuilds.map(([name,w,h,,,light])=>({name,w,h,light}))
 ]
 function rollFurniture(roll=rnd(1)){
  if(inBase()||roll>=.0005*qualityFactor())return
- const index=Math.floor(rnd(furnishings.length-1))
+ const index=Math.floor(rnd(10))
  putOnFloor({...dropSpot(),type:'decor',index,w:30,h:30,angle:0})
 }
 function takeDecor(q){
@@ -52,7 +53,7 @@ function decorSprite(id){
   bevel(4,1,32,13,'#963a43')
   for(const y of [6,19,28])for(const x of [13,20,27]){r(x-1,y-1,3,3,'#511c2c');r(x,y+1,2,1,'#dd8363')}
   for(let x=5;x<37;x+=4)r(x,37,1,1,gold)
- }else if(id===1){
+ }else if(id===1||id===19){
   bevel(4,3,32,24,'#343233');disc(18,14,11,ink);disc(18,14,8,'#313137');disc(18,14,7,'#11171c');disc(18,14,3,'#be5436');r(18,14,1,1,gold)
   r(30,6,2,13,'#bcc0b1');r(27,18,5,2,gold);bevel(38,4,22,22,'#241b19')
   for(let x=40;x<59;x+=3)r(x,6,1,17,'#a87741')
@@ -132,6 +133,45 @@ function decorSprite(id){
   bevel(1,38,42,13,'#69422c');bevel(5,35,34,6,'#92663a')
   r(10,42,24,6,gold);r(12,44,20,2,ink)
   g.drawImage(waveMedal(50),2,0)
+ }else if(id===11||id===12||id===13){
+  bevel(2,2,w-4,h-4,id===12?'#434951':'#895337')
+  r(4,4,w-8,h-11,gold);bevel(5,5,w-10,h-13,id===11?'#193b40':id===12?'#161e24':'#331f25')
+  for(let i=7;i<w-6;i+=4)for(let j=7;j<h-9;j+=4)r(i,j,1,1,'#b5bac835')
+  if(id===11){
+   for(let x=3;x<94;x+=15){r(x,7,1,24,'#a6edff4d');r(x+3,6,9,1,'#8ce4e4');r(x+5,29,6,2,gold)}
+  }else if(id===12){
+   for(const x of [26,67]){r(x,10,3,17,'#65432a');r(x,24,5,3,gold)}
+   r(39,32,22,4,gold);r(43,33,14,2,oak)
+  }else{
+   bevel(63,7,24,23,'#cfb693');r(74,8,1,19,oak)
+   for(let j=12;j<26;j+=3)r(66,j,6,1,'#79533b')
+  }
+  for(const x of [4,w-7])for(const y of [4,h-7])r(x,y,3,3,gold)
+ }else if(id===14){
+  bevel(4,3,22,29,'#6c7778');bevel(6,9,18,19,ink)
+  disc(15,18,7,'#b1c5be');disc(15,18,6,'#502d21');r(9,10,12,3,'#647575')
+  r(7,5,3,2,'#8aea84');r(13,5,8,1,ink)
+  for(const y of [10,24]){r(38,y-2,5,4,'#e3d8bc');disc(35,y,6,ink);disc(35,y,5,'#eee6cf');disc(35,y,4,'#422518');r(33,y-3,3,1,gold)}
+ }else if(id===15){
+  bevel(5,4,50,31,'#3c5149')
+  for(let i=8;i<53;i+=5)r(i,6,1,24,'#8abea82d')
+  for(let i=0;i<3;i++){r(11,10+i*8,37,2,'#a1a6a3');bevel(8,8+i*8,12,6,'#7d4a35')}
+  bevel(58,4,13,20,'#967744');r(60,11,9,6,'#fff2cd')
+  for(let x=59;x<70;x+=4)r(x,27,3,7,gold)
+ }else if(id===16||id===18){
+  g.clearRect(0,0,w,h)
+  if(id===16){for(const [d,col] of [[12,ink],[11,'#976235'],[10,gold],[8,'#f9d992'],[6,'#f7ebc3'],[2,oak]])disc(13,13,d,col)}
+  else{
+   bevel(2,2,50,32,'#904437');bevel(7,7,40,21,'#552c28')
+   for(let x=5;x<50;x+=4)r(x,30,2,1,gold)
+   r(21,16,13,3,'#d8cab0');for(const x of [21,33])for(const y of [15,19])disc(x,y,2,'#e8dbbd')
+  }
+ }else if(id===17){
+  bevel(3,2,62,33,'#434949');bevel(5,4,46,27,ink)
+  ;['#adc5bc','#c7af63','#489897','#509359','#944d72','#983d34','#404479'].forEach((col,i)=>r(7+i*6,7,6,20,col))
+  for(let j=8;j<28;j+=2)r(7,j,42,1,'#0a151954')
+  for(const y of [10,20]){disc(57,y,4,ink);disc(57,y,3,'#93928d');r(56,y-2,1,3,ink)}
+  for(let x=53;x<63;x+=2)r(x,25,1,5,ink)
  }
  return decorArt[id]=k
 }
@@ -144,22 +184,26 @@ function paintPiece(g,q){
  const k=decorSprite(q.id)
  g.fillStyle='#06090985';g.fillRect(3-k.width/2,4-k.height/2,k.width,k.height)
  g.drawImage(k,-k.width/2,-k.height/2)
- const light=furnishings[q.id].light
+ exhibitContents(g,q)
+ const light=q.id===16&&q.tint?(q.tint===1?"#beeaff80":null):furnishings[q.id].light
  if(light){
   g.globalCompositeOperation='lighter'
-  const pool=g.createRadialGradient(0,0,0,0,0,84)
-  pool.addColorStop(0,light);pool.addColorStop(1,light.slice(0,7)+'00')
-  g.fillStyle=pool;g.fillRect(-84,-84,168,168)
+  g.drawImage(roomPool(light),-84,-84)
  }
  g.restore()
 }
-function drawDecor(g,x,y,skip=-1){
+function drawDecor(g,x,y,skip=-1,cx=0,cy=0,zoom=0){
  g.save();g.translate(x,y)
- ;(outpost().decor||[]).forEach((q,j)=>{if(j!==skip&&q.x!=null)paintPiece(g,q)})
+ ;(outpost().decor||[]).forEach((q,j)=>{
+  if(j===skip||q.x==null)return
+  if(zoom&&(Math.abs(q.x+x-cx)>480/zoom+90||Math.abs(q.y+y-cy)>270/zoom+90))return
+  paintPiece(g,q)
+ })
  g.restore()
 }
 let homeArtLevel=-1
 function ensureHomeArt(){
+ homeCollection()
  const level=outpost().renovation||0
  if(baseArt&&level===homeArtLevel)return
  baseWindows.length=baseRects.length=0
@@ -297,7 +341,7 @@ function homeEditor(index=-1,turn=null){
  hubFrame('Safehouse','Restoration',`<div class="homePlan"><aside><small>CONDITION 0${level+1} / 04</small><b>${homeStages[level].name}</b>
  <p>${next?.note||homeStages[level].note}</p>${next?`<button class="restore" ${s.parts<next.cost?'disabled':''} onclick="renovateHome(${level})">Upgrade · ${s.parts} / ${next.cost} salvage</button>`:''}
  <small>FURNITURE &nbsp; / &nbsp; ${list.length}</small>${rows||'<p>Search containers in Blackwater or Westbridge. Extract with rare furnishings to place them here.</p>'}</aside>
- <div class="floorPlan"><canvas width="1560" height="944"></canvas><div><span>${piece?'Click clear floor to place':'Choose a piece to arrange it'}</span>${piece?`<button onclick="homeEditor(${index},${(angle+1)%4})">Rotate ↻</button><button id="storeDecor" ${piece.x==null?'disabled':''}>Store</button>`:''}</div></div></div>`,tabBtn(false,'Living quarters','facilityPage(4)')+tabBtn(false,'Storage','stashPage()'))
+ <div class="floorPlan"><canvas width="1560" height="944"></canvas><div><span>${piece?'Click clear floor to place':'Choose a piece to arrange it'}</span>${piece?`<button onclick="homeEditor(${index},${(angle+1)%4})">Rotate ↻</button><button id="storeDecor" ${piece.x==null?'disabled':''}>Store</button>`:''}</div></div></div>`,tabBtn(false,'Collection','livingDesk()')+tabBtn(false,'Build','livingDesk(1)')+tabBtn(false,'Upgrades','facilityPage(4)')+tabBtn(false,'Storage','stashPage()'))
  const canvas=layer.querySelector('.floorPlan canvas'),g=canvas.getContext('2d'),msg=layer.querySelector('.floorPlan span')
  g.translate(-244,-168);g.imageSmoothingEnabled=false
  const inside=new Path2D()
@@ -320,10 +364,10 @@ function homeEditor(index=-1,turn=null){
  if(!piece)return
  function target(e){
   const rect=canvas.getBoundingClientRect()
-  return {id:piece.id,turn:angle,x:4*Math.round((244+(e.clientX-rect.left)*canvas.width/rect.width)/4),y:4*Math.round((168+(e.clientY-rect.top)*canvas.height/rect.height)/4)}
+  return {...piece,turn:angle,x:4*Math.round((244+(e.clientX-rect.left)*canvas.width/rect.width)/4),y:4*Math.round((168+(e.clientY-rect.top)*canvas.height/rect.height)/4)}
  }
  function update(q){
-  list[index]=q;rebuildHomeGrid();saveProfile();playFX('rack',.36);homeEditor(index)
+  list[index]=q;if(!installed(1)&&!installed(19))roomSounds.afterhours?.pause();rebuildHomeGrid();saveProfile();playFX('rack',.36);homeEditor(index)
  }
  canvas.onpointermove=e=>render(target(e))
  canvas.onpointerleave=()=>{render();msg.textContent='Click clear floor to place'}
@@ -332,5 +376,5 @@ function homeEditor(index=-1,turn=null){
   if(issue){msg.textContent=issue;return}
   update(q)
  }
- layer.querySelector('#storeDecor').onclick=()=>update({id:piece.id})
+ layer.querySelector('#storeDecor').onclick=()=>update({id:piece.id,tint:piece.tint})
 }

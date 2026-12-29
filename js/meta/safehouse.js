@@ -140,7 +140,7 @@ function baseSpotList(){return [
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
  {x:BX+564,y:BY+518,r:58,label:'Workshop · craft and fit parts',use:()=>facilityPage(1)},
  {x:BX+553,y:BY+791,r:58,label:'Generator · upgrade power',use:()=>facilityPage(3)},
- {x:BX+752,y:BY+942,r:50,label:'Living quarters · rest and decor',use:()=>facilityPage(4)},
+ {x:BX+752,y:BY+942,r:50,label:'Living quarters · rest and decor',use:()=>livingDesk()},
  {x:BX+1385,y:BY+908,r:64,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
 ]}
 
@@ -313,7 +313,7 @@ function paintBase(){
  woodFloor(660,590,520,110,'#4e3e34')
 
  // 2d. South-West Living Lounge (Warm Oak Floorboards + grime corners + large rug)
- woodFloor(660,700,360,390,'#6e543d')
+ woodFloor(660,700,360,390,['#6e543d','#a4946c','#586572'][homeCollection().floor||0])
  let lg=g.createRadialGradient(660,700,4,660,700,110);lg.addColorStop(0,'#140d1088');lg.addColorStop(1,'#140d1000');box(660,700,110,110,lg)
  // Front Stoop porch outside Living South entry
  area(790,1084,104,48,'#56534d',16);box(790,1128,104,4,'#181c20')
@@ -334,6 +334,10 @@ function paintBase(){
 
  // ---- 3. Stepped Brick & Concrete Outer Walls, Interior Walls & Boarded-Up Windows
  paintHomeFloors(g)
+ if(homeCollection().wall){
+  const trim=homeCollection().wall===1?'#386357':'#883f37'
+  box(668,708,344,6,trim);box(668,1076,344,6,trim)
+ }
  const dw=(x,y,w,h,home=true,seed=0)=>{bwall(x,y,w,h);walls.push({x,y,w,h,painted:true,home,seed});wallBody(x,y,w,h,home,true,seed)}
  // Helper: horizontal/vertical exterior wall segment with optional boarded-up window opening
  const extH=(x0,y,x1,winX,home=false,seed=1)=>{
@@ -589,6 +593,7 @@ function baseTick(dt){
   const d=s.span?Math.hypot(Math.max(0,Math.abs(p.x-s.x)-s.span),p.y-s.y):dist(s,p)
   if(d<s.r&&(d<best||basePrompt?.pet)&&(!s.available||s.available())){best=d;basePrompt=s}
  }
+ homeInteract(best)
 }
 function baseUse(){if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
 // Cast through each slit from the player's current position. Use the inner
@@ -636,7 +641,7 @@ function drawBase(t){
  }
  drawFacilityDisplays()
  baseStationArt(t,cx,cy,cz)
- drawDecor(c,BX,BY)
+ drawDecor(c,BX,BY,-1,cx+(spec?0:lookX/cz),cy+(spec?0:lookY/cz),cz)
  if(!insideVan())c.drawImage(vanRoof,BX+vanBay.x,BY+vanBay.y)
  else glow(BX+440,BY+599,47,'#69f5e138')
  // Rear doors fold flat over the existing side rails, leaving both aisles open.
@@ -702,6 +707,7 @@ function drawBase(t){
  if(!spec){drawReticle(p.gun);hitCross()}
  if(basePrompt){
   keyCue('E',480,478)
+  if(basePrompt.exhibit)label(basePrompt.exhibit,480,451,14,'#ffdfa4','center')
  }
  c.restore()
 }

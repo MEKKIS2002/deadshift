@@ -237,6 +237,10 @@ function applyProfile(){
  })
  let eq=profile.crew.equipped
  if(eq!=null&&!resting(eq)&&profile.crew.owned.includes(eq)){let b=joinCrew(eq),perks=profile.crew.perks[eq]||[];b[1]=!!perks[0];b[2]=!!perks[1]}
+ silenceRoom()
+ const prep=homeCollection()
+ p.coffee=!!prep.coffee;p.cleaned=!!prep.clean
+ prep.coffee=prep.clean=false
  contractStart()
  profile.kit={main:null,side:null,armor:{},bag:Array(items.length).fill(0)};profile.activeRun=true;saveProfile()
 }

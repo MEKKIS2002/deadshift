@@ -11,6 +11,7 @@ const waveAwards={
 }
 function completeWave(){
  saveService()
+ if(!lab.used)homeCollection().cleared=Math.max(homeCollection().cleared||0,wave)
  const award=waveAwards[wave]
  let reward=award?.[1]||''
  if(wave===5||wave===15||wave===25)queue.push({grade:award[2]})

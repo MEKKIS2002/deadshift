@@ -1,6 +1,13 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.2 — Safehouse Evolution
+
+- Living quarters — Arrange a free curio cabinet and legendary weapon mount. Display up to six valuables safely outside market stock and return them at their original extraction rates.
+- Furnishings — Build a coffee station for extra stamina regeneration and a cleaning bench for lower recoil. Use each before departure for five minutes of benefits. A placed kennel cushion halves Scout’s recovery time.
+- Interiors — Choose floorboards and trim, cycle reading lights, check the dispatch TV and play After Hours on either record console. Watch the reef tank come alive.
+- Records — Review medals, raid highlights, six recent extraction photos and a memorial for your last twelve losses.
+
 ## 2.1 — Dynamic Events 2.0
 
 - Blackwater and Westbridge — Downed helicopters, abandoned convoys and emergency radio calls now appear in random order alongside existing events. Follow the colored markers or check the map.

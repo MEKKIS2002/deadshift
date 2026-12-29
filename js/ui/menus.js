@@ -44,6 +44,7 @@ let returnTo='home'
 function setOption(key,value){
  prefs[key]=value
  if(key==='volume')muted=false
+ roomVolume()
  if(master)master.gain.setTargetAtTime(muted?0:prefs.volume/100,ac.currentTime,.02)
  try{localStorage.shiftOptions=JSON.stringify(prefs)}catch{}
 }

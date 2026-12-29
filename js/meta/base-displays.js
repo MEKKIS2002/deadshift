@@ -12,7 +12,7 @@ function refreshFacilityDisplays(){
   try{
    ctx=g;displayDirty=false
    const s=stores()
-   paintGunRack(s);paintSupplyShelves(s);paintGaragePower(s);paintRecoveryRooms(s);paintInstallations(s)
+   paintGunRack(s);paintSupplyShelves(s);paintGaragePower(s);paintRecoveryRooms(s);paintInstallations(s);refreshExhibits(g)
    // Each upgrade extends its bank of task lights. Bake the light into the display cache.
    const fixtures=[[296,516],[532,489],[1034,1031],[525,880],[690,1022],[1066,250],[731,361]]
    for(const [i,[x,y]] of fixtures.entries()){

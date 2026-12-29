@@ -14,7 +14,7 @@ function crewReturn(success){
  const i=p?.crewBots?.find(Boolean)?.i
  if(i==null||!profile.crew.owned.includes(i))return
  if(success)bondGain(i,10)
- else (profile.crew.rest??={})[i]=Date.now()+120000
+ else (profile.crew.rest??={})[i]=Date.now()+(i===0&&installed(18)?60000:120000)
 }
 function resting(i){return (profile.crew.rest?.[i]||0)>Date.now()}
 function petScout(visit=false){
@@ -46,7 +46,7 @@ function crewDesk(i=0){
  <section><small>0${i+1} &nbsp; / &nbsp; ${['LOYAL RETRIEVER','VIGILANT AIR SUPPORT','METHODICAL ENGINEER'][i]}</small>
  <h2>${names[i]}</h2><img src="${crewPortrait(i)}">
  ${!i&&owned?'<div>SCARF &nbsp; '+scarves.map((s,j)=>'<button style="background:'+s[1]+';border-color:'+((profile.crew.scarf||0)===j?'white':'transparent')+'" onclick="wearScarf('+j+')" '+(j>=rank?'disabled':'')+'>'+(j>=rank?'LV '+(j+1):'')+'</button>').join(' ')+'</div>':''}
- </section><section><small>${rest?'RECOVERING · 2 MIN OR TREAT NOW':owned?profile.crew.equipped===i?'ON DUTY':'AT BASE':'AVAILABLE AT QUARTERMASTER'}</small>
+ </section><section><small>${rest?'RECOVERING · WAIT OR TREAT NOW':owned?profile.crew.equipped===i?'ON DUTY':'AT BASE':'AVAILABLE AT QUARTERMASTER'}</small>
  <h2>Bond &nbsp; ${owned?rank:0} <small style="float:right">${xp} / 60</small></h2>
  <div style="height:8px;background:#344148"><div style="height:100%;background:var(--tone);width:${xp/60*100}%"></div></div>
  ${crewTalents[i].map((a,j)=>`<p style="color:${owned&&j<rank?'#f6f2db':'#91a1aa'}"><b>${owned&&j<rank?'✓':bondSteps[j]}</b> ${a}</p>`).join('')}
