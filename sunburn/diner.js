@@ -4,8 +4,8 @@ const sunExits=[
  {id:'truck',name:'Back Alley',x:sunX+174,y:sunY+687,tx:sunX+270,ty:sunY+687,r:76,wave:3,time:10,loud:0,mult:.5,col:'#ffcd76',risk:'#75dd93',note:'Quiet pickup · −50% XP, coins & valuables'},
  {id:'truck',name:'Route 9 Barricade Van',x:sunX+1870,y:sunY+1378,tx:sunX+1966,ty:sunY+1378,r:92,wave:6,time:16,loud:.35,mult:1,col:'#69edba',risk:'#efbf61',note:'Engine noise · Full payout'}
 ]
-const sunRooms=[],sunFuel=[],sunSwitches=[]
-let sunLift,sunEdge
+const sunOpenings=[],sunRooms=[],sunFuel=[],sunSwitches=[]
+let sunLift,sunEdge,sunRoad
 function deploySunburn(){
  if(!maps.sunburn)buildSunburn()
  start('sunburn')
@@ -32,6 +32,188 @@ function buildSunburn(){
  function grit(x,y,w,h,n){
   for(let i=0;i<n;i++)box(x+rand(w),y+rand(h),rand(4)+1,rand(2)+1,i%3?'#391e1127':'#fff7d446')
  }
+ // The entire roadside is painted into the map once. Use a separate random
+ // stream so texture changes never move gameplay objects.
+ function roadside(){
+  const rng=seeded(9009),n=k=>Math.floor(rng()*k)
+  function scuff(x,y,w,h,col){
+   for(let i=0;i<w*h/25;i++){
+    const u=(rng()+rng()-1)*w,v=(rng()+rng()-1)*h
+    box(x+u,y+v,n(8)+2,n(3)+1,col)
+   }
+  }
+  // Worn asphalt, rubber in the wheel paths, patched seams, tar and shoulder sand.
+  for(const y of [1290,1349,1407,1467]){
+   for(let j=0;j<24;j++)box(0,y+n(20)-10,X,1+n(5),'#1719240a')
+   for(let j=0;j<56;j++)scuff(n(X),y,43,7,'#16192215')
+  }
+  for(const x of [161,765,1143,2100]){
+   box(x,1400,138,66,'#27262c48');box(x,1400,138,2,'#b4a99855')
+   scuff(x+60,1430,70,29,'#14131e26')
+  }
+  for(let j=0;j<130;j++){
+   let x=n(X),y=1251+n(246)
+   for(let i=0;i<16;i++){box(x,y,4,1,'#15141c99');box(x,y+1,4,1,'#d0af8050');x+=3;y+=n(7)-3}
+  }
+  for(let i=0;i<4400;i++){
+   const y=[1260,1374,1383,1490][i%4]
+   box(n(X),y+n(5),1+n(6),n(3)+1,'#3836336a')
+  }
+  for(let x=38;x<X;x+=100){box(x,1378,7,5,ink);box(x+1,1378,5,3,'#ffcd6a')}
+  for(let i=0;i<280;i++){
+   const x=n(X),y=i%2?1506:1248
+   scuff(x,y,48,12,'#eab97642')
+  }
+  for(let i=0;i<140;i++)scuff(140+n(2020),100+n(1110),33,22,'#4a322518')
+  for(const [x,y] of [[432,542],[549,536],[1480,630],[1819,803],[718,1086],[932,1110]]){
+   for(const a of [-28,28])for(let j=0;j<114;j++){
+    const u=x+a+Math.round(j*j/370)
+    box(u,y+j,8,1,'#2b232439');if(j%5<3)box(u+2,y+j,4,1,'#201e232b')
+   }
+   scuff(x,y,26,23,'#36231b39')
+  }
+  // Broken curbs, concrete expansion joints, storm drains and parking stripes.
+  for(let x=130;x<2190;x+=42)if(x<377||x>540&&x<1290||x>1715){
+   trim(x,1223,40,10,n(3)?'#a79885':'#c99a49');box(x-3,1233,40,4,'#38262152')
+  }
+  for(const x of [100,526,1160,1590,1950]){
+   trim(x,1180,42,19,'#62594e')
+   for(let j=4;j<40;j+=5)box(x+j,1183,3,12,'#211f21')
+  }
+  for(let x=1360;x<=1680;x+=80)box(x,811,3,146,'#fff0c98a')
+  for(let i=0;i<190;i++){
+   const x=n(X),y=n(Y)
+   if(x>117&&x<2200&&y>74&&y<1245||y>1250&&y<1505)continue
+   sage(x,y,n)
+  }
+ }
+ function sage(x,y,n){
+  for(let j=0;j<12;j++){
+   const a=j*2.4,d=7+n(16),u=Math.cos(a)*d,v=Math.sin(a)*d*.8
+   stroke(x-6,y+7,x+u-6,y+v+7,5,'#643e2544',ctx)
+   stroke(x,y,x+u,y+v,4,'#58492c',ctx)
+   stroke(x,y-1,x+u,y+v-1,2,j%2?'#99954f':'#b0aa65',ctx)
+   box(x+u,y+v-2,3,2,'#e0cc87')
+  }
+ }
+ function litter(x,y){
+  rot(x,y,.37,()=>{box(-1,2,9,11,'#3e281e52');box(0,0,9,11,'#e2cd9f');box(1,1,7,2,rust);for(let j=5;j<10;j+=2)box(2,j,5,1,'#887960')})
+ }
+ function dinerFinish(){
+  // Chrome-trimmed oxblood vinyl and individual Formica place settings.
+  for(const x of [700,832,1062]){
+   for(const u of [x,x+75]){
+    trim(u,542,22,64,'#762f2a')
+    for(let j=0;j<7;j++){
+     box(u+2,545+j*8,18,7,'#b84e39');box(u+3,545+j*8,15,1,'#e9885a')
+    }
+    trim(u+(u===x?0:15),542,7,64,'#8d3329');box(u+3,602,16,2,'#bbaf98')
+   }
+   trim(x+32,547,33,54,'#b8b3a2');box(x+34,549,29,49,'#d2a676')
+   for(const y of [560,588]){
+    dot(x+48,y+1,9,'#674737');dot(x+48,y,8,cream);dot(x+48,y,6,'#c4ac88')
+    dot(x+47,y-1,5,'#eee1be');dot(x+46,y,3,'#e7a12d')
+    box(x+59,y-5,2,10,steel);box(x+58,y-6,3,4,'#ede1c4')
+    box(x+35,y-6,2,12,'#62574b')
+   }
+   for(const j of [0,6]){box(x+39+j,570,5,8,j?rust:'#d99a2a');box(x+40+j,568,3,3,cream)}
+   dot(x+58,573,4,cream);dot(x+58,573,3,ink)
+  }
+  box(799,484,148,3,'#cdc4ae');box(799,482,148,1,'#fff0cb')
+  for(let i=0;i<6;i++){
+   const x=814+i*24
+   dot(x-2,503,10,'#271d204f');dot(x,500,9,'#afa994');dot(x,500,8,'#6b2822')
+   dot(x,498,7,rust);box(x-4,493,8,2,'#ef8a62')
+  }
+  trim(908,460,34,20,'#677072')
+  for(const x of [916,933]){dot(x,470,7,ink);dot(x,470,5,'#80432a');box(x-4,465,6,2,cream);box(x+3,471,5,3,ink)}
+  for(const x of [852,870,891]){dot(x,475,5,cream);dot(x,475,3,'#582c1d')}
+  for(const [x,y] of [[775,519],[1030,609],[894,339],[316,317],[1707,630],[696,1024],[888,817],[1170,1191]])litter(x,y)
+  trim(947,635,56,15,'#773627');label('WELCOME',975,642,10,cream,'center')
+  for(const x of [729,851,1057,1152]){
+   for(let j=0;j<12;j++){
+    const a=j*pi/6,u=x+37*Math.cos(a),v=720+37*Math.sin(a)
+    stroke(x,720,u,v,1,'#38222866',ctx);dot(u,v,2,'#edd6a3')
+   }
+   dot(x,720,6,ink);dot(x,719,4,cream)
+  }
+  for(let i=0;i<3;i++){
+   const x=168+132*i
+   trim(x+13,227,56,82,'#68564d');box(x+16,230,50,74,'#e2ceb2')
+   trim(x+22,231,38,16,'#f1e1c5')
+   box(x+16,251,50,51,['#987047','#447071','#974337'][i])
+   for(let j=0;j<6;j++)box(x+16,253+j*9,50,2,'#ffdda347')
+   box(x+16,252,50,6,'#cfc2a8');box(x+19,259,3,42,'#30202633')
+   dot(x+99,241,9,ink);dot(x+99,240,7,'#d4a363');dot(x+99,239,4,cream)
+   if(i===2)for(let j=0;j<65;j++)box(x+42+rand(21),266+rand(19),3,3,'#71261cab')
+  }
+  for(let j=0;j<16;j++)box(226+rand(119),486+rand(68),5,3,'#755f4244')
+  dot(319,537,9,steel);for(let j=-5;j<7;j+=3)box(313,537+j,12,1,ink)
+  label('NO DIVING',293,467,10,ink,'center')
+ }
+ function serviceFinish(){
+  for(const y of [865,993])for(const x of [610,865]){
+   // Cast pump housings, recessed meters, dual rubber hoses and nozzle cradles.
+   for(const side of [-1,1]){
+    const u=x+53+side*24
+    for(const [w,col] of [[5,'#252023'],[1,'#938779']]){
+     stroke(u,y+4,u+side*12,y+7,w,col,ctx)
+     stroke(u+side*12,y+7,u+side*11,y+26,w,col,ctx)
+     stroke(u+side*11,y+26,u,y+23,w,col,ctx)
+    }
+    trim(u-3,y+15,7,13,side===1?'#599275':'#d89937')
+   }
+   trim(x+32,y-1,42,35,'#ae3b2c')
+   box(x+34,y+1,38,19,'#ded2b7');box(x+37,y+3,32,12,ink)
+   label('3.79',x+53,y+9,11,'#b9d7a6','center')
+   for(let j=0;j<4;j++)box(x+36+j*6,y+23,4,5,j===2?cream:'#602826')
+   box(x+62,y+23,8,6,steel);box(x+63,y+24,6,2,ink)
+   for(let j=0;j<45;j++)box(x+rand(103),y+rand(32),2,1,'#39291e42')
+   for(const u of [x+8,x+95]){dot(u,y+17,6,ink);dot(u,y+16,4,'#f2b533');box(u-2,y+13,4,2,cream)}
+  }
+  for(const y of [810,1070]){
+   for(let i=0;i<493;i+=41){box(534+i,y,2,7,'#603531');box(538+i,y+4,25,1,'#fbb167')}
+   for(const x of [544,1015])trim(x-6,y-3,12,12,steel)
+  }
+  for(const x of [557,600,643]){
+   dot(x,1052,13,'#534c47');dot(x,1051,11,'#999080');dot(x,1051,8,'#625f58')
+   for(let j=-5;j<=5;j+=2)box(x-5,1051+j,10,1,'#857f70')
+  }
+  for(const y of [876,1141]){
+   const x=y===876?1102:578
+   for(let i=-20;i<=20;i+=5){
+    box(x+9,y+i,118,1,'#885c3332')
+    for(const u of [10,59,103])box(x+u,y+i,2,2,'#554836')
+   }
+   for(const u of [15,105]){box(x+u,y-27,4,54,'#5b5150');box(x+u,y-27,1,52,'#f2dbac')}
+   for(let i=0;i<4;i++)box(x+19+i*8,y-22,4,44,'#46322427')
+   dot(x,y,9,ink);dot(x,y,7,rust);box(x-6,y-1,12,2,cream);box(x-1,y-6,2,12,cream)
+  }
+  // Tool chest, spanners, safety markings and inspection pit.
+  for(let i=0;i<5;i++){
+   const y=360+i*6
+   box(1630,y,62,5,'#922f26');box(1633,y,55,1,'#f4794f');box(1648,y+1,24,2,'#ccc3a5')
+  }
+  for(let i=0;i<6;i++){
+   const x=1704+i*12
+   stroke(x,363,x-4,382-i,4,ink,ctx);stroke(x,362,x-4,381-i,2,'#bcbcaf',ctx)
+   dot(x,362,4,'#cdc8b2');dot(x,362,2,ink)
+  }
+  for(const x of [1743,1882]){
+   for(const y of [526,572])trim(x-2,y,21,8,steel)
+   box(x+4,535,3,35,'#f5d77583')
+  }
+  for(const x of [1784,1852]){
+   trim(x,493,6,120,'#46494a')
+   for(let j=0;j<12;j++)box(x,493+j*10,6,5,'#caa348')
+  }
+  for(let j=0;j<12;j++)box(1762+j*10,713,6,7,'#c59745')
+  for(let j=0;j<65;j++)box(1702+rand(44),600+rand(23),6,3,'#1b1b1d40')
+  for(const x of [1634,1670,1998])for(const y of [651,688]){
+   for(let j=0;j<14;j++)box(x+13*Math.sin(j*.45),y+13*Math.cos(j*.45),2,2,'#555254')
+   dot(x,y,6,'#73716a');dot(x,y,4,ink)
+  }
+ }
  function bush(x,y){
   for(let j=0;j<22;j++){
    const u=x+rand(38)-19,v=y+rand(28)-14
@@ -54,6 +236,7 @@ function buildSunburn(){
   box(x,y,44,4,'#ede2b885')
  }
  for(const [x,y] of [[110,52],[2220,52],[110,1528],[2220,1528]])bush(x,y)
+ roadside()
  // Low perimeter fencing leaves the desert visible beyond the play space.
  for(const [x,y,w,h] of [[0,0,X,22],[0,Y-22,X,22],[0,0,22,Y],[X-22,0,22,Y]]){
   furnitureRect(x,y,w,h)
@@ -79,6 +262,7 @@ function buildSunburn(){
    const offset=center-(v?y:x)
    segment(offset-span)
    if(type!=='open')doors.push({x:v?x:center,y:v?center:y,v,a:v?pi/2:0,span,window:type==='window',outer:type==='window'||type==='exit',h:0})
+   sunOpenings.push({x:v?x:center,y:v?center:y,v,span,g:type==='open'?null:doors[doors.length-1]})
    cursor=offset+span
   }
   segment(len)
@@ -240,9 +424,22 @@ function buildSunburn(){
   for(let i=0;i<w;i+=22){box(x+i,y,12,3,cream);box(x+i,y+h,12,3,cream)}
   label('EVAC',x+52,y+20,20,cream,'center')
  }
+ dinerFinish();serviceFinish()
  joinWalls(walls.filter(r=>r.painted))
- sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=256
- ctx=sunEdge.getContext('2d');box(0,0,256,256,'#dcb579');grit(0,0,256,256,2000);bush(42,59);bush(160,192)
+ sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=768
+ ctx=sunEdge.getContext('2d');box(0,0,768,768,'#dcb579');grit(0,0,768,768,20000)
+ for(let i=0;i<65;i++){
+  const x=24+rand(720),y=24+rand(720)
+  if(i%3===0)sage(x,y,rand)
+  else if(i%3===1)bush(x,y)
+  else for(let j=0;j<9;j++){
+   const u=x+rand(32),v=y+rand(24)
+   dot(u-3,v+4,6,'#70432562');dot(u,v,6,'#a26742');dot(u+1,v-2,4,'#d49865')
+  }
+ }
+ sunEdge=c.createPattern(sunEdge,'repeat')
+ sunRoad=document.createElement('canvas');sunRoad.width=768;sunRoad.height=254
+ sunRoad.getContext('2d').drawImage(floor,96,1250,768,254,0,0,768,254)
  ctx=c
  for(const list of [walls,doors,sunRooms,furnitureLoot,cars,sunSwitches,sunFuel])for(const q of list){q.x+=sunX;q.y+=sunY}
  for(const q of cars){q.ox=q.x;q.oy=q.y}
@@ -360,8 +557,67 @@ function sunDetails(t){
 function sunHorizon(){
  const r=690*view()+100
  if(p.x-sunX>r&&sunX+X-p.x>r&&p.y-sunY>r&&sunY+Y-p.y>r)return
- c.save();c.fillStyle=c.createPattern(sunEdge,'repeat');c.fillRect(p.x-r,p.y-r,2*r,2*r)
- box(p.x-r,sunY+1250,2*r,254,'#5d5955')
- for(const y of [1260,1490,1374,1383])box(p.x-r,sunY+y,2*r,4,y>1300&&y<1450?'#e1ac49':'#d3c295')
+ c.save();c.fillStyle=sunEdge;c.fillRect(p.x-r,p.y-r,2*r,2*r)
+ if(Math.abs(p.y-sunY-1377)<r+127){
+  for(const dir of [-1,1])for(let i=0;i<r;i+=768){
+   const x=sunX+(dir<0?-768-i:X+i)
+   if(x<p.x+r&&x+768>p.x-r)c.drawImage(sunRoad,x,sunY+1250)
+  }
+ }
+ c.restore()
+}
+
+// Quarter-resolution daylight masks. Rebuild only the room affected by a door or breaker.
+function sunInterior(room){
+ const sources=room.sources??=sunOpenings.filter(o=>{
+  const x=o.x+sunX-room.x,y=o.y+sunY-room.y
+  return o.v?y>0&&y<room.h&&(x===0||x===room.w):x>0&&x<room.w&&(y===0||y===room.h)
+ })
+ let key=Number(p.sunPower)
+ for(const o of sources)key=key*2+Number(!!o.g?.h)
+ if(room.sunKey===key)return room.lightTile
+ const tile=room.lightTile??=document.createElement('canvas')
+ tile.width=Math.ceil(room.w/4);tile.height=Math.ceil(room.h/4)
+ const g=tile.getContext('2d')
+ g.scale(tile.width/room.w,tile.height/room.h)
+ g.fillStyle='#071323'
+ g.globalAlpha=unlit.includes(room) ? .82 : room.dark ? .31:.38
+ g.fillRect(0,0,room.w,room.h)
+ g.globalCompositeOperation='destination-out'
+ for(const o of sources){
+  const x=o.x+sunX-room.x,y=o.y+sunY-room.y
+  const exterior=o.g?.outer||o.y===735||o.y===658
+  if(o.g?.h&&!o.g.window)continue
+  const r=exterior?178:108
+  g.save();g.translate(x,y);if(o.v)g.rotate(pi/2)
+  g.scale((o.span+44)/r,1)
+  const light=g.createRadialGradient(0,0,0,0,0,r)
+  light.addColorStop(0,'white');light.addColorStop(.36,'#ffffff97');light.addColorStop(1,'#ffffff00')
+  g.fillStyle=light;g.globalAlpha=exterior?(o.g?.h ? .32:.96):.54
+  g.fillRect(-r,-r,r*2,r*2);g.restore()
+ }
+ room.sunKey=key
+ return tile
+}
+function sunDaylight(r){
+ dc.save();dc.imageSmoothingEnabled=true
+ const x=p.x-900+r.x,y=p.y-520+r.y
+ for(const b of sunRooms)if(b.x<x+r.w&&b.x+b.w>x&&b.y<y+r.h&&b.y+b.h>y)
+  dc.drawImage(sunInterior(b),b.x,b.y,b.w,b.h)
+ dc.restore()
+}
+
+// Only the baked scenery receives indirect daylight behind sight edges.
+// No actors, loot, other interiors or moving objects are copied into the mask.
+function sunIndirect(home){
+ const w=560*view()+Math.abs(lookX),h=330*view()+Math.abs(lookY)
+ const x=Math.round(p.x-w),y=Math.round(p.y-h)
+ c.save()
+ c.beginPath();c.rect(x,y,w*2,h*2)
+ for(const q of sunRooms)if(q!==home)c.rect(q.x,q.y,q.w,q.h)
+ c.clip('evenodd')
+ const depth=Math.min(p.x-home.x,home.x+home.w-p.x,p.y-home.y,home.y+home.h-p.y)
+ c.globalAlpha=(home.dark ? .13:.36)+.25*clamp(1-depth/70,0,1)
+ c.drawImage(floor,x-sunX,y-sunY,w*2,h*2,x,y,w*2,h*2)
  c.restore()
 }

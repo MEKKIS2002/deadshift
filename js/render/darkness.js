@@ -117,14 +117,19 @@ const blackout=document.createElement('canvas');blackout.width=1800;blackout.hei
 const dc=blackout.getContext('2d')
 function darkness(){
  let here=shelter(p)
- if(!unlit.some(q=>q.x<p.x+900&&q.x+q.w>p.x-900&&q.y<p.y+520&&q.y+q.h>p.y-520))return
+ const noon=mapName==='sunburn'
+ if(!(noon?sunRooms:unlit).some(q=>q.x<p.x+900&&q.x+q.w>p.x-900&&q.y<p.y+520&&q.y+q.h>p.y-520))return
  let r=screenPatch(1800,1040)
  dc.setTransform(1,0,0,1,0,0);dc.save();dc.beginPath();dc.rect(r.x,r.y,r.w,r.h);dc.clip()
  dc.setTransform(1,0,0,1,900-p.x,520-p.y)
  dc.clearRect(p.x-901,p.y-521,1802,1042)
- dc.fillStyle='#010409'
- for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
- drawSpill(r);tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
+ if(noon)sunDaylight(r)
+ else{
+  dc.fillStyle='#010409'
+  for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
+  drawSpill(r)
+ }
+ tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  dc.globalCompositeOperation='destination-out'
  if(nvVision()){
   // Night vision amplifies only dark areas inside your line-of-sight POV (torch stays off).
@@ -134,7 +139,7 @@ function darkness(){
  }else{
   if(!p?.torchOff){
    if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
-   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(beamMask.canvas,0,-157)
+   dc.globalAlpha=.94-.2*lampDown();dc.drawImage(noon?maskedTorch(aimAngle()):beamMask.canvas,0,-157)
   }
   dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,6,0,0,p?.torchOff?22:31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
  }

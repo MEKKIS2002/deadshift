@@ -1,6 +1,11 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.3.1 — Sunburn Environmental Overhaul
+
+- Route 9 — Worn road markings, tyre tracks, desert scrub, detailed pumps, garage tools, motel rooms and chrome-trimmed diner booths.
+- Indoor light — Flashlights work in daylight interiors. Open doors admit daylight, and shadows retain detail in the diner and garage.
+
 ## 2.3 — Sunburn Gas & Diner
 
 - Route 9 — A third raid at high noon. Explore the diner, motel and garage with difficulty and loot value both rated 2/5.

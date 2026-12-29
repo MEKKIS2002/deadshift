@@ -2,6 +2,11 @@
 
 Versions 0.1–2.0 group the original updates and their follow-up fixes retrospectively.
 
+## 2.3.1 — Sunburn Environmental Overhaul
+
+- Route 9 — Worn road markings, tyre tracks, desert scrub, detailed pumps, garage tools, motel rooms and chrome-trimmed diner booths.
+- Indoor light — Flashlights work in daylight interiors. Open doors admit daylight, and shadows retain detail in the diner and garage.
+
 ## 2.3 — Sunburn Gas & Diner
 
 - Route 9 — A third raid at high noon. Explore the diner, motel and garage with difficulty and loot value both rated 2/5.

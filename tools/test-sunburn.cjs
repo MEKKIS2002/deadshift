@@ -47,6 +47,24 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   sunShot(q.x,q.y,{});a.push(q.spent);p.fires=[]
   return a
  }),[true,false,true,true,false,true,false,true])
+ // The beam should reduce the actual darkness mask, including in daylight rooms.
+ assert.deepEqual(await page.evaluate(()=>{
+  lab.speed=0
+  const results=[]
+  mouse.x=480;mouse.y=80
+  for(const [x,y] of [[975,613],[1820,685],[998,401]]){
+   Object.assign(p,{x:sunX+x,y:sunY+y})
+   const opacity=off=>{
+    p.torchOff=off;draw(time)
+    const pixels=dc.getImageData(893,461,14,24).data
+    let total=0
+    for(let i=3;i<pixels.length;i+=4)total+=pixels[i]
+    return total
+   }
+   results.push(opacity(true)>opacity(false))
+  }
+  return results
+ }),[true,true,true])
  for(const [name,x,y,zoom] of [['diner',975,613,.95],['fuel',812,963,.9],['garage',1790,660,.83],['road',420,1430,1],['motel',439,637,1]]){
   await page.evaluate(([x,y,zoom])=>{lab.speed=0;Object.assign(p,{x:sunX+x,y:sunY+y,zoom,manualZoom:zoom});lookX=lookY=0;draw(time)},[x,y,zoom])
   await page.screenshot({path:'../outputs/Sunburn/'+name+'.png'})

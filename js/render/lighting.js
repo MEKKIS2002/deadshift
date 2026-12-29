@@ -314,6 +314,7 @@ function roomOcclusion(){
  c.clip(hidden,'evenodd')
  box(-1000,-600,2000,1200,'#050b13')
  c.translate(-viewX,-viewY)
+ if(mapName==='sunburn')sunIndirect(home)
  // Keep the lit edge of solid walls legible, without drawing hidden props.
  // Reveal walls piece by piece: only the stretches whose face you can actually see,
  // drawn from the same baked texture as the rest of the city so corners still meet.
