@@ -199,6 +199,7 @@ function raidEvents(dt){
  if(!p.events){
   p.events=[null,null,null];p.eventQueue=rnd(1)<.05?[0,1,2]:[1,2];p.nextEvent=time+35+rnd(25)
  }
+ incidentTick()
  if(time>=p.nextEvent&&p.eventQueue.length&&!lab.f5){
   const idx=Math.floor(rnd(p.eventQueue.length))
   if(beginRaidEvent(p.eventQueue[idx])){p.eventQueue.splice(idx,1);p.nextEvent=time+90+rnd(45)}
@@ -247,8 +248,10 @@ function eventHud(){
   rot(92,y+6,Math.atan2(q.y-p.y,q.x-p.x),()=>poly([[7,0],[-5,-5],[-2,0],[-5,5]],col))
   y+=33
  })
+ incidentHud(y)
 }
 function eventPins(s){
+ incidentPins(s)
  p.events?.forEach((q,j)=>{
   if(!q||j===1)return
   const x=q.x*s,y=q.y*s

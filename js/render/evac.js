@@ -1,6 +1,7 @@
 // One looping voice per ride. All samples are local, including in the offline build.
 const rideBuffers={},airframes={}
 function rideType(q){
+ if(q.id==='rescue')return 'heli'
  if(q.id==='boat'||q.id==='truck')return q.id
  return mapName==='westbridge'?(q.id==='west'?'jet':'cargo'):'heli'
 }

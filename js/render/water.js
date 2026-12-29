@@ -189,6 +189,12 @@ function nightStreets(t){
  for(let f of movers)if(f.on&&dist(f,p)<800){
  dc.save();dc.clip(lightShape(f,165));light(f.x,f.y,165,.95);dc.restore()
  }
+ if(p.dispatch)for(const q of p.dispatch.sites){
+  if(Math.abs(q.x-p.x)>480*v+310||Math.abs(q.y-p.y)>270*v+220)continue
+  if(q.kind===0)light(q.x-34,q.y-51,184,.84+.08*Math.sin(t*17))
+  if(q.kind===1)for(const u of [-100,86])light(q.x+u,q.y-45,133,.46+.13*Math.sin(t*6))
+  if(q.kind===2&&!q.done)light(q.x,q.y,q.active?168:78,.68)
+ }
  for(let q of extractSites)if(siteOpen(q)&&Math.abs(q.x-p.x)<1100&&Math.abs(q.y-p.y)<800)light(q.id==='boat'?q.bx:q.x,q.id==='boat'?q.by:q.y,q.id==='boat'?110:190,q.id==='west'?.62+.12*Math.sin(t*23+Math.sin(t*7)):.5)
  for(let q of stations)if(['bench','shop','field','crate'].includes(q.type)&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y,68,.61);for(let q of stations)if((q.type==='field'||q.type==='shop')&&Math.abs(q.x-p.x)<560*v&&Math.abs(q.y-p.y)<360*v&&inSight(q))light(q.x,q.y-16,48,.93)
  for(let car of cars)if(car.beacon&&!car.wreck&&dist(car,p)<1000){
