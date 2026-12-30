@@ -129,7 +129,7 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
  oval(1,3,sidearm(q.i)?14:20,5,'#06091399')
  // Lying on the floor: the same gun model you would hold, slightly larger.
  let l=gunLength(q.i);c.save();c.scale(1.25,1.25);c.translate(-(l-16)/2,0);heldGunArt(q.i,l,gunTrim(q.i),fittingSpec(q.fitting));c.restore()
- if(signature(q.i))box(-10,10,20,2,'#ffbd52')
+ if(signature(q.i))box(-10,10,20,2,specialRarity.color)
  else if(q.prize)box(-8,10,16,2,rarities[3].color)
  })
  }finally{if(q.flight)c.restore()}
@@ -141,7 +141,7 @@ if(q.type==='treasure'||q.type==='packed'){rot(q.x,q.y,q.angle,()=>{if(q.type===
 // keeps the item's silhouette visible even over very dark tiles.
 function findPulse(q,age,tier){
  if(age<0||age>.62||!clearSight(q))return
- const u=age/.62,color=rarities[tier].color
+ const u=age/.62,color=(tier===5?specialRarity:rarities[tier]).color
  c.save();clipView();c.globalAlpha*=1-u*u
  glow(q.x,q.y,30+10*tier,color+'55')
  for(let i=0;i<24;i++){

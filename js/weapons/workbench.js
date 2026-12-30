@@ -583,6 +583,7 @@ function benchStock(id){
  return !benchStation.missing.has(id)||p.built[p.gun]?.includes(id)
 }
 function bench(q){
+ if(p.main==null&&p.side==null)return say('No weapon equipped')
  if(q)benchStation=q
  benchDrafts=new Map();compareStock=false;openBuild(p.gun)
 }

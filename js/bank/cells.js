@@ -162,7 +162,7 @@ function openCellCache(q){
 
 // Armory lockers: police armour, a long gun, or grenades and plenty of ammo.
 function openArmory(q,f){
- signatureDrop(4,.08)
+ signatureDrop(4,.02)
  p.armoryLooted=(p.armoryLooted||0)+1
  if(f.cache===4){
  for(let k=0;k<2;k++){let slot=wearSlots[Math.floor(rnd(4))];putOnFloor({...dropSpot(),...(k===0&&rnd(1)<.12?nightVisionHelmet():wearable(slot,rnd(1)<.3?3:2)),angle:rnd(.6)-.3})}

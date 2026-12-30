@@ -86,7 +86,7 @@ function beginRaidEvent(kind){
 }
 function openMilitaryDrop(q){
  if(q!==p.events?.[0]||q.fall||!caches.includes(q))return
- p.airdrops=1;signatureDrop(5,.09)
+ p.airdrops=1;signatureDrop(5,.0225)
  caches.splice(caches.indexOf(q),1);p.events[0]=null
  const ids=rarities[3].ids,i=ids[Math.floor(rnd(ids.length))]
  for(const item of [{type:'dropped',i,loaded:cap(i),reserve:packs[i]},{type:'component',index:rnd(1)<.5?10:11},treasure(variedFind('valuable2',valuablePools[2]))]){

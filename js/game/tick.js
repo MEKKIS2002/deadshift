@@ -44,7 +44,7 @@ let i=p.gun,w=guns[i]
  if(other!=null&&(p.ammo[other]||p.reserve[other]))equip(other)
  }
  }
- let ready=!p.treatment&&!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&swapProgress()>=1
+ let ready=(p.side!=null||p.main!=null)&&!p.treatment&&!p.vaulting&&!keys.tab&&!p.aimItem&&p.cd<=0&&!p.re&&p.ammo[i]>0&&swapProgress()>=1
  // A running burst keeps firing its remaining rounds a few hundredths apart.
  if(p.burst&&(p.burst.i!==i||p.re||!p.ammo[i]||p.burst.left<=0))p.burst=null
  if(p.burst&&time>=p.burst.next){p.burst.left--;p.burst.next+=.065;fireRound(i,1,1,p.burst.pulse)}

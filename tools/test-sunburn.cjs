@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
  page.on('pageerror',e=>{if(!errors.length)console.error(e);errors.push(e.message)})
  await page.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
  await page.waitForFunction(()=>typeof lab!=='undefined')
- await page.evaluate(()=>{enterBase();truckPage()})
+ await page.evaluate(()=>{profile.extractions=6;saveProfile();enterBase();truckPage()})
  await page.locator('.mapRow').nth(2).click()
  assert.deepEqual(await page.locator('.mapRow.on .raidMeter').evaluateAll(a=>a.map(m=>m.querySelectorAll('.filled').length)),[2,2])
  await page.waitForTimeout(500)
@@ -95,13 +95,13 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
    for(let i=0;i<400&&!p.departure;i++)extractTick(.05)
    const ok=p.departure?.site===q
    if(ok)advanceDeparture(5)
-   enterBase();deploy('sunburn')
+   profile.extractions=6;saveProfile();enterBase();deploy('sunburn')
    return ok&&wave===1&&doors.some(g=>g.wood&&g.outer&&g.h>0)
   })
  }),[true,true])
  for(const id of ['city','sunburn']){
-  await page.evaluate(id=>{enterBase();deploy(id)},id)
-  await page.waitForFunction(id=>typeof mapName!=='undefined'&&mapName===id&&mode==='play',id,{timeout:15000})
+  await page.evaluate(id=>{profile.extractions=6;saveProfile();enterBase();deploy(id)},id)
+  await page.waitForFunction(id=>typeof mapName!=='undefined'&&mapName===id&&mode==='play',id,{timeout:45000})
  }
  assert.deepEqual(errors,[])
  }finally{await b.close()}

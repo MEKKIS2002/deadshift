@@ -1,6 +1,6 @@
 let wallOfferStation=null
 function take(i,cost,material='cash',rolled=false){
- if((!rolled&&rarity(i)===rarities[4])||p[material]<cost||p[slotOf(i)]===i||material==='scrap')return
+ if((!rolled&&gunTier(i)>=5)||p[material]<cost||p[slotOf(i)]===i||material==='scrap')return
  if(rolled&&rarities.indexOf(rarity(i))>=2)p.dry=0
  if(!rolled&&wallOfferStation){wallOfferStation.used=true;wallOfferStation=null}
  p[material]-=cost

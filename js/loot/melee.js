@@ -29,15 +29,20 @@ function containerGear(q,supply=false){
  const f=q.target,room=f&&inside(f.x,f.y)
  const home=f&&furnitureLoot.includes(f)&&room?.residential
  const source=[f?.name,f?.kind,f?.police?'police':'',room?.name,home?'residential':''].join(' ')
+ const roadside=mapName==='sunburn'
+ if(roadside&&/medicine cabinet/i.test(source)){
+  medicalDrop(f,false,undefined,source)
+  return
+ }
  medicalDrop(f,supply,undefined,source)
  let crate=supply||['case','cargo','aid'].includes(f?.kind)||/box|crate/i.test(f?.name||'')
  let police=f?.police
- const garage=f&&(/garage|body shop|workshop|maintenance/i.test(room?.name)||/toolbox|workbench|tool chest/i.test(f.name))
+ const garage=f&&(roadside&&/Route 9 Auto|Repair shop/.test(room?.name)||/garage|body shop|workshop|maintenance/i.test(room?.name)||/toolbox|workbench|tool chest/i.test(f.name))
  if(garage&&rnd(1)<.14){
   const index=variedFind('tool',[2,5,6],[2])
   putOnFloor({...dropSpot(),type:'melee',index,uses:meleeGear[index].life,w:43,h:14,angle:rnd(1.4)-.7})
  }
- const office=/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&room?.name)
+ const office=roadside&&/luggage|suitcase|register/i.test(source)||/office|desk|filing cabinet|teller drawer/i.test(f?.name)||/office|administration/i.test(f&&room?.name)
  if(rnd(1)<(office?.18:police||supply?.086:.036)*qualityFactor())putOnFloor({...dropSpot(),...treasure(rollValuable(source))})
  if(rnd(1)<(police?.18:supply?.16:crate?.12:home?.075:.055))wearDrop(police)
  if(!home&&!crate&&!police)return
@@ -180,7 +185,7 @@ const floorGuns=[],gunTiles=[]
 function placePersistentLoot(q){putOnFloor(q,true,Infinity)}
 function putOnFloor(q,discovery=true,since=wave){
  const heavy=q.type==='dropped'||q.type==='wear'||q.type==='backpack'
- const tier=q.type==='dropped'?rarities.indexOf(rarity(q.i)):q.type==='backpack'?fieldTier(q.index):
+ const tier=q.type==='dropped'?gunTier(q.i)-1:q.type==='backpack'?fieldTier(q.index):
   q.type==='melee'?meleeGear[q.index].tier:q.type==='wear'||q.type==='treasure'?q.tier||0:0
  const spin=Math.sin(q.x*7+q.y*13)
  floorGuns.push({...q,since,discoveryTier:discovery?tier:0,flight:{start:time,spin:spin*(heavy?.65:2.6),height:heavy?10:16}})

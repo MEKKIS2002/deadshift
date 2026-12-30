@@ -112,11 +112,13 @@ function hud(){
  box(21,517,120,4,'#364144');box(21,517,120*clamp(p.h/p.max,0,1),4,tone)
  wearHUD()
  woundHUD();treatmentHUD()
+ if(pin)routeArrow()
+ if(p.side!=null||p.main!=null){
  const ammo=p.ammo[i],reserve=p.reserve[i],capacity=cap(i),low=ammo<=Math.ceil(capacity*.2)
  const ink=low?'#ff996f':rarity(i).color
  label(guns[i][0],939,486,12,rarity(i).color,'right')
  if(!ammo&&!p.re&&(reserve||p.side!=null&&p.main!=null))keyCue(reserve?'R':'Q',925,461,'#ff996f')
- if(pin)routeArrow()
+
  label(ammo,882,513,26,ink,'right')
  label('/ '+reserve,939,510,15,'#d0d9d4','right')
  box(819,518,120,4,'#374044')
@@ -127,6 +129,7 @@ function hud(){
  }else{
   box(819,518,120*clamp(ammo/capacity,0,1),4,ink)
   for(let j=1;j<Math.min(capacity,12);j++)box(819+120*j/Math.min(capacity,12),518,1,4,'#071014')
+ }
  }
  wallet();tradeMark()
  const gate=nearbyBarricade(),hop=!openSill(q)&&!find&&vaultSpot()
@@ -200,7 +203,7 @@ const extras=[
  ['Micro UZI',300,25,13,.085,1,1.25,'Very fast fire · short range',0,.042,.46,300,.6,'SMG'],
  ['S686',420,2,13,.22,8,1.7,'Two barrels · Alt-fire (RMB): both barrels at once',0,.15,.66,60,1.22,'Shotgun'],
  ['Mini14',900,20,48,.22,1,1.55,'Light marksman rifle',1,.006,.2,120,.9,'Marksman'],
- ['AKM',880,30,31,.115,1,1.45,'Hard-hitting assault rifle',1,.026,.38,240,1.05,'Assault rifle'],
+ ['AK-47',880,30,31,.115,1,1.45,'Hard-hitting assault rifle',1,.026,.38,240,1.05,'Assault rifle'],
  ['Vector',800,25,16,.065,1,1.2,'Blistering fire rate',1,.03,.42,300,.7,'SMG']]
 const firstExtra=guns.length
 for(let entry of extras){

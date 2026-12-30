@@ -6,7 +6,8 @@ function swapText(i){
  let old=p[slotOf(i)]
  return (sidearm(i)?'Sidearm':'Main')+(old==null?' · Empty slot':' · Replaces '+guns[old][0])
 }
-function rarity(i){if(signature(i))return rarities[4];return rarities.find(r=>r.ids.includes(i))||rarities[0]}
+const specialRarity={name:'Special',color:'#ff5058',ids:[],odds:0}
+function rarity(i){if(signature(i))return specialRarity;return rarities.find(r=>r.ids.includes(i))||rarities[0]}
 function badge(i){let r=rarity(i);return '<span style="color:'+r.color+'">'+r.name+'</span>'}
 function caseOdds(){
  // The miss counter caps at 10, so the ramp completes at 10 misses.

@@ -21,7 +21,7 @@ function homeCollection(){
 }
 function installed(id){return outpost().decor?.some(q=>q.id===id&&q.x!=null)}
 function displayWeapons(){
- return [...new Set([...outpost().stock,profile.kit.main,profile.kit.side].filter(i=>i!=null&&rarity(i)===rarities[4]))]
+ return [...new Set([...outpost().stock,profile.kit.main,profile.kit.side].filter(i=>i!=null&&gunTier(i)>=5))]
 }
 function selectedMount(){
  const owned=displayWeapons()

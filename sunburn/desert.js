@@ -21,7 +21,8 @@ function motelPlan({room,edge,trim,prop,lootAt,shade,grit}){
   const u=Xp(x),v=Yp(y)
   box(u,v,w*2,h*2,'#727d7c')
   for(let a=0;a<w*2;a+=12)for(let b=0;b<h*2;b+=12)box(u+a,v+b,11,11,'#a4a8a0')
-  item('toilet',x+5,y+5,12,15);item('sink',x+w-19,y+h-18,14,13)
+  item('toilet',x+5,y+5,12,15);item('sink',x+w-19,y+h-18,14,13,'Medicine cabinet')
+  trim(u+w*2-37,v+h*2-35,26,23,'#d5dbce');box(u+w*2-27,v+h*2-32,6,16,'#ac4434');box(u+w*2-32,v+h*2-27,16,6,'#ac4434')
  }
  box(-1080,0,1080,1580,'#d5ad72');box(-1050,45,1120,1188,'#67645b')
  grit(-1080,0,1120,1580,64000)

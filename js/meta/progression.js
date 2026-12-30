@@ -47,10 +47,11 @@ function installRoom(i,rank){
 }
 function upgradeTab(i){return tabBtn(false,'Upgrades · LV '+(facilityRank(i)+1),'upgradePage('+i+')')}
 function upgradePage(i){
+ if(roomLocked(i))return
  if(!facilityNames[i])return
  const s=stores(),rank=facilityRank(i,s),a=upgradePlan(i,s),call=blueprintCalls[i]
  const available=i!==6&&fieldCalls(s,radioCycle()).includes(call)
- const menu=facilityNames.map((name,j)=>!name||j===4&&i!==4?"":`<button class="${j===i?'current':''}" onclick="upgradePage(${j})">${name}<span>${facilityRank(j,s)+1} / ${installations[j].length+1}</span></button>`).join('')
+ const menu=facilityNames.map((name,j)=>!name||roomLocked(j)||j===4&&i!==4?"":`<button class="${j===i?'current':''}" onclick="upgradePage(${j})">${name}<span>${facilityRank(j,s)+1} / ${installations[j].length+1}</span></button>`).join('')
  const steps=installations[i].map(([name,effect],j)=>`<div class="${j<rank?'built':j===rank?'next':''}"><small>LV 0${j+2}</small><div><b>${name}</b><p>${effect}</p></div><em>${j<rank?'INSTALLED':j===rank?'NEXT':'LOCKED'}</em></div>`).join('')
  const cost=(n,total,label)=>`<span class="${n>total?'short':''}">${label} <b>${money(total)} / ${money(n)}</b></span>`
  const price=a?[a.coins?cost(a.coins,profile.coins,'Coins'):'',cost(a.parts,s.parts,'Salvage'),...a.ids.map(j=>cost(1,s.materials[j],components[j].name))].join(''):''

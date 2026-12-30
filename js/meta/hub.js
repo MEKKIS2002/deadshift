@@ -35,13 +35,14 @@ function gunStats(i){
 }
 function armorPiece(s,t){return (armorLook[s+t]??=wearable(s,t))}
 function quartermaster(cat){
+ if(roomLocked(6))return
  if(typeof cat==='number')cat=['main','field','crew'][cat]
  if(cat==='armor')return stashPage('Armor')
  if(cat&&cat!==qmCat){qmCat=cat;qmSel=null}
  let kit=profile.kit;kit.armor??={}
  let tiles=[],detail='',catalog
  if(qmCat==='main'||qmCat==='side'){
-  let ids=byName(guns.map((_,i)=>i).filter(i=>i>0&&rarity(i)!==rarities[4]&&(qmCat==='side')===sidearm(i)),i=>guns[i][0]).sort((a,b)=>gunTier(a)-gunTier(b))
+  let ids=byName(guns.map((_,i)=>i).filter(i=>gunTier(i)<5&&(qmCat==='side')===sidearm(i)),i=>guns[i][0]).sort((a,b)=>gunTier(a)-gunTier(b))
   catalog=ids
   if(!ids.includes(qmSel))qmSel=ids.includes(kit[qmCat])?kit[qmCat]:ids[0]
   const s=stores(),full=s.stock.length>=rackSize()
@@ -107,12 +108,13 @@ function qmPick(id){qmSel=id;playFX('snap',.2,null,1.4);quartermaster()}
 function spend(n){if(profile.coins<n)return false;profile.coins-=n;playFX('coin',.5);saveProfile();return true}
 // Owned weapons and armor live in profile.kit until a run takes them out.
 // Selling back or replacing returns half the price.
-function gunPrice(i){return i===0?0:kitPrices[sidearm(i)?'side':'main'][rarities.indexOf(rarity(i))]}
-function gunTier(i){return rarities.indexOf(rarity(i))+1}
+function gunPrice(i){return kitPrices[sidearm(i)?'side':'main'][Math.min(4,gunTier(i)-1)]}
+function gunTier(i){return signature(i)?6:rarities.indexOf(rarity(i))+1}
 function gunLocked(i){return gunTier(i)>facilityRank(6)+1}
 function buyKitGun(i){
+ if(roomLocked(6))return
  const s=stores()
- if(!i||!guns[i]||rarity(i)===rarities[4]||gunLocked(i)||s.stock.length>=rackSize()||profile.coins<gunPrice(i))return
+ if(!guns[i]||gunTier(i)>=5||gunLocked(i)||s.stock.length>=rackSize()||profile.coins<gunPrice(i))return
  profile.coins-=gunPrice(i);s.stock.push(i);s.stockBought.push(true);s.stockFits.push(null)
  saveProfile();playFX('coin',.5);quartermaster()
 }
@@ -145,10 +147,11 @@ function raidMeter(name,value,tone){
  return `<span class="raidMeter" style="--meter:${tone}">${name}<span aria-label="${value} out of 5">${Array.from({length:5},(_,i)=>`<i class="${i<value?'filled':''}"></i>`).join('')}</span></span>`
 }
 function truckPage(){
+ if(mapLocked(mapSel))mapSel='city'
  let kit=profile.kit,eq=profile.crew.equipped,m=raidMaps.find(x=>x.id===mapSel)
- let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:'P1911',...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null&&!resting(eq)?recruits[eq][0][0]:null].filter(Boolean)
+ let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:null,...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null&&!resting(eq)?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
- let list=raidMaps.map(x=>`<button class="mapRow ${x.id===mapSel?'on':''} ${x.open?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${x.open?x.sub:'Coming soon'}</small>${x.open?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
+ let list=raidMaps.map(x=>`<button  ${mapLocked(x.id)?'disabled':''} class="mapRow ${x.id===mapSel?'on':''} ${x.open&&!mapLocked(x.id)?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${mapLocked(x.id)?'Locked · '+profile.extractions+' / '+mapGoal(x.id)+' extractions':x.open?x.sub:'Coming soon'}</small>${x.open&&!mapLocked(x.id)?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
  let exits=m.open?(m.id==='sunburn'?sunExits:m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
@@ -182,6 +185,7 @@ function dispatchScreen(body,command,board=null){
  },true)
 }
 function deploy(id){
+ if(mapLocked(id))return
  if(!['city','westbridge','sunburn'].includes(id))return
  // Each map builds permanent global collision, lighting and pathfinding tables.
  // A cross-map deployment starts with clean tables. No kit is spent until start().
@@ -236,12 +240,13 @@ function applyProfile(){
  p.max+=skill.maxHp();p.h=p.max;p.regenSkill=skill.regen();p.medic=skill.medic();p.risk*=skill.armor();p.regenCap=skill.regenCap();p.secondWind=!!skillLevel('h_wind')
  p.speed*=skill.speed();p.sneakSkill=skill.sneak();p.vault=skill.vault();p.loadSkill=skill.load();p.ghost=skill.ghost()
  p.ammoSkill=skill.ammo();p.cashSkill=skill.cash();p.scrapSkill=skill.scrap();p.haggle=skill.haggle();if(skillLevel('l_pouch'))p.pouch++
- p.reserve[0]=Math.min(90,reserveMax(0))
  stores()
  let kit=profile.kit
  // Owned weapons and armor leave the stash for this raid. They only come back if you extract with them.
+ // Keep the neutral aim profile until the first weapon is picked up.
+ p.side=null;delete p.ammo[0];delete p.reserve[0]
  p.bought={main:kit.main,side:kit.side}
- for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];if(s==='side'&&p.side===0){delete p.ammo[0];delete p.reserve[0];p.side=null}installWeapon(i,cap(i),packs[i],kit.fits[s],kit.purchased?.[s])}
+ for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];installWeapon(i,cap(i),packs[i],kit.fits[s],kit.purchased?.[s])}
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>{

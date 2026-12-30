@@ -15,7 +15,7 @@ function freshProfile(){
 // ever damaged, and the browser is asked not to evict the site's storage.
 let profile=(()=>{
  for(let key of [PROFILE_KEY,PROFILE_KEY+'Backup'])try{let saved=JSON.parse(localStorage[key]||'null');if(saved&&typeof saved==='object')return restoreProfile(saved)}catch{}
- return {...freshProfile(),starterMedicine:true}
+ return {...freshProfile(),starterMedicine:true,starterLoadout:true,introRaids:0,tutorial:true}
 })()
 try{navigator.storage?.persist?.()}catch{}
 function saveProfile(){
@@ -109,3 +109,43 @@ const skill={
 }
 // Skills only shape real runs, not the admin test tools.
 function inRun(){return typeof mapName==='undefined'||mapName==='city'||mapName==='westbridge'||mapName==='sunburn'}
+
+// Saves from before the introductory raids keep their existing access.
+function stationGoal(i){return ({1:1,2:2,6:3})[i]||0}
+function roomLocked(i){return (profile.introRaids??3)<stationGoal(i)}
+function mapGoal(id){return id==='sunburn'?3:id==='westbridge'?6:0}
+function mapLocked(id){return profile.introRaids!=null&&profile.extractions<mapGoal(id)}
+function advanceIntro(success){
+ if(profile.introRaids==null)return
+ if(profile.introRaids<3)(profile.unlocks??=[]).push(++profile.introRaids)
+ if(success){
+  for(const id of ['sunburn','westbridge'])if(profile.extractions===mapGoal(id))(profile.unlocks??=[]).push(id)
+ }
+}
+function showBriefing(){
+ if(!profile.tutorial&&!profile.unlocks?.length)return
+ const tips=[
+  ['01   Pack','Press I to open storage. Shift-click a P1911 to equip it.'],
+  ['02   Leave','Walk into the van on the left. Press E at the computer and choose Blackwater.'],
+  ['03   Return','Pick up loot with F. Stand in an open extraction zone until you leave.']
+ ]
+ const unlocks={
+  1:[['Workshop','Turn supplies into equipment and fit permanent upgrades to a gun.']],
+  2:[['Infirmary','Craft bandages and splints or prepare a treatment for your next raid.']],
+  3:[['Quartermaster','Sell valuables and buy weapons and gear.'],['Companion room','Choose a partner and train them for raids.']],
+  sunburn:[['Sunburn Gas & Diner','Choose the desert highway at the van computer.']],
+  westbridge:[['Westbridge International Airport','Choose the airport at the van computer for harder waves and better loot.']]
+ }
+ const rows=profile.tutorial?tips:profile.unlocks.flatMap(id=>unlocks[id]||[])
+ screen('hub',`<section class="console" style="width:56cqw"><div class=k>NORTHLINE FREIGHT &nbsp; / &nbsp; SAFEHOUSE</div>
+ <h2>${profile.tutorial?'Your first raid':'New access'}</h2>
+ ${rows.map(([title,detail])=>`<div style="border-top:1px solid #465459;padding:1cqw 0;text-align:left;font-size:1.55cqw"><b style="color:#ffc260">${title}</b><div style="color:#d2dcdf">${detail}</div></div>`).join('')}
+ <button class="go" onclick="play()">Continue</button></section>`)
+ delete profile.tutorial;delete profile.unlocks;saveProfile()
+}
+function resetCareer(){
+ if(!confirm('Start over? This permanently erases your inventory, skills, records, unlocks, settings and backup on this browser. Copy a save code at the notice board first if you want to keep your progress.'))return
+ for(const key of [PROFILE_KEY,PROFILE_KEY+'Backup','deadshift','shiftOptions'])localStorage.removeItem(key)
+ sessionStorage.removeItem('deadshiftDeploy')
+ location.reload()
+}

@@ -397,7 +397,7 @@ function buildSunburn(){
   label('EVAC',x+52,y+20,20,cream,'center')
  }
  dinerFinish();serviceFinish()
- sunInstall(trim,lootAt)
+ sunInstall(trim,lootAt);sunFurnish(trim,lootAt)
  X+=westLot
  joinWalls(walls.filter(r=>r.painted))
  sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=768
@@ -452,7 +452,7 @@ function resetSunburn(){
  resetSupply();resetRooms();changeSets();sunPower(false);sunSetLift(false)
  for(const g of doors)if(g.wood&&g.outer)g.h=g.leaf
  for(const q of sunFuel){q.leak=false;q.spent=false;q.due=null;q.hp=q.tank?240:90}
- sunReset();desertInit()
+ sunReset();desertInit();dressSunRooms()
  bank.vault=bank.official=null;resetHunts()
  refills.clear();loot.length=0;currentCase=null
  supplySites=roadGraph.filter(clearBoxSpot)
@@ -568,7 +568,7 @@ function sunInterior(room){
  const g=tile.getContext('2d')
  g.scale(tile.width/room.w,tile.height/room.h)
  g.fillStyle='#071323'
- g.globalAlpha=unlit.includes(room) ? .82 : room.dark ? .31:.38
+ g.globalAlpha=unlit.includes(room) ? (/Motel|Reception|Laundry|Hot kitchen/.test(room.name)?.57:.82) : room.dark ? .31:.38
  g.fillRect(0,0,room.w,room.h)
  g.globalCompositeOperation='destination-out'
  for(const o of sources){

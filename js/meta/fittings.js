@@ -66,9 +66,10 @@ function fittingIcon(j){
 let fittingGun=null
 function equippedFittingGuns(){
  const kit=profile.kit
- return [...new Set([kit.main,kit.side??0].filter(n=>n!=null))]
+ return [...new Set([kit.main,kit.side].filter(n=>n!=null))]
 }
 function fittingPanel(s,pending){
+ if(!equippedFittingGuns().length)return '<p>Equip a weapon in your loadout to install a fitting.</p>'
  const models=equippedFittingGuns()
  if(!models.includes(fittingGun))fittingGun=models[0]
  const n=fittingGun,locked=fixedFitting(n)

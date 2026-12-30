@@ -55,7 +55,7 @@ function settings(){
  ${[['volume','Master volume'],['rain','Rain volume'],['shake','Camera shake']].map(([key,title])=>`<label class=setting>${title}<input type=range min=0 max=100 value="${prefs[key]}" oninput="setOption('${key}',+this.value);this.nextElementSibling.textContent=this.value+'%'"><b>${prefs[key]}%</b></label>`).join('')}
  <label class=setting>Crosshair<select onchange="setOption('reticle',this.value)">${Object.keys(sights).map(k=>'<option '+(k===prefs.reticle?'selected':'')+'>'+k+'</option>').join('')}</select></label>
  ${[['hitPause','Brief pause on heavy finishes'],['rumble','Vibration on supported devices'],['auto','Swap when completely out of ammo']].map(([k,title])=>`<label class=setting>${title}<input type=checkbox ${prefs[k]?'checked':''} onchange="setOption('${k}',this.checked)"></label>`).join('')}
- <div class=cmd><button class=go onclick="backOptions()">Back &nbsp; [Esc]</button></div></section>`)
+ <div class=cmd><button onclick="resetCareer()" style="color:#ff9582">Reset game</button><button class=go onclick="backOptions()">Back &nbsp; [Esc]</button></div></section>`)
 }
 function backOptions(){returnTo==='home'?home():pause()}
 function pause(){

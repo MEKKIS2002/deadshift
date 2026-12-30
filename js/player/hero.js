@@ -316,6 +316,7 @@ function drawHero(m,t){
    const reach=a.oral?16-10*Math.sin(pi*u):a.splint?10+cycle*4:15+cycle*2
    hands={'1':[reach,3+cycle*2],'-1':[a.splint?11:15,a.splint?8:-4]}
   }else if(tool){let gx2=stab?8+13*thrust:9;hands=twoHand?{'1':[gx2,1.8],'-1':[gx2-3.5,-.4]}:{'1':[gx2,1.8],'-1':[3,-8]};meleeArt(m.swingTool.index,gx2+1+(gear.reach-32)/2,1.5,(gear.reach-32)/40)}
+  else if(m===p&&m.side==null&&m.main==null&&!m.aimItem)hands={'1':[8+17*jab,8-4*jab],'-1':[9,-8]}
   else if(m.aimItem)hands={'1':[13,1.5],'-1':[7,-7]}
   else{
    let grip=onGun(side?2:3.5,side?.9:1),sup=side?onGun(3,-.9):onGun(Math.min(l*.55,17),-.4)
@@ -365,7 +366,7 @@ function drawHero(m,t){
     dot(x,y-3,4,'#fff3d9');dot(x,y-3,1.6,'#544638')
    }
   }
-  if(!tech&&!tool&&!m.aimItem&&!m.treatment)rot(gx,gy,ga,()=>{
+  if((m!==p||m.side!=null||m.main!=null)&&!tech&&!tool&&!m.aimItem&&!m.treatment)rot(gx,gy,ga,()=>{
    heldGunArt(gun,l,['#ada794','#a4afa5','#ccaf85','#9db6c6'][gun%4],fixedFitting(gun),action)
    actionArt(gun,action)
    if(gun===m.gun&&m.flare>0)drawMuzzleFlash(l+muzzleExtra(gun),0,true)

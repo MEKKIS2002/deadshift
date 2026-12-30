@@ -36,7 +36,7 @@ function contractStart(){
  for(const [n,ids] of Object.entries(s.owned||{})){
   if(p.built[n])for(const id of ids)if(compatible(partById.get(id),Number(n))&&!p.built[n].includes(id))p.built[n].push(id)
  }
- for(const i of [p.main,p.side??0])if(i!=null&&s.mods[i]){
+ for(const i of [p.main,p.side])if(i!=null&&s.mods[i]){
   for(const id of s.mods[i]){
    const a=partById.get(id)
    if(!a||!compatible(a,i))continue
@@ -335,6 +335,7 @@ function serviceArt(i){
  return src
 }
 function facilityPage(i,pending=null){
+ if(roomLocked(i))return
  const s=stores()
  const row=(title,text,call,action,disabled=false)=>`<div class="recipe"><div><b>${title}</b><p>${text}</p></div><button ${disabled?'disabled':''} onclick="${call}">${action}</button></div>`
  let html=''
@@ -345,7 +346,7 @@ function facilityPage(i,pending=null){
  if(i===3)html=improve()+row('Salvage recovery','Every extraction supplies '+Math.max(2,facilityRank(3,s))+' salvage, plus 1 per 10 scrap carried home.','stashPage()','Storage')
  if(i===4)html=row('Safehouse · '+homeStages[s.renovation||0].name,'Restore every room and arrange recovered furniture.','homeEditor()','Renovate')+improve()+row('Lounge rug',['Oxblood','Pine green','Midnight blue'][s.paint],'craftBase(\'paint\')','Change color')
  const tone=['','#ffbf68','#77dfbc','#f3a84a','#efaa87'][i]
- const tabs=rooms.map((name,j)=>j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')
+ const tabs=rooms.map((name,j)=>roomLocked(j)||j===4?"":tabBtn(i===j,name,'facilityPage('+j+')')).join('')
  const status=['','Fabrication bench','Clinic · +'+5*facilityRank(2,s)+' HP','Grid level '+s.grid+' / 2','Room decor'][i]
  const note=['',benchMode?'Choose carefully. Only equipped guns can be fitted. Extract with the gun to keep its fitting.':'Craft to storage, then pack supplies for your next raid.',clinicTab===1?'Treatments stack and last one raid. They take no pouch space.':'Pack medicine from Storage. In a raid, open Inventory [I], select it and choose Use. Medicine fits in your utility vest or backpack.','Recover salvage on extraction to expand the safehouse.','Personalize your bunk between raids.'][i]
  const nav=i===2?'<nav>'+['Field Medicine','Raid treatments'].map((t,j)=>tabBtn(clinicTab===j,t,'clinicTab='+j+';facilityPage(2)')).join('')+'</nav>':i===1?'<nav>'+['Field utility','Weapon fittings','Blueprints'].map((t,j)=>tabBtn(benchMode===j,t,'benchMode='+j+';facilityPage(1)')).join('')+'</nav>':''
@@ -393,7 +394,7 @@ function storeGun(key){
   k[slot]=n;k.fits[slot]=s.stockFits[key]??null
   if(old==null){s.stock.splice(key,1);s.stockBought.splice(key,1);s.stockFits.splice(key,1)}
   else{s.stock[key]=old;s.stockBought[key]=!!bought;s.stockFits[key]=oldFit}
- }else if(k[key]!=null&&s.stock.length<rackSize()){s.stock.push(k[key]);s.stockBought.push(!!k.purchased[key]);delete k.purchased[key];s.stockFits.push(k.fits[key]??null);k.fits[key]=null;k[key]=null}
+ }else if(k[key]!=null){s.stock.push(k[key]);s.stockBought.push(!!k.purchased[key]);delete k.purchased[key];s.stockFits.push(k.fits[key]??null);k.fits[key]=null;k[key]=null}
  saveProfile();facilityPage(0)
 }
 function craftBase(key){

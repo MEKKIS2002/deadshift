@@ -28,7 +28,7 @@ function runScore(){
  let valuables=p.valuables.reduce((a,q)=>a+q.price,0)
  rows.push(['Loot collected',[p.cash&&'$ '+p.cash,p.valuables.length&&p.valuables.length+' valuables',p.sold&&p.sold+' sold'].filter(Boolean).join(' · ')||'Recovered',Math.round((p.looted||0)*.8+(valuables*18+(p.coins||0)*6)/coinScale)])
  let gear=0,parts=0
- for(let i of [p.main,p.side])if(i!=null){gear+=(rarities.indexOf(rarity(i))+1)*260;parts+=p.mods[i].length}
+ for(let i of [p.main,p.side])if(i!=null){gear+=gunTier(i)*260;parts+=p.mods[i].length}
  for(let g of Object.values(p.kit))gear+=g.basic?60:(g.tier+1)*170
  if(p.melee)gear+=(meleeGear[p.melee.index].tier+1)*110
  gear+=parts*55
@@ -68,7 +68,7 @@ function extracted(site=extractSites.at(-1)){
  bankFacilities(r);evacSurvivor(r);storeValuables(r)
  r.displayCoins=r.coins+profile.coins-beforeCoins+(p.rescues||0)*rescueCoins
  r.displayExp=r.exp+profile.exp-beforeExp+(p.rescues||0)*20
- profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++;crewReturn(true)
+ profile.exp+=r.exp;profile.coins+=r.coins;profile.runs++;profile.extractions++;advanceIntro(true);crewReturn(true)
  if(!lab.used){
   if(r.total>profile.bestScore){r.record=true;profile.bestScore=r.total;profile.bestGrade=r.grade}
   homeRecord(true,site)
@@ -138,5 +138,5 @@ function showResults(r){
 // Death: the raid's loot, XP and coins are lost.
 function runLost(){
  heliLevel(0)
- if(profile.activeRun){if(p.fallen)homeRecord(false);crewReturn(false);profile.activeRun=false;profile.runs++;saveProfile()}
+ if(profile.activeRun){if(p.fallen)homeRecord(false);crewReturn(false);profile.activeRun=false;profile.runs++;advanceIntro(false);saveProfile()}
 }

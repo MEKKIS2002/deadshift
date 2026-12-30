@@ -38,6 +38,7 @@ function wearScarf(j){
  profile.crew.scarf=j;teamImages[0]=null;saveProfile();playFX('snap',.3);crewDesk(0)
 }
 function crewDesk(i=0){
+ if(roomLocked(6))return
  const rank=crewRank(i),xp=crewXP(i),owned=profile.crew.owned.includes(i),rest=resting(i)
  const names=['Scout','Kite','Axle'],color=['#ffc378','#74dfd5','#adc7ff'][i]
  const tabs=names.map((n,k)=>tabBtn(k===i,n,'crewDesk('+k+')')).join('')+tabBtn(false,'Shop',"quartermaster('crew')")

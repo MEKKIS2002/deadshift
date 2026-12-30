@@ -2,6 +2,16 @@
 
 Versions 0.1–2.0 group the original updates and their follow-up fixes retrospectively.
 
+## 2.6 — Sunburn Interiors & Exploration
+
+- The motel has furnished rooms, searchable medicine cabinets and luggage that changes rooms between raids. Look for tools in the garage and cash at reception.
+- New players get a three-step briefing, three P1911s, one AK-47, two grenades and two smoke grenades in storage. The Quartermaster sells replacement P1911s.
+- Finish one raid for the Workshop, two for the Infirmary and three for the Quartermaster and Companion room. Each unlock includes a short introduction.
+- New saves begin in Blackwater. Extract three times to open Sunburn and six times for Westbridge. Existing saves keep access. Settings now offers a full reset with confirmation.
+- Named weapons have a red Special tier above Legendary. Their drop chances are down 75%, including a base 5% roll in sealed cases.
+- Inventory filters pack matching items at the top while preserving the All layout.
+- Both weapon slots can stay empty on deployment. Returning a gun to a full rack preserves its fitting and purchase history. Purchases still require rack space.
+
 ## 2.5 — Desert Atmosphere
 
 - Sunburn extends west with seven motel rooms around a parking court, reception, laundry and service rooms.

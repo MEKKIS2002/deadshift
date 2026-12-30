@@ -128,16 +128,16 @@ function paintDispatchVan(){
 function baseSpotList(){return [
  {x:BX+1213,y:BY+1008,r:52,label:'Bathroom mirror · appearance',available:()=>p.x>BX+1181,use:bathroomMirror},
  {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · maps and missions',available:insideVan,use:()=>truckPage()},
- {x:BX+800,y:BY+382,r:68,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
+ {x:BX+800,y:BY+382,r:68,unlock:6,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
  {x:BX+936,y:BY+800,r:64,label:'Skill tree · spend XP',use:()=>skillPage()},
- {x:BX+1355,y:BY+415,r:72,label:'Kennel · companions',use:()=>crewDesk()},
+ {x:BX+1355,y:BY+415,r:72,unlock:6,label:'Kennel · companions',use:()=>crewDesk()},
  {x:BX+1321,y:BY+330,r:58,pet:true,label:'Pet Scout',available:()=>profile.crew.owned.includes(0),use:()=>petScout(true)},
  {x:BX+1248,y:BY+592,r:68,label:'Range locker · try any weapon and attachment',use:()=>rangeLocker()},
  {x:BX+744,y:BY+756,r:62,label:'Notice board · field notes and raids',use:()=>noticeBoard()},
- {x:BX+1096,y:BY+977,r:50,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
+ {x:BX+1096,y:BY+977,r:50,unlock:2,label:'Infirmary · medical supplies',use:()=>facilityPage(2)},
  {x:BX+398,y:BY+541,r:36,span:100,label:'Storage · reserve equipment',use:()=>facilityPage(0)},
  {x:BX+349,y:BY+750,r:35,span:53,label:'Supplies · armor and materials',use:()=>stashPage(stores().supplies.some(Boolean)?'Supplies':'All')},
- {x:BX+564,y:BY+518,r:58,label:'Workshop · craft and fit parts',use:()=>facilityPage(1)},
+ {x:BX+564,y:BY+518,r:58,unlock:1,label:'Workshop · craft and fit parts',use:()=>facilityPage(1)},
  {x:BX+553,y:BY+791,r:58,label:'Generator · upgrade power',use:()=>facilityPage(3)},
  {x:BX+752,y:BY+942,r:50,label:'Living quarters · rest and decor',use:()=>livingDesk()},
  {x:BX+1385,y:BY+908,r:64,label:'Reset targets',use:()=>{spawnDummies();say('TARGETS RESET')}}
@@ -541,6 +541,7 @@ function initBaseScene(){
 }
 function enterBase(){
  if(mapName==="sunburn")sunMusic?.stop()
+ stores()
  refundRadioUpgrades()
  syncRadio(outpost())
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)
@@ -550,6 +551,7 @@ function enterBase(){
  p.h=p.max=100+skill.maxHp();p.speed*=skill.speed()
  screen('play');keys.shift=shiftHeld
  basePrompt=null
+ showBriefing()
  if(interruptedRun){interruptedRun=false;notice='LAST RAID WAS INTERRUPTED · ITEMS LOST';ttl=5}
 }
 function spawnDummies(){
@@ -583,7 +585,7 @@ function baseTick(dt){
  }
  homeInteract(best)
 }
-function baseUse(){if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
+function baseUse(){if(roomLocked(basePrompt?.unlock))return;if(basePrompt&&(!basePrompt.available||basePrompt.available())){p.actAt=time;playFX('snap',.3);basePrompt.use()}}
 // Cast through each slit from the player's current position. Use the inner
 // wall face for occlusion so the sealed window never blocks its own view.
 function baseView(){
@@ -693,7 +695,9 @@ function drawBase(t){
  wearHUD()
 
  if(!spec){drawReticle(p.gun);hitCross()}
- if(basePrompt){
+ if(roomLocked(basePrompt?.unlock)){
+  label(basePrompt.label.split(' ·')[0]+' · Locked · '+profile.introRaids+'/'+stationGoal(basePrompt.unlock)+' raids',480,478,16,'#ffdfa4','center')
+ }else if(basePrompt){
   keyCue('E',480,478)
   if(basePrompt.exhibit)label(basePrompt.exhibit,480,451,14,'#ffdfa4','center')
  }

@@ -103,6 +103,7 @@ function trendLine(id,at,large=false){
  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="0,${h} ${path} ${w},${h}" fill="${ink}" opacity=".09"/><path d="M0 ${h/2}H${w}" stroke="#455457" stroke-dasharray="3 4"/><polyline points="${path}" stroke="${ink}" stroke-width="1.7" fill="none"/><circle cx="${w-2}" cy="${path.split(',').pop()}" r="2.5" fill="${ink}"/></svg>`
 }
 function openMarket(id){
+ if(roomLocked(6))return
  if(!inBase())return
  const book=marketBook(),stock=book.stock,owned=g=>stock[g.id]||0
  let receipt=null,basket={},selected=id??tradeGoods.find(owned)?.id??3,filter='all',status='',sort='owned'

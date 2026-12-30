@@ -82,10 +82,10 @@ function openStrongroom(r){
  if(r.gate.cell||r.open||dist(p,r.box)>76||!clearRoute(p,r.box))return
  r.open=true
  playFX('rack',.65)
- const prize=signatureDrop(r.gun,.2)
+ const prize=signatureDrop(r.gun,.05)
  if(!prize)putOnFloor({...dropSpot(),...wearable(rnd(1)<.5?'vest':'helmet',3),angle:.23})
  putOnFloor({...dropSpot(),...treasure(5),angle:-.21})
- say(prize?'LEGENDARY · '+signatures[r.gun].name:'Secured equipment · loot on the floor')
+ say(prize?'SPECIAL · '+signatures[r.gun].name:'Secured equipment · loot on the floor')
 }
 function drawStrongrooms(){
  for(const r of p.strongrooms||[]){
@@ -107,7 +107,7 @@ function stakeGuide(){
  const s=stores(),kit=profile.kit
  const cards=signatures.map((gun,j)=>{
   const id=signatureStart+j,owned=s.stock.includes(id)||kit.main===id||kit.side===id
-  return `<article style="--ink:${gun.color}"><header><small>0${j+1} / ${gun.family}</small><em>${owned?'IN STORAGE':'LEGENDARY'}</em></header>
+  return `<article style="--ink:${specialRarity.color}"><header><small>0${j+1} / ${gun.family}</small><em>${owned?'IN STORAGE':'SPECIAL'}</em></header>
   <div class="stakesArt"><img ${gunImg(id,null)}></div>
   <b>${gun.name}</b><span>${gun.effect}</span><small>${gun.source}</small></article>`
  }).join('')

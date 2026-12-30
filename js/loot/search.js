@@ -55,7 +55,9 @@ function rummage(q){
  let n=rnd(1)
  if(f.police){spill(q,'ammo',15+Math.floor(rnd(11)),0);spill(q,'ammo',19+Math.floor(rnd(13)),1)
   if(rnd(1)<(cars.includes(f)?.04:.02)*qualityFactor())putOnFloor({...dropSpot(),...nightVisionHelmet(),angle:rnd(.6)-.3})}
- if(n<.21&&p.h<p.max){
+ if(mapName==='sunburn'&&/medicine cabinet/i.test(f.name)){} // Medical roll in containerGear
+ else if(mapName==='sunburn'&&/cash register|reception desk/i.test(f.name))spill(q,'cash',3+Math.floor(rnd(5)))
+ else if(n<.21&&p.h<p.max){
  let hp=Math.min(p.max-p.h,4+Math.floor(rnd(6)))
  spill(q,'hp',hp)
  }else if(n<.59&&!f.police)spill(q,'ammo',7+Math.floor(rnd(8)),p.main!=null&&rnd(1)<.57?1:0)
