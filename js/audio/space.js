@@ -315,16 +315,40 @@ function searchAudio(f){
  else playFX('cloth',.078,f,1.18,.19)
 }
 
-// Keep equipment foley below weapon actions. Recorded metal and magazine
-// transients sit over the same cloth bed as the player's field gear.
+// Keep equipment foley below weapon actions. Material families (metal, fabric,
+// glass, ammunition, medical) layer distinct transients over the handling bed.
+function itemMaterial(q){
+ if(!q)return 'fabric'
+ const matIdx=q.type==='component'?q.index:q.category==='Materials'&&/^m(\d+)/.test(q.key||'')?+q.key.match(/^m(\d+)/)[1]:-1
+ const supIdx=q.type==='packed'||q.kind==='utility'?q.slot:q.category==='Supplies'?q.j:-1
+ const fieldIdx=q.type==='fieldGear'||q.type==='backpack'?q.index:q.field??-1
+ if(q.type==='reserve'||q.kind==='ammo')return 'ammo'
+ if(q.kind==='hp'||supIdx>=firstMedicine||[2,7,8,9].includes(matIdx))return 'med'
+ if(supIdx===2||matIdx===5||fieldIdx===3||q.slot==='mask'||q.type==='treasure'&&/watch|chronograph|diamond|sapphire|ruby|emerald|brooch|egg|camera|amber|lens|vial|glass/i.test(q.name||''))return 'glass'
+ if(q.type==='backpack'||q.slot==='pack'||q.slot==='rig'||q.slot==='liner'||q.slot==='gloves'||matIdx===3||fieldIdx>=0||q.type==='fieldGear')return 'fabric'
+ if(q.type==='treasure'||q.kind==='cash')return 'coin'
+ return 'metal'
+}
 function handleItem(q,lift=false){
- const metal=q?.type==='dropped'||q?.type==='melee'||q?.category==='Weapons'||q?.type==='reserve'
- const hard=metal||q?.type==='wear'||q?.category==='Armor'||q?.type==='key'
- playFX('cloth',lift?.085:.062,null,lift?1.14:.88)
- if(lift)return
- if(q?.type==='treasure')playFX('coin',.10,null,1.07,.035)
- else if(hard)playFX(metal?'revolver_magin':'metal_thud1',metal?.13:.085,null,metal?1.12:1.35,.032)
- else playFX('snap',.085,null,.84,.042)
+ const kind=itemMaterial(q)
+ playFX('cloth',lift?.09:.065,null,lift?1.14:.88)
+ if(lift){
+  if(kind==='fabric')playFX('zip',.065,null,1.25,.025)
+  else if(kind==='glass')playFX('glassClink',.06,null,1.22,.02)
+  else if(kind==='med')playFX('medFoley',.07,null,1.15,.02)
+  else if(kind==='ammo')playFX('ammoFoley',.075,null,1.18,.02)
+  else if(kind==='metal'||kind==='coin')playFX('snap',.06,null,1.1,.02)
+  return
+ }
+ if(kind==='ammo')playFX('ammoFoley',.135,null,1.02,.025)
+ else if(kind==='med')playFX('medFoley',.14,null,1.0,.025)
+ else if(kind==='glass')playFX('glassClink',.135,null,1.04,.025)
+ else if(kind==='fabric')playFX('zip',.105,null,.96,.035)
+ else if(kind==='coin')playFX('coin',.10,null,1.07,.035)
+ else{
+  const weapon=q?.type==='dropped'||q?.type==='melee'||q?.category==='Weapons'||q?.blade
+  playFX(weapon?'revolver_magin':'metal_thud1',weapon?.13:.095,null,weapon?1.12:1.28,.032)
+ }
 }
 function saleFoley(count=1){
  playFX('terminalKey',.15,null,.85)

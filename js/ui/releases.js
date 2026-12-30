@@ -1,6 +1,15 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.8 — Inventory & Field Handling
+
+- Item rotation & manual placement — Press R while dragging to rotate gear across raid backpacks and Depot storage, placing items onto any open cells.
+- Quick transfers — Double-click equipped gear, packed items or ground loot during raids to transfer between your loadout, backpack and floor.
+- Weapon unloading — Strip loaded rounds and reserves from unwanted weapons before scrapping or leaving them behind.
+- Ground inventory — View and manage nearby dropped items right from your backpack menu while keeping physical world pickup unchanged.
+- Drag comparison & backpack swapping — Dragging gear over an occupied slot previews green and red stat differences. Equipping a new backpack transfers compatible contents automatically.
+- Favorites & inventory foley — Star (★) valuable equipment to guard against accidental selling or scrapping, backed by distinct sounds for metal, fabric, glass, ammunition and medical gear.
+
 ## 2.7 — Sunburn Freight Yard & Field Gear
 
 - Explore the weigh station, trading post and scrapyard. Vault the diner counter or motel windows, find the Room 03 key, flood the apron or lure infected with the payphone.

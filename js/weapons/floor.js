@@ -15,18 +15,19 @@ function dropSpot(){
 function leaveWeapon(slot,spot){
  let i=p[slot]
  if(i==null)return
- putOnFloor({...(spot||dropSpot()),type:'dropped',i,purchased:p.purchased?.[slot],fitting:p.fits?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85},false)
- delete p.purchased?.[slot];delete p.fits?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
+ putOnFloor({...(spot||dropSpot()),type:'dropped',i,purchased:p.purchased?.[slot],fitting:p.fits?.[slot],fav:!!p.favSlots?.[slot],loaded:p.ammo[i],reserve:p.reserve[i],angle:rnd(1.7)-.85},false)
+ delete p.purchased?.[slot];delete p.fits?.[slot];delete p.favSlots?.[slot];delete p.ammo[i];delete p.reserve[i];p[slot]=null
 }
 function dropEquipped(){
  let other=sidearm(p.gun)?p.main:p.side
  if(other==null)return say('Keep one weapon equipped')
  leaveWeapon(slotOf(p.gun));equip(other)
 }
-function installWeapon(i,loaded,reserve,fitting=null,purchased=false){
+function installWeapon(i,loaded,reserve,fitting=null,purchased=false,fav=false){
  p.purchased??={};p.purchased[slotOf(i)]=!!purchased
  p.fits??={}
  p.fits[slotOf(i)]=fitting
+ p.favSlots??={};p.favSlots[slotOf(i)]=!!fav
  const lock=fittingSpec(fitting)
  if(lock)p.mods[i]=p.mods[i].filter(id=>slotOfPart(id)!==lock.slot)
  reserve+=Math.max(0,loaded-cap(i));loaded=Math.min(loaded,cap(i));let slot=slotOf(i),bank=slot==='main'?'bank':'sideBank'
@@ -37,25 +38,32 @@ function installWeapon(i,loaded,reserve,fitting=null,purchased=false){
 function removeHeldGun(id){
  const slot=slotOf(id)
  if(p.gun===id){cancelReload();p.burst=null;p.altQueued=null}
- p[slot]=null;delete p.ammo[id];delete p.reserve[id];delete p.fits?.[slot];delete p.purchased?.[slot]
+ p[slot]=null;delete p.ammo[id];delete p.reserve[id];delete p.fits?.[slot];delete p.purchased?.[slot];delete p.favSlots?.[slot]
  if(p.gun===id){
   const next=p.main??p.side
   if(next!=null)equip(next)
   else p.gun=0
  }
 }
-function cargoFits(q){
- return packUsed()+cargoCells(q)<=packCapacity()&&!!cargoLayout([...(p.packGear||[]),q])
+function cargoFits(q,packId=currentPack()){
+ return packUsed()+cargoCells(q)<=packCapacity(packId)&&!!cargoLayout([...(p.packGear||[]),q],packId)
+}
+function placeInPack(bag,item){
+ const placed=cargoLayout([...bag,item])
+ const coord=placed?.coords?.get(item)
+ if(coord){item.cell=[coord[0],coord[1]];item.rot=coord[2]}
+ bag.push(item)
 }
 function packFloorGear(q){
  const index=floorGuns.indexOf(q)
  if(index<0)return
  const bag=p.packGear??=[]
  if(!cargoFits(q))return say('Not enough backpack space')
- const {i,loaded,reserve,fitting,purchased}=q
- bag.push(q.type==='dropped'?{type:'dropped',i,loaded,reserve,fitting,purchased}:
-  q.type==='wear'?{...savedArmor(q),life:q.life,bought:q.bought}:
-  {type:q.type,index:q.index,uses:q.uses,w:q.w,h:q.h})
+ const {i,loaded,reserve,fitting,purchased,fav}=q
+ const item=q.type==='dropped'?{type:'dropped',i,loaded,reserve,fitting,purchased,fav:!!fav}:
+  q.type==='wear'?{...savedArmor(q),life:q.life,bought:q.bought,fav:!!fav}:
+  {type:q.type,index:q.index,uses:q.uses,w:q.w,h:q.h,fav:!!fav}
+ placeInPack(bag,item)
  floorGuns.splice(index,1)
  handleItem(q)
 }
@@ -65,22 +73,36 @@ function equipCargo(q){
  if(q.type!=='dropped'){
   bag.splice(index,1)
   if(q.type==='backpack'){
+   const hadFound=p.foundPack
    Object.assign(q,dropSpot());floorGuns.push(q);takeBackpack(q)
    const k=floorGuns.indexOf(q)
-   if(k>=0){floorGuns.splice(k,1);bag.push(q)}
+   if(k>=0){floorGuns.splice(k,1);placeInPack(bag,q);return}
+   if(hadFound!=null&&hadFound!==q.index){
+    const dropped=floorGuns.findLast?.(g=>g.type==='backpack'&&g.index===hadFound)||floorGuns.filter(g=>g.type==='backpack'&&g.index===hadFound).at(-1)
+    if(dropped&&cargoFits(dropped)){floorGuns.splice(floorGuns.indexOf(dropped),1);placeInPack(bag,{type:'backpack',index:hadFound,fav:!!dropped.fav})}
+   }
   }else{
    const target=q.type==='wear'?p.kit:p,key=q.slot||'melee'
-   if(target[key])bag.push(target[key])
+   if(target[key]){
+    const old=target[key]
+    delete old.cell;delete old.rot
+    if(cargoSize(old,q.rot)[0]===cargoSize(q)[0]&&cargoSize(old,q.rot)[1]===cargoSize(q)[1]){old.cell=q.cell;old.rot=q.rot}
+    placeInPack(bag,old)
+   }
+   delete q.cell;delete q.rot
    target[key]=q;checkReserve()
   }
   handleItem(q);return
  }
  const slot=slotOf(q.i),i=p[slot]
- // The displaced gun occupies the same footprint, including its own ammo and fitting.
  if(i==null)bag.splice(index,1)
- else bag[index]={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i],fitting:p.fits?.[slot],purchased:p.purchased?.[slot]}
+ else{
+  const swapped={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i],fitting:p.fits?.[slot],purchased:p.purchased?.[slot],fav:!!p.favSlots?.[slot]}
+  if(sidearm(i)===sidearm(q.i)){swapped.cell=q.cell;swapped.rot=q.rot}
+  bag[index]=swapped
+ }
  if(i!=null){if(p.gun===i)cancelReload();delete p.ammo[i];delete p.reserve[i]}
- installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased)
+ installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased,!!q.fav)
  handleItem(q)
 }
 function recoverWeapon(q){
@@ -88,7 +110,7 @@ function recoverWeapon(q){
  if(index<0)return
  floorGuns.splice(index,1)
  leaveWeapon(slotOf(q.i),{x:q.x,y:q.y})
- installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased)
+ installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased,!!q.fav)
 }
 // A brief reflection on the actual item. Same visibility and flight transform as the sprite.
 function valuableGlint(q){
@@ -213,10 +235,11 @@ function pocketLoot(q){
  if(q.kind){
   if(p.nextPickupSound>time)return
   p.nextPickupSound=time+.055
-  if(q.kind==='ammo')playFX('revolver_magin',.12,null,1.18)
+  if(q.kind==='ammo')playFX('ammoFoley',.13,null,1.08)
+  else if(q.kind==='hp')playFX('medFoley',.13,null,1.04)
   else if(q.kind==='scrap')playFX('metal_thud1',.108,null,1.36)
   else if(q.kind==='cash'){playFX('cloth',.095);playFX('coin',.068,null,.93,.04)}
-  else playFX('cloth',.12,null,1.07)
+  else handleItem(q)
   return
  }
  handleItem(q)

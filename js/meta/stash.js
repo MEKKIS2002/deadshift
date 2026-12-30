@@ -14,6 +14,7 @@ function stores(){
   s.stock.push(0,0,0,guns.findIndex(g=>g[0]==='AK-47'))
   s.stockFits.push(null,null,null,null)
   s.stockBought.push(false,false,false,false)
+  s.stockFav.push(false,false,false,false)
   s.supplies[0]+=2;s.supplies[1]+=2
   delete profile.starterLoadout
   saveProfile()
@@ -36,41 +37,43 @@ function gunOffer(key,n){
 function sellArmor(key,tier){
  const slot=key.slice(1),source=key[0]==='p'?profile.kit:stores()
  if(!inBase()||mode!=='hub'||!armorSlots.includes(slot.split(':')[0])||!tier||source.armor?.[slot]!==tier)return
+ if(source.gear?.[slot]?.fav)return say('Favorited item cannot be sold')
  delete source.armor[slot];delete source.gear?.[slot]
  profile.coins+=armorRefund(tier);saveProfile();saleFoley();stashPage('Armor')
 }
 function savedArmor(g){
  // Exclude floor position, toss and rendering state from the save.
  const copy={}
- for(const k of ['type','slot','tier','max','art','guard','basic','extra','tread','speed','grip','save','sight','model','name','perk','nv','repairs'])
+ for(const k of ['type','slot','tier','max','art','guard','basic','extra','tread','speed','grip','save','sight','model','name','perk','nv','repairs','fav'])
   if(g[k]!=null)copy[k]=g[k]
  copy.life=g.max
  return copy
 }
 function recoverRaidGear(r){
  const s=stores(),kit=profile.kit
- kit.armor??={};kit.gear??={}
+ kit.armor??={};kit.gear??={};kit.fav??={};s.stockFav??=[]
  let packed=0,safe=0
  for(const q of p.packGear||[]){
   if(q.type==='wear'){
    const key=freeArmorKey(s,q.slot);s.armor[key]=q.tier+1;s.gear[key]=savedArmor(q);safe++;continue
   }
   if(q.type==='backpack'){rig().owned[q.index]=true;safe++;continue}
-  if(q.type==='melee'){(s.blades??=[]).push({type:'melee',index:q.index,uses:q.uses,w:43,h:14});safe++;continue}
-  s.stock.push(q.i);s.stockFits.push(q.fitting??null);s.stockBought.push(!!q.purchased);safe++
+  if(q.type==='melee'){(s.blades??=[]).push({type:'melee',index:q.index,uses:q.uses,w:43,h:14,fav:!!q.fav});safe++;continue}
+  s.stock.push(q.i);s.stockFits.push(q.fitting??null);s.stockBought.push(!!q.purchased);s.stockFav.push(!!q.fav);safe++
  }
  p.packGear=[]
  if(p.melee?.uses>0){
-  kit.melee={type:'melee',index:p.melee.index,uses:p.melee.uses,w:43,h:14}
+  kit.melee={type:'melee',index:p.melee.index,uses:p.melee.uses,w:43,h:14,fav:!!p.melee.fav}
   r.kept.push(meleeGear[p.melee.index].name)
  }
  for(const key of ['main','side']){
   const n=p[key]
   const fitting=p.fits?.[key]??null
+  const fav=!!p.favSlots?.[key]
   if(n==null)continue
   delete s.mods[n];p.mods[n]=[]
-  if(n!==p.bought?.[key]&&s.stock.length<rackSize()){s.stock.push(n);s.stockFits.push(fitting);s.stockBought.push(!!p.purchased?.[key]);safe++}
-  else{kit[key]=n;kit.fits[key]=fitting;kit.purchased[key]=!!p.purchased?.[key];packed++}
+  if(n!==p.bought?.[key]&&s.stock.length<rackSize()){s.stock.push(n);s.stockFits.push(fitting);s.stockBought.push(!!p.purchased?.[key]);s.stockFav.push(fav);safe++}
+  else{kit[key]=n;kit.fits[key]=fitting;kit.purchased[key]=!!p.purchased?.[key];kit.fav[key]=fav;packed++}
  }
  for(const slot of armorSlots){
   const g=p.kit[slot]
@@ -133,18 +136,50 @@ function componentSprite(j){
  }
  return componentArt[j]=k
 }
+function isFavEntry(a){
+ if(!a)return false
+ const s=stores(),k=profile.kit
+ if(a.key?.startsWith('w')&&Number.isInteger(+a.key.slice(1)))return !!s.stockFav?.[+a.key.slice(1)]
+ if(a.key==='pmain'||a.key==='pside')return !!k.fav?.[a.key.slice(1)]
+ if(a.gear)return !!a.gear.fav
+ if(a.blade)return !!(a.index<0?k.melee?.fav:s.blades?.[a.index]?.fav)
+ if(a.field!=null)return !!s.fieldFav?.[a.field]
+ return false
+}
+function toggleStockFav(key,filter='All'){
+ const s=stores(),k=profile.kit
+ s.stockFav??=[];k.fav??={}
+ if(/^w\d+$/.test(key)){const i=+key.slice(1);if(i<s.stock.length)s.stockFav[i]=!s.stockFav[i]}
+ else if(key==='pmain'||key==='pside')k.fav[key.slice(1)]=!k.fav[key.slice(1)]
+ else if(key.startsWith('blade')){
+  const idx=Number(key.slice(5)),target=idx<0?k.melee:s.blades?.[idx]
+  if(target)target.fav=!target.fav
+ }else if(/^f\d+$/.test(key)){
+  const id=+key.slice(1);(s.fieldFav??={})[id]=!s.fieldFav[id]
+ }else{
+  const slot=key.slice(1),src=key[0]==='p'?k:s
+  const tier=src.armor?.[slot]
+  if(tier){
+   const g=(src.gear??={})[slot]??=savedArmor(armorPiece(slot.split(':')[0],tier-1))
+   g.fav=!g.fav
+  }
+ }
+ playFX('snap',.18,null,1.35)
+ saveProfile();stashPage(filter,key)
+}
 function sellGun(key,n){
  const s=stores(),kit=profile.kit
  if(!inBase()||mode!=='hub'||!guns[n])return
+ s.stockFav??=[];kit.fav??={}
  const payout=gunOffer(key,n)
  if(/^w[0-9]+$/.test(key)){
   const i=Number(key.slice(1))
-  if(s.stock[i]!==n)return
-  s.stock.splice(i,1);s.stockBought.splice(i,1);s.stockFits.splice(i,1)
+  if(s.stock[i]!==n||s.stockFav[i])return
+  s.stock.splice(i,1);s.stockBought.splice(i,1);s.stockFits.splice(i,1);s.stockFav.splice(i,1)
  }else{
   const slot=slotOf(n)
-  if(key!=='p'+slot||kit[slot]!==n)return
-  delete kit.purchased[slot];delete kit.fits[slot];kit[slot]=null
+  if(key!=='p'+slot||kit[slot]!==n||kit.fav[slot])return
+  delete kit.purchased[slot];delete kit.fits[slot];delete kit.fav[slot];kit[slot]=null
  }
  profile.coins+=payout
  saveProfile();saleFoley();stashPage('Weapons')
@@ -164,30 +199,38 @@ function stockCopies(list){
 }
 function stockLayout(list,saved){
  const cells=[],layout={}
- function fits(a,x,y){
-  if(x<0||x+a.w>stockCols||y<0)return false
-  for(let j=y;j<y+a.h;j++)for(let i=x;i<x+a.w;i++){
+ const span=(a,rot=a.rot)=>[rot?a.h:a.w,rot?a.w:a.h]
+ function fits(a,x,y,rot=a.rot){
+  const [w,h]=span(a,rot)
+  if(x<0||x+w>stockCols||y<0)return false
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
    const other=cells[j*stockCols+i]
    if(other&&other!==a)return false
   }
   return true
  }
- function place(a,x,y){
-  layout[a.uid]=[x,y]
-  for(let j=y;j<y+a.h;j++)for(let i=x;i<x+a.w;i++)cells[j*stockCols+i]=a
+ function place(a,x,y,rot=a.rot){
+  const r=rot?1:0
+  a.rot=r
+  layout[a.uid]=r?[x,y,1]:[x,y]
+  const [w,h]=span(a,r)
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)cells[j*stockCols+i]=a
  }
  for(const a of list){
   const pos=saved?.[a.uid]
-  if(Array.isArray(pos)&&pos.length===2&&pos.every(Number.isInteger)&&fits(a,...pos))place(a,...pos)
+  if(Array.isArray(pos)&&pos.length>=2&&Number.isInteger(pos[0])&&Number.isInteger(pos[1])){
+   const rot=pos[2]?1:0
+   if(fits(a,pos[0],pos[1],rot))place(a,pos[0],pos[1],rot)
+  }
  }
  let first=0
  for(const a of list)if(!layout[a.uid]){
   while(cells[first])first++
   let k=first
-  while(!fits(a,k%stockCols,Math.floor(k/stockCols)))k++
-  place(a,k%stockCols,Math.floor(k/stockCols))
+  while(!fits(a,k%stockCols,Math.floor(k/stockCols),0))k++
+  place(a,k%stockCols,Math.floor(k/stockCols),0)
  }
- return {layout,fits,height:Math.max(8,Math.ceil(cells.length/stockCols)+2)}
+ return {layout,fits,span,height:Math.max(8,Math.ceil(cells.length/stockCols)+2)}
 }
 const filteredBoard={}
 function storeBlade(index,filter='All'){
@@ -253,17 +296,22 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
  if(viewState!==s&&(!selected||viewState.filter!==filter)){
   viewState.filter=filter;viewState.stockLayout=null
  }
- const {layout,fits,height}=stockLayout(visible,viewState.stockLayout)
+ const {layout,fits,span,height}=stockLayout(visible,viewState.stockLayout)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
- const stockArea=(a,[x,y])=>(y+1)+' / '+(x+1)+' / span '+a.h+' / span '+a.w
+ const stockArea=(a,[x,y,rot=a.rot])=>{const [w,h]=span(a,rot);return (y+1)+' / '+(x+1)+' / span '+h+' / span '+w}
  const armorSale=pick?.category==='Armor'&&pick.field==null,sale=armorSale||pick?.category==='Weapons'&&!pick.blade
+ const pickFav=isFavEntry(pick),canFav=pick&&(armorSale||pick.category==='Weapons'||pick.field!=null)
  const offer=armorSale?'Sell · ◈ '+money(armorRefund(pick.tier)):sale&&pick.n!=null?'Sell · ◈ '+money(gunOffer(pick.key,pick.n)):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
   if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot==='rig'?'Utility vest':slot}</small><span>+</span></div>`
-  const position=(slot?'':'grid-area:'+stockArea(a,layout[a.uid])+';')+(a.category==='Weapons'||a.category==='Armor'?'--gear:'+a.tone:'')
+  const fav=isFavEntry(a)
+  const rotCls=!slot&&a.rot?'rot90':''
+  const [rw,rh]=!slot?span(a,a.rot):[a.w,a.h]
+  const rotVars=!slot&&a.rot?`--rw:${rw};--rh:${rh};`:''
+  const position=(slot?'':'grid-area:'+stockArea(a,layout[a.uid])+';')+rotVars+(a.category==='Weapons'||a.category==='Armor'?'--gear:'+a.tone:'')
   const label=a.w>1&&a.h>1||slot&&slot!=='bag'
-  return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}',false,event)" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}</button>`
+  return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${rotCls} ${fav?'isFav':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}',false,event)" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}${fav?'<span class="favStar" title="Favorited">★</span>':''}</button>`
  }
  const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t==='Weapons'?'Armory':t,`stashPage('${t}')`)).join('')
  const nav=upgradeTab(0)+tabBtn(false,'High Stakes','stakeGuide()')+(roomLocked(1)?'':tabBtn(false,'Facilities','facilityPage(1)'))+(roomLocked(6)?'':tabBtn(false,'Shop','quartermaster(0)'))+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
@@ -282,8 +330,9 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
  <nav class="hTabs">${tabs}</nav>
  <div class="stkGrid" data-slot="reserve"><div class="stockBoard" style="grid-template-rows:repeat(${height},8.333333cqw)">${visible.map(a=>tile(a)).join('')}<i class="stockGhost"  hidden></i></div></div></div>
  <div class="stkInfo" >${pick?`<div class="stkHero ${pick.category==='Materials'?'ingredient':''}">${pick.art}</div><div><h3>${pick.name}</h3><p>${confirmSale?armorSale?'Sell this armor permanently?':'Remove this gun and its permanent fitting? This cannot be undone.':pick.note}</p></div>
- ${sale?`<button class="sale" onclick="stashPage('${filter}','${pick.key}',${!confirmSale})">${confirmSale?'Cancel':offer}</button>`:''}
- ${confirmSale?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
+ ${canFav?`<button class="favBtn ${pickFav?'on':''}" onclick="toggleStockFav('${pick.key}','${filter}')" title="Protect from accidental selling">${pickFav?'★ Favorited':'☆ Favorite'}</button>`:''}
+ ${sale?pickFav?`<button class="sale" disabled title="Remove Favorite ★ to sell">Protected ★</button>`:`<button class="sale" onclick="stashPage('${filter}','${pick.key}',${!confirmSale})">${confirmSale?'Cancel':offer}</button>`:''}
+ ${confirmSale&&!pickFav?`<button class="go" onclick="${armorSale?'sellArmor':'sellGun'}('${pick.key}',${armorSale?pick.tier:pick.n})">Confirm · ${offer}</button>`:`
  <button class="go" ${pick.disabled?'disabled':''} onclick="${pick.action}">${pick.button} ▶</button>`}`:'<p>Extract with gear to fill your reserve.</p>'}</div></div>`,nav)
  const root=layer.querySelector('.stk')
  const loadout={main:kit.main,side:kit.side,kit:{}}
@@ -300,9 +349,19 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
  root.querySelector('.stkPack').scrollTop=packScroll
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  const grid=root.querySelector('.stkGrid'),board=root.querySelector('.stockBoard'),ghost=board.querySelector('.stockGhost')
- let source,dx,dy
+ let source,dx,dy,dragRot=0,lastDrag=null
+ const onRotKey=e=>{
+  if(!source||e.key.toLowerCase()!=='r')return
+  e.preventDefault()
+  dragRot=1-dragRot
+  if(lastDrag&&grid.contains(lastDrag.target))destination(lastDrag)
+  playFX('snap',.12,null,1.35)
+ }
+ window.addEventListener('keydown',onRotKey)
  function clear(){
-  source=null;ghost.hidden=true
+  source=null;lastDrag=null;ghost.hidden=true;ghost.classList.remove('rot90')
+  window.removeEventListener('keydown',onRotKey)
+  if(typeof clearDragComparison==='function')clearDragComparison()
   root.querySelectorAll('.valid,.hovered,.lifting').forEach(el=>el.classList.remove('valid','hovered','lifting'))
  }
  function transfer(a,pos){
@@ -310,7 +369,7 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
   if(!a.slot||a.disabled)return
   if(a.blade){
    if(fromBag&&pos){
-    layout['blade'+(s.blades?.length||0)+'-0']=pos
+    layout['blade'+(s.blades?.length||0)+'-0']=dragRot?[pos[0],pos[1],1]:pos
     viewState.stockLayout=layout
    }
    storeBlade(a.index,filter)
@@ -320,7 +379,7 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
    if(packSpecs[i])r.pack=fromBag?0:i
    else if(vestSpecs[i])r.vest=fromBag?null:i
    else r.active[i]=!fromBag
-   if(pos){layout[a.uid]=pos;viewState.stockLayout=layout}
+   if(pos){layout[a.uid]=dragRot?[pos[0],pos[1],1]:pos;viewState.stockLayout=layout}
    saveProfile();stashPage(filter,a.key)
   }else if(a.slot==='bag'){
    // Close only the selected copy's gap. Preserve the other copies' positions.
@@ -332,12 +391,13 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
    viewState.stockLayout=layout
    moveSupply(a.j,a.load,1,filter)
   }else if(a.category==='Armor'){
-   if(pos)viewState.stockLayout=layout
-   swapArmor(a.slot,fromBag?null:a.key.slice(1),filter,pos)
+   const savePos=pos&&dragRot?[pos[0],pos[1],1]:pos
+   if(savePos)viewState.stockLayout=layout
+   swapArmor(a.slot,fromBag?null:a.key.slice(1),filter,savePos)
   }else{
    if(fromBag&&pos){
     const id='gun'+a.n+'-'+s.stock.filter(n=>n===a.n).length
-    layout[id]=pos;viewState.stockLayout=layout
+    layout[id]=dragRot?[pos[0],pos[1],1]:pos;viewState.stockLayout=layout
    }
    storeGun(fromBag?a.slot:Number(a.key.slice(1)))
   }
@@ -363,9 +423,11 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
   const el=e.target.closest('[data-key]')
   source=el&&[...packed,...visible].find(a=>a.key===el.dataset.key)
   if(!source||packed.includes(source)&&source.disabled){clear();e.preventDefault();return}
+  dragRot=source.rot?1:0
+  const [rw,rh]=span(source,dragRot)
   const rect=el.getBoundingClientRect()
-  dx=rows.includes(source)?Math.floor((e.clientX-rect.left)*source.w/rect.width):0
-  dy=rows.includes(source)?Math.floor((e.clientY-rect.top)*source.h/rect.height):0
+  dx=rows.includes(source)?clamp(Math.floor((e.clientX-rect.left)*rw/rect.width),0,rw-1):0
+  dy=rows.includes(source)?clamp(Math.floor((e.clientY-rect.top)*rh/rect.height),0,rh-1):0
   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',source.name)
   handleItem(source,true);el.classList.add('lifting')
   if(rows.includes(source)&&!source.disabled&&source.slot)operator.classList.add('valid')
@@ -374,33 +436,43 @@ function stashPage(filter='All',selected='',confirmSale=false,click=null){
  }
  function destination(e){
   const r=board.getBoundingClientRect(),unit=r.width/stockCols
-  const x=Math.floor((e.clientX-r.left)/unit)-dx,y=Math.floor((e.clientY-r.top)/unit)-dy
-  const ok=fits(source,x,y)&&(!packed.includes(source)||!source.disabled)
-  ghost.hidden=!ok&&packed.includes(source);ghost.classList.toggle('invalid',!ok)
-  ghost.style.gridArea=stockArea(source,[Math.max(0,Math.min(x,stockCols-source.w)),Math.max(0,y)])
+  const [rw,rh]=span(source,dragRot)
+  const ox=Math.min(dx,rw-1),oy=Math.min(dy,rh-1)
+  const x=Math.floor((e.clientX-r.left)/unit)-ox,y=Math.floor((e.clientY-r.top)/unit)-oy
+  const ok=fits(source,x,y,dragRot)&&(!packed.includes(source)||!source.disabled)
+  ghost.hidden=!ok&&packed.includes(source);ghost.classList.toggle('invalid',!ok);ghost.classList.toggle('rot90',!!dragRot)
+  ghost.style.gridArea=stockArea(source,[Math.max(0,Math.min(x,stockCols-rw)),Math.max(0,y),dragRot])
   return ok?[x,y]:null
  }
  root.ondragend=clear
  root.ondragover=e=>{
   if(!source)return
+  lastDrag=e
   ghost.hidden=true
   const target=e.target.closest('.valid')
   root.querySelectorAll('.hovered').forEach(el=>el.classList.remove('hovered'))
+  if(typeof clearDragComparison==='function')clearDragComparison()
   if(grid.contains(e.target)){
    if(!destination(e)&&!packed.includes(source))return
-  }else if(target)target.classList.add('hovered')
-  else return
+  }else if(target){
+   target.classList.add('hovered')
+   if(typeof showDragComparison==='function'){
+    const compItem=source.gear||(source.category==='Weapons'&&!source.blade?{type:'dropped',i:source.n}:null)
+    if(compItem&&target!==operator)showDragComparison(target,compItem,loadout)
+    else if(source.field!=null)showDragComparison(target,{type:'fieldGear',index:source.field})
+   }
+  }else return
   e.preventDefault();e.dataTransfer.dropEffect='move'
  }
  root.ondrop=e=>{
   e.preventDefault()
   if(!source)return
-  const a=source,pos=grid.contains(e.target)?destination(e):null
+  const a=source,rot=dragRot,pos=grid.contains(e.target)?destination(e):null
   const wear=operator.classList.contains('valid')&&e.target===operator
   clear()
   if(wear||packed.includes(a)&&grid.contains(e.target))return transfer(a,pos)
   if(pos&&rows.includes(a)){
-   handleItem(a);layout[a.uid]=pos;viewState.stockLayout=layout
+   handleItem(a);a.rot=rot;layout[a.uid]=rot?[pos[0],pos[1],1]:pos;viewState.stockLayout=layout
    saveProfile();stashPage(filter,a.key)
   }else if(pos||e.target.closest('[data-slot]')?.dataset.slot===a.slot&&rows.includes(a))transfer(a,pos)
  }

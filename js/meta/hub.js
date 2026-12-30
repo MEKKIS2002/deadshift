@@ -115,7 +115,7 @@ function buyKitGun(i){
  if(roomLocked(6))return
  const s=stores()
  if(!guns[i]||gunTier(i)>=5||gunLocked(i)||s.stock.length>=rackSize()||profile.coins<gunPrice(i))return
- profile.coins-=gunPrice(i);s.stock.push(i);s.stockBought.push(true);s.stockFits.push(null)
+ profile.coins-=gunPrice(i);s.stock.push(i);s.stockBought.push(true);s.stockFits.push(null);s.stockFav.push(false)
  saveProfile();playFX('coin',.5);quartermaster()
 }
 
@@ -280,7 +280,7 @@ function applyProfile(){
  p.side=null;delete p.ammo[0];delete p.reserve[0]
  p.melee=kit.melee||null
  p.bought={main:kit.main,side:kit.side}
- for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];installWeapon(i,cap(i),packs[i],kit.fits[s],kit.purchased?.[s])}
+ for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];installWeapon(i,cap(i),packs[i],kit.fits[s],kit.purchased?.[s],!!kit.fav?.[s])}
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}
  if(Object.keys(p.kit).length)checkReserve()
  kit.bag.forEach((n,j)=>{

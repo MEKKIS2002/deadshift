@@ -387,14 +387,16 @@ function swapArmor(slot,key=slot,filter='All',pos){
 }
 function storeGun(key){
  const s=stores(),k=profile.kit
+ s.stockFav??=[];k.fav??={}
  if(typeof key==='number'){
   const n=s.stock[key],slot=sidearm(n)?'side':'main',old=k[slot]
   const oldFit=k.fits[slot]??null
-  const bought=k.purchased[slot];k.purchased[slot]=!!s.stockBought[key]
+  const bought=k.purchased[slot],oldFav=!!k.fav[slot]
+  k.purchased[slot]=!!s.stockBought[key];k.fav[slot]=!!s.stockFav[key]
   k[slot]=n;k.fits[slot]=s.stockFits[key]??null
-  if(old==null){s.stock.splice(key,1);s.stockBought.splice(key,1);s.stockFits.splice(key,1)}
-  else{s.stock[key]=old;s.stockBought[key]=!!bought;s.stockFits[key]=oldFit}
- }else if(k[key]!=null){s.stock.push(k[key]);s.stockBought.push(!!k.purchased[key]);delete k.purchased[key];s.stockFits.push(k.fits[key]??null);k.fits[key]=null;k[key]=null}
+  if(old==null){s.stock.splice(key,1);s.stockBought.splice(key,1);s.stockFits.splice(key,1);s.stockFav.splice(key,1)}
+  else{s.stock[key]=old;s.stockBought[key]=!!bought;s.stockFits[key]=oldFit;s.stockFav[key]=oldFav}
+ }else if(k[key]!=null){s.stock.push(k[key]);s.stockBought.push(!!k.purchased[key]);delete k.purchased[key];s.stockFits.push(k.fits[key]??null);s.stockFav.push(!!k.fav[key]);delete k.fav[key];k.fits[key]=null;k[key]=null}
  saveProfile();facilityPage(0)
 }
 function craftBase(key){
@@ -419,7 +421,7 @@ function forgeWaveRifle(){
  const s=stores()
  if(!profile.waveAwards?.[40]||s.parts<15||!hasMaterials(s,[4,5,11])||s.stock.length>=rackSize())return
  s.parts-=15;spendMaterials(s,[4,5,11])
- s.stock.push(8);s.stockBought.push(false);s.stockFits.push(null)
+ s.stock.push(8);s.stockBought.push(false);s.stockFits.push(null);s.stockFav.push(false)
  saveProfile();playFX('ltrifle_magin',.4);facilityPage(1)
 }
 function blueprintBench(s,nav,pending){

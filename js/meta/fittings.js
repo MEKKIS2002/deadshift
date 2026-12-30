@@ -17,7 +17,8 @@ function initFittingStorage(s,kit){
  s.stockBought??=[];s.stockBought.length=s.stock.length;kit.purchased??={}
  s.stockFits??=[]
  s.stockFits.length=s.stock.length
- kit.fits??={}
+ s.stockFav??=[];s.stockFav.length=s.stock.length
+ kit.fits??={};kit.fav??={}
  // Import each old model unlock onto at most one surviving copy.
  if(s.fittings){
   for(const [key,id] of Object.entries(s.fittings)){

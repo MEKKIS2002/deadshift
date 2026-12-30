@@ -27,30 +27,68 @@ function fieldFits(i,remove=false){
 function currentPack(){return (!inBase() && p?.foundPack) || rig().pack}
 function packCapacity(id=currentPack()){const [w,h]=packSpecs[id];return w*h}
 function componentCount(){return (p.components||[]).reduce((a,b)=>a+b,0)}
-function cargoSize(q){
- if(q.type==='wear')return q.slot==='vest'?[3,2]:q.slot==='gloves'?[1,2]:[2,2]
- if(q.type==='backpack')return [1,2]
- if(q.type==='melee')return [3,1]
- return sidearm(q.i)?[3,1]:[4,2]
+function cargoSize(q,rot=q?.rot){
+ const [w,h]=q.type==='wear'?(q.slot==='vest'?[3,2]:q.slot==='gloves'?[1,2]:[2,2]):
+  q.type==='backpack'?[1,2]:q.type==='melee'?[3,1]:sidearm(q.i)?[3,1]:[4,2]
+ return rot?[h,w]:[w,h]
 }
-function cargoCells(q){const [w,h]=cargoSize(q);return w*h}
+function cargoCells(q){const [w,h]=cargoSize(q,0);return w*h}
 function packedGearCells(){return p.packGear?.reduce((n,q)=>n+cargoCells(q),0)||0}
-// Place large weapons first. Single-cell loot fills the remaining gaps.
-function cargoLayout(gearInBag,id=currentPack()){
- const [cols,rows]=packSpecs[id],taken=new Set(),places=new Map()
- for(const q of gearInBag.slice().sort((a,b)=>cargoCells(b)-cargoCells(a))){
-  const [w,h]=cargoSize(q)
-  search:for(let y=0;y+h<=rows;y++)for(let x=0;x+w<=cols;x++){
-   const cells=[]
-   for(let j=0;j<h;j++)for(let k=0;k<w;k++)cells.push((y+j)*cols+x+k)
-   if(cells.some(k=>taken.has(k)))continue
-   cells.forEach(k=>taken.add(k))
-   places.set(q,(y+1)+' / '+(x+1)+' / span '+h+' / span '+w)
-   break search
+// Place manually positioned gear first, then fit remaining items into gaps.
+function cargoPlacements(gearInBag,id=currentPack(),allowRotate=false){
+ const [cols,rows]=packSpecs[id],taken=new Set(),places=new Map(),coords=new Map()
+ const fitsAt=(q,x,y,rot)=>{
+  const [w,h]=cargoSize(q,rot)
+  if(x<0||y<0||x+w>cols||y+h>rows)return null
+  const cells=[]
+  for(let j=0;j<h;j++)for(let k=0;k<w;k++){
+   const idx=(y+j)*cols+x+k
+   if(taken.has(idx))return null
+   cells.push(idx)
+  }
+  return [cells,w,h]
+ }
+ const mark=(q,x,y,rot,cells,w,h)=>{
+  cells.forEach(k=>taken.add(k))
+  places.set(q,(y+1)+' / '+(x+1)+' / span '+h+' / span '+w)
+  coords.set(q,[x,y,rot?1:0])
+ }
+ for(const q of gearInBag){
+  if(!Array.isArray(q.cell))continue
+  const [x,y]=q.cell,rot=q.rot?1:0
+  const hit=fitsAt(q,x,y,rot)
+  if(hit)mark(q,x,y,rot,...hit)
+ }
+ for(const q of gearInBag.filter(g=>!places.has(g)).sort((a,b)=>cargoCells(b)-cargoCells(a))){
+  const rots=allowRotate||Array.isArray(q.cell)?[q.rot?1:0,q.rot?0:1]:[q.rot?1:0,q.rot?0:1]
+  search:for(const rot of rots)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const hit=fitsAt(q,x,y,rot)
+   if(hit){mark(q,x,y,rot,...hit);break search}
   }
   if(!places.has(q))return null
  }
+ places.taken=taken;places.coords=coords;places.cols=cols;places.rows=rows
  return places
+}
+function cargoLayout(gearInBag,id=currentPack(),allowRotate=false){
+ return cargoPlacements(gearInBag,id,allowRotate)
+}
+function migratePackLayout(oldPack,newPack){
+ const [oldCols,oldRows]=packSpecs[oldPack],[newCols,newRows]=packSpecs[newPack]
+ const saved=p.bagLayout
+ if(saved&&(oldCols!==newCols||oldRows!==newRows)){
+  const next={}
+  for(const [uid,k] of Object.entries(saved)){
+   if(!Number.isInteger(k))continue
+   const x=k%oldCols,y=Math.floor(k/oldCols)
+   if(x<newCols&&y<newRows)next[uid]=y*newCols+x
+  }
+  p.bagLayout=next
+ }
+ const placed=cargoPlacements(p.packGear||[],newPack,true)
+ if(!placed)return false
+ for(const [q,[x,y,rot]] of placed.coords){q.cell=[x,y];q.rot=rot}
+ return true
 }
 function packUsed(){return packedGearCells()+Math.max(0,supplyCount()-vestCapacity())+componentCount()+(p.valuables?.length||0)+(p.decorLoot?.length||0)}
 function packFull(){return packUsed()>=packCapacity()}
@@ -67,15 +105,19 @@ function takeBackpack(q){
   floorGuns.splice(k,1)
   if(p.foundVest!=null)putOnFloor({...q,index:p.foundVest},false)
   p.foundVest=id
-  playFX('cloth',.5);say(fieldCatalog[id][0]+' equipped · Extract to keep')
+  handleItem({type:'fieldGear',index:id})
+  say(fieldCatalog[id][0]+' equipped · Contents transferred')
   return
  }
  if(currentPack()===id)return say('Already wearing this pack')
- if(!cargoLayout(p.packGear||[],id)||packUsed()>packCapacity(id)||carried()>3+p.pouch+fieldCatalog[id][2]+vestCapacity())return say('Unload items first')
+ const oldPack=currentPack()
+ if(!cargoLayout(p.packGear||[],id,true)||packUsed()>packCapacity(id)||carried()>3+p.pouch+fieldCatalog[id][2]+vestCapacity())return say('Unload items first')
  floorGuns.splice(k,1)
  if(p.foundPack!=null)putOnFloor({...q,index:p.foundPack},false)
  p.foundPack=id
- playFX('cloth',.5);say(fieldCatalog[id][0]+' equipped · Extract to keep')
+ migratePackLayout(oldPack,id)
+ handleItem({type:'fieldGear',index:id})
+ say(fieldCatalog[id][0]+' equipped · Contents transferred')
 }
 function rig(){
  return outpost().rig??={pack:0,owned:[true],active:[]}
