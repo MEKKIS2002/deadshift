@@ -94,6 +94,21 @@ function infectedArt(r){
  for(let x=-5;x<3;x+=3)spot(x,0,.5,.5,'#ebddbc95')
  let trim=r.accent||'#d4c6a4'
  switch(r.job){
+ case 20:case 24:
+  path([-9,-6,1,-4,4,0,1,4,-9,6],'#e3d6b9','#725341')
+  line(-6,-6,-6,6,1.4,'#ad4138');stain(-4,3,2);break
+ case 21:
+  for(const s of [-1,1])line(-8,s*5,4,s*6,3,'#262f38')
+  line(-2,-6,1,-6,1.4,'#e1b04e');stain(-5,-1,3);break
+ case 22:
+  for(let i=-7;i<6;i+=4)line(i,-7,i,7,1.7,'#592d29')
+  for(let i=-6;i<=6;i+=4)line(-8,i,4,i,1,'#dfad79');break
+ case 23:
+  for(let i=0;i<10;i++){let x=noise()*10-7,y=noise()*14-7;spot(x,y,2,1,'#f4d589',1);spot(x,y,.8,1.8,'#f9e2ae')}
+  break
+ case 25:
+  for(const s of [-1,1])line(0,s*6,0,s*10,3,'#453932')
+  spot(-3,-5,2,2,'#f2ca5a');line(-8,0,4,0,1,'#5a473a');break
  case 14:
   for(let x=-7;x<4;x+=4)for(let y=-6;y<=6;y+=4)spot(x,y,.65,.65,'#437d80')
   line(-6,-5,2,4,1,'#e6efe2');stain(-5,3,2.6);break

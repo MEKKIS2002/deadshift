@@ -1,6 +1,13 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.4 — Sunburn Interactive
+
+- Play the jukebox for 30 seconds or sound the flatbed horn to pull infected away from your route.
+- Lower the lift on infected, ignite leaking stove gas or set off a chain reaction at the pumps.
+- Restore power for medical supplies and find the master key to Motel 03.
+- Six local infected outfits and new details around the diner and motel. Stalkers no longer spawn on Sunburn.
+
 ## 2.3.1 — Sunburn Environmental Overhaul
 
 - Route 9 — Worn road markings, tyre tracks, desert scrub, detailed pumps, garage tools, motel rooms and chrome-trimmed diner booths.

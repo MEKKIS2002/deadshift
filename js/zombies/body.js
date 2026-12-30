@@ -5,9 +5,15 @@ const localUniforms=[
  ['#b4bf46','#344153',14], // ramp crew
  ['#243959','#283447',15], // flight crew
  ['#a36839','#39383b',6], // dock worker
- ['#456076','#27313c',8] // checkpoint security
+ ['#456076','#27313c',8] , // checkpoint security
+ ['#bc5547','#57433c',0],['#506471','#344353',6],['#a35334','#364453',3],
+ ['#39958c','#ba9961',0],['#806379','#423343',0],['#b29663','#474735',8]
 ]
 function districtJob(m){
+ if(mapName==='sunburn'){
+  const x=m.x-sunX,y=m.y-sunY
+  return y>1220?(x>1250?25:22):x>1450?21:x<620?(y<390?24:23):y<800?20:22
+ }
  const room=inside(m.x,m.y)?.name||''
  if(/clinic|alder/i.test(room))return 14
  if(/savings|exchange|office|records/i.test(room))return 15

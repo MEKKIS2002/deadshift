@@ -425,6 +425,7 @@ function buildSunburn(){
   label('EVAC',x+52,y+20,20,cream,'center')
  }
  dinerFinish();serviceFinish()
+ sunInstall(trim,lootAt)
  joinWalls(walls.filter(r=>r.painted))
  sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=768
  ctx=sunEdge.getContext('2d');box(0,0,768,768,'#dcb579');grit(0,0,768,768,20000)
@@ -476,7 +477,8 @@ function resetSunburn(){
  Object.assign(p,{x:sunX+332,y:sunY+1425,weather:{type:3,next:Infinity,rain:0,fog:0},fires:[],nextHeat:0})
  resetSupply();resetRooms();changeSets();sunPower(false);sunSetLift(false)
  for(const g of doors)if(g.wood&&g.outer)g.h=g.leaf
- for(const q of sunFuel){q.leak=false;q.spent=false}
+ for(const q of sunFuel){q.leak=false;q.spent=false;q.due=null}
+ sunReset()
  bank.vault=bank.official=null;resetHunts()
  refills.clear();loot.length=0;currentCase=null
  supplySites=roadGraph.filter(clearBoxSpot)
@@ -485,14 +487,19 @@ function resetSunburn(){
  if(moveCase(night,true))stations.push(night)
  fillBoxes(5)
  for(const s of sunSwitches){
+  if(sunControl(s))continue
   s.usePrompt=()=>s.kind==='power'?(p.sunPower?'Cut power':'Restore lights'):s.kind==='lift'?(p.liftUp?'Lower sedan':'Raise sedan'):'Strike road flare'
   s.onUse=()=>{
    if(s.kind==='power')sunPower(!p.sunPower)
    if(s.kind==='lift'){
-    if(p.liftUp&&[p,...z,...p.crewBots,...cars,p.events?.[2]].some(q=>q&&Math.abs(q.x-sunLift.x)<(q.rx||14)+26&&Math.abs(q.y-sunLift.y)<(q.ry||14)+56))return say('Lift obstructed')
+    if(p.liftUp&&[p,...p.crewBots,...cars,p.events?.[2]].some(q=>q&&Math.abs(q.x-sunLift.x)<(q.rx||14)+26&&Math.abs(q.y-sunLift.y)<(q.ry||14)+56))return say('Lift obstructed')
+    if(p.liftUp)for(const m of z)if(m.h>0&&Math.abs(m.x-sunLift.x)<34&&Math.abs(m.y-sunLift.y)<64)hurt(m,m.h+1,true)
     sunSetLift(!p.liftUp);playFX('iron',.5,s,.72)
    }
-   if(s.kind==='flare')for(const q of sunFuel)if(dist(q,s)<210&&!q.spent)sunIgnite(q)
+   if(s.kind==='flare'){
+    const tank=sunFuel.filter(q=>!q.spent&&dist(q,s)<210).sort((a,b)=>dist(a,s)-dist(b,s))[0]
+    if(tank)sunIgnite(tank)
+   }
    playFX('snap',.5,s)
   }
  }
@@ -500,11 +507,16 @@ function resetSunburn(){
 function sunIgnite(q){
  if(q.spent)return
  q.spent=q.leak=true
+ explode({x:q.x,y:q.y+24},157,165)
+ for(const other of sunFuel)if(!other.spent&&dist(other,q)<226)other.due??=time+.55
  playFX('iron',.38,q,.7)
  for(let i=0;i<6;i++)p.fires.push({x:q.x+Math.sin(i*1.6)*15,y:q.y+i*16,start:time+i*.15})
 }
 function sunShot(x,y,b){
  if(b.sunHit)return
+ if(p.gasUntil>time&&Math.hypot(x-sunX-899,y-sunY-365)<47){
+  p.gasUntil=0;b.sunHit=true;explode({x:sunX+899,y:sunY+365},146,190);return
+ }
  if(y<sunY+820||y>sunY+1250||x<sunX+495||x>sunX+1270)return
  for(const q of sunFuel){
   if(q.spent||Math.abs(x-q.x)>29||y<q.y-18||y>q.y+(q.leak?93:18))continue
@@ -515,6 +527,13 @@ function sunShot(x,y,b){
  }
 }
 function sunTick(dt){
+ if(sunMusic?.level&&time<(sunMusic.position.until||0)&&time>=(sunMusic.nextMix||0)){
+  const q=sunMusic.position,d=dist(p,q)
+  sunMusic.nextMix=time+.15
+  sunMusic.level.setTargetAtTime(.34/(1+(d/190)**2),ac.currentTime,.08)
+  sunMusic.stereo.setTargetAtTime(sourcePan(q.x-p.x,d),ac.currentTime,.08)
+ }
+ for(const q of sunFuel)if(q.due!=null&&time>=q.due&&!q.spent)sunIgnite(q)
  if(!p.fires.length)return
  p.fires=p.fires.filter(q=>time-q.start<11)
  if(time<p.nextHeat)return
@@ -533,6 +552,7 @@ function sunLiftCar(){
  c.restore()
 }
 function sunDetails(t){
+ sunSignals(t)
  sunLiftCar()
  for(const s of sunSwitches){
   const on=s.kind==='power'?p.sunPower:s.kind==='lift'?p.liftUp:false

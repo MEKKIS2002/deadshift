@@ -540,6 +540,7 @@ function initBaseScene(){
  walkers=[guard]
 }
 function enterBase(){
+ if(mapName==="sunburn")sunMusic?.stop()
  refundRadioUpgrades()
  syncRadio(outpost())
  ac??=window.AudioContext?new AudioContext():null;ac?.resume();audioInit();heliLevel(0)

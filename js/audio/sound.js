@@ -206,6 +206,7 @@ function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
  pan.pan.value=sourcePan(dx,d)
  const range=cry?410:voice?290:223
  gain.gain.value=stomp?volume*clamp((1550-d)/375,0,1)/(1+(d/620)**1.55):volume/(1+(d/range)**2)
+ if(key==="sunjuke"){src.level=gain.gain;src.position=q;src.stereo=pan.pan}
  src.connect(gain)
  const blockedSound=q&&d>50&&!line(p,q,0,eyeLevel)
  if(suppressed||stomp&&d>470||blockedSound||voice&&d>480){

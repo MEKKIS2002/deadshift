@@ -131,6 +131,7 @@ p.peace=0
 // Explosions hurt only close to the blast but throw infected around much further out.
 // knock:false (the XM-29 Frag shells) keeps the full damage radius and pushes nobody.
 function explode(q,radius,damage,vehicle=false,knock=true){
+ if(mapName==='sunburn')for(const tank of sunFuel)if(!tank.spent&&dist(tank,q)<radius&&line(q,tank,0,1))tank.due??=time+.42
  let budget=q.blastBudget
  precinctNoise(.25,q)
  let a={x:q.x,y:q.y},d=dist(p,a)
@@ -313,6 +314,7 @@ function utilityTick(dt){
  p.itemCD=Math.max(0,p.itemCD-dt);p.energy=Math.max(0,p.energy-dt)
  blasts=blasts.filter(q=>(q.age+=dt)<1.38)
  deployed=deployed.filter(q=>{
+ if(q.sunLure)return time<q.until
  if(q.radio)return radioTick(q,dt)
  if(q.phys&&!q.settled){nadeStep(q,dt);if(q.settled){q.travel=q.age;if(q.i===0||q.i===5)q.duration=Math.max(0,q.fuseAt-q.age)}}
  q.age+=dt
@@ -359,7 +361,7 @@ function distracted(m,dt){
  let target=null,best=Infinity
  for(const q of deployed){
   if(!q.live)continue
-  const reach=q.radio?335:utilityReach(q)
+  const reach=q.sunLure|| (q.radio?335:utilityReach(q))
   if(!reach)continue
   const d=dist(m,q),smoke=q.i===1||q.i===4
   if(d>reach||d>=best||smoke&&(m.blind||!line(m,q)||!clearRoute(m,q))||!respondsTo(m,q))continue

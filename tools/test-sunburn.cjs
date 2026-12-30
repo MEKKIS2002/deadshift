@@ -70,6 +70,20 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
   await page.screenshot({path:'../outputs/Sunburn/'+name+'.png'})
  }
  assert.deepEqual(await page.evaluate(()=>{
+  const control=k=>sunSwitches.find(s=>s.kind===k)
+  const gate=doors.find(g=>g.code==='03')
+  gate.onUse()
+  const locked=!!gate.h
+  control('key').onUse();gate.onUse()
+  const unlocked=!gate.h&&gate.wood
+  control('juke').onUse();control('juke').onUse();control('horn').onUse()
+  const count=deployed.filter(q=>q.sunLure).length
+  const m=spawnOne(false,false,5,{x:sunLift.x,y:sunLift.y,street:true})
+  control('lift').onUse();control('lift').onUse()
+  control('gas').onUse();sunShot(sunX+899,sunY+365,{})
+  return [locked,unlocked,count,!!m.stalker,m.h<=0,p.gasUntil]
+ }),[true,true,2,false,true,0])
+ assert.deepEqual(await page.evaluate(()=>{
   screen('atlas');draw(time);play()
   return sunExits.map(q=>{
    z.length=0;wave=q.wave;Object.assign(p,{x:q.x,y:q.y})

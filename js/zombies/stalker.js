@@ -234,7 +234,8 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  if(forced!=null)kind=0
  let r=rnd(1),runChance=wavePlan.runners
  let k=kind!=null?kind:pack?0:alarm?1:r<runChance?1:wave>=4&&r<runChance+.022?3:r>.8?2:0
- let rare=kind===5||kind==null&&!alarm&&!pack&&wave>=3&&rnd(1)<.04&&stalkerRoom()>0;if(rare)k=0
+ if(mapName==="sunburn"&&kind===5)k=0
+ let rare=mapName!=="sunburn"&&kind===5||kind==null&&!alarm&&!pack&&wave>=3&&rnd(1)<.04&&stalkerRoom()>0;if(rare)k=0
  let heavy=kind===6||kind==null&&!rare&&!pack&&!alarm&&q.street&&wave>=5&&rnd(1)<Math.min(.038,.018+(wave-5)*.001)&&z.filter(n=>n.heavy&&n.h>0).length<Math.min(3,1+Math.floor(wave/15))
  if(heavy)k=0
  // Screamers are half as common as Wreckers, and never more than two at once.
@@ -258,6 +259,7 @@ function spawnOne(pack=false,alarm=false,kind,origin){
  return m
 }
 function stalkerRoom(){
+ if(mapName==="sunburn")return 0
  let room=wave<12?3:5
  for(let m of z)if(m.stalker&&m.h>0)room--
  return room
