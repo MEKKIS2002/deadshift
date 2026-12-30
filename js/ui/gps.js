@@ -155,7 +155,7 @@ function drawGps(cv2){
  ctx=old
 }
 function radar(){
- if(mode!=='atlas')return;let big=true,s=mapName==='sunburn'?.21:mapName==='westbridge' ? .052 : .0525,w=X*s,h=Y*s,x=36,y=110
+ if(mode!=='atlas')return;let big=true,s=mapName==='sunburn'?.15:mapName==='westbridge' ? .052 : .0525,w=X*s,h=Y*s,x=36,y=110
  if(big)box(0,0,960,540,'#040b13f5')
  rot(x,y,0,()=>{
  box(-4,-4,w+8,h+8,'#08111b');box(0,0,w,h,'#243340')
@@ -173,8 +173,8 @@ function radar(){
  for(let q of cars)rot(q.x*s,q.y*s,heading(q),()=>box(-51*s,-23*s,102*s,46*s,q.wreck?'#1c242a':'#7b898a'))
  for(let b of buses)rot(b.x*s,b.y*s,b.v?pi/2:0,()=>{box(-120*s,-42*s,240*s,84*s,'#bb9246');if(big)box(-12*s,-17*s,24*s,34*s,'#634a2a')})
  if(mapName==='sunburn'){
-  box(sunX*s,(sunY+1250)*s,X*s,254*s,'#485662')
-  for(const [u,v,name] of [[365,280,'MOTEL'],[932,568,'DINER'],[1780,460,'AUTO'],[788,915,'GAS']]){
+  box(-OX*s,(sunY+1250)*s,X*s,254*s,'#485662')
+  for(const [u,v,name] of [[-510,495,'MOTEL'],[932,568,'DINER'],[1780,460,'AUTO'],[788,915,'GAS']]){
    label(name,(sunX+u)*s,(sunY+v)*s,12,'#ffcf75','center')
   }
  }else if(mapName==='westbridge')westAtlas(s)

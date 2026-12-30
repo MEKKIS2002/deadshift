@@ -153,7 +153,7 @@ function truckPage(){
  dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b>${outpost().active!=null||baseSignalReady()?`<button class="routeTask" onclick="radioPage()">${dispatchCall(m.id)} →</button>`: ""}</div>
- <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='sunburn'?'sunburn/preview.png?v=noon231':m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
+ <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='sunburn'?'sunburn/preview.png?v=des25':m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>
  <aside class="detail"><div class="termHead">02 &nbsp; EXTRACTION POINTS</div><div class="exits">${exits||'<p class="dNote">No routes available.</p>'}</div>

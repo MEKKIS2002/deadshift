@@ -11,8 +11,8 @@ function deploySunburn(){
  start('sunburn')
 }
 function buildSunburn(){
- mapName='sunburn';X=2320;Y=1580;OX=-sunX;OY=-sunY
- floor.width=X;floor.height=Y;ctx=floor.getContext('2d');ctx.imageSmoothingEnabled=false
+ mapName='sunburn';X=2320;Y=1580;OX=westLot-sunX;OY=-sunY
+ floor.width=X+westLot;floor.height=Y;ctx=floor.getContext('2d');ctx.translate(westLot,0);ctx.imageSmoothingEnabled=false
  const random=seeded(9041),rand=n=>Math.floor(random()*n)
  const ink='#332f2d',cream='#f7dfaa',rust='#ad4935',steel='#586363'
  function trim(x,y,w,h,col){
@@ -137,16 +137,6 @@ function buildSunburn(){
    }
    dot(x,720,6,ink);dot(x,719,4,cream)
   }
-  for(let i=0;i<3;i++){
-   const x=168+132*i
-   trim(x+13,227,56,82,'#68564d');box(x+16,230,50,74,'#e2ceb2')
-   trim(x+22,231,38,16,'#f1e1c5')
-   box(x+16,251,50,51,['#987047','#447071','#974337'][i])
-   for(let j=0;j<6;j++)box(x+16,253+j*9,50,2,'#ffdda347')
-   box(x+16,252,50,6,'#cfc2a8');box(x+19,259,3,42,'#30202633')
-   dot(x+99,241,9,ink);dot(x+99,240,7,'#d4a363');dot(x+99,239,4,cream)
-   if(i===2)for(let j=0;j<65;j++)box(x+42+rand(21),266+rand(19),3,3,'#71261cab')
-  }
   for(let j=0;j<16;j++)box(226+rand(119),486+rand(68),5,3,'#755f4244')
   dot(319,537,9,steel);for(let j=-5;j<7;j+=3)box(313,537+j,12,1,ink)
   label('NO DIVING',293,467,10,ink,'center')
@@ -238,7 +228,7 @@ function buildSunburn(){
  for(const [x,y] of [[110,52],[2220,52],[110,1528],[2220,1528]])bush(x,y)
  roadside()
  // Low perimeter fencing leaves the desert visible beyond the play space.
- for(const [x,y,w,h] of [[0,0,X,22],[0,Y-22,X,22],[0,0,22,Y],[X-22,0,22,Y]]){
+ for(const [x,y,w,h] of [[-westLot,0,X+westLot,22],[-westLot,Y-22,X+westLot,22],[-westLot,0,22,Y],[X-22,0,22,Y]]){
   furnitureRect(x,y,w,h)
   const vert=w<h
   for(let j=0;j<Math.max(w,h);j+=4){
@@ -332,14 +322,7 @@ function buildSunburn(){
   }
   dot(x,720,5,ink);dot(x,719,3,cream)
  }
- // Motel court
- for(let i=0;i<3;i++){
-  let x=168+i*132
-  room('Motel 0'+(i+1),x,212,132,156,true,'#71574b')
-  edge(x,212,156,true);edge(x,368,132,false,[x+66,'exit'])
-  prop('bed',x+12,226,58,85);prop('drawer',x+82,228,36,31,'Nightstand')
- }
- edge(168,212,396,false);edge(564,212,156,true)
+ motelPlan({room,edge,trim,prop,lootAt,shade,grit})
  trim(209,464,165,116,'#ddccae');tiles(217,472,149,100,'#6f9491',12)
  box(225,480,133,84,'#b6ad90');grit(226,480,130,84,430)
  for(const [x,y,w,h] of [[209,464,165,9],[209,571,165,9],[209,473,9,98],[365,473,9,98]])furnitureRect(x,y,w,h)
@@ -392,26 +375,15 @@ function buildSunburn(){
  for(const y of [810,1070]){box(534,y,493,7,rust);box(534,y,493,2,cream)}
  for(const [x,y,w] of [[1090,844,150],[566,1109,147]]){
   shade(x,y,w,64,19);trim(x,y,w,64,steel);furnitureRect(x,y,w,64)
-  for(let j=0;j<50;j++)box(x+8,y+7+j,w-16,1,'hsl(38 15% '+(53+32*Math.sin((j+6)/49*pi))+'%)')
-  for(let u of [22,71,115])box(x+u,y+6,6,52,u===71?rust:steel)
-  trim(x+53,y+18,45,22,rust);label('DIESEL',x+76,y+29,11,cream,'center')
-  dot(x+12,y+32,9,ink);dot(x+12,y+32,6,rust);sunFuel.push({x:x+12,y:y+32})
+  sunDiesel(x,y,trim)
+  dot(x+12,y+32,9,ink);dot(x+12,y+32,6,rust);sunFuel.push({x:x+12,y:y+32,tank:true})
  }
  sunSwitches.push({x:1060,y:880,kind:'flare'})
  trim(1046,868,28,28,rust);label('F',1060,882,16,cream,'center')
  // Flatbed with strapped culverts and a salvage island.
  for(const [x,y] of [[174,860],[1215,1020]]){
   shade(x,y,91,206,22);trim(x,y,91,206,steel);furnitureRect(x,y,91,206)
-  for(let u of [-4,84])for(let v of [15,143,173])trim(x+u,y+v,11,23,ink)
-  trim(x+6,y+6,79,46,'#a78356');trim(x+12,y+31,67,17,'#374345')
-  if(x===174){
-   for(let j=0;j<4;j++){
-    const v=y+60+j*34
-    for(let k=0;k<31;k++)box(x+12,v+k,68,1,'hsl(38 8% '+(40+37*Math.sin(k/9))+'%)')
-    dot(x+12,v+15,14,'#aba698');dot(x+12,v+15,10,ink)
-   }
-   for(const u of [33,65])box(x+u,y+55,4,146,rust)
-  }else{trim(x+6,y+57,79,142,'#b49567');for(let v=61;v<195;v+=7)box(x+10,y+v,70,2,'#fff0d34a')}
+  sunFreight(x,y,x===174,trim)
   lootAt(x,y,91,206,'Truck cargo')
  }
  for(let j=0;j<4;j++)crate(1360+j%2*44,1055+Math.floor(j/2)*41)
@@ -426,6 +398,7 @@ function buildSunburn(){
  }
  dinerFinish();serviceFinish()
  sunInstall(trim,lootAt)
+ X+=westLot
  joinWalls(walls.filter(r=>r.painted))
  sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=768
  ctx=sunEdge.getContext('2d');box(0,0,768,768,'#dcb579');grit(0,0,768,768,20000)
@@ -440,7 +413,8 @@ function buildSunburn(){
  }
  sunEdge=c.createPattern(sunEdge,'repeat')
  sunRoad=document.createElement('canvas');sunRoad.width=768;sunRoad.height=254
- sunRoad.getContext('2d').drawImage(floor,96,1250,768,254,0,0,768,254)
+ sunRoad.getContext('2d').drawImage(floor,westLot+96,1250,768,254,0,0,768,254)
+ for(let i=0;i<westLot;i+=768)floor.getContext("2d").drawImage(sunRoad,-westLot+i,1250,Math.min(768,westLot-i),254)
  ctx=c
  for(const list of [walls,doors,sunRooms,furnitureLoot,cars,sunSwitches,sunFuel])for(const q of list){q.x+=sunX;q.y+=sunY}
  for(const q of cars){q.ox=q.x;q.oy=q.y}
@@ -453,11 +427,11 @@ function buildSunburn(){
  for(const q of stations)point(q.x,q.y+58)
  roadGraph=[];entrySites.length=0
  for(const g of doors)if(!g.window)point(g.x,g.y)
- for(let x=60;x<X-32;x+=80)for(let y=60;y<Y-32;y+=80){
+ for(let x=60-westLot;x<X-westLot-32;x+=80)for(let y=60;y<Y-32;y+=80){
   const q={x:x+sunX,y:y+sunY,links:[],seen:-999}
   if(blocked(q.x,q.y,10))continue
   point(q.x,q.y)
-  if(!inside(q.x,q.y)){roadGraph.push(q);if(x<160||x>X-160||y<100||y>Y-145)entrySites.push(q)}
+  if(!inside(q.x,q.y)){roadGraph.push(q);if(x<160-westLot||x>X-westLot-160||y<100||y>Y-145)entrySites.push(q)}
  }
  linkGraph()
  for(const q of roadGraph)q.links=roadGraph.filter(r=>r!==q&&dist(q,r)<168&&line(q,r))
@@ -477,8 +451,8 @@ function resetSunburn(){
  Object.assign(p,{x:sunX+332,y:sunY+1425,weather:{type:3,next:Infinity,rain:0,fog:0},fires:[],nextHeat:0})
  resetSupply();resetRooms();changeSets();sunPower(false);sunSetLift(false)
  for(const g of doors)if(g.wood&&g.outer)g.h=g.leaf
- for(const q of sunFuel){q.leak=false;q.spent=false;q.due=null}
- sunReset()
+ for(const q of sunFuel){q.leak=false;q.spent=false;q.due=null;q.hp=q.tank?240:90}
+ sunReset();desertInit()
  bank.vault=bank.official=null;resetHunts()
  refills.clear();loot.length=0;currentCase=null
  supplySites=roadGraph.filter(clearBoxSpot)
@@ -519,14 +493,16 @@ function sunShot(x,y,b){
  }
  if(y<sunY+820||y>sunY+1250||x<sunX+495||x>sunX+1270)return
  for(const q of sunFuel){
-  if(q.spent||Math.abs(x-q.x)>29||y<q.y-18||y>q.y+(q.leak?93:18))continue
+  const dx=x-q.x,dy=y-q.y
+  if(q.spent||!(q.leak&&Math.abs(dx)<27&&dy>=0&&dy<94|| (q.tank?dx>=-15&&dx<=141&&Math.abs(dy)<=35:Math.abs(dx)<=56&&Math.abs(dy)<=21)))continue
   b.sunHit=true
   if(q.leak)sunIgnite(q)
-  else{q.leak=true;playFX('metal_thud1',.45,q)}
+  else{q.hp-=Math.min(40,b.i==null?20:power(b.i));q.leak=q.hp<=0;playFX('metal_thud1',.34,q)}
   return
  }
 }
 function sunTick(dt){
+ desertTick(dt)
  if(sunMusic?.level&&time<(sunMusic.position.until||0)&&time>=(sunMusic.nextMix||0)){
   const q=sunMusic.position,d=dist(p,q)
   sunMusic.nextMix=time+.15
@@ -563,24 +539,15 @@ function sunDetails(t){
   glow(sunX+366,sunY+1120,99,'#ff5d2680')
   label('SUNBURN',sunX+366,sunY+1113,22,'#fff390','center')
  }
- for(const q of sunFuel)if(q.leak){
-  for(let j=0;j<6;j++)dot(q.x+Math.sin(j*1.6)*15,q.y+j*16,17,q.spent?'#271d1999':'#394342a9')
- }
- for(const f of p.fires)if(time>=f.start){
-  glow(f.x,f.y,42,'#ff661677')
-  for(let i=0;i<6;i++){
-   const h=7+Math.floor(15*(1+Math.sin(t*18+i*8+f.y)))
-   box(f.x-14+i*5,f.y-h,6,h,'#e74b1e');box(f.x-14+i*5,f.y-h*.7,5,h*.7,'#ffac25');box(f.x-14+i*5,f.y-h*.34,4,h*.34,'#ffeb91')
-  }
- }
+ drawDiesel(t)
 }
 function sunHorizon(){
  const r=690*view()+100
- if(p.x-sunX>r&&sunX+X-p.x>r&&p.y-sunY>r&&sunY+Y-p.y>r)return
+ if(p.x+OX>r&&X-OX-p.x>r&&p.y-sunY>r&&sunY+Y-p.y>r)return
  c.save();c.fillStyle=sunEdge;c.fillRect(p.x-r,p.y-r,2*r,2*r)
  if(Math.abs(p.y-sunY-1377)<r+127){
   for(const dir of [-1,1])for(let i=0;i<r;i+=768){
-   const x=sunX+(dir<0?-768-i:X+i)
+   const x=-OX+(dir<0?-768-i:X+i)
    if(x<p.x+r&&x+768>p.x-r)c.drawImage(sunRoad,x,sunY+1250)
   }
  }
@@ -638,6 +605,6 @@ function sunIndirect(home){
  c.clip('evenodd')
  const depth=Math.min(p.x-home.x,home.x+home.w-p.x,p.y-home.y,home.y+home.h-p.y)
  c.globalAlpha=(home.dark ? .13:.36)+.25*clamp(1-depth/70,0,1)
- c.drawImage(floor,x-sunX,y-sunY,w*2,h*2,x,y,w*2,h*2)
+ c.drawImage(floor,x+OX,y-sunY,w*2,h*2,x,y,w*2,h*2)
  c.restore()
 }

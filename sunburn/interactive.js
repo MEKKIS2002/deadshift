@@ -19,26 +19,21 @@ function sunInstall(trim,lootAt){
   dot(x,y,7,black);dot(x,y,5,'#545158');dot(x,y,3,black);box(x-6,y,13,1,metal)
  }
  trim(918,126,40,29,'#426762');box(935,130,6,21,ivory);box(927,137,22,6,ivory)
- trim(181,870,74,35,'#34434a');box(184,873,67,6,'#738988')
- dot(243,892,10,black);dot(243,892,7,metal);dot(243,892,5,black)
- for(const x of [180,246])trim(x,860,11,8,gold)
  // Birthday booth, abandoned luggage and drag marks at the cold store.
  for(let i=0;i<32;i++)box(1068+i*3,528+Math.round(Math.sin(i)*6),2,3,[red,gold,'#479e9a'][i%3])
  dot(1110,560,11,'#824138');dot(1110,558,10,ivory)
  for(let i=0;i<3;i++){box(1104+i*5,552,2,7,red);box(1104+i*5,550,2,2,gold)}
  for(let i=0;i<55;i++)for(const u of [0,9])box(919+u+Math.round(5*Math.sin(i/13)),185+i,3+i%3,2,'#65212076')
- trim(504,273,36,27,'#794a32');furnitureRect(504,273,36,27)
- for(const x of [511,531])box(x,275,3,23,gold)
- box(518,270,10,4,black)
- lootAt(504,273,36,27,'Lost suitcase')
+ trim(-584,172,33,21,'#834c35');furnitureRect(-584,172,33,21)
+ lootAt(-584,172,33,21,'Lost suitcase')
 }
 function sunReset(){
  if(!sunSamples){
-  sunSamples=document.createElement('script');sunSamples.src='sunburn/samples.js';document.head.append(sunSamples)
+  sunSamples=document.createElement('script');sunSamples.src='sunburn/samples.js?v=25';document.head.append(sunSamples)
  }
  sunMusic?.stop()
  p.cellKeys=new Set();p.gasUntil=0
- const gate=doors.find(g=>g.x===sunX+498&&g.y===sunY+368)
+ const gate=doors.find(g=>g.x===sunX-612&&g.y===sunY+300)
  Object.assign(gate,{wood:false,cell:true,h:100,code:'03',usePrompt:()=>p.cellKeys.has('03')?'Unlock motel 03':'Motel 03 · Master key',onUse:()=>{
   if(!p.cellKeys.has('03'))return playFX('metal_thud1',.32,gate)
   gate.cell=false;gate.wood=true;gate.leaf=gate.h=gateMax(gate)

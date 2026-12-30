@@ -1,6 +1,12 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.5 — Desert Atmosphere
+
+- Sunburn extends west with seven motel rooms around a parking court, reception, laundry and service rooms.
+- Route 9 gets drifting dust, passing clouds, heat shimmer, tumbleweeds, circling shadows and desert wind that softens indoors.
+- Rebuilt the freight truck, pipe hauler and diesel tanks. Pumps and tanks take repeated bullet hits before leaking. Spilled fuel burns with animated flames, smoke and embers.
+
 ## 2.4 — Sunburn Interactive
 
 - Play the jukebox for 30 seconds or sound the flatbed horn to pull infected away from your route.

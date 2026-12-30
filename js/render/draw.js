@@ -85,7 +85,7 @@ if(dist(p,broker)<720&&(spec||clearSight(broker))){
   if(mapName==='westbridge')rot(broker.x-4800,broker.y-3058,0,()=>drawBroker(t))
   else drawBroker(t)
  }
- if(mapName!=='sunburn')drawWeather(t)
+ if(mapName==='sunburn')desertSky(t);else drawWeather(t)
  let elapsed=time-stormTime
  if(outside&&elapsed>=0&&elapsed<1.1){
  c.save();clipOutdoors()

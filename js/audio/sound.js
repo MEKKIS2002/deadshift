@@ -335,6 +335,7 @@ function mixRain(running,inside,fog,power){
  rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
 }
 function acoustics(dt){
+ if(master)desertSound(mapName==="sunburn"&&worldRunning())
  if(!master)return
  const running=worldRunning()
  if(baseMotor||inBase())baseAmbience(running&&inBase())
