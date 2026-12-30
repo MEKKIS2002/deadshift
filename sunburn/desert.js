@@ -33,9 +33,9 @@ function motelPlan({room,edge,trim,prop,lootAt,shade,grit}){
  for(let i=0;i<4;i++){
   const x=44+74*i
   block('Motel 0'+(i+1),x,44,74,106)
-  H(x,44,74,[x+50,'window',13]);V(x,44,106)
+  H(x,44,74,[x+34,'window',11]);V(x,44,106,...(i===1?[[75,'door',12]]:[]))
   H(x,150,74,[x+17,'exit',13])
-  bed(x+49,51,21,16,i);bed(x+49,82,21,15,i)
+  bed(x+49,51,21,16,i);if(i)bed(x+49,82,21,15,i)
   item('drawer',x+5,51,13,22,'Nightstand')
   bath(x+30,103,40,43);H(x+30,103,44);V(x+30,103,47,[124,'open',15])
  }
@@ -57,7 +57,7 @@ function motelPlan({room,edge,trim,prop,lootAt,shade,grit}){
  }
  block('Housekeeping',340,429,59,119);block('Manager suite',399,429,73,119)
  H(340,429,28);V(340,429,119,[491,'exit']);V(399,429,119,[493,'door'])
- V(472,429,119,[509,'window']);H(340,548,132)
+ V(472,429,119,[495,'window',13]);H(340,548,132)
  bath(403,433,65,38);H(399,473,73,[424,'open'])
  bed(437,513,29,29,2);item('desk',353,440,32,14,'Lost property');item('wardrobe',347,508,18,33)
  block('Reception',44,310,120,119,'#876956');block('Motel lounge',44,429,120,119)

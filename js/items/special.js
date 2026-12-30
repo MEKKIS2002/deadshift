@@ -13,9 +13,11 @@ const specialPlans=[
  ['Echo beacon','Broadcast a false alarm for 18 seconds. Draws infected without exploding.','#d3aff0',[1,6],2]
 ]
 for(const [name,desc,tone] of specialPlans)items.push([name,0,desc,tone])
+const baseGrenade=[1,0]
 function craftSpecial(j){
  const s=stores(),plan=specialPlans[j]
- if(!plan||j%2&&facilityRank(1,s)<1||!hasMaterials(s,utilityNeeds(j,s)))return
+ if(roomLocked(1)||!plan||baseGrenade[j]!=null&&!s.supplies[baseGrenade[j]]||j%2&&facilityRank(1,s)<1||!hasMaterials(s,utilityNeeds(j,s)))return
+ if(baseGrenade[j]!=null)s.supplies[baseGrenade[j]]--
  spendMaterials(s,utilityNeeds(j,s));s.supplies[j+4]++
  saveProfile();playFX('rack',.4);facilityPage(1)
 }

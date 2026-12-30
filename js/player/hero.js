@@ -114,7 +114,7 @@ function heroPackSprite(){
  })
 }
 function heroTorsoSprite(a){
- return heroSheet('torso'+a.jacket,18,28,S=>{
+ return heroSheet('torso'+a.jacket+a.coat,18,28,S=>{
   // Field jacket: tapered shoulders, dark collar, shoulder seams, front storm flap & chest pockets
   let rows=[]
   for(let y=2;y<=25;y++){
@@ -125,16 +125,20 @@ function heroTorsoSprite(a){
   S.rect(2,8,4,12,'#2c353d');S.rect(4,10,2,8,'#1b2126')
   S.rect(6,3,3,4,a.sleeve);S.rect(6,21,3,4,a.sleeve)
   S.rect(12,6,2,5,a.sleeve);S.rect(12,17,2,5,a.sleeve)
+  if(a.coat===1)for(let y=6;y<23;y+=2)S.rect(2,y,3,1,a.roots)
+  if(a.coat===2){S.rect(3,7,6,14,a.sleeve);S.rect(4,9,4,10,a.seam)}
   S.rect(14,10,1,8,'#262e35')
  })
 }
 function heroPelvisSprite(a){
- return heroSheet('pelvis'+a.pants,12,18,S=>{
+ return heroSheet('pelvis'+a.pants+a.legs,12,18,S=>{
   let rows=[[2,2,9],[3,1,10]]
   for(let y=4;y<=13;y++)rows.push([y,1,10])
   rows.push([14,1,10],[15,2,9])
   S.part(rows,a.pants,{light:.22,dark:-.32,line:-.78})
   S.rect(4,2,3,14,'#3d3224');S.rect(5,7,2,4,'#b0a282')
+  if(a.legs===1)S.rect(4,4,1,10,'#b69565')
+  if(a.legs===2)for(const y of [2,14])S.rect(3,y,6,2,'#242627')
  })
 }
 function heroShoeSprite(s){
@@ -145,18 +149,24 @@ function heroShoeSprite(s){
  })
 }
 function heroHeadSprite(a){
- return heroSheet('head'+a.skin+a.hair+a.female,18,16,S=>{
+ return heroSheet('head'+a.skin+a.hair+a.female+a.cut+a.beard,18,16,S=>{
   // Natural top-down head: cropped textured hair, distinct ears, shaded brow & nose bridge
   let rows=[[2,5,11],[3,3,13],[4,2,14]]
   for(let y=5;y<=10;y++)rows.push([y,2,15])
   rows.push([11,2,14],[12,3,13],[13,5,11])
-  S.part(rows,a.hair,{light:.28,dark:-.34,line:-.8})
+  S.part(rows,a.cut===1?a.skin:a.hair,{light:.28,dark:-.34,line:-.8})
   // Forehead / face skin on the front (+x) & ears
   S.rect(11,4,4,8,a.skin);S.rect(12,5,3,6,a.light)
   S.rect(14,7,2,2,a.light);S.set(15,7,a.shadow)
   S.rect(7,1,3,2,a.skin);S.rect(7,13,3,2,a.skin)
   // Subtle hair texture & parting
-  S.rect(4,5,5,2,a.shine);S.rect(6,9,4,2,a.roots);S.set(9,6,a.shine)
+  if(a.cut!==1){
+   S.rect(4,5,5,2,a.shine);S.rect(6,9,4,2,a.roots);S.set(9,6,a.shine)
+   if(a.cut===3)for(let x=3;x<=10;x+=3)S.rect(x,4+x%3,2,5,a.shine)
+   if(a.cut===2)S.rect(9,4,2,8,a.skin)
+   if(a.cut===4)S.rect(1,4,3,8,a.roots)
+  }
+  if(a.beard===3)S.rect(13,5,2,6,a.roots)
  })
 }
 function heroHandSprite(a){
@@ -398,7 +408,7 @@ function drawHero(m,t){
    for(const y of [-6,6]){dot(8,y,3,'#151e23');box(7,y-2,2,4,'#74847c')}
   }
   if(m.kit?.helmet){helmetArt(m.kit.helmet);return}
-  if(a.female){
+  if(a.cut===5||a.female&&!a.cut){
    box(-12,-3,6,6,ink);box(-11,-2,5,4,a.roots);box(-10,-2,3,2,a.shine)
    box(-8,-3,2,6,'#24292c')
   }

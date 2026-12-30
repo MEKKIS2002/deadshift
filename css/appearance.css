@@ -19,3 +19,7 @@
  .locker .operator,.stkWear .operator,.raidPortrait{transform-origin:50% 98%;animation:survivorBreath 3.8s ease-in-out infinite}
  @keyframes survivorBreath{0%,100%{transform:scaleY(1)}45%{transform:scaleY(1.009)}}
 }
+.mirrorControls{overflow-y:auto;gap:.8cqw;padding-right:.7cqw}
+.mirrorControls .mirrorLabel{font-size:1.5cqw}
+#layer .mirrorRoom .mirrorChoices button{height:2.8cqw;font-size:1.3cqw;min-width:0}
+.mirrorActions{position:sticky;bottom:0;background:#11191f;padding-block:.45cqw;z-index:2}

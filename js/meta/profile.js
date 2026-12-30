@@ -27,9 +27,23 @@ function saveProfile(){
 let interruptedRun=false
 if(profile.activeRun){profile.activeRun=false;profile.runs++;interruptedRun=true;saveProfile()}
 // Save codes move the whole profile between browsers and devices.
-function exportSave(){return btoa(unescape(encodeURIComponent(JSON.stringify(profile))))}
-function importSave(code){
- try{let data=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!data||typeof data!=='object'||!('coins' in data))return false
+async function exportSave(){
+ const json=JSON.stringify(profile)
+ if(!globalThis.CompressionStream)return btoa(unescape(encodeURIComponent(json)))
+ const stream=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))
+ const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+ let raw=''
+ for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192))
+ return 'NW1.'+btoa(raw)
+}
+async function importSave(code){
+ try{
+  const text=code.trim(),compressed=text.startsWith('NW1.')
+  const bytes=Uint8Array.from(atob(compressed?text.slice(4):text),c=>c.charCodeAt(0))
+  const source=new Blob([bytes]).stream()
+  const json=await new Response(compressed?source.pipeThrough(new DecompressionStream('gzip')):source).text()
+  const data=JSON.parse(json)
+  if(!data||typeof data!=='object'||!('coins' in data))return false
   profile=restoreProfile({...data,activeRun:false});saveProfile();return true}catch{return false}
 }
 

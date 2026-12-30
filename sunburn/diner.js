@@ -139,7 +139,6 @@ function buildSunburn(){
   }
   for(let j=0;j<16;j++)box(226+rand(119),486+rand(68),5,3,'#755f4244')
   dot(319,537,9,steel);for(let j=-5;j<7;j+=3)box(313,537+j,12,1,ink)
-  label('NO DIVING',293,467,10,ink,'center')
  }
  function serviceFinish(){
   for(const y of [865,993])for(const x of [610,865]){
@@ -227,16 +226,6 @@ function buildSunburn(){
  }
  for(const [x,y] of [[110,52],[2220,52],[110,1528],[2220,1528]])bush(x,y)
  roadside()
- // Low perimeter fencing leaves the desert visible beyond the play space.
- for(const [x,y,w,h] of [[-westLot,0,X+westLot,22],[-westLot,Y-22,X+westLot,22],[-westLot,0,22,Y],[X-22,0,22,Y]]){
-  furnitureRect(x,y,w,h)
-  const vert=w<h
-  for(let j=0;j<Math.max(w,h);j+=4){
-   const u=x+8+(vert?0:j),v=y+8+(vert?j:0)
-   box(u-7,v+7,5,6,'#45301c55');box(u,v,5,4,steel);box(u,v,3,2,'#dbcca8')
-   if(j%64===0)trim(u-3,v-3,10,10,'#7c7161')
-  }
- }
  function room(name,x,y,w,h,dark=false,col='#756757',n=18,alt){
   const b={x,y,w,h,name,kind:5,dark}
   blocks.push(b);sunRooms.push(b);tiles(x,y,w,h,col,n,alt);grit(x,y,w,h,w*h/100)
@@ -291,7 +280,7 @@ function buildSunburn(){
  edge(670,234,526,false,[761],[928],[1106]);edge(842,112,122,true);edge(1016,112,122,true)
  edge(670,306,292,false,[856]);edge(1034,306,162,false,[1111])
  edge(962,306,140,true,[375,'open',36]);edge(1034,306,140,true,[375,'open',36])
- edge(670,446,526,false,[730,'open',37],[998,'open',33])
+ edge(670,446,526,false,[730,'open',37],[862,'window',31],[998,'open',33])
  edge(1196,112,546,true,[268],[556,'open',40]);edge(1196,346,214,false,[1236,'open',30])
  edge(1272,346,312,true,[425],[580]);edge(1272,502,138,false)
  prop('pantry',688,125,135,31,'Food shelf');prop('counter',860,126,132,32,'Cold storage')
@@ -306,7 +295,7 @@ function buildSunburn(){
   putOnFloor({...dropSpot(),...treasure(random()<.8?1:3),angle:.3})
  }
  for(const y of [360,516]){prop('toilet',1360,y,30,34);prop('sink',1356,y+96,36,30,'Wash cabinet')}
- trim(798,459,151,29,rust);furnitureRect(798,459,151,29);register(821,471);lootAt(798,459,151,29,'Cash register')
+ trim(798,459,151,29,rust);furnitureRect(798,459,34,29);furnitureRect(894,459,55,29);register(821,471);lootAt(798,459,151,29,'Cash register')
  for(let i=0;i<6;i++){dot(814+i*24,500,9,ink);dot(814+i*24,499,7,rust)}
  for(const x of [700,832,1062]){
   for(const u of [x,x+75])prop('sofa',u,542,22,64)
@@ -323,11 +312,7 @@ function buildSunburn(){
   dot(x,720,5,ink);dot(x,719,3,cream)
  }
  motelPlan({room,edge,trim,prop,lootAt,shade,grit})
- trim(209,464,165,116,'#ddccae');tiles(217,472,149,100,'#6f9491',12)
- box(225,480,133,84,'#b6ad90');grit(226,480,130,84,430)
- for(const [x,y,w,h] of [[209,464,165,9],[209,571,165,9],[209,473,9,98],[365,473,9,98]])furnitureRect(x,y,w,h)
- for(let i=0;i<4;i++)box(225+5*i,484+4*i,3,70-i*8,'#827e70')
- for(const [x,y,v,col] of [[432,518,true,'#587263'],[549,518,true,'#7b4436'],[1490,617,true,'#bf8442'],[1940,890,false,'#584d43'],[783,925,false,'#376485'],[492,1384,false,'#624048']]){
+ for(const [x,y,v,col] of [[1490,617,true,'#bf8442'],[1940,890,false,'#584d43'],[783,925,false,'#376485'],[492,1384,false,'#624048']]){
   car(x,y,v,col)
   if(v){box(x-45,y-80,3,160,cream);trim(x-29,y-73,58,9,'#948976');furnitureRect(x-29,y-73,58,9)}
  }
@@ -335,7 +320,7 @@ function buildSunburn(){
  shade(1606,340,430,395,23)
  room('Route 9 Auto',1606,340,430,395,false,'#87847d',48)
  edge(1606,340,430,false);edge(1606,340,395,true,[454,'exit'])
- edge(2036,340,395,true);edge(1606,735,430,false,[1820,'open',109])
+ edge(2036,340,395,true,[524,'exit',37]);edge(1606,735,430,false,[1820,'open',109])
  prop('counter',1628,358,155,33,'Mechanic tools');prop('drawer',1803,357,45,35,'Garage drawers')
  drawLockerRow(1964,355,2,24,35,'#8b4e3b','S');furnitureRect(1964,355,48,35);lootAt(1964,355,48,35,'Tool locker')
  for(let i=0;i<150;i++)dot(1818+rand(100)-50,573+rand(110)-55,rand(12),'#211f1f18')
@@ -399,7 +384,7 @@ function buildSunburn(){
  dinerFinish();serviceFinish()
  sunInstall(trim,lootAt);sunFurnish(trim,lootAt)
  X+=westLot
- joinWalls(walls.filter(r=>r.painted))
+
  sunEdge=document.createElement('canvas');sunEdge.width=sunEdge.height=768
  ctx=sunEdge.getContext('2d');box(0,0,768,768,'#dcb579');grit(0,0,768,768,20000)
  for(let i=0;i<65;i++){
@@ -415,12 +400,15 @@ function buildSunburn(){
  sunRoad=document.createElement('canvas');sunRoad.width=768;sunRoad.height=254
  sunRoad.getContext('2d').drawImage(floor,westLot+96,1250,768,254,0,0,768,254)
  for(let i=0;i<westLot;i+=768)floor.getContext("2d").drawImage(sunRoad,-westLot+i,1250,Math.min(768,westLot-i),254)
+ ctx=floor.getContext("2d");ctx.setTransform(1,0,0,1,westLot,0)
+ sunYard({trim,shade,grit,rand,sage,room,edge,prop,crate,lootAt})
+ joinWalls(walls.filter(r=>r.painted))
  ctx=c
  for(const list of [walls,doors,sunRooms,furnitureLoot,cars,sunSwitches,sunFuel])for(const q of list){q.x+=sunX;q.y+=sunY}
  for(const q of cars){q.ox=q.x;q.oy=q.y}
  extractSites.splice(0,extractSites.length,...sunExits)
  solids=collision(0);pads=collision(10);mask.width=1
- const sites={shop:[610,320],bench:[1908,390],field:[1147,490]}
+ const sites={shop:[537,157],bench:[1908,390],field:[1147,490]}
  stations.splice(0,stations.length,...Object.entries(sites).map(([type,[x,y]])=>({type,x:x+sunX,y:y+sunY})))
  for(const q of stations)machineMask(q,true)
  baseGraph()
@@ -452,7 +440,11 @@ function resetSunburn(){
  resetSupply();resetRooms();changeSets();sunPower(false);sunSetLift(false)
  for(const g of doors)if(g.wood&&g.outer)g.h=g.leaf
  for(const q of sunFuel){q.leak=false;q.spent=false;q.due=null;q.hp=q.tank?240:90}
- sunReset();desertInit();dressSunRooms()
+ sunReset()
+ p.washUntil=0
+ const hatch=doors.find(g=>g.x===sunX+862&&g.y===sunY+446)
+ hatch.glass=false;hatch.h=0
+ desertInit();dressSunRooms()
  bank.vault=bank.official=null;resetHunts()
  refills.clear();loot.length=0;currentCase=null
  supplySites=roadGraph.filter(clearBoxSpot)
@@ -479,7 +471,7 @@ function resetSunburn(){
  }
 }
 function sunIgnite(q){
- if(q.spent)return
+ if(q.spent||p.washUntil>time&&inWash(q))return
  q.spent=q.leak=true
  explode({x:q.x,y:q.y+24},157,165)
  for(const other of sunFuel)if(!other.spent&&dist(other,q)<226)other.due??=time+.55
@@ -503,6 +495,11 @@ function sunShot(x,y,b){
 }
 function sunTick(dt){
  desertTick(dt)
+ const phone=sunSwitches.find(s=>s.kind==='phone')
+ if(phone.until>time&&time>=phone.ring){
+  phone.ring=time+1.3
+  playFX('terminalKey',.35,phone,1.5);playFX('terminalKey',.31,phone,1.85,.16)
+ }
  if(sunMusic?.level&&time<(sunMusic.position.until||0)&&time>=(sunMusic.nextMix||0)){
   const q=sunMusic.position,d=dist(p,q)
   sunMusic.nextMix=time+.15
@@ -528,6 +525,15 @@ function sunLiftCar(){
  c.restore()
 }
 function sunDetails(t){
+ if(p.washUntil>time){
+  c.save();c.globalAlpha=Math.min(1,(p.washUntil-time)/2,(25+time-p.washUntil)*2)
+  c.drawImage(washArt,sunX+960,sunY+830);c.restore()
+ }
+ const arm=sunSwitches.find(s=>s.kind==='scale')
+ rot(arm.x,arm.y,-.2-1.12*clamp((arm.until-time)*2,0,1)*clamp((time-arm.until+10)*2,0,1),()=>{
+  box(0,0,96,6,'#f9dca8')
+  for(let x=0;x<96;x+=16)box(x,0,8,6,'#b84235')
+ })
  sunSignals(t)
  sunLiftCar()
  for(const s of sunSwitches){

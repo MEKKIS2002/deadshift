@@ -159,6 +159,7 @@ function raidIcon(sprite){
 function packIcon(q){
  if(q.type==='decor')return raidIcon(decorSprite(q.index))
  if(q.type==='component')return raidIcon(componentSprite(q.index))
+ if(q.type==='backpack')return raidIcon(rolledPackSprite(q.index))
  if(q.type==='wear')return raidIcon(gearIcon(q))
  if(q.type==='packed')return raidIcon(q.art!=null?productArt(q.art):utilitySprite(q.slot))
  if(q.type==='dropped')return equippedIcon(q.i)
@@ -193,8 +194,11 @@ function scrapPrice(n){return coinsFromLegacy(Math.max(1,n)*(p.haggle||1))}
 // Keep backpack positions for this raid. Equipment and the drop zone stay separate.
 function arrangeBackpack(list){
  const bag=layer.querySelector('.baggrid'),slots=[...bag.querySelectorAll('[data-id]')]
+ const longSlots=slots.filter(el=>list[el.dataset.id].spare)
+ for(const el of longSlots)slots.splice(slots.indexOf(el),1)
  const saved=p.bagLayout||{},layout={},used=new Map(),copies={}
  const [cols,rows]=packSpecs[currentPack()]
+ const usable=cols*rows-packedGearCells()
  const pockets=Math.min(vestCapacity(),supplyCount())
  const vestSlots=slots.filter(el=>list[el.dataset.id].q.type==='packed').slice(0,pockets)
  for(const el of vestSlots){
@@ -215,7 +219,7 @@ function arrangeBackpack(list){
   v.uid=key+'-'+copies[key];el.title=v.name;el.setAttribute('aria-label',v.name)
   if(q.type==='reserve')el.classList.add('ammoCount')
   const k=saved[v.uid]
-  if(Number.isInteger(k)&&k>=0&&k<cols*rows&&!used.has(k)){used.set(k,el);layout[v.uid]=k}
+  if(Number.isInteger(k)&&k>=0&&k<usable&&!used.has(k)){used.set(k,el);layout[v.uid]=k}
  }
  let free=0
  for(const el of slots){
@@ -225,7 +229,7 @@ function arrangeBackpack(list){
   used.set(free,el);layout[v.uid]=free
  }
  p.bagLayout=layout
- const count=Math.max(cols*rows,slots.length)
+ const count=Math.max(usable,slots.length)
  bag.replaceChildren()
  const cap=vestCapacity()
  const section=(index,n,max)=>{
@@ -271,7 +275,7 @@ function arrangeBackpack(list){
   tidy.title='Close empty gaps without changing item order'
   packGrid.parentElement.previousElementSibling.insertBefore(tidy,packGrid.parentElement.previousElementSibling.lastChild)
   tidy.onclick=()=>{
-   const cells=[...packGrid.children]
+   const cells=[...packGrid.children].filter(el=>el.dataset.place!=null)
    const filled=cells.filter(node=>node.dataset.id!=null)
    const free=cells.filter(node=>node.dataset.id==null)
    const ordered=filled.concat(free)
@@ -283,9 +287,17 @@ function arrangeBackpack(list){
     }
     node.dataset.place=k
    })
-   packGrid.replaceChildren(...ordered)
+   packGrid.replaceChildren(...longSlots,...ordered)
    playFX('zip',.11,null,1.24);playFX('snap',.085,null,.92,.12)
   }
+ }
+ const places=cargoLayout(p.packGear||[])
+ for(const el of longSlots){
+  const v=list[el.dataset.id]
+  el.style.gridArea=places.get(v.q)
+  el.style.aspectRatio='auto'
+  el.title=v.name;el.setAttribute('aria-label',v.name)
+  packGrid.append(el)
  }
  for(let k=0;k<count;k++){
   const el=used.get(k)||document.createElement('div')
@@ -294,7 +306,7 @@ function arrangeBackpack(list){
  }
  return (i,target)=>{
   const from=bag.querySelector('[data-id="'+i+'"]')
-  if(!from)return
+  if(!from||list[i].spare)return
   const pocket=from.dataset.pocket!=null,attr=pocket?'pocket':'place'
   const el=target.closest('[data-'+attr+']')
   if(!el||from===el)return
@@ -324,7 +336,7 @@ function inventory(trade=false,focus=null){
  let weapons=['main','side'].map((s,j)=>{
  let i=p[s],tag=j?'Sidearm':'Primary'
  if(i==null)return cell(tag)
- let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,fitting:p.fits?.[s],loaded:p.ammo[i],reserve:p.reserve[i]}
+ let other=p[j?'main':'side'],r=rarity(i),q={type:'dropped',i,purchased:p.purchased?.[s],fitting:p.fits?.[s],loaded:p.ammo[i],reserve:p.reserve[i]}
  return cell(tag,q,guns[i][0],`${r.name} · ${gunFamilies[i]||tag}${gunDesc(i)?'<br>'+gunDesc(i):''}<br>${power(i).toFixed(1)} damage × ${guns[i][5]} · ${Math.round(60/delay(i))} RPM<br>${q.loaded} / ${cap(i)} loaded<br>${q.reserve} / ${reserveMax(i)} reserve<hr>${fixedFitting(i)?'<strong>'+fixedFitting(i).name+' · Permanent</strong> '+fixedFitting(i).effect+'<br>':''}${p.mods[i].map(id=>{let a=partById.get(id);return '<strong>'+a[1]+'</strong> '+a[4]}).join('<br>')||(fixedFitting(i)?'':'No attachments')}`,other==null?0:scrapPrice([2,3,5,8,12,16][gunTier(i)-1]),other==null?null:()=>{if(p.gun===i)equip(other);p[s]=null;delete p.fits?.[s];delete p.ammo[i];delete p.reserve[i]},r.color,q.loaded+' / '+q.reserve)
  }).join('')
  let armor=['helmet','vest','gloves','boots'].map(s=>{
@@ -351,20 +363,30 @@ function inventory(trade=false,focus=null){
  return cell(j?'Sidearm':'Primary',{type:'reserve',slot:1-j,n:Math.min(20,n)},n+' rounds',i==null?'Stored for the next weapon.':guns[i][0]+' · '+n+' / '+reserveMax(i)+' reserve. Drag to drop up to 20 rounds.',0,n?()=>{if(i==null)p[bank]-=Math.min(20,n);else p.reserve[i]-=Math.min(20,n)}:null)
  }).join('')
  let tabs=trade?'Night Exchange':'Inventory'
+ const spare=(p.packGear||[]).map(q=>{
+  const [w,h]=cargoSize(q)
+  const [name,tier,info]=q.type==='wear'?[q.name,rarities[q.tier],wearLabel(q)]:
+   q.type==='melee'?[meleeGear[q.index].name,rarities[meleeGear[q.index].tier],q.uses+' uses']:
+   q.type==='backpack'?[fieldCatalog[q.index][0],rarities[fieldTier(q.index)],'Rolled up']:
+   [guns[q.i][0],rarity(q.i),q.loaded+' / '+q.reserve]
+  const art=cell('Backpack',q,name,tier.name+' · '+w+'×'+h+' · '+info,0,()=>p.packGear.splice(p.packGear.indexOf(q),1),tier.color)
+  list.at(-1).spare=true
+  return art
+ }).join('')
  screen(trade?'trade':'inventory',`<div class="locker">
  <div class="rail"><strong>${tabs}</strong><span class="r-hp">${ICON.hp} ${Math.ceil(p.h)} / ${p.max}</span><span class="r-cash">${amount('cash',p.cash)}</span><span class="r-scrap">${amount('scrap',p.scrap)}</span><span class="r-coin">${amount('coin',p.coins)}</span><button class="selected">${trade?"Sell items":"Equipment"}</button><button onclick="crewPage(${trade})">Companions</button><button onclick="play()">Esc ×</button></div>
  <div class="rack"><div class="outfit"><h5>Loadout <span>${loadKg().toFixed(1)} KG &nbsp; −${Math.round(100*(1-loadPace()*woundPace()))}% SPD</span></h5>
  <div class="plates"><canvas class="operator" width="64" height="116"></canvas>${armor}</div>
  <div class="arms">${weapons}</div></div>
  <div class="carry">
- <div class="baggrid">${utility}${decor}${materials}${goods}</div>
+ <div class="baggrid">${spare}${utility}${decor}${materials}${goods}</div>
  <div class="packBelt">${field}${melee}${ammo}${keysHeld}</div>
 </div>
  <div><h5>${trade?'Sale':'Inspect'}</h5><div id="details"></div>
  ${trade?'<div class="note">NIGHT EXCHANGE<br>Valuables pay full base price. Extract to bank your coins.<br><br>Companions are hired and upgraded at the safehouse.</div>':`<h5>GPS</h5><canvas id="gps" width="260" height="260"></canvas>`}
  </div></div>
  <div class="dropzone">${trade?'Click an item to inspect & confirm sale (guns require 2 clicks to sell). Keep one weapon.':'↓ &nbsp; DROP ITEM'}</div></div>`)
- function snapshot(){return JSON.stringify([p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.decorLoot,p.valuables,[...p.cellKeys]])}
+ function snapshot(){return JSON.stringify([p.packGear,p.ammo,p.reserve,p.bank,p.sideBank,p.kit,p.melee,p.bag,p.components,p.decorLoot,p.valuables,[...p.cellKeys]])}
  let state=trade?'':snapshot(),rail=layer.querySelectorAll('.rail span')
  if(!trade)refreshPanel=()=>{
   let fields=['✚ '+Math.ceil(p.h)+' / '+p.max,'$ '+p.cash,'⚙ '+p.scrap,'◈ '+money(p.coins)]
@@ -385,8 +407,40 @@ function inventory(trade=false,focus=null){
  if(!v)return
  let fix=!trade&&v.q.type==='wear'&&p.kit[v.q.slot]===v.q&&v.q.life<v.q.max?repairCost(v.q):0
  let confirm=v.q.type==='dropped'
- details.innerHTML=`${trade&&v.cost?`<button id="sell">${v.q.type==='treasure'?'Sell at base price':'Sell for '+money(v.cost)} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
- if(v.q.slot==='vest'&&v.q.type==='wear'){
+ details.innerHTML=`${trade&&v.cost?`<button id="sell">${v.q.type==='treasure'?'Sell at base price':'Sell for '+money(v.cost)} ◈</button>`:''}${fix?`<button id="fix" ${p.scrap<fix?'disabled':''}>Repair · ${amount('scrap',fix)}</button>`:''}<strong style="color:${v.tint}">${v.name}</strong><br>${v.detail}${fix?`<hr>Repairing restores full durability but lowers max to ${Math.max(1,Math.round(v.q.max*.85))}.`:''}${trade&&!v.remove&&v.q.type==='dropped'?'<hr>Keep one weapon equipped.':''}`
+ if(!trade&&!v.spare&&['dropped','wear','melee'].includes(v.q.type)){
+  const stow=document.createElement('button')
+  stow.disabled=!cargoFits(v.q)
+  stow.textContent=stow.disabled?'No space':'Pack · '+cargoSize(v.q).join('×')
+  stow.onclick=()=>{
+   if(state!==snapshot()||!cargoFits(v.q))return inventory()
+   if(v.q.type==='dropped')removeHeldGun(v.q.i)
+   else v.remove()
+   ;(p.packGear??=[]).push(v.q)
+   handleItem(v.q);inventory()
+  }
+  details.append(stow)
+ }
+ if(!trade&&v.q.type==='dropped'){
+  const qty=[0,2,4,7,12,20,32][gunTier(v.q.i)]
+  const scrap=document.createElement('button')
+  scrap.textContent='Scrap +'+qty
+  let armed=false
+  scrap.onclick=()=>{
+   if(!armed){armed=true;scrap.textContent='Destroy gun & fittings?';return}
+   if(state!==snapshot())return inventory()
+   if(v.spare)v.remove()
+   else removeHeldGun(v.q.i)
+   p.scrap+=qty;handleItem(v.q);inventory()
+  }
+  details.append(scrap)
+ }
+ if(!trade&&v.spare){
+  details.insertAdjacentHTML('beforeend','<button id="equipSpare">'+(v.q.type!=='dropped'||p[slotOf(v.q.i)]==null?'Equip':'Swap')+'</button><button id="dropSpare">Drop</button>')
+  details.querySelector('#equipSpare').onclick=()=>{if(state===snapshot())equipCargo(v.q);inventory()}
+  details.querySelector('#dropSpare').onclick=()=>release(i,false)
+ }
+ if(v.q.slot==='vest' &&v.q.type==='wear'){
   const g=v.q,max=24+6*g.tier
   details.innerHTML+=`<div style="display:flex;gap:.4cqw;margin-top:.3cqw;font-size:1.15cqw">${plateSet(g).map((hp,j)=>`<div style="flex:1;background:#122029;padding:.36cqw;color:${hp?'#94cce7':'#ff9276'}">P${j+1} · ${hp?Math.ceil(hp)+' / '+max:'BROKEN'}<div style="background:#27363e;margin-top:.2cqw"><div style="background:currentColor;height:.34cqw;width:${100*hp/max}%"></div></div></div>`).join('')}</div>${g.perk||''}`
  }
@@ -424,7 +478,7 @@ function inventory(trade=false,focus=null){
  }
  for(let e of layer.querySelectorAll('[data-id]')){
  let i=+e.dataset.id
- if(['dropped','wear','melee'].includes(list[i].q.type))gearHover(e,list[i].q,p,true)
+ if(['dropped','wear','melee'].includes(list[i].q.type))gearHover(e,list[i].q,p,!list[i].spare)
  else if(list[i].q.type==='fieldGear')fieldCard(e,list[i].q.index)
  else{
   const {q,name,detail,tint}=list[i],good=q.type==='treasure'&&tradeGoods.find(g=>g.name===name)

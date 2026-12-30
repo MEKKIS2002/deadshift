@@ -125,7 +125,27 @@ function paintDispatchVan(){
  ctx=old
 }
 
+const stationDoors=[[1,580,544,64,'WORKSHOP'],[2,1098,905,64,'INFIRMARY'],[6,760,590,64,'QUARTERMASTER'],[6,1085,590,84,'COMPANIONS']]
+function drawClosedStations(){
+ c.save();c.translate(BX,BY)
+ for(const [id,x,y,w,name] of stationDoors){
+  if(!roomLocked(id))continue
+  const [left,top,width]=id===1?[524,437,129]:id===2?[1027,912,142]:x===760?[667,197,318]:[985,197,189]
+  box(left,top,width,id===2?131:y-top-6,'#080e12')
+  if(id===6&&x===1085)box(1174,287,399,227,'#080e12')
+  const l=x-w/2
+  box(l-3,y-10,w+6,20,'#10161a')
+  for(let u=l;u<l+w;u+=4){box(u,y-7,4,14,'#3c4649');box(u,y-7,2,12,'#667070')}
+  box(l,y-6,w,2,'#99a49e');box(l,y+4,w,2,'#293337')
+  box(x-5,y-6,10,10,'#d6c8a4');box(x-3,y-4,6,6,'#151c24')
+  box(x-7,y,14,9,'#ce8339');box(x-1,y+2,3,5,'#21262b')
+  label(name,x,y-31,11,'#a6b5bc','center')
+  label(stationGoal(id)+' RAID'+(id===1?'':'S'),x,y-18,9,'#ffb75c','center')
+ }
+ c.restore()
+}
 function baseSpotList(){return [
+ ...stationDoors.filter(([id])=>roomLocked(id)).map(([unlock,x,y,,label])=>({unlock,x:BX+x,y:BY+y,r:50,label})),
  {x:BX+1213,y:BY+1008,r:52,label:'Bathroom mirror · appearance',available:()=>p.x>BX+1181,use:bathroomMirror},
  {x:BX+444,y:BY+634,r:39,label:'Dispatch computer · maps and missions',available:insideVan,use:()=>truckPage()},
  {x:BX+800,y:BY+382,r:68,unlock:6,label:'Quartermaster · weapons, field gear, supplies, companions',use:()=>quartermaster(0)},
@@ -187,16 +207,22 @@ function paintQuartermaster(){
  box(754,304,92,16,'#171b18');box(756,305,88,1,'#af8b4b')
  label('QUARTERMASTER',800,316,11,'#ffd18a','center')
  // Shelves leave a clear centre aisle from the hall to the register.
- for(let x of [682,926]){
-  bfurn(x,400,42,77);panel(x,400,42,77,'#48504a')
+ for(let x of [682,913]){
+  bfurn(x,420,42,77);panel(x,420,42,77,'#48504a')
   for(let j=0;j<4;j++){
-   let v=403+j*18
+   let v=423+j*18
    ammo(x+2,v,['#686845','#83432c','#3f5947','#695b4e'][j])
    ammo(x+22,v,j%2?'#656341':'#415760')
    box(x+1,v+15,40,2,'#1b2423')
   }
  }
  for(let x of [736,899])for(let y=373;y<500;y+=23)box(x,y,2,13,'#c9ad5870')
+ for(let x of [688,889]){
+  bfurn(x,320,21,78);panel(x,320,21,78,'#45595a')
+  for(let y=325;y<396;y+=17)ammo(x+1,y,'#886049')
+ }
+ for(let y=421;y<549;y+=12)box(796,y,4,6,'#eabd6c')
+ label('TRADE',800,565,14,'#edcc94','center')
  drawSafeProp(914,324,42,42)
  cargoCrate(686,522,42,36,'#536044');cargoCrate(882,520,44,36,'#6d563c')
 }
@@ -383,6 +409,11 @@ function paintBase(){
 
  // Interior walls & doorways
  intW(654,430,12,270,645,true);intW(654,700,12,210,null,true) // x=660 Garage/Armory/Hall/Living
+ // Independent north entrances. The outfitter and training bay share a staff door.
+ intW(979,190,12,394,385,true)
+ intW(514,430,10,119,null,true)
+ intW(514,539,142,10,580,false)
+ for(const [id,x,y,w] of stationDoors)if(roomLocked(id))bwall(x-w/2,y-7,w,14)
  intW(1174,280,12,240,470,true) // Armory -> Kennel door
  intW(1174,520,12,180,645,true) // Hallway -> Range Prep door
  intW(1180,514,400,12,null,false) // Kennel / Range wall
@@ -467,6 +498,26 @@ function paintBase(){
  box(1195,1033,36,5,'#a5c8c7');box(1197,1039,32,2,'#ddfff6')
  for(let i=0;i<5;i++)box(1202+i,1037-i,3,1,'#e4ffff')
  // 5f. Kennel Bay & Firing Range
+ // Kennel entry, training lane and repair island.
+ area(992,199,181,378,'#424444',24)
+ for(let i=0;i<3;i++){
+  const x=1002+i*54
+  pixPanel(x,211,48,53,'#46555b',{mat:'metal',shadow:true,seed:x})
+  bfurn(x,211,48,53)
+  for(let y=218;y<253;y+=7)box(x+5,y,38,3,'#202a2e')
+  box(x+19,255,10,3,'#dfb65d')
+ }
+ for(let y=294;y<518;y+=23)for(let x of [1030,1136])box(x,y,3,13,'#cfad5a')
+ label('COMPANIONS',1084,534,15,'#efe0b6','center')
+ for(let x=1206;x<1495;x+=31)for(let y of [380,492])box(x,y,16,3,'#b7a162')
+ for(let x of [1224,1393,1518]){
+  bfurn(x,302,15,54);pixPanel(x,302,15,54,'#526369',{mat:'metal',shadow:true})
+  for(let y=306;y<352;y+=6)box(x+2,y,10,3,'#202729')
+ }
+ pixPanel(1306,437,94,32,'#805d41',{mat:'wood',shadow:true});bfurn(1306,437,94,32)
+ box(1312,442,42,21,'#1d3032');box(1315,444,36,15,'#56877c')
+ for(let j=0;j<6;j++)box(1318+j*5,454-j,3,j+2,'#aee1bf')
+ for(let j=0;j<3;j++)dot(1365+11*j,452,5,['#d8ae51','#657478','#b33f2d'][j])
  // Companion kennels (SCOUT hound bed, KITE quad-rotor pad, AXLE charging bay + feeding bowls)
  pixPanel(1285,305,72,50,'#3a2a20',{shadow:true,mat:'wood',seed:1285});O(1321,330,28,18,'#7a5a3a');O(1321,330,20,12,'#9a7a4a')
  O(1366,348,6,6,'#555');O(1366,348,4,4,'#3a6a8a');label('SCOUT',1321,299,8,'#ffc378','center')
@@ -575,6 +626,7 @@ function baseTick(dt){
  dummyPops=dummyPops.filter(q=>time-q.t<.85)
  basePrompt=null;let best=1e9
  for(let s of baseSpots){
+  if(roomLocked(s.unlock)&&s.use)continue
   if(s.pet&&p.homeScout){
    s.x=p.homeScout.x;s.y=p.homeScout.y;s.r=40
    if(basePrompt)continue
@@ -673,6 +725,7 @@ function drawBase(t){
    label('+'+Math.round(q.n),x-5,v,16,'#ffcc64','center')
   }
  }
+ drawClosedStations()
  if(!title)debris()
  actor(p,true,t)
  if(!title)drawFeedback()

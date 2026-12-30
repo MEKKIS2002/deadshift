@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),ass
    cv.width=X*.4;cv.height=632;g.scale(.4,.4);g.drawImage(floor,0,0);g.translate(westLot,0)
    const old=ctx;ctx=g
    for(const q of cars)westCivilianCar(q.x-sunX,q.y-sunY,q.v?pi/2:0,q.color)
-   for(const [x,y,w,h] of [[663,105,754,560],[-948,81,605,226],[-357,81,278,340],[-301,414,222,444],[-357,858,278,244],[-949,613,254,489],[1599,333,444,409],[534,810,493,267]]){
+   for(const [x,y,w,h] of [[172,215,112,89],[455,119,155,175],[663,105,754,560],[-948,81,605,226],[-357,81,278,340],[-301,414,222,444],[-357,858,278,244],[-949,613,254,489],[1599,333,444,409],[534,810,493,267]]){
     box(x-20,y+22,w,h,'#231e1c88');box(x,y,w,h,'#493837');box(x+6,y+6,w-12,h-12,'#a29988')
     for(let i=12;i<w-10;i+=17)box(x+i,y+6,3,h-12,'#726b61')
     box(x,y+h/2,w,9,'#cdc3af')

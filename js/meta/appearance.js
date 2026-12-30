@@ -1,6 +1,10 @@
 // Store option indices in the profile. Palette order is part of the save format.
 const mirrorOptions={
  gender:['Gender',['Male','Female']],
+ cut:['Hair style',['Classic','Bald','Crop','Waves','Bob','Bun']],
+ beard:['Beard',['Stubble','Shaved','Moustache','Full']],
+ coat:['Jacket cut',['Field','Bomber','Hoodie']],
+ legs:['Trouser cut',['Cargo','Jeans','Tactical']],
  skin:['Skin tone',['Warm','Ivory','Sand','Honey','Bronze','Umber','Ebony'],['#c48d68','#efc6ac','#dca784','#bc7951','#965b3b','#74432e','#513126']],
  hair:['Hair',['Chestnut','Black','Ash brown','Copper','Blond','Silver','White'],['#3c2b20','#211f23','#675446','#994627','#cfa658','#888783','#dedad1']],
  jacket:['Jacket',['Slate','Olive','Sand','Rust','Wine','Navy','Charcoal','Snow','Rescue orange'],['#46545e','#636a46','#ae906b','#ac5534','#783641','#344972','#34363a','#b3bfba','#ed7029']],
@@ -9,7 +13,7 @@ const mirrorOptions={
 function outfitPalette(options={}){
  const color=k=>mirrorOptions[k][2][options[k]]||mirrorOptions[k][2][0]
  const skin=color('skin'),hair=color('hair'),jacket=color('jacket'),pants=color('pants')
- return {skin,hair,jacket,pants,female:options.gender===1,
+ return {skin,hair,jacket,pants,cut:options.cut||0,beard:options.gender===1?1:options.beard||0,coat:options.coat||0,legs:options.legs||0,female:options.gender===1,
   light:shadeHex(skin,.24),shadow:shadeHex(skin,-.3),shine:shadeHex(hair,.17),roots:shadeHex(hair,-.32),
   sleeve:shadeHex(jacket,-.2),seam:shadeHex(jacket,.16),crease:shadeHex(pants,.13)}
 }
@@ -43,6 +47,7 @@ function bathroomMirror(){
  function refresh(){
   for(const row of root.querySelectorAll('[data-option]')){
    const k=row.dataset.option,i=draft[k]
+   row.style.display=k==='beard'&&draft.gender||k==='hair'&&draft.cut===1&&(draft.gender||draft.beard===1)?'none':''
    row.querySelector('span').textContent=k==='gender'?'':mirrorOptions[k][1][i]
    for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.choice===i)
   }

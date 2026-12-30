@@ -156,7 +156,7 @@ function truckPage(){
  dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b>${outpost().active!=null||baseSignalReady()?`<button class="routeTask" onclick="radioPage()">${dispatchCall(m.id)} →</button>`: ""}</div>
- <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='sunburn'?'sunburn/preview.png?v=des25':m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
+ <div class="mapScan">${m.open?`<img alt="${m.name} aerial map" src="${m.id==='sunburn'?'sunburn/preview.png?v=yard27':m.id==='westbridge'?'westbridge/preview.png?v=9':'img/blackwater.png?v=2'}">`:'<div class="locked">NO SIGNAL</div>'}</div>
  <div class="feed">GRID &nbsp; / &nbsp; ${m.open?'SURVEY MAP':'OFFLINE'} <span>${m.open?'N ↑':'—'}</span></div>
  </div>
  <aside class="detail"><div class="termHead">02 &nbsp; EXTRACTION POINTS</div><div class="exits">${exits||'<p class="dNote">No routes available.</p>'}</div>
@@ -232,8 +232,8 @@ function noticeBoard(){
  <div class="row"><button onclick="saveCodeOut()">Copy save code</button><button onclick="saveCodeIn()">Load save code</button><em id="saveMsg"></em></div></div></div>`,tabBtn(false,'Infected field notes','infectedGuide()'))
  showFieldNote(0)
 }
-function saveCodeOut(){let t=layer.querySelector('#saveCode'),code=exportSave();t.value=code;t.select();try{navigator.clipboard?.writeText(code)}catch{}layer.querySelector('#saveMsg').textContent='Copied'}
-function saveCodeIn(){let ok=importSave(layer.querySelector('#saveCode').value);if(ok){noticeBoard();layer.querySelector('#saveMsg').textContent='Save loaded'}else layer.querySelector('#saveMsg').textContent='That code did not work'}
+async function saveCodeOut(){let t=layer.querySelector('#saveCode'),code=await exportSave();t.value=code;t.select();try{navigator.clipboard?.writeText(code)}catch{}layer.querySelector('#saveMsg').textContent='Copied'}
+async function saveCodeIn(){let ok=await importSave(layer.querySelector('#saveCode').value);if(ok){enterBase();noticeBoard();layer.querySelector('#saveMsg').textContent='Save loaded'}else layer.querySelector('#saveMsg').textContent='That code did not work'}
 // ------------------------------------------------------------------ run start
 function applyProfile(){
  p.power*=skill.power();p.quick*=skill.reload();p.rate*=skill.rate();p.recoilSkill=skill.recoil();p.meleeSkill=skill.melee();p.reserveSkill=skill.reserve();p.execute=skill.execute()
@@ -245,6 +245,7 @@ function applyProfile(){
  // Owned weapons and armor leave the stash for this raid. They only come back if you extract with them.
  // Keep the neutral aim profile until the first weapon is picked up.
  p.side=null;delete p.ammo[0];delete p.reserve[0]
+ p.melee=kit.melee||null
  p.bought={main:kit.main,side:kit.side}
  for(let s of ['main','side'])if(kit[s]!=null){let i=kit[s];installWeapon(i,cap(i),packs[i],kit.fits[s],kit.purchased?.[s])}
  for(let s of armorSlots)if(kit.armor?.[s]){p.kit[s]=kit.gear?.[s]||wearable(s,kit.armor[s]-1);p.kit[s].bought=true}

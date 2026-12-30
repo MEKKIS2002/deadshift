@@ -1,4 +1,4 @@
-// One dispatch of each kind per raid. Keep these independent of the rare drop roll.
+// Roll high-value incidents once per raid. Keep these independent of the rare drop roll.
 const dispatchTypes=[
  {name:'Downed helicopter',code:'H',color:'#ff9956',call:'Aircraft down · Recover the flight case'},
  {name:'Stranded convoy',code:'C',color:'#ffd171',call:'Convoy abandoned · Search the cargo'},
@@ -16,8 +16,10 @@ function transmit(q,message){
 }
 function incidentTick(){
  if(!p.dispatch){
-  const order=[0,1,2]
-  for(let j=2;j>0;j--){const k=Math.floor(rnd(j+1));[order[j],order[k]]=[order[k],order[j]]}
+  const order=[2]
+  if(rnd(1)<.1)order.push(0)
+  if(rnd(1)<.1)order.push(1)
+  for(let j=order.length-1;j>0;j--){const k=Math.floor(rnd(j+1));[order[j],order[k]]=[order[k],order[j]]}
   p.dispatch={order,sites:[],next:time+72+rnd(20)}
  }
  const d=p.dispatch

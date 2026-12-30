@@ -34,6 +34,55 @@ function installWeapon(i,loaded,reserve,fitting=null,purchased=false){
  p[slot]=i;p.ammo[i]=loaded;p.reserve[i]=Math.min(reserveMax(i),reserve+p[bank]);let overflow=reserve+p[bank]-p.reserve[i];p[bank]=0;if(overflow>0)spill(p,"ammo",overflow,sidearm(i)?0:1);p.re=0
  equip(i)
 }
+function removeHeldGun(id){
+ const slot=slotOf(id)
+ if(p.gun===id){cancelReload();p.burst=null;p.altQueued=null}
+ p[slot]=null;delete p.ammo[id];delete p.reserve[id];delete p.fits?.[slot];delete p.purchased?.[slot]
+ if(p.gun===id){
+  const next=p.main??p.side
+  if(next!=null)equip(next)
+  else p.gun=0
+ }
+}
+function cargoFits(q){
+ return packUsed()+cargoCells(q)<=packCapacity()&&!!cargoLayout([...(p.packGear||[]),q])
+}
+function packFloorGear(q){
+ const index=floorGuns.indexOf(q)
+ if(index<0)return
+ const bag=p.packGear??=[]
+ if(!cargoFits(q))return say('No room for this weapon')
+ const {i,loaded,reserve,fitting,purchased}=q
+ bag.push(q.type==='dropped'?{type:'dropped',i,loaded,reserve,fitting,purchased}:
+  q.type==='wear'?{...savedArmor(q),life:q.life,bought:q.bought}:
+  {type:q.type,index:q.index,uses:q.uses,w:q.w,h:q.h})
+ floorGuns.splice(index,1)
+ handleItem(q)
+}
+function equipCargo(q){
+ const bag=p.packGear,index=bag.indexOf(q)
+ if(index<0)return
+ if(q.type!=='dropped'){
+  bag.splice(index,1)
+  if(q.type==='backpack'){
+   Object.assign(q,dropSpot());floorGuns.push(q);takeBackpack(q)
+   const k=floorGuns.indexOf(q)
+   if(k>=0){floorGuns.splice(k,1);bag.push(q)}
+  }else{
+   const target=q.type==='wear'?p.kit:p,key=q.slot||'melee'
+   if(target[key])bag.push(target[key])
+   target[key]=q;checkReserve()
+  }
+  handleItem(q);return
+ }
+ const slot=slotOf(q.i),i=p[slot]
+ // The displaced gun occupies the same footprint, including its own ammo and fitting.
+ if(i==null)bag.splice(index,1)
+ else bag[index]={type:'dropped',i,loaded:p.ammo[i],reserve:p.reserve[i],fitting:p.fits?.[slot],purchased:p.purchased?.[slot]}
+ if(i!=null){if(p.gun===i)cancelReload();delete p.ammo[i];delete p.reserve[i]}
+ installWeapon(q.i,q.loaded,q.reserve,q.fitting,q.purchased)
+ handleItem(q)
+}
 function recoverWeapon(q){
  let index=floorGuns.indexOf(q)
  if(index<0)return

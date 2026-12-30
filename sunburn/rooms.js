@@ -33,13 +33,13 @@ function sunFurnish(trim,lootAt){
   at(x,y,()=>{
    const u=north?98:148,v=north?14:78
    // Quilts, pillow piping, folded covers and valances.
-   for(const top of north?[v,76]:[v]){
+   for(const top of north&&i?[v,76]:[v]){
     const h=north?31:57
     for(let j=0;j<4;j++){box(u+5+j*5,top+5,2,h-10,'#fff2cc4d');box(u+7+j*5,top+5,1,h-10,'#37211d54')}
     box(u+6,top+4,5,h-8,tone);box(u+6,top+6,1,h-12,paper)
     box(u+25,top+7,2,h-14,'#fff5db')
    }
-   rot(north?100:196,north?11:50,north?0:pi/2,()=>{
+   rot(north?68:196,north?11:50,north?0:pi/2,()=>{
     box(-29,-3,58,4,ink)
     for(const a of [-27,12])for(let j=0;j<5;j++){box(a+j*3,0,3,12+j%2*4,tone);box(a+j*3,0,1,12,'#ffd6a085')}
    })
@@ -49,8 +49,8 @@ function sunFurnish(trim,lootAt){
    else{trim(bx+4,by+24,18,12,ink);box(bx+6,by+27,13,4,'#cc6044')}
    if(north)rug(44,22,45,67,tone)
    else rug(58,14,90,36,tone)
-   if(north){tv(10,59);furnitureRect(x+10,y+59,23,37)}
-   else{tv(164,13);furnitureRect(x+164,y+13,23,37)}
+   if(north){if(i!==1){tv(10,59);furnitureRect(x+10,y+59,23,37)}}
+   else{tv(114,13);furnitureRect(x+114,y+13,23,37)}
    if(i===1||i===5)for(let j=0;j<12;j++)box(u+5+j%5*4,v+6+j*3%20,5,3,'#69201ca6')
    if(i===0||i===3)plant(52,24)
    if(i===4||i===6)note(85,31,-.32)

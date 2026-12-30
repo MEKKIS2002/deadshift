@@ -199,7 +199,7 @@ function marchHorde(m,dt,d){
 function raidEvents(dt){
  if(!wave||p.h<=0)return
  if(!p.events){
-  p.events=[null,null,null];p.eventQueue=rnd(1)<.05?[0,1,2]:[1,2];p.nextEvent=time+35+rnd(25)
+  p.events=[null,null,null];p.eventQueue=rnd(1)<.01?[0,1,2]:[1,2];p.nextEvent=time+35+rnd(25)
  }
  incidentTick()
  if(time>=p.nextEvent&&p.eventQueue.length&&!lab.f5){

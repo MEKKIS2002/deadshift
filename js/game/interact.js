@@ -1,5 +1,5 @@
 function promptFor(q){
- if(q.type==='backpack')return 'Equip '+rarities[fieldTier(q.index)].name+' '+fieldCatalog[q.index][0]+' · '+(vestSpecs[q.index]?vestCapacity(q.index)+' pockets':packSpecs[q.index].slice(0,2).join('×'))+' · Extract to keep'
+ if(q.type==='backpack')return 'Equip '+rarities[fieldTier(q.index)].name+' '+fieldCatalog[q.index][0]+' · '+(vestSpecs[q.index]?vestCapacity(q.index)+' pockets':packSpecs[q.index].slice(0,2).join('×'))+' · Shift+F roll up'
  if(q.type==='decor')return 'Take '+furnishings[q.index].name+' · Safehouse furniture'
  if(q.type==='component'){
   const a=components[q.index]
@@ -7,7 +7,7 @@ function promptFor(q){
  }
  if(q.usePrompt)return q.usePrompt()
 if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.name+' ◈';if(q.type==='packed')return items[q.slot][0]
- if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)
+ if(q.type==='wear')return (p.kit[q.slot]?'Swap ':'Equip ')+wearLabel(q)+' · Shift+F pack'
  if(q.type==='note')return 'Take sticky note';if(q.type==='thumb')return "Take the official's thumb";if(q.steel)return bankGatePrompt(q)
  if(q.cell)return cellPrompt(q);if(q.type==='key')return q.code==='STAFF'?(q.master?'Take Master Keycard (+'+(q.uses??5)+' uses)':'Take Security Keycard (+'+(q.uses??1)+' use)'):q.code==='ARMORY'?'Take armory key':'Take cell key '+q.code;if(q.type==='evidenceCash')return 'Take evidence cash · $ '+q.n;if(q.target?.cache)return 'Open security cache';if(q.prize)return 'Epic · '+guns[q.i][0]+' · Sidearm'
  if(q.wood)return (q.h?'Open':'Close')+' door · '+Math.ceil(q.leaf)+'/'+gateMax(q)+(q.leaf<gateMax(q)&&!(q.repairAfter>time)?'  [T] Repair $ '+doorPrice(q):'')
@@ -17,9 +17,9 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
  if(q.type==='search')return q.target.kind==='lantern'?(q.target.on?'Switch off work light':'Switch on work light'):q.target.kind==='radio'?'Play radio · lure infected':'Search '+q.name
  if(q.type==='melee'){
  let t=meleeGear[q.index]
- return (p.melee?'Swap · ':'')+rarities[t.tier].name+' '+t.name+' · '+t.damage+' DMG · '+t.reach+' reach · '+q.uses+'/'+t.life
+ return (p.melee?'Swap · ':'')+rarities[t.tier].name+' '+t.name+' · '+t.damage+' DMG · '+t.reach+' reach · '+q.uses+'/'+t.life+' · Shift+F pack'
  }
- if(q.type==='dropped')return (p[slotOf(q.i)]==null?'Pick up ':'Swap for ')+guns[q.i][0]+(q.fitting?' · '+fittingSpec(q.fitting).name:'')+' · '+q.loaded+' / '+q.reserve
+ if(q.type==='dropped')return (p[slotOf(q.i)]==null?'Pick up ':'Swap for ')+guns[q.i][0]+(q.fitting?' · '+fittingSpec(q.fitting).name:'')+' · '+q.loaded+' / '+q.reserve+' · Shift+F pack ('+cargoCells(q)+')'
  if(q.type==='ammo')return q.milestone?'Open '+waveAwards[q.milestone][1]:'Open ammo crate';if(q.type)return q.type==='wall'?rarity(q.i).name+' · '+guns[q.i][0]+'  $ '+q.price:info[q.type][0]
  if(q.h==null)return 'Search supplies'
  if(q.window&&!q.h&&z.some(m=>m.climb?.g===q))return 'Window blocked'
@@ -31,6 +31,7 @@ if(q===broker)return 'Night Exchange · Trade';if(q.type==='treasure')return q.n
 function interact(looting=false){
  let q=interactable(looting)
  if(q){stopTreatment();p.actAt=time}
+ if(looting&&keys.shift&&['backpack','wear','melee','dropped'].includes(q?.type))return packFloorGear(q)
  if(q?.type==='backpack')return takeBackpack(q)
  if(q?.type==='packed'?suppliesFull():q?.type==='treasure'&&packFull())return say('Backpack full')
  if(q?.type==='decor')return takeDecor(q)

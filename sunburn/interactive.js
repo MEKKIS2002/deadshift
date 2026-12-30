@@ -25,7 +25,21 @@ function sunInstall(trim,lootAt){
  for(let i=0;i<3;i++){box(1104+i*5,552,2,7,red);box(1104+i*5,550,2,2,gold)}
  for(let i=0;i<55;i++)for(const u of [0,9])box(919+u+Math.round(5*Math.sin(i/13)),185+i,3+i%3,2,'#65212076')
  trim(-584,172,33,21,'#834c35');furnitureRect(-584,172,33,21)
- lootAt(-584,172,33,21,'Lost suitcase')
+ lootAt(-584,172,33,21,'Gun-runner crate').onSearch=q=>{
+  if(!p.cellKeys.has('03'))return playFX('metal_thud1',.32,q.target)
+  if(q.target.looted)return
+  q.target.looted=true;searchAudio(q.target)
+  const i=[5,7,8][Math.floor(rnd(3))]
+  putOnFloor({...dropSpot(),type:'dropped',i,loaded:cap(i),reserve:packs[i],angle:.1})
+  spill(q,'ammo',40,1)
+ }
+ drawSafeProp(-636,250,34,32);furnitureRect(-636,250,34,32)
+ lootAt(-636,250,34,32,'Floor safe').onSearch=q=>{
+  if(!p.cellKeys.has('03'))return playFX('metal_thud1',.32,q.target)
+  if(q.target.looted)return
+  q.target.looted=true;searchAudio(q.target)
+  putOnFloor({...dropSpot(),...treasure(variedFind('valuable2',valuablePools[2])),angle:.2})
+ }
 }
 function sunReset(){
  if(!sunSamples){
@@ -43,12 +57,24 @@ function sunReset(){
 function sunControl(s){
  s.used=false;s.until=s.ready=0
  const juke=s.kind==='juke'
- const titles={key:'Take motel master key',medicine:'Open medical cooler',gas:'Release stove gas',horn:'Truck horn',juke:'Play jukebox'}
+ const titles={scale:'Raise scale arm',phone:'Ring payphone',valve:'Open water main',key:'Take motel master key',medicine:'Open medical cooler',gas:'Release stove gas',horn:'Truck horn',juke:'Play jukebox'}
  if(!titles[s.kind])return false
  s.usePrompt=()=>s.kind==='medicine'&&!p.sunPower?'Cooler · Restore power':titles[s.kind]+(s.ready>time?' · '+Math.ceil(s.ready-time)+'s':'')
  s.onUse=()=>{
   if(s.used||time<s.ready)return
-  if(s.kind==='medicine'){
+  if(s.kind==='valve'){
+   s.used=true;p.washUntil=time+25
+   p.fires=p.fires.filter(f=>!inWash(f))
+   for(const q of sunFuel)if(inWash(q))q.due=null
+   playFX('iron',.38,s,.68)
+  }else if(s.kind==='scale'){
+   s.ready=s.until=time+10
+   playFX('metal_thud1',.36,s)
+  }else if(s.kind==='phone'){
+   s.until=time+8;s.ready=time+48
+   deployed.push({x:s.x,y:s.y,radio:s,i:3,age:0,live:true,sunLure:320,until:s.until})
+   s.ring=time
+  }else if(s.kind==='medicine'){
    if(!p.sunPower)return playFX('metal_thud1',.25,s)
    s.used=true
    for(const j of [0,4])putOnFloor({...dropSpot(),type:'packed',slot:firstMedicine+j,angle:0,w:24,h:22})

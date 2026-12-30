@@ -54,7 +54,7 @@ function actor(m,hero,t,c=screenInk){
   if(m.shade>.03&&'filter' in c){c.save();c.filter='brightness('+(1-.38*m.shade).toFixed(3)+')';drawHero(m,t);c.restore();return}
   return drawHero(m,t)
  }
- if(m.sleeping||m.woke!=null&&time-m.woke<.48)return proneInfected(m)
+ if(m.sleeping||m.woke!=null&&time-m.woke<standSeconds)return proneInfected(m)
  let a=hero?aimAngle():m.a
  let k=m.k||0,r=hero?null:design(m),q=hero?null:pose(m,t),scale=hero?1:q.scale
  let cycle=hero?m.stride:q.cycle

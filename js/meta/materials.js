@@ -62,9 +62,9 @@ function takeComponent(q){
 }
 function hasMaterials(s,ids){return ids.every(j=>s.materials[j]>0)}
 function spendMaterials(s,ids){for(const j of ids)s.materials[j]--}
-function recipeCost(s,cost,ids){
+function recipeCost(s,cost,ids,base=null){
  const line=(name,n,need,hint='')=>`<span class="${n<need?'missing':''}" title="${hint}">${name} · ${n} / ${need}</span>`
- return '<span class="ingredients">'+(cost?line('Salvage',s.parts,cost):'')+ids.map(j=>line(components[j].name,s.materials[j],1,components[j].source)).join('')+'</span>'
+ return '<span class="ingredients">'+(cost?line('Salvage',s.parts,cost):'')+ids.map(j=>line(components[j].name,s.materials[j],1,components[j].source)).join('')+(base==null?'':line(items[base][0],s.supplies[base],1))+'</span>'
 }
 function craftFromStorage(j){
  if(j>=7&&j<=9)clinicTab=0

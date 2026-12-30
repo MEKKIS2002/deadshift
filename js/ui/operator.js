@@ -145,6 +145,24 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
    rect(j[5],16,48,6,1);rect(j[4],5,91,4,1)
   }
   rect(j[1],6,96,1,5);rect(j[4],7,98,2,2)
+  if(a.legs===1){
+   rect(t[2+lit],16,134,8,13);rect(t[1],21,134,2,17)
+   for(let y=116;y<154;y+=4)rect('#bd9062',19,y,1,2)
+  }else if(a.legs===2){
+   rect(ink,9,154,13,19);rect(t[0],10,155,11,16);rect(t[3],11,156,9,3)
+   for(let y=161;y<170;y+=3)rect(t[1],12,y,7,2)
+  }
+  if(a.coat===1){
+   rect(j[0],0,94,19,8);for(let x=1;x<19;x+=3)rect(j[2],x,95,1,6)
+   shape(j[0],6,91,16,78,17,81,8,93)
+   rect('#d19d54',8,68,7,5);rect(j[1],10,69,3,3)
+  }else if(a.coat===2){
+   shape(j[0],0,46,8,31,19,36,22,45,16,55,1,61)
+   shape(j[3],2,49,11,35,18,39,18,47,3,58)
+   rect(j[2],3,58,15,21);rect('#e2d2ac',6,55,1,18);rect(metal,5,71,3,4)
+   shape(j[1],0,81,12,81,18,92,13,98,0,98)
+   rect(j[3],0,82,12,2)
+  }
   if(pack!=null){
    const strap=packFabric[pack]
    shape(ink,14,41,20,44,24,56,21,78,16,80,18,56)
@@ -200,30 +218,54 @@ function drawOperator(canvas,kit=p.kit,a=playerOutfit(),preview=false){
  ]
  for(const x of [-13,10]){rect(s[1],x,21,3,7);rect(s[3],x,22,2,4)}
  if(!f){
-  shape(h[0],-11,21,10,21,10,31,5,37,-5,37,-11,31)
+  if(a.beard!==1)shape(h[0],-11,21,10,21,10,31,5,37,-5,37,-11,31)
   features[8]='dsbbbbbbbsllbbbbbbbsdD'
   features[19]='...dsddmmmmmmmddssd...'
  }
  features.forEach((row,y)=>{
   for(let x=0;x<row.length;x++)if(row[x]!=='.')rect(face[row[x]],x-11,y+12,1,1)
  })
- if(!f)for(let x=-8;x<=8;x+=2)rect(s[1],x,35-Math.floor(x*x/11),1,1)
+ if(!f&&a.beard===0)for(let x=-8;x<=8;x+=2)rect(s[1],x,35-Math.floor(x*x/11),1,1)
+ if(!f&&a.beard>=2){
+  if(a.beard===3){
+   shape(h[1],-11,24,-6,30,6,30,10,24,9,34,4,40,-4,40,-10,35)
+   for(let x=-7;x<=7;x+=3)rect(h[3],x,33,1,4-Math.floor(Math.abs(x)/3))
+   rect(s[0],-4,31,8,1)
+  }
+  for(let x=-6;x<=6;x++)rect(h[1],x,28+Math.floor(Math.abs(x)/3),1,2)
+ }
  if(!kit.helmet){
+  if(a.cut===1||a.cut===2){
+   const tone=a.cut===1?s:h
+   shape(ink,-12,20,-12,12,-7,6,6,6,11,11,11,20,7,16,-8,16)
+   shape(tone[2],-11,19,-11,12,-6,7,5,7,10,12,10,19,7,15,-8,15)
+   shape(tone[4],-10,14,-6,8,5,8,8,12,-1,11)
+   if(a.cut===2)for(let x=-9;x<9;x+=3)rect(h[1],x,12+x%2,1,2)
+  }else{
+  if(a.cut===5){rect(ink,-7,0,14,9);rect(h[3],-6,1,12,6);rect(h[5],-4,1,6,2)}
   shape(ink,-12,23,-14,14,-11,7,-5,4,1,5,5,3,11,7,14,14,12,23,9,21,6,14,-8,17,-10,24)
   shape(h[2],-11,21,-12,13,-10,8,1,6,5,5,10,8,12,14,11,21,6,13,-2,16,-1,14,-9,17)
   shape(h[4],-11,14,-8,8,4,6,-1,9,4,9,-6,13,-3,10)
   shape(h[3],-7,16,6,9,11,16,5,12,2,15,3,12)
   rect(h[4],-8,9,5,2);rect(h[5],-5,8,4,1);rect(h[2],-9,13,4,1)
   rect(h[1],6,10,2,3);rect(h[3],9,11,2,4)
-  if(f){
+  if(a.cut===3)for(let x=-12;x<=8;x+=5){
+   const y=5+Math.abs(x%7)
+   rect(h[0],x,y,6,7);rect(h[3],x+1,y,5,5);rect(h[5],x+1,y,3,1)
+  }
+  if(a.cut===4)for(const x of [-15,10]){
+   rect(h[0],x,14,5,22);rect(h[3],x+1,15,3,18);rect(h[4],x+2,16,1,13)
+  }
+  if(f&&!a.cut){
    shape(h[1],-13,13,-10,19,-10,30,-7,39,-10,48,-15,51,-12,42,-15,35)
    shape(h[4],-12,17,-11,31,-9,39,-12,43,-11,38,-14,32)
    shape(h[1],10,17,13,12,15,33,12,40,16,47,11,45,8,37,10,30)
    shape(h[3],12,22,14,32,10,39,12,31)
    shape(h[3],-11,17,4,9,0,15,-8,20,-5,16)
   }
+  }
  }else{
-  if(f){
+  if(f&&(!a.cut||a.cut===4)){
    for(const side of [-1,1]){
     g.save();g.scale(side,1)
     shape(h[0],9,24,14,24,13,36,16,44,11,41,9,36)

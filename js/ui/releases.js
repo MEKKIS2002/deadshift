@@ -1,6 +1,15 @@
 // Newest first. Run node js/ui/releases.js > CHANGELOG.md after adding a release.
 // Embedded so the archive also works when index.html is opened offline.
 const releaseNotes = `
+## 2.7 — Sunburn Freight Yard & Field Gear
+
+- Explore the weigh station, trading post and scrapyard. Vault the diner counter or motel windows, find the Room 03 key, flood the apron or lure infected with the payphone.
+- Use Shift + F to pack spare gear. Rolled packs take two cells. Carry melee weapons home and scrap guns for more metal at higher rarities.
+- Locked facilities stay behind closed doors. The Quartermaster and Companions have separate entrances. Choose new hairstyles, beards, jackets and pants in the bathroom.
+- Infected take longer to stand before attacking. Sleepers, military convoys, crash sites and supply drops are rarer.
+- Veil XL now needs one smoke grenade and Shard needs one grenade in addition to their materials.
+- Export shorter save codes. Older codes still load.
+
 ## 2.6 — Sunburn Interiors & Exploration
 
 - The motel has furnished rooms, searchable medicine cabinets and luggage that changes rooms between raids. Look for tools in the garage and cash at reception.

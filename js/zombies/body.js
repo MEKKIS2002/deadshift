@@ -144,7 +144,7 @@ function steer(m,target,dt,d){
   }
  }
  let rhythm=1+(m.group?.leader&&m.group.leader!==m?0:gaits[look.gait][1])*Math.sin(stepPhase(m,time,look))
- let speed=rhythm*m.s*mobility(m)*(m.slow>0?m.chill:1)*(m.k===2?1+.32*Math.sin(time*8+look.phase):1)
+ let speed=rhythm*m.s*mobility(m)*(p.washUntil>time&&m.k===1&&inWash(m)?.72:1)*(m.slow>0?m.chill:1)*(m.k===2?1+.32*Math.sin(time*8+look.phase):1)
  if(m.alarmGoal)speed*=1.32
  if(m.searching)speed*=.55+.1*Math.sin(time*1.55+look.phase)
  let wantFar=!m.roamer&&!m.precinctSpawn&&p.waveRemaining<=5&&(Math.abs(m.x-p.x)>480*view()+20||Math.abs(m.y-p.y)>270*view()+20)?.65:0
@@ -301,7 +301,7 @@ function tripTick(m,dt){
  let f=m.trip
  f.t+=dt
  let smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)}
- let run=Math.min(1,f.t/f.run),drop=smooth((f.t-f.run)/f.pitch),up=smooth((f.t-f.riseAt)/.53)
+ let run=Math.min(1,f.t/f.run),drop=smooth((f.t-f.run)/f.pitch),up=smooth((f.t-f.riseAt)/standSeconds)
  f.beat=(.76*run+.24*run*run)*f.steps*pi
  f.down=f.fall?drop*(1-up):0
  f.lean=smooth(f.t/.12)*(1-(f.fall?up:drop))
@@ -343,6 +343,7 @@ function tripTick(m,dt){
   tripFollowers(m,f)
  }
  if(f.fall?up>=1:drop>=1){
+  if(f.fall){m.standingUntil=time+.3;m.startled=Math.max(m.startled||0,m.standingUntil)}
   m.trip=null;m.steadyUntil=time+4+rnd(2.5);m.rethink=0;m.goal=null
   m.recovery=Math.max(m.recovery,.22)
  }else if(f.fall&&f.landed&&up>0&&!f.rising){

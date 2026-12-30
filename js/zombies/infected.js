@@ -18,7 +18,7 @@ function makeStrain(m,kind){
  return m
 }
 function placeSleepers(){
- let slots=8-z.filter(m=>m.sleeping).length
+ let slots=3-z.filter(m=>m.sleeping).length
  if(slots<=0||!nodes.length)return
  // Nodes are stored by district. Sample across the whole network, not a contiguous block.
  const nearby=nodes.filter(q=>Math.abs(q.x-p.x)<1850&&Math.abs(q.y-p.y)<1850)
@@ -30,9 +30,10 @@ function placeSleepers(){
   spawnOne(false,false,13,{x:q.x,y:q.y,street:true});slots--
  }
 }
+const standSeconds=1.8
 function wakeSleeper(m){
  if(!m.sleeping)return
- m.sleeping=false;m.woke=time;m.startled=time+.48;m.goal=null;m.rethink=0
+ m.sleeping=false;m.woke=time;m.standingUntil=time+standSeconds+.3;m.startled=m.standingUntil;m.goal=null;m.rethink=0
  m.a=Math.atan2(p.y-m.y,p.x-m.x)
  playFX('drag',.55,m,.85)
 }
@@ -187,7 +188,7 @@ function fallenPose(g,art,u){
  stamp(art.skull,3,0,.58*(1-u),1,g)
 }
 function proneInfected(m){
- const art=infectedArt(design(m)),u=m.sleeping?0:clamp((time-m.woke)/.48,0,1)
+ const art=infectedArt(design(m)),u=m.sleeping?0:clamp((time-m.woke)/standSeconds,0,1)
  rot(m.x,m.y,m.a,()=>{
   oval(-9,2,23,11,'#04091490')
   oval(-4,-4,12,7,'#45182187')

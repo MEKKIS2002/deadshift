@@ -51,6 +51,19 @@ function recoverRaidGear(r){
  const s=stores(),kit=profile.kit
  kit.armor??={};kit.gear??={}
  let packed=0,safe=0
+ for(const q of p.packGear||[]){
+  if(q.type==='wear'){
+   const key=freeArmorKey(s,q.slot);s.armor[key]=q.tier+1;s.gear[key]=savedArmor(q);safe++;continue
+  }
+  if(q.type==='backpack'){rig().owned[q.index]=true;safe++;continue}
+  if(q.type==='melee'){(s.blades??=[]).push({type:'melee',index:q.index,uses:q.uses,w:43,h:14});safe++;continue}
+  s.stock.push(q.i);s.stockFits.push(q.fitting??null);s.stockBought.push(!!q.purchased);safe++
+ }
+ p.packGear=[]
+ if(p.melee?.uses>0){
+  kit.melee={type:'melee',index:p.melee.index,uses:p.melee.uses,w:43,h:14}
+  r.kept.push(meleeGear[p.melee.index].name)
+ }
  for(const key of ['main','side']){
   const n=p[key]
   const fitting=p.fits?.[key]??null
@@ -141,10 +154,10 @@ const stockCols=12
 function stockCopies(list){
  const copies=[],gunsSeen={}
  for(const a of list){
-  const id=a.category==='Weapons'?'gun'+a.n:a.key
+  const id=a.category==='Weapons'&&!a.blade?'gun'+a.n:a.key
   const start=gunsSeen[id]||0
   if(a.category==='Weapons')gunsSeen[id]=start+1
-  const [w,h]=({helmet:[2,2],vest:[3,2],gloves:[1,2],boots:[2,2],pack:[3,3],rig:[3,2],mask:[2,2],liner:[2,2],main:[4,2],side:[2,1]})[a.slot]||[1,1]
+  const [w,h]=a.blade?[3,1]:({helmet:[2,2],vest:[3,2],gloves:[1,2],boots:[2,2],pack:[3,3],rig:[3,2],mask:[2,2],liner:[2,2],main:[4,2],side:[2,1]})[a.slot]||[1,1]
   for(let i=0;i<(a.count??1);i++)copies.push({...a,w,h,uid:id+'-'+(start+i),key:a.key+(i?'-'+i:'')})
  }
  return copies
@@ -177,6 +190,13 @@ function stockLayout(list,saved){
  return {layout,fits,height:Math.max(8,Math.ceil(cells.length/stockCols)+2)}
 }
 const filteredBoard={}
+function storeBlade(index){
+ const stock=stores().blades??=[],k=profile.kit,old=k.melee
+ if(index>=0&&!stock[index])return
+ k.melee=index<0?null:stock.splice(index,1)[0]
+ if(old)stock.push(old)
+ saveProfile();stashPage()
+}
 function stashPage(filter='All',selected='',confirmSale=false){
  const s=stores(),kit=profile.kit
  let rows=[],packed=[]
@@ -220,6 +240,12 @@ function stashPage(filter='All',selected='',confirmSale=false){
   ;(equipped?packed:rows).push({slot,key:'f'+i,field:i,category:'Armor',name,tag:stats,art:img(fieldSprite(i).toDataURL()),tone:rarities[fieldTier(i)??0].color,
    note:stats+' · '+note,button,disabled})
  }
+ const blade=(q,i)=>{
+  const def=meleeGear[q.index]
+  return {key:'blade'+i,category:'Weapons',blade:true,name:def.name,tone:rarities[def.tier].color,art:img(meleeIcon(q.index).toDataURL()),note:q.uses+' uses left',button:i<0?'Unequip':'Equip',action:'storeBlade('+i+')'}
+ }
+ ;(s.blades||[]).forEach((q,i)=>rows.push(blade(q,i)))
+ if(kit.melee)packed.push(blade(kit.melee,-1))
  const compare=(a,b)=>(stashSort?0:categories.indexOf(a.category)-categories.indexOf(b.category))||a.name.localeCompare(b.name)
  rows=stockCopies(rows).sort(compare);packed=stockCopies(packed)
  const visible=rows.filter(a=>filter==='All'||a.category===filter)
@@ -230,7 +256,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  const {layout,fits,height}=stockLayout(visible,viewState.stockLayout)
  const pick=[...visible,...packed].find(a=>a.key===selected)||visible[0]||packed[0]
  const stockArea=(a,[x,y])=>(y+1)+' / '+(x+1)+' / span '+a.h+' / span '+a.w
- const armorSale=pick?.category==='Armor'&&pick.field==null,sale=armorSale||pick?.category==='Weapons'
+ const armorSale=pick?.category==='Armor'&&pick.field==null,sale=armorSale||pick?.category==='Weapons'&&!pick.blade
  const offer=armorSale?'Sell · ◈ '+money(armorRefund(pick.tier)):sale&&pick.n!=null?'Sell · ◈ '+money(gunOffer(pick.key,pick.n)):'Discard'
  const tile=(a,slot)=>{
   const attrs=slot?`data-slot="${slot}"`:''
@@ -249,7 +275,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  <div class="stkArms">${worn('main')}${worn('side')}</div>
  <div class="stkWear"><div>${armorSlots.map(worn).join('')}</div><canvas class="operator" width="64" height="116" data-wear></canvas><div>${['pack','rig','mask','liner'].map(worn).join('')}</div></div>
  <h3>Backpack ${vestCapacity()?'+ vest':''} <small>${packedTotal()}/${packCapacity(rig().pack)+vestCapacity()} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
- <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
+ <div class="stkBag" data-slot="bag">${kit.melee?tile(packed.find(a=>a.blade),'melee'):''}${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
  <p>Drag to arrange. Shift-click to equip or store one item.</p></div>
  <div class="stkShelf"><h3>Reserve <button class="sortStock" onclick="masteryPage()">Mastery</button> <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
@@ -264,7 +290,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  const entries=new Map([...packed,...visible].map(a=>[a.key,a]))
  for(const el of root.querySelectorAll('[data-key]')){
   const a=entries.get(el.dataset.key)
-  if(a?.gear||a?.category==='Weapons')gearHover(el,a.gear||{type:'dropped',i:a.n},loadout,packed.includes(a))
+  if(a?.gear||a?.category==='Weapons'&&!a.blade)gearHover(el,a.gear||{type:'dropped',i:a.n},loadout,packed.includes(a))
   else if(a?.field!=null)fieldCard(el,a.field)
   else if(a)itemCard(el,()=>({title:a.name,kind:a.category,tone:a.tone,note:a.note}))
  }
