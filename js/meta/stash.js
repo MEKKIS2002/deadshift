@@ -190,14 +190,14 @@ function stockLayout(list,saved){
  return {layout,fits,height:Math.max(8,Math.ceil(cells.length/stockCols)+2)}
 }
 const filteredBoard={}
-function storeBlade(index){
+function storeBlade(index,filter='All'){
  const stock=stores().blades??=[],k=profile.kit,old=k.melee
  if(index>=0&&!stock[index])return
  k.melee=index<0?null:stock.splice(index,1)[0]
  if(old)stock.push(old)
- saveProfile();stashPage()
+ saveProfile();stashPage(filter)
 }
-function stashPage(filter='All',selected='',confirmSale=false){
+function stashPage(filter='All',selected='',confirmSale=false,click=null){
  const s=stores(),kit=profile.kit
  let rows=[],packed=[]
  const plain=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -242,7 +242,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  }
  const blade=(q,i)=>{
   const def=meleeGear[q.index]
-  return {key:'blade'+i,category:'Weapons',blade:true,name:def.name,tone:rarities[def.tier].color,art:img(meleeIcon(q.index).toDataURL()),note:q.uses+' uses left',button:i<0?'Unequip':'Equip',action:'storeBlade('+i+')'}
+  return {key:'blade'+i,slot:'melee',index:i,category:'Weapons',blade:true,name:def.name,tone:rarities[def.tier].color,art:img(meleeIcon(q.index).toDataURL()),note:q.uses+' uses left',button:i<0?'Unequip':'Equip',action:'storeBlade('+i+')'}
  }
  ;(s.blades||[]).forEach((q,i)=>rows.push(blade(q,i)))
  if(kit.melee)packed.push(blade(kit.melee,-1))
@@ -263,20 +263,21 @@ function stashPage(filter='All',selected='',confirmSale=false){
   if(!a)return `<div ${attrs} class="stkItem vacant"><small>${slot==='main'?'Primary':slot==='side'?'Sidearm':slot==='rig'?'Utility vest':slot}</small><span>+</span></div>`
   const position=(slot?'':'grid-area:'+stockArea(a,layout[a.uid])+';')+(a.category==='Weapons'||a.category==='Armor'?'--gear:'+a.tone:'')
   const label=a.w>1&&a.h>1||slot&&slot!=='bag'
-  return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}')" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}</button>`
+  return `<button ${attrs} draggable="${!slot||!a.disabled}" data-key="${a.key}" class="stkItem ${a===pick?'chosen':''} ${a.category==='Materials'?'ingredient':''}" style="${position}" onclick="stashPage('${filter}','${a.key}',false,event)" aria-label="${a.name}" title="${a.name}">${a.art}${label?'<b>'+a.name+'</b>':''}</button>`
  }
  const tabs=['All','Weapons','Armor','Supplies','Materials'].map(t=>tabBtn(filter===t,t==='Weapons'?'Armory':t,`stashPage('${t}')`)).join('')
  const nav=upgradeTab(0)+tabBtn(false,'High Stakes','stakeGuide()')+(roomLocked(1)?'':tabBtn(false,'Facilities','facilityPage(1)'))+(roomLocked(6)?'':tabBtn(false,'Shop','quartermaster(0)'))+(insideVan()?tabBtn(false,'Dispatch','truckPage()'):'')
  const worn=slot=>tile(packed.find(a=>a.slot===slot),slot)
  const bag=packed.filter(a=>a.slot==='bag')
+ const packScroll=layer.querySelector('.stkPack')?.scrollTop||0
  const old=layer.querySelector('.stkGrid')?.scrollTop||0
  hubFrame('Storage','EQUIPMENT DEPOT',`<div class="stk">
  <div class="stkPack"><h3>Raid loadout <small>Equipped</small></h3>
- <div class="stkArms">${worn('main')}${worn('side')}</div>
+ <div class="stkArms">${worn('main')}${worn('side')}${worn('melee')}</div>
  <div class="stkWear"><div>${armorSlots.map(worn).join('')}</div><canvas class="operator" width="64" height="116" data-wear></canvas><div>${['pack','rig','mask','liner'].map(worn).join('')}</div></div>
  <h3>Backpack ${vestCapacity()?'+ vest':''} <small>${packedTotal()}/${packCapacity(rig().pack)+vestCapacity()} · ${packedCount()}/${packLimit()} UTILITY</small></h3>
- <div class="stkBag" data-slot="bag">${kit.melee?tile(packed.find(a=>a.blade),'melee'):''}${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
- <p>Drag to arrange. Shift-click to equip or store one item.</p></div>
+ <div class="stkBag" data-slot="bag">${bag.map(a=>tile(a,'bag')).join('')}${Array.from({length:Math.max(0,utilitySpace())},()=>tile(null,'bag')).join('')}</div>
+ <p>Drag gear · Double-click to store</p></div>
  <div class="stkShelf"><h3>Reserve <button class="sortStock" onclick="masteryPage()">Mastery</button> <button class="sortStock">Sort · ${stashSort?'A–Z':'Type'}</button><small> ${s.stock.length} OF ${rackSize()} GUNS</small></h3>
  <nav class="hTabs">${tabs}</nav>
  <div class="stkGrid" data-slot="reserve"><div class="stockBoard" style="grid-template-rows:repeat(${height},8.333333cqw)">${visible.map(a=>tile(a)).join('')}<i class="stockGhost"  hidden></i></div></div></div>
@@ -296,6 +297,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
  }
  const operator=root.querySelector('[data-wear]')
  drawOperator(operator,loadout.kit)
+ root.querySelector('.stkPack').scrollTop=packScroll
  if(selected)root.querySelector('.stkGrid').scrollTop=old
  const grid=root.querySelector('.stkGrid'),board=root.querySelector('.stockBoard'),ghost=board.querySelector('.stockGhost')
  let source,dx,dy
@@ -306,7 +308,13 @@ function stashPage(filter='All',selected='',confirmSale=false){
  function transfer(a,pos){
   const fromBag=packed.includes(a)
   if(!a.slot||a.disabled)return
-  if(a.field!=null){
+  if(a.blade){
+   if(fromBag&&pos){
+    layout['blade'+(s.blades?.length||0)+'-0']=pos
+    viewState.stockLayout=layout
+   }
+   storeBlade(a.index,filter)
+  }else if(a.field!=null){
    const i=a.field,r=rig()
    if(!r.owned[i]||!fieldFits(i,fromBag))return
    if(packSpecs[i])r.pack=fromBag?0:i
@@ -338,10 +346,14 @@ function stashPage(filter='All',selected='',confirmSale=false){
  root.addEventListener('click',e=>{
   const key=e.target.closest('[data-key]')?.dataset.key
   const a=key&&[...visible,...packed].find(v=>v.key===key)
-  if(!e.shiftKey||!a?.slot||a.disabled)return
+  if(!a?.slot||a.disabled)return
+  // The first click redraws the inspector and replaces the original button.
+  const twice=click&&click.detail&&e.detail&&selected===key&&packed.includes(a)&&
+   e.timeStamp-click.timeStamp<500&&Math.hypot(e.clientX-click.clientX,e.clientY-click.clientY)<8
+  if(!e.shiftKey&&!twice)return
   e.stopPropagation();transfer(a)
  },true)
- if(!confirmSale&&(pick?.slot==='bag'||pick?.category==='Armor'))root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
+ if(!confirmSale&&(pick?.slot==='bag'||pick?.category==='Armor'||pick?.blade))root.querySelector('.stkInfo .go').onclick=()=>transfer(pick)
  root.querySelector('.sortStock:last-of-type').onclick=()=>{
   stashSort=1-stashSort
   viewState.stockLayout=stockLayout(visible.slice().sort(compare),{}).layout
@@ -350,13 +362,13 @@ function stashPage(filter='All',selected='',confirmSale=false){
  root.ondragstart=e=>{
   const el=e.target.closest('[data-key]')
   source=el&&[...packed,...visible].find(a=>a.key===el.dataset.key)
-  if(!source){clear();e.preventDefault();return}
+  if(!source||packed.includes(source)&&source.disabled){clear();e.preventDefault();return}
   const rect=el.getBoundingClientRect()
   dx=rows.includes(source)?Math.floor((e.clientX-rect.left)*source.w/rect.width):0
   dy=rows.includes(source)?Math.floor((e.clientY-rect.top)*source.h/rect.height):0
   e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',source.name)
   handleItem(source,true);el.classList.add('lifting')
-  if(rows.includes(source)&&!source.disabled&&(source.field!=null||source.category==='Armor'))operator.classList.add('valid')
+  if(rows.includes(source)&&!source.disabled&&source.slot)operator.classList.add('valid')
   if(rows.includes(source)&&source.slot&&!source.disabled)
    root.querySelectorAll('[data-slot="'+source.slot+'"]').forEach(q=>q.classList.add('valid'))
  }
@@ -364,7 +376,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   const r=board.getBoundingClientRect(),unit=r.width/stockCols
   const x=Math.floor((e.clientX-r.left)/unit)-dx,y=Math.floor((e.clientY-r.top)/unit)-dy
   const ok=fits(source,x,y)&&(!packed.includes(source)||!source.disabled)
-  ghost.hidden=false;ghost.classList.toggle('invalid',!ok)
+  ghost.hidden=!ok&&packed.includes(source);ghost.classList.toggle('invalid',!ok)
   ghost.style.gridArea=stockArea(source,[Math.max(0,Math.min(x,stockCols-source.w)),Math.max(0,y)])
   return ok?[x,y]:null
  }
@@ -375,7 +387,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   const target=e.target.closest('.valid')
   root.querySelectorAll('.hovered').forEach(el=>el.classList.remove('hovered'))
   if(grid.contains(e.target)){
-   if(!destination(e))return
+   if(!destination(e)&&!packed.includes(source))return
   }else if(target)target.classList.add('hovered')
   else return
   e.preventDefault();e.dataTransfer.dropEffect='move'
@@ -386,7 +398,7 @@ function stashPage(filter='All',selected='',confirmSale=false){
   const a=source,pos=grid.contains(e.target)?destination(e):null
   const wear=operator.classList.contains('valid')&&e.target===operator
   clear()
-  if(wear)return transfer(a)
+  if(wear||packed.includes(a)&&grid.contains(e.target))return transfer(a,pos)
   if(pos&&rows.includes(a)){
    handleItem(a);layout[a.uid]=pos;viewState.stockLayout=layout
    saveProfile();stashPage(filter,a.key)

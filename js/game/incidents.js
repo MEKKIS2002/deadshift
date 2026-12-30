@@ -118,9 +118,9 @@ function useIncident(q){
  if(q.kind===2){
   if(time>=q.until)return
   Object.assign(q,{id:'rescue',active:true,name:'Emergency airlift',color:'#8cf4c6',col:'#8cf4c6',risk:'#ffc366',
-   wave:1,r:58,time:14,loud:.65,mult:1,until:time+60,pulse:time})
+   wave:1,r:58,time:14,loud:.65,mult:.75,until:time+60,pulse:time})
   p.emergency=q;p.answered=1
-  transmit(q,'Airlift confirmed · Hold 14s / Full value')
+  transmit(q,'Airlift confirmed · Hold 14s / −25% XP, coins & valuables')
   return
  }
  q.done=true

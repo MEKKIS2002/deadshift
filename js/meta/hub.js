@@ -152,7 +152,7 @@ function truckPage(){
  let loadout=[fieldCatalog[rig().pack][0],...([3,4,rig().vest].filter(i=>i!=null&&fieldActive(i)).map(i=>fieldCatalog[i][0])),kit.main!=null?guns[kit.main][0]:null,kit.side!=null?guns[kit.side][0]:null,...armorSlots.filter(s=>kit.armor?.[s]).map(s=>rarities[kit.armor[s]-1].name+' '+s),...items.map((a,j)=>kit.bag[j]?kit.bag[j]+'× '+a[0]:null),eq!=null&&!resting(eq)?recruits[eq][0][0]:null].filter(Boolean)
  for(const [name,,,,key] of raidCare)if(outpost()[key])loadout.push(name)
  let list=raidMaps.map(x=>`<button  ${mapLocked(x.id)?'disabled':''} class="mapRow ${x.id===mapSel?'on':''} ${x.open&&!mapLocked(x.id)?'':'closed'}" onclick="mapSel='${x.id}';truckPage()"><b>${x.name}</b><small>${mapLocked(x.id)?'Locked · '+profile.extractions+' / '+mapGoal(x.id)+' extractions':x.open?x.sub:'Coming soon'}</small>${x.open&&!mapLocked(x.id)?raidMeter('Difficulty',x.difficulty,'#ed915e')+raidMeter('Loot value',x.lootValue,'#80d8af'):''}</button>`).join('')
- let exits=m.open?(m.id==='sunburn'?sunExits:m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
+ let exits=m.open?(m.id==='sunburn'?(typeof sunExits==='undefined'?[]:sunExits):m.id==='city'?cityExits:westExits).map(q=>`<div class="exit" style="--tone:${q.risk}"><b>${q.name}</b><span>Opens wave ${q.wave} · hold ${q.time} s</span><em class="${q.mult<1?'down':'up'}">${q.mult<1?'−':'+'}${Math.round(Math.abs(q.mult-1)*100)}%</em></div>`).join(''):''
  dispatchScreen(` <div class="deploy"><nav class="maplist"><div class="termHead">01 &nbsp; DESTINATIONS</div>${list}</nav>
  <div class="mapView">
  <div class="mapCap"><b>${m.name}</b>${outpost().active!=null||baseSignalReady()?`<button class="routeTask" onclick="radioPage()">${dispatchCall(m.id)} →</button>`: ""}</div>
@@ -184,6 +184,39 @@ function dispatchScreen(body,command,board=null){
   if(b)playFX("terminalKey",.32,null,(b.classList.contains("go")?.78:1)+rnd(.08))
  },true)
 }
+let sunLoading=false
+async function launchSunburn(){
+ if(sunLoading)return
+ sunLoading=true
+ const panel=document.createElement('div')
+ panel.id='bootScreen'
+ panel.innerHTML='<b>NIGHT<i>WATCH</i></b><span>LOADING SUNBURN<em></em></span>'
+ document.querySelector('main').appendChild(panel)
+ try{
+  // Recover interrupted script requests before touching the shared map tables.
+  for(const [file,missing] of [
+   ['yard',typeof sunYard==='undefined'],['rooms',typeof sunFurnish==='undefined'],
+   ['desert',typeof motelPlan==='undefined'],['interactive',typeof sunInstall==='undefined'],
+   ['diner',typeof deploySunburn==='undefined']
+  ]){
+   if(!missing)continue
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='sunburn/'+file+'.js?retry='+Date.now()
+    script.onload=resolve
+    script.onerror=()=>reject(new Error('Could not load '+file))
+    document.body.appendChild(script)
+   })
+  }
+  deploySunburn()
+  panel.remove()
+  sunLoading=false
+ }catch(error){
+  console.error('Sunburn deployment failed',error)
+  panel.innerHTML='<span>SUNBURN COULD NOT LOAD</span><button class="go">RELOAD GAME</button>'
+  panel.querySelector('button').onclick=()=>location.reload()
+ }
+}
 function deploy(id){
  if(mapLocked(id))return
  if(!['city','westbridge','sunburn'].includes(id))return
@@ -194,7 +227,7 @@ function deploy(id){
   location.reload()
   return
  }
- if(id==='sunburn')return deploySunburn()
+ if(id==='sunburn')return launchSunburn()
  if(id==='westbridge')return deployWestbridge()
  playFX('rack',.5,null,.7)
  if(!cityLoaded){

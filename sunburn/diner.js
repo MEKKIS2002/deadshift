@@ -2,7 +2,7 @@
 const sunX=24000,sunY=-2000
 const sunExits=[
  {id:'truck',name:'Back Alley',x:sunX+174,y:sunY+687,tx:sunX+270,ty:sunY+687,r:76,wave:3,time:10,loud:0,mult:.5,col:'#ffcd76',risk:'#75dd93',note:'Quiet pickup · −50% XP, coins & valuables'},
- {id:'truck',name:'Route 9 Barricade Van',x:sunX+1870,y:sunY+1378,tx:sunX+1966,ty:sunY+1378,r:92,wave:6,time:16,loud:.35,mult:1,col:'#69edba',risk:'#efbf61',note:'Engine noise · Full payout'}
+ {id:'truck',name:'Route 9 Barricade Van',x:sunX+1870,y:sunY+1378,tx:sunX+1966,ty:sunY+1378,r:92,wave:6,time:16,loud:.35,mult:.75,col:'#69edba',risk:'#efbf61',note:'Engine noise · −25% XP, coins & valuables'}
 ]
 const sunOpenings=[],sunRooms=[],sunFuel=[],sunSwitches=[]
 let sunLift,sunEdge,sunRoad

@@ -51,7 +51,7 @@ function packFloorGear(q){
  const index=floorGuns.indexOf(q)
  if(index<0)return
  const bag=p.packGear??=[]
- if(!cargoFits(q))return say('No room for this weapon')
+ if(!cargoFits(q))return say('Not enough backpack space')
  const {i,loaded,reserve,fitting,purchased}=q
  bag.push(q.type==='dropped'?{type:'dropped',i,loaded,reserve,fitting,purchased}:
   q.type==='wear'?{...savedArmor(q),life:q.life,bought:q.bought}:

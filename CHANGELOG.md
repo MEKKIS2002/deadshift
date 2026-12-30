@@ -5,7 +5,7 @@ Versions 0.1–2.0 group the original updates and their follow-up fixes retrospe
 ## 2.7 — Sunburn Freight Yard & Field Gear
 
 - Explore the weigh station, trading post and scrapyard. Vault the diner counter or motel windows, find the Room 03 key, flood the apron or lure infected with the payphone.
-- Use Shift + F to pack spare gear. Rolled packs take two cells. Carry melee weapons home and scrap guns for more metal at higher rarities.
+- F equips empty slots and packs spare gear automatically. Shift + F always packs. Rolled packs take two cells. Carry melee weapons home and scrap guns for more metal at higher rarities.
 - Locked facilities stay behind closed doors. The Quartermaster and Companions have separate entrances. Choose new hairstyles, beards, jackets and pants in the bathroom.
 - Infected take longer to stand before attacking. Sleepers, military convoys, crash sites and supply drops are rarer.
 - Veil XL now needs one smoke grenade and Shard needs one grenade in addition to their materials.

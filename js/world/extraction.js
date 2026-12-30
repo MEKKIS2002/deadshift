@@ -2,10 +2,10 @@
 // (extra hordes) and a reward multiplier on XP and coins. Built with the city so
 // the cover is part of the collision maps; the raidtime lives in meta/extraction.js.
 const extractSites=[
- {id:'boat',name:'Fishing Boat',x:2648,y:2650,r:100,bx:2734,by:2644,wave:2,time:15,loud:0,mult:.5,col:'#ffc66a',risk:'#5fcf5a',
-  note:'Quiet: no extra infected · −50% XP, coins & valuables'},
- {id:'west',name:'West Landing',x:-40,y:745,r:115,wave:7,time:30,loud:.6,mult:.8,col:'#ff4a32',risk:'#f2c14e',
-  note:'Some extra infected · −20% XP, coins & valuables'},
+ {id:'boat',name:'Fishing Boat',x:2648,y:2650,r:100,bx:2734,by:2644,wave:2,time:15,loud:0,mult:.6,col:'#ffc66a',risk:'#5fcf5a',
+  note:'Quiet: no extra infected · −40% XP, coins & valuables'},
+ {id:'west',name:'West Landing',x:-40,y:745,r:115,wave:7,time:30,loud:.6,mult:.75,col:'#ff4a32',risk:'#f2c14e',
+  note:'Some extra infected · −25% XP, coins & valuables'},
  {id:'east',name:'Evac Pad',x:11300,y:-690,r:120,wave:13,time:45,loud:2.4,runners:3,mult:1.15,col:'#6ec3ff',risk:'#e0533c',
   note:'Very loud: big hordes · +15% XP, coins & valuables'}
 ]

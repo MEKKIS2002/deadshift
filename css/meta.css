@@ -327,7 +327,7 @@ p.lost{color:#ff9f8a}
 .stkPack{background:#13191e;border-right:2px solid #35414a}
 .stkPack h3 small{color:#e4b06b}
 .stkPack>div{display:grid;gap:.42cqw;margin-bottom:.85cqw}
-.stkArms{grid-template-columns:2fr 1fr;height:9cqw}
+.stkArms{grid-template-columns:2fr 1fr 1fr;height:9cqw}
 .stkArmor,.stkBag{grid-template-columns:repeat(4,1fr);height:7.7cqw}
 .stkShelf{display:flex;flex-direction:column}
 .stkShelf .hTabs{flex:none;height:3cqw;margin-bottom:.55cqw}
@@ -703,3 +703,5 @@ p.lost{color:#ff9f8a}
 #layer .dispatch .frequency .payout button:disabled{background:#163e30;color:var(--t2)}
 .dispatch .frequency .legList b{background:#113327;padding:.3cqw .6cqw}
 .dispatch .frequency .legList{margin:.5cqw 0}
+
+.stkItem img{pointer-events:none}
