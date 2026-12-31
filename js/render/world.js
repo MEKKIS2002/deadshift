@@ -1,5 +1,5 @@
 function world(t){
- let v=view(),hw=520*v+160,hh=300*v+160
+ const v=view(),hw=520*v+160,hh=300*v+160
  if(mapName==='sunburn')sunHorizon()
  else if(mapName!=='westbridge'&&(p.x-hw<-OX||p.y-hh<-OY||p.x+hw>X-OX||p.y+hh>Y-OY)){
   let x0=p.x-hw,y0=p.y-hh,w=hw*2,h=hh*2,coastY=p.x<5600?2640:2550
@@ -14,7 +14,7 @@ function world(t){
    }
   }
  }
- const _v=view(),_hw=540*_v+Math.abs(lookX)+40,_hh=320*_v+Math.abs(lookY)+40
+ const _v=v,_hw=540*_v+Math.abs(lookX)+40,_hh=320*_v+Math.abs(lookY)+40
  const _sx=Math.max(0,Math.floor(p.x-_hw+OX)),_sy=Math.max(0,Math.floor(p.y-_hh+OY))
  const _sw=Math.min(X-_sx,Math.ceil(_hw*2)),_sh=Math.min(Y-_sy,Math.ceil(_hh*2))
  if(_sw>0&&_sh>0)c.drawImage(floor,_sx,_sy,_sw,_sh,_sx-OX,_sy-OY,_sw,_sh)
@@ -24,16 +24,18 @@ function world(t){
  drawCabinets()
  manholes()
  if(mode!=='home'){drawRaidTraces(_hw,_hh);drawWreckage(v)}
+ const _rx=520*v+80,_ry=300*v+80
  if((typeof eastGridOut==='undefined'||!eastGridOut)&&mode!=='home'&&typeof roofGlows!=='undefined'){
   for(let q of roofGlows){
-   if(Math.abs(q.x-p.x)>520*v+80||Math.abs(q.y-p.y)>300*v+80)continue
+   if(Math.abs(q.x-p.x)>_rx||Math.abs(q.y-p.y)>_ry)continue
    if(q.dormer)box(q.x,q.y,22,4,'#fbd391')
    else rot(q.x,q.y,q.ang,()=>{box(0,-4,18,6,'#f7bd7c');glow(8,0,38,'#f7b16d42')})
   }
  }
- for(let l of lights)if(Math.abs(l.x-p.x)<560*_v&&Math.abs(l.y-p.y)<360*_v){
+ const inHome=mode!=='home'&&inside(p.x,p.y),_lx=560*_v,_ly=360*_v
+ for(let l of lights)if(Math.abs(l.x-p.x)<_lx&&Math.abs(l.y-p.y)<_ly){
  let lv=current(l)
- if(mode!=='home'&&(inside(l.x,l.y)||inside(p.x,p.y))&&!clearSight(l))continue
+ if(mode!=='home'&&(inHome||inside(l.x,l.y))&&!clearSight(l))continue
  if(l.post)streetFixture(l)
  else if(!l.kind&&lv>0){
   c.save();c.globalAlpha*=lv
@@ -52,11 +54,12 @@ function world(t){
  })
  if(mode!=='home'){c.save();clipView();drawBodies();drawBloodySteps();c.restore();debris()}drawRouteMarks();drawStreetSets(t);openedFurniture();drawWallCases();traffic(t);busGlass();cover()
  bankDraw(t);precinctDraw(t);drawExtraction(t)
- for(let q of stations)if(q.type!=='crate'&&q.type!=='wall'&&mode!=='home'&&dist(p,q)<610*view()&&!q.used)faded(q,seenAlpha(q,20),()=>rot(q.x,q.y,0,()=>{
+ const _sr=610*v,_dr=600*v
+ for(let q of stations)if(q.type!=='crate'&&q.type!=='wall'&&mode!=='home'&&dist(p,q)<_sr&&!q.used)faded(q,seenAlpha(q,20),()=>rot(q.x,q.y,0,()=>{
  let type=q.type||'loot',[title,col,sym]=info[type]
  if(type==='bench')workTable();else vending(q,t);return
  }))
- for(let g of doors)if(dist(p,g)<600*view())faded(g,mode==='home'?1:fadeSeen(g,doorSeen(g)),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
+ for(let g of doors)if(dist(p,g)<_dr)faded(g,mode==='home'?1:fadeSeen(g,doorSeen(g)),()=>rot(g.x,g.y,g.a,()=>{c.scale((g.span||48)/48,1);barricade(g)}))
  if(mode!=='home'){c.save();clipView();drawWallBlood();c.restore()}
 }
 // Propped open tactical weapon case leaning against an interior house wall.

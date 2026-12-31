@@ -1,3 +1,8 @@
+function attachFogAudio(){
+ if(!master||!ambGain||ambGain.outdoor||typeof fogRainPCM==='undefined'||typeof fogInsidePCM==='undefined')return
+ ambGain.outdoor=fogBed(fogRainPCM,false)
+ ambGain.indoor=fogBed(fogInsidePCM,true)
+}
 function audioInit(){
  if(!ac||master)return
  master=ac.createGain();let limit=ac.createDynamicsCompressor()
@@ -209,8 +214,7 @@ sample('boom',2.2,L=>{
  }
  ambient=ac.createBufferSource();ambient.buffer=library.rain;ambient.loop=true
  ambGain=ac.createGain();ambGain.gain.value=0;ambient.connect(ambGain).connect(master);ambient.start()
- ambGain.outdoor=fogBed(fogRainPCM,false)
- ambGain.indoor=fogBed(fogInsidePCM,true)
+ attachFogAudio()
 }
 function playFX(key,volume=1,q=null,pitch=1,wait=0,suppressed=false){
  if(pendingMenuClick){clearTimeout(pendingMenuClick);pendingMenuClick=0}
@@ -348,11 +352,11 @@ function rainTarget(node,value){
 function mixRain(running,inside,fog,power){
  const volume=inBase()||mapName==='sunburn'?0:prefs.rain/100
  rainTarget(ambGain,!running?.012*volume:fog?0:(inside?.043:.175)*power*volume)
- rainTarget(ambGain.outdoor,fog&&!inside?.155*power*volume:0)
- rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
+ if(ambGain.outdoor)rainTarget(ambGain.outdoor,fog&&!inside?.155*power*volume:0)
+ if(ambGain.indoor)rainTarget(ambGain.indoor,fog&&inside?.32*power*volume:0)
 }
 function acoustics(dt){
- if(master)desertSound(mapName==="sunburn"&&worldRunning())
+ if(master&&typeof desertSound==='function')desertSound(mapName==="sunburn"&&worldRunning())
  if(!master)return
  const running=worldRunning()
  if(baseMotor||inBase())baseAmbience(running&&inBase())
