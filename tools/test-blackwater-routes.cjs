@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
    lab.speed=0;lab.f0=lab.f4=lab.f5=lab.f6=true
    return roadIncidents.map(q=>[q.kind,q.x,q.y])
   }))
-  for(const kind of ['checkpoint','spill','collision','works']){
+  for(const kind of ['checkpoint','spill','collision','works','rollover']){
    await page.evaluate(kind=>{
     const q=roadIncidents.find(q=>q.kind===kind)
     if(!q)throw Error('Missing '+kind)
@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
   }
   console.log(await page.evaluate(()=>{
    const counts=[],seen=new Set()
-   clearBlackwaterRoutes()
+   clearRaidRoutes()
    const initial=[cars.length,movers.length,streetSites.length].join()
    const exits=extractSites.map(q=>({x:q.x,y:q.y-58,type:'shop'}))
    stations.push(...exits)
@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),path=require('node:path'),{pathToFileURL}
     }
     const paths=stationRoutes().routes
     if(paths.some(r=>baseline.includes(r.q)&&!r.path.length))throw Error('lost route '+i)
-    clearBlackwaterRoutes()
+    clearRaidRoutes()
     if([cars.length,movers.length,streetSites.length].join()!==initial)throw Error('leaked props')
    }
    if(seen.size!==12||!baseline.length)throw Error('missing variation or routes')

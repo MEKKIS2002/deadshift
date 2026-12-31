@@ -48,13 +48,13 @@ function resetRunState(){clearIncidents();crowdAt=-1;resetLab();lookX=lookY=0;if
  caches=[];drops=[];supplyTime=55+rnd(36);queue=[];p={kit:{},coins:0,valuables:[],crewBots:[],peace:0,cellKeys:new Set(),staffKeyUses:0,hasMasterKey:false,...marketSpawn,zoom:1,built:guns.map(()=>[]),mods:guns.map(()=>[]),ranks:{},deal:null,fort:0,salvage:0,guard:0,risk:1,spikes:0,cost:1,crew:0,bounty:0,quick:1,count:0,h:100,max:100,cash:100,scrap:0,receipts:{},finds:[],gun:0,side:0,main:null,ammo:[12],reserve:[packs[0]],bank:0,sideBank:0,item:-1,aimItem:false,nextMelee:0,bag:Array(items.length).fill(0),energy:0,itemCD:0,pouch:0,magnet:0,luck:0,yieldBonus:0,cd:0,re:0,hit:0,speed:188,power:1,rate:1,wall:640,stride:0,heading:0,kick:0,flare:0,barrel:0,heal:0,shotHeat:0,shotHeatAt:-100,fireExposedUntil:-100}
  z=[];shots=[];fx=[];blood=[];wave=kills=time=rest=left=spawn=ttl=shake=0;destination.x=-10000
 }
-function reset(randomStart=true){clearBlackwaterRoutes();resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
+function reset(randomStart=true){clearRaidRoutes();resetRunState();for(let v of vents){v.open=-10;v.hold=0}for(let v of cars){v.armed=!v.police&&rnd(1)<.3;v.on=rnd(1)<.19;v.timer=0}
  doors.forEach(g=>{if(g.stake){delete g.stake;delete g.code;g.cell=false}g.boards=g.reach=g.pushA=g.pushB=null;g.plated=false;g.grabDue=g.flexUntil=0;g.repairAfter=g.protectedUntil=0;g.wasDoor=false;g.wood=false;g.paid=0;g.h=0;g.hot=0;g.reinforced=false;g.thud=0})
  resetDestruction()
  resetMotors()
  for(let q of fixtures)if(q.active)machineMask(q,false)
- if(mapName==='sunburn')return resetSunburn()
- if(mapName==='westbridge')return resetWestbridge()
+ if(mapName==='sunburn'){resetSunburn();if(randomStart)rollRaidLayout();return}
+ if(mapName==='westbridge'){resetWestbridge();if(randomStart)rollRaidLayout();return}
  if(randomStart&&playedOnce){refreshHomes();resetDestruction()}
  if(randomStart)playedOnce=true
  shuffleMachines();resetSupply();changeSets()
@@ -69,6 +69,7 @@ function reset(randomStart=true){clearBlackwaterRoutes();resetRunState();for(let
  for(let j=0;j<Math.round(doors.length*.1)&&availableDoors.length;j++)
  availableDoors.splice(Math.floor(rnd(availableDoors.length)),1)[0].h=640
  resetRooms();stockCells();stockBank();stockWalls();gates.forEach(g=>g.h=100);resetHunts();for(let q of [...cars,...movers])if(!q.fixedAngle&&rnd(1)<(q.kind?.87:.46))moveMotor(q,0,0,(rnd(2)-1)*(q.small?pi:q.kind?.56:.23),true);refreshTrafficLinks();destination.x=-10000
+if(randomStart)rollRaidLayout()
 if(randomStart)for(let j=0;j<14;j++){
  let q=nodes[Math.floor(rnd(nodes.length))]
  if(q&&!blocked(q.x,q.y,12)&&!doors.some(g=>dist(g,q)<54)&&!floorGuns.some(v=>dist(v,q)<65))putOnFloor({x:q.x,y:q.y,...looseTreasure(q),angle:rnd(pi)})

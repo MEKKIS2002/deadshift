@@ -2,6 +2,13 @@
 
 Versions 0.1–2.0 group the original updates and their follow-up fixes retrospectively.
 
+## 2.9 — Dynamic Maps 2.0
+
+- Watch for overturned freight trucks on Blackwater streets and Route 9. Crashes, cargo spills, work crews’ equipment and checkpoints change the lanes you can take.
+- Westbridge now rearranges baggage trolleys, loose suitcases and seat rows around the terminal. Check the luggage for supplies.
+- Sunburn and Westbridge vary your starting position within the same arrival area. Extraction points and landmarks stay put.
+- Some ordinary doors start damaged or broken. On Blackwater and Sunburn, look for cracked glass, open vault routes and partly boarded windows.
+
 ## 2.8 — Inventory & Field Handling
 
 - Item rotation & manual placement — Press R while dragging to rotate gear across raid backpacks and Depot storage, placing items onto any open cells.

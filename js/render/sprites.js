@@ -434,7 +434,10 @@ function drawStreetSets(t){
    let R=seeded((q.ox||q.x)*7+(q.oy||q.y)*13)
    let key=q.kind+'|'+w+'|'+h+'|'+col+'|'+((q.ox||q.x)%11|0)+'|'+(q.kind==='nets'?(q.looted?1:0):0)
    let spr=propSprite(key,w,h,S=>{
-    if(q.kind==='works')paintSkip(S,S.w,S.h,R)
+    if(q.kind==='rollover')paintOverturned(S,col,R)
+    else if(q.kind==='baggage')paintBaggageCart(S,R)
+    else if(q.kind==='seating')paintGateSeats(S,col,R)
+    else if(q.kind==='works')paintSkip(S,S.w,S.h,R)
     else if(q.kind==='nets')paintNets(S,S.w,S.h,R,q.looted)
     else if(q.kind==='crates')paintWoodCrate(S,S.w,S.h,R,col)
     else if(q.kind==='cargo'||q.kind==='aid')paintFreight(S,S.w,S.h,R,col,q.kind==='aid')
@@ -504,4 +507,76 @@ function meadowSkin(x,y,w,h,seed){
   }
  }
  ctx.restore()
+}
+
+// Side panel exposed by a rollover. Generated once per paint variant.
+function paintOverturned(S,col,R){
+ const ink='#181b20',steel='#707373',rim='#adb1aa',rust='#805336'
+ S.box(3,31,144,12,'#454247',2)
+ S.box(1,3,100,37,col,2)
+ for(let x=7;x<99;x+=7){
+  S.rect(x,5,1,29,shadeHex(col,-.14));S.rect(x+1,5,1,29,shadeHex(col,.14))
+ }
+ S.rect(3,15,96,10,'#84382d');S.rect(3,25,96,2,'#e1ac62')
+ for(let x=4;x<100;x+=8){
+  S.set(x,6,ink);S.set(x,34,ink);S.rect(x,37,4,2,x%16===4?'#b54b30':'#d2ccb1')
+ }
+ // Northline freight stencil
+ const letters=['111101101101101','111101101101111','110101110101101','111010010010010','101101111101101','100100100100111','111010010010111','111101101101101','111100110100111']
+ letters.forEach((bits,i)=>{for(let k=0;k<15;k++)if(bits[k]==='1')S.set(23+i*6+k%3,17+Math.floor(k/3),'#f2e1c0')})
+ S.box(103,6,29,34,'#9e4938',3);S.box(128,20,21,21,'#91402e',3)
+ S.box(106,9,23,28,'#ad503a',2);S.box(108,11,19,13,'#24343c',2)
+ for(let y=12;y<22;y++)S.rect(111+Math.floor((21-y)*.8),y,3,'#4e6367')
+ S.rect(109,26,6,2,ink);S.rect(110,26,4,1,rim)
+ S.box(126,14,5,9,steel,1);S.rect(129,21,17,2,'#d27a4c')
+ S.rect(145,25,3,6,'#ffe3a4');S.box(145,34,6,7,steel,1)
+ S.box(94,39,22,9,steel,2);S.rect(97,40,2,7,ink);S.rect(110,40,2,7,ink)
+ for(let j=0;j<120;j++)S.rect(4+R()*137,27+R()*10,1+R()*3,1,j%3?rust:shadeHex(col,-.28))
+ for(const x of [18,39,132]){
+  for(const [r,color] of [[10,ink],[8,'#353537'],[6,ink],[5,rim],[3,'#555457'],[2,ink]]){
+   for(let y=-r;y<=r;y++){
+    const w=Math.floor(Math.sqrt(r*r-y*y))
+    S.rect(x-w,43+y,w*2+1,1,color)
+   }
+  }
+  for(let j=0;j<6;j++)S.set(x+4*Math.cos(j*pi/3),43+4*Math.sin(j*pi/3),ink)
+ }
+}
+function paintBaggageCart(S,R){
+ const rim='#aeb6b2',coal='#232932',gold='#da9d3f'
+ S.box(1,2,71,38,'#53606a',2);S.box(4,5,65,32,coal,1)
+ S.box(71,17,6,7,rim,1)
+ for(let x=6;x<68;x+=5)S.rect(x,6,2,29,'#384048')
+ for(let i=0;i<6;i++){
+  const x=6+i%3*21,y=6+Math.floor(i/3)*15
+  const tint=['#ac633c','#566a7c','#516754','#773844','#997c53','#475063'][Math.floor(R()*6)]
+  S.box(x,y,19,14,tint,2)
+  S.rect(x+6,y,7,2,coal);S.rect(x+8,y+1,4,1,rim)
+  for(const v of [3,15])S.rect(x+v,y+2,1,10,shadeHex(tint,-.5))
+  S.rect(x+10,y+3,4,3,'#eae1cc');S.rect(x+11,y+4,2,1,coal)
+ }
+ for(const y of [3,37])for(let x=4;x<66;x+=9)S.rect(x,y,5,2,gold)
+ for(const x of [2,25,46,68]){S.box(x,1,4,40,rim,1);S.rect(x+1,4,2,33,'#65707a')}
+}
+
+function paintGateSeats(S,col,R){
+ const steel='#94a4ac',dark='#252f37'
+ S.box(1,13,112,7,steel,1)
+ for(const x of [9,97])S.box(x,4,6,29,dark,1)
+ for(let i=0;i<4;i++){
+  const x=3+i*27
+  S.box(x,3,26,30,dark,3)
+  S.box(x+1,9,24,22,col,2)
+  S.box(x+1,2,24,8,shadeHex(col,.1),2)
+  S.rect(x+3,10,20,2,shadeHex(col,-.36))
+  for(let j=0;j<10;j++)S.set(x+4+R()*17,13+R()*14,shadeHex(col,.25))
+  if(R()<.26){
+   S.box(x+6,15,12,8,'#ded4bb')
+   S.rect(x+14,16,1,6,'#ae3d2a');S.rect(x+8,17,5,2,'#696961')
+  }
+ }
+ for(let j=0;j<=4;j++){
+  S.box(1+j*27,7,4,20,steel,1)
+  S.rect(2+j*27,10,2,14,'#38434b')
+ }
 }
