@@ -9,10 +9,8 @@ function inSightFan(x,y){
 function glimpse(m){
  if(Math.abs(m.x-p.x)>480*view()||Math.abs(m.y-p.y)>270*view())return false
  let x=m.x-viewX,y=m.y-viewY-(m.lift||0)
- for(let j of [0,-6,6,-11,11])for(let i of [0,-6,6,-11,11]){
- if(i*i+j*j<=160&&inSightFan(x+i,y+j))return true
- }
- return false
+ return inSightFan(x,y)||inSightFan(x-8,y-8)||inSightFan(x+8,y-8)||
+  inSightFan(x-8,y+8)||inSightFan(x+8,y+8)
 }
 const cloud=document.createElement('canvas');cloud.width=480;cloud.height=246
 let fog=cloud.getContext('2d')
@@ -54,10 +52,16 @@ function lightShape(l,r,x=l.x,y=l.y,roof=null){
 }
 // Reuse clipped pools across frames, keeping only the local neighbourhood.
 // Door changes invalidate the silhouette, flicker stays live on the destination.
-const lampTiles=new Map()
+const lampTiles=new Map(),lampKeys=new WeakMap()
 function lampStamp(dest,l,style){
  const room=style==='room',mask=style==='mask',r=l.radius*(room?1.48:1.25)
- const key=style+':'+l.x+':'+l.y+':'+r+':'+l.col+':'+l.kind
+ // Street flicker changes intensity, not the shape or material of the stamp.
+ let keys=lampKeys.get(l)
+ if(!keys||keys.x!==l.x||keys.y!==l.y||keys.radius!==l.radius||keys.col!==l.col||keys.kind!==l.kind){
+  keys={x:l.x,y:l.y,radius:l.radius,col:l.col,kind:l.kind}
+  lampKeys.set(l,keys)
+ }
+ const key=keys[style]??=style+':'+l.x+':'+l.y+':'+r+':'+l.col+':'+l.kind
  let tile=lampTiles.get(key)
  if(!tile||tile.revision!==lampRevision){
   const canvas=tile?.canvas||document.createElement('canvas')
@@ -195,10 +199,43 @@ function mist(t){
 }
 // Keep the raster scan independent of door intersections and canvas work.
 // Translate once into raster space, preserving the original two-unit samples.
+const rayLimits=Float64Array.from(rays,([u,v])=>Math.min(Math.abs(570*(1/(u||1e-9))),Math.abs(335*(1/(v||1e-9)))))
+// An empty 32-unit cell plus a 16-unit border proves the next eight
+// two-unit samples clear in every direction. Mixed cells use the exact raster.
+// Discard proofs on the same geometry invalidations as the visibility polygon.
+let sightCells,cellStride,sightRaster,sightWords,sightGeometry
+function resetSightCells(){
+ if(sightRaster!==solids){
+  sightRaster=solids
+  cellStride=Math.ceil(X/32)
+  sightCells=new Uint8Array(cellStride*Math.ceil(Y/32))
+  sightWords=X%4===0&&solids.byteOffset%4===0?new Uint32Array(solids.buffer,solids.byteOffset,solids.length/4):null
+ }else sightCells.fill(0)
+ sightGeometry=cellRevision
+}
+function classifySightCell(x,y,w,h){
+ const left=(x&~31)-16,top=(y&~31)-16
+ if(!sightWords||left<0||top<0||left+64>w||top+64>h)return 1
+ const data=sightWords,stride=w/4,end=(top+64)*stride+left/4
+ for(let i=top*stride+left/4;i<end;i+=stride){
+  const row=data[i]|data[i+1]|data[i+2]|data[i+3]|data[i+4]|data[i+5]|data[i+6]|data[i+7]|
+   data[i+8]|data[i+9]|data[i+10]|data[i+11]|data[i+12]|data[i+13]|data[i+14]|data[i+15]
+  if(row&0x03030303)return 1
+ }
+ return 2
+}
 function sightDepth(map,w,h,x,y,u,v,limit){
- for(let l=1;l<limit;l+=2){
+ for(let l=1;l<limit;){
   const sx=Math.floor(x+u*l),sy=Math.floor(y+v*l)
-  if(sx<0||sx>=w||sy<0||sy>=h||(map[sy*w+sx]&eyeLevel))return l
+  if(sx<0||sx>=w||sy<0||sy>=h)return l
+  const index=(sy>>5)*cellStride+(sx>>5)
+  const state=sightCells[index]||(sightCells[index]=classifySightCell(sx,sy,w,h))
+  if(state===2){l+=16;continue}
+  const end=Math.min(limit,l+16)
+  for(;l<end;l+=2){
+   const px=Math.floor(x+u*l),py=Math.floor(y+v*l)
+   if(px<0||px>=w||py<0||py>=h||(map[py*w+px]&eyeLevel))return l
+  }
  }
  return limit
 }
@@ -242,17 +279,21 @@ function projectGate(x,y,u,v,angled){
 function prepareView(){
  // Avoid allocating a map-wide state string and copying it into the beam key.
  const x=Math.round(p.x),y=Math.round(p.y),zoomKey=view(),room=shelter(p)
- let dirty=!lastShadow||x!==shadowX||y!==shadowY||zoomKey!==shadowZoom||room!==shadowRoom||gateCodes.length!==doors.length
+ const reset=!lastShadow||sightRaster!==solids||sightGeometry!==cellRevision
+ let dirty=reset||x!==shadowX||y!==shadowY||zoomKey!==shadowZoom||room!==shadowRoom||gateCodes.length!==doors.length
  if(gateCodes.length!==doors.length)gateCodes=new Uint16Array(doors.length)
  for(let i=0;i<doors.length;i++){
-  const gate=doors[i],state=gate.seeThrough?0:gateState(gate)
+  const gate=doors[i]
+  if(Math.abs(gate.x-p.x)>910||Math.abs(gate.y-p.y)>530)continue
+  const state=gate.seeThrough?0:gateState(gate)
   if(gateCodes[i]!==state){
    // A distant siege cannot change this view. Movement rebuilds it on approach.
-   if(Math.abs(gate.x-p.x)<=910&&Math.abs(gate.y-p.y)<=530)dirty=true
+   dirty=true
    gateCodes[i]=state
   }
  }
  if(dirty){
+ if(reset)resetSightCells()
  shadowX=x;shadowY=y;shadowZoom=zoomKey;shadowRoom=room
  lastShadow=++shadowRevision
  gateDepth.fill(Infinity)
@@ -286,9 +327,7 @@ function prepareView(){
  sectorDepth.fill(0)
  for(let rayIndex=0;rayIndex<rays.length;rayIndex++){
  const u=rays[rayIndex][0],v=rays[rayIndex][1]
- let a=1/(u||1e-9),b=1/(v||1e-9),d=zoom*Math.min(Math.abs(570*a),Math.abs(335*b))
- d=Math.min(d,gateDepth[rayIndex])
- d=sightDepth(solids,X,Y,px,py,u,v,d)
+ const d=sightDepth(solids,X,Y,px,py,u,v,Math.min(zoom*rayLimits[rayIndex],gateDepth[rayIndex]))
  const sector=Math.floor(rayIndex/10)
  if(d>sectorDepth[sector])sectorDepth[sector]=d
  sightX[rayIndex]=u*d;sightY[rayIndex]=v*d
@@ -302,6 +341,7 @@ function prepareView(){
  buildShadowMask()
  }
 }
+let hiddenFan,hiddenPath
 function roomOcclusion(){
  let home=inside(p.x,p.y)
  if(!home)return
@@ -309,9 +349,11 @@ function roomOcclusion(){
  c.save()
  excludeTripods()
  c.translate(viewX,viewY)
- let hidden=new Path2D(viewPath)
- hidden.rect(-1000,-600,2000,1200)
- c.clip(hidden,'evenodd')
+ if(hiddenFan!==viewPath){
+  hiddenFan=viewPath;hiddenPath=new Path2D(viewPath)
+  hiddenPath.rect(-1000,-600,2000,1200)
+ }
+ c.clip(hiddenPath,'evenodd')
  box(-1000,-600,2000,1200,'#050b13')
  c.translate(-viewX,-viewY)
  if(mapName==='sunburn')sunIndirect(home)
@@ -399,10 +441,12 @@ function roomOcclusion(){
 function beamDistance(angle){
  let u=Math.cos(angle),v=Math.sin(angle),limit=Math.min(565*view()/Math.abs(u),330*view()/Math.abs(v))
  // The visibility polygon includes vehicle roofs, doors and individual board gaps.
+ const j=Math.floor((Math.atan2(v,u)+2*pi)*(450/pi))%900,k=(j+1)%900
+ const x=sightX[j],y=sightY[j],dx=sightX[k]-x,dy=sightY[k]-y
  let lo=0,hi=limit
  for(let i=0;i<13;i++){
  let mid=(lo+hi)/2
- if(sc.isPointInPath(viewPath,mid*u,mid*v))lo=mid
+ if(dx*(mid*v-y)>=dy*(mid*u-x))lo=mid
  else hi=mid
  }
  return lo
@@ -430,7 +474,7 @@ function zombieShadows(){
  c.save()
  for(let m of z){
   if(m.h<=0||m.sleeping||m.hidden||m.rise>.8||!m.visible)continue
-  let {u,d}=beamSpace(m)
+  let {u,d}=beamSpace(m,beamSample)
   if(d<26||d>reach||u<d*(lamp?.86:.9))continue
   const dx=m.x-p.x,dy=m.y-p.y,dd=Math.hypot(dx,dy)
   const r=(m.heavy?22:10)*(m.k===2?.7:1),L=Math.min(170,reach*1.2-dd+40)
@@ -476,10 +520,12 @@ function shadowBuffer(w,h){
 }
 const ssc=shadowBuffer(900,522),softShade=ssc.canvas
 const distant=shadowBuffer(450,261),contact=shadowBuffer(360,360)
-const nearWeight=contact.createRadialGradient(180,180,30,180,180,180)
+const contactStamp=shadowBuffer(360,360)
+const nearWeight=contactStamp.createRadialGradient(180,180,30,180,180,180)
 nearWeight.addColorStop(0,'white');nearWeight.addColorStop(1,'#ffffff00')
+contactStamp.fillStyle=nearWeight;contactStamp.fillRect(0,0,360,360)
 function buildShadowMask(){
- const {x,y,w,h}=screenPatch(1800,1044,.25,9)
+ const {x,y,w,h}=screenPatch(1800,1044,.25,9,blurPatch)
  distant.clearRect(x,y,w,h)
  distant.filter='blur(2.4px)'
  distant.drawImage(shade,x*2,y*2,w*2,h*2,x,y,w,h)
@@ -487,7 +533,7 @@ function buildShadowMask(){
  ssc.globalCompositeOperation='copy'
  ssc.drawImage(distant.canvas,x,y,w,h,x*2,y*2,w*2,h*2)
  contact.globalCompositeOperation='copy'
- contact.fillStyle=nearWeight;contact.fillRect(0,0,360,360)
+ contact.drawImage(contactStamp.canvas,0,0)
  ssc.globalCompositeOperation='destination-out'
  ssc.drawImage(contact.canvas,270,81)
  contact.globalCompositeOperation='source-in'
@@ -501,9 +547,9 @@ function buildShadowMask(){
 const beamMask=shadowBuffer(370,314)
 function maskedTorch(a){
  const g=beamMask
- const key=[lastShadow,a,has('lamp'),has('nv'),lampDown(),...aimScale()].join('|')
- if(g.shadowKey===key)return g.canvas
- g.shadowKey=key
+ const lamp=has('lamp'),green=has('nv'),down=lampDown(),focus=aimFocus()
+ if(g.shadowKey===lastShadow&&g.angle===a&&g.lamp===lamp&&g.green===green&&g.down===down&&g.focus===focus)return g.canvas
+ g.shadowKey=lastShadow;g.angle=a;g.lamp=lamp;g.green=green;g.down=down;g.focus=focus
  g.save()
  g.globalCompositeOperation='copy'
  g.drawImage(has('nv')?greenTorch():torch(),0,0)
@@ -521,15 +567,17 @@ function maskedTorch(a){
 // The part of a player-centred layer (w×h world units, scale px per unit) that
 // can reach the screen this frame, in whole layer pixels. Off-screen parts of
 // the light and shadow layers are skipped; on-screen pixels are unchanged.
-function screenPatch(w,h,scale=1,pad=0){
+const blurPatch={},shadePatch={}
+function screenPatch(w,h,scale=1,pad=0,out={}){
  let v=view(),jitter=(Math.abs(cameraX)+Math.abs(cameraY)+Math.abs(stompOffset())+shake)*Math.max(1,prefs.shake/100)+Math.max(Math.abs(lookX),Math.abs(lookY))+36
  let hx=(480+jitter)*v*scale+pad,hy=(270+jitter)*v*scale+pad
  let x0=Math.max(0,Math.floor(w*scale/2-hx)),y0=Math.max(0,Math.floor(h*scale/2-hy))
  let x1=Math.min(w*scale,Math.ceil(w*scale/2+hx)),y1=Math.min(h*scale,Math.ceil(h*scale/2+hy))
- return {x:x0,y:y0,w:Math.max(0,x1-x0),h:Math.max(0,y1-y0)}
+ out.x=x0;out.y=y0;out.w=Math.max(0,x1-x0);out.h=Math.max(0,y1-y0)
+ return out
 }
 function shadows(){
- let q=screenPatch(1800,1044,.5,1)
+ let q=screenPatch(1800,1044,.5,1,shadePatch)
  c.save();excludeTripods();c.globalAlpha=mapName==='sunburn'?.24:.61;c.drawImage(softShade,q.x,q.y,q.w,q.h,p.x-900+q.x*2,p.y-522+q.y*2,q.w*2,q.h*2);c.restore()
 }
 
