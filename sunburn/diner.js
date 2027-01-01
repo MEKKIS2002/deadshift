@@ -561,20 +561,34 @@ function sunHorizon(){
 }
 
 // Quarter-resolution daylight masks. Rebuild only the room affected by a door or breaker.
+let sunTileRevision=0
 function sunInterior(room){
  const sources=room.sources??=sunOpenings.filter(o=>{
   const x=o.x+sunX-room.x,y=o.y+sunY-room.y
   return o.v?y>0&&y<room.h&&(x===0||x===room.w):x>0&&x<room.w&&(y===0||y===room.h)
  })
- let key=Number(p.sunPower)
- for(const o of sources)key=key*2+Number(!!o.g?.h)
- if(room.sunKey===key)return room.lightTile
+ let key=Number(!!p.sunPower)
+ const dark=unlit.includes(room)
+ let changed=room.sunDark!==dark||room.sunCount!==sources.length
+ if(sources.length<=30){
+  for(const o of sources)key=key*2+Number(!!o.g?.h)
+ }else{
+  // Compare every opening, even when the packed key would lose high bits.
+  if(room.sunStates?.length!==sources.length)room.sunStates=new Uint8Array(sources.length)
+  for(let i=0;i<sources.length;i++){
+   const state=Number(!!sources[i].g?.h)
+   if(room.sunStates[i]!==state){room.sunStates[i]=state;changed=true}
+  }
+ }
+ if(!changed&&room.sunKey===key&&room.lightTile)return room.lightTile
+ room.sunDark=dark;room.sunCount=sources.length
+ sunTileRevision++
  const tile=room.lightTile??=document.createElement('canvas')
  tile.width=Math.ceil(room.w/4);tile.height=Math.ceil(room.h/4)
  const g=tile.getContext('2d')
  g.scale(tile.width/room.w,tile.height/room.h)
  g.fillStyle='#071323'
- g.globalAlpha=unlit.includes(room) ? (/Motel|Reception|Laundry|Hot kitchen/.test(room.name)?.57:.82) : room.dark ? .31:.38
+ g.globalAlpha=dark ? (/Motel|Reception|Laundry|Hot kitchen/.test(room.name)?.57:.82) : room.dark ? .31:.38
  g.fillRect(0,0,room.w,room.h)
  g.globalCompositeOperation='destination-out'
  for(const o of sources){
@@ -592,11 +606,9 @@ function sunInterior(room){
  room.sunKey=key
  return tile
 }
-function sunDaylight(r){
+function sunDaylight(dc,rooms){
  dc.save();dc.imageSmoothingEnabled=true
- const x=p.x-900+r.x,y=p.y-520+r.y
- for(const b of sunRooms)if(b.x<x+r.w&&b.x+b.w>x&&b.y<y+r.h&&b.y+b.h>y)
-  dc.drawImage(sunInterior(b),b.x,b.y,b.w,b.h)
+ for(const b of rooms)dc.drawImage(b.lightTile,b.x,b.y,b.w,b.h)
  dc.restore()
 }
 

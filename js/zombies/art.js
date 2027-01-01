@@ -622,3 +622,31 @@ function piece(x,y,a,s,type,col,life,look=null,lift=0){
 // Short-lived effects are separate from gameplay collision and the persistent stains.
 const motes=[],traces=[],scuffs=[]
 let cameraX=0,cameraY=0,critical=false,confirmTime=0,rumbleTime=0
+
+// One rolling composite per individual outfit, using the same 96px tiles as
+// crowdPose. Keep phase absolute: head swing and footfalls have different periods.
+function stampWalker(m,t,base){
+ if(m.rise||m.k>1||m.roamer||m.trip||m.rushAttack||m.dazedUntil>t||
+    m.pounce||m.sleeping||m.woke!=null&&time-m.woke<standSeconds||
+    m.lost||m.lift||m.climb||m.heavy||m.screamer||m.stalker||m.official||
+    m.officer||m.security||m.helmeted||m.bomber||m.bankGuard||m.strain||
+    m.flash>0||m.stagger||m.biting>time||m.charging||t-m.strike<.29||
+    m.wind>0||m.pushUntil>t||m.limpSide||m.wounds||m.wounded||m.shamble||
+    m.blind||m.riot||m.clippedLeg||p.grabber===m||restingGuard(m)||dist(m,p)<=100)return false
+ const r=design(m),cycle=stepPhase(m,t,r),frame=Math.floor(cycle*8/pi)
+ const scale=r.size*(m.k===1?.94:1),x=Math.round(m.x),y=Math.round(m.y)
+ oval(x+3,y+5,16*scale,14*scale,'#01091389')
+ let tile=crowdFrames.get(m)
+ if(tile&&tile.outfit===r&&tile.kind===m.k&&tile.sample===tile.at&&t>=tile.at&&
+    (t<tile.until||tile.frame===frame)){
+  c.translate(x,y);c.rotate(m.a)
+  c.drawImage(tile.g.canvas,-32,-32,64,64)
+  c.setTransform(base)
+ }else{
+  if(tile)tile.until=-Infinity
+  crowdPose(m,t,cycle)
+  tile=crowdFrames.get(m)
+  tile.outfit=r;tile.kind=m.k;tile.frame=frame;tile.sample=tile.at
+ }
+ return true
+}

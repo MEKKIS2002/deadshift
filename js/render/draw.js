@@ -25,13 +25,15 @@ function drawCanister(b){
  })
 }
 function drawInfected(t,title,spec){
+ const base=z.length>=80&&c===screenInk&&ctx===c?c.getTransform():null
  const cull=!title&&!spec&&!deployed.some(q=>q.i===6)
  const v=view(),w=525*v,h=327*v
  for(let m of z){
  if(!title&&(Math.abs(m.x-p.x)>w||Math.abs(m.y-p.y)>h||cull&&behindRoomWall(m))){m.visible=false;continue}
- m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(lit(m)&&glimpse(m)||tripodSees(m))
- if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&!glimpse(m))continue
- if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else emerging(m,t)
+ const checked=!spec&&!title&&!(m.rise>.8)&&lit(m)
+ m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(checked&&glimpse(m)||tripodSees(m))
+ if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&(checked||!glimpse(m)))continue
+ if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else if(!base||!stampWalker(m,t,base))emerging(m,t)
  if(m.visible&&m.frostUntil>time){
   const x=m.x,y=m.y-(m.lift||0)
   for(let k=0;k<5;k++){
@@ -69,16 +71,17 @@ if(!title){drawStrongrooms();if(p.events)drawRaidEvents();if(p.relay)drawRelay()
  drawDrops();if(!title){drawFloorGuns();drawPocketLoot();if(!spec){if(mapName!=='sunburn')nightStreets(t);darkness();zombieShadows()
  // Faint close-proximity awareness in pitch-black rooms so you don't back blindly into a zombie.
  if(!nvVision()){
-  let nearDark=z.filter(m=>m.h>0&&!m.hidden&&!(m.rise>.8)&&dist(p,m)<68&&!lit(m)&&clearSight(m))
-  if(nearDark.length){
-   c.save();clipView()
-   for(let m of nearDark){
-    let f=clamp(1-(dist(p,m)-16)/52,0,1)
+  let clipped=false
+  for(const m of z){
+    if(!(m.h>0)||m.hidden||m.rise>.8||Math.abs(p.x-m.x)>=68||Math.abs(p.y-m.y)>=68)continue
+    const distance=dist(p,m)
+    if(distance>=68||lit(m)||!clearSight(m))continue
+    if(!clipped){c.save();clipView();clipped=true}
+    let f=clamp(1-(distance-16)/52,0,1)
     c.globalAlpha=f*f*(m.stalker?.22:.32)
     if(m.stalker&&!m.rise)actor(m,false,t);else emerging(m,t)
-   }
-   c.restore()
   }
+  if(clipped)c.restore()
  }
 }drawFloorHalos();lootEdges()
 if(dist(p,broker)<720&&(spec||clearSight(broker))){

@@ -49,8 +49,9 @@ function plantGuardFeet(m){
 function restingGuard(m){
  return (m.bankIdle||m.precinctIdle)&&!m.wander&&!m.searching&&!m.tracking&&!m.charging&&!m.trip&&!m.climb&&!m.stagger
 }
+const stepSpeeds=[7.3,14,8,9]
 function stepPhase(m,t,r){
- return (m.stepTime??t)*[7.3,14,8,9][m.k]*r.pace+r.phase
+ return (m.stepTime??t)*stepSpeeds[m.k]*r.pace+r.phase
 }
 
 function clothes(m,r){
@@ -351,8 +352,9 @@ function tripTick(m,dt){
  }
 }
 
+const bodyScales=[1,.94,.89,1.12]
 function pose(m,t){
- let r=design(m),k=m.k,scale=r.size*[1,.94,.89,1.12][k]*(m.wind>0?.81:1)*(m.pounce&&m.pounce.t<m.pounce.delay?1-.19*Math.sin(pi*m.pounce.t/m.pounce.delay):1)
+ let r=design(m),k=m.k,scale=r.size*bodyScales[k]*(m.wind>0?.81:1)*(m.pounce&&m.pounce.t<m.pounce.delay?1-.19*Math.sin(pi*m.pounce.t/m.pounce.delay):1)
  let cycle=stepPhase(m,t,r),g=gaits[r.gait]
  // Fast displacement followed by a smaller counter-swing, shared with hit testing.
  const phase=m.stagger>0?clamp(m.stagger/(m.hitDuration||.16),0,1):0

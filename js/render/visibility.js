@@ -4,10 +4,14 @@ function fadeSeen(q,now,key='_fa'){
  return a<.015?0:a
 }
 // Partly visible counts: test the centre and the corners of a small footprint.
+const sightCorner={x:0,y:0}
 function seenWide(q,r=13){
  if(inSight(q))return true
  if(Math.abs(q.x-p.x)>(480+Math.abs(lookX))*view()+r||Math.abs(q.y-p.y)>(270+Math.abs(lookY))*view()+r||q.used)return false
- for(let [u,v] of [[-r,-r],[r,-r],[-r,r],[r,r]]){let o={x:q.x+u,y:q.y+v};if(lit(o)&&clearSight(o))return true}
+ for(let i=0;i<4;i++){
+  sightCorner.x=q.x+(i&1?r:-r);sightCorner.y=q.y+(i&2?r:-r)
+  if(lit(sightCorner)&&clearSight(sightCorner))return true
+ }
  return false
 }
 function seenAlpha(q,r){return fadeSeen(q,seenWide(q,r))}
@@ -52,18 +56,21 @@ function aimDistance(q){
 function aimed(q){return aimDistance(q)<=46*view()}
 function lootEdges(){
  // Interaction has a little forgiveness, but the outline follows the actual object.
- let {x,y}=aimWorld()
- c.save();clipView();c.lineWidth=1.15*view();c.strokeStyle='rgba(255,255,255,.88)'
+ const point=aimWorld(),{x,y}=point
+ let painting=false
  function edge(q,w,h,angle=0){
  let dx=x-q.x,dy=y-q.y
  if(Math.abs(dx)>w+h||Math.abs(dy)>w+h)return
  let u=dx*Math.cos(angle)+dy*Math.sin(angle),v=dy*Math.cos(angle)-dx*Math.sin(angle)
- if(Math.abs(u)>w/2||Math.abs(v)>h/2||!lit({x,y})||!(clearSight({x,y})||inSight(q)))return
+ if(Math.abs(u)>w/2||Math.abs(v)>h/2||!lit(point)||!(clearSight(point)||inSight(q)))return
+ if(!painting){
+  painting=true;c.save();clipView();c.lineWidth=1.15*view();c.strokeStyle='rgba(255,255,255,.88)'
+ }
  rot(q.x,q.y,angle,()=>c.strokeRect(-w/2-1,-h/2-1,w+2,h+2))
  }
  for(let t of movers)if(canSearch(t))edge(t,t.w,t.h,t.turn)
  for(let t of furnitureLoot)if(!t.looted)edge(t,t.w,t.h)
- for(let t of cars)if(!t.wreck&&!t.looted)edge(carFace(t,true),t.v?36:10,t.v?10:36,t.turn)
+ for(let t of cars)if(!t.wreck&&!t.looted&&Math.abs(t.x-x)<160&&Math.abs(t.y-y)<160)edge(carFace(t,true),t.v?36:10,t.v?10:36,t.turn)
  for(let t of loot)if(!t.used)edge(t,32,28)
  for(let t of caches)if(!t.fall)edge(t,42,25)
  for(let t of stations)if(!t.used){
@@ -76,7 +83,7 @@ function lootEdges(){
  if(target)edge(target,target.w||(target.type==='dropped'?46:24),target.h||22,target.angle)
 edge(broker,132,24)
  for(let t of drops)if(!t.toss)edge({x:t.x,y:t.y-(t.height||0)},20,13,t.angle)
- c.restore()
+ if(painting)c.restore()
 }
 
 

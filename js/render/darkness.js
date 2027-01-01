@@ -1,6 +1,7 @@
 // Diffuse room light is low frequency. Sample on a four-unit grid and
 // interpolate the cached image, keeping the sight and collision rasters intact.
 const spillStep=4
+let spillRevision=0
 function spillSource(room,door){
  let state=gateState(door),cache=door.window?door:room
  if(cache.light?.state===state)return cache.light
@@ -37,31 +38,33 @@ function spillSource(room,door){
  }
  }
  brush.putImageData(pixels,0,0)
+ spillRevision++
  return cache.light={state,tile,pixels}
 }
+function spillSample(l,i,j){return l?l.pixels.data[4*(j*l.tile.width+i)+3]/255:0}
 function spillAt(room,q){
  let i=Math.floor((q.x-room.x)/spillStep),j=Math.floor((q.y-room.y)/spillStep)
- let sample=l=>l?l.pixels.data[4*(j*l.tile.width+i)+3]/255:0
- let alpha=sample(entryLight(room))
- for(let g of glazing(room))alpha=Math.max(alpha,sample(spillSource(room,g)))
+ let alpha=spillSample(entryLight(room),i,j)
+ for(let g of glazing(room))alpha=Math.max(alpha,spillSample(spillSource(room,g),i,j))
  return alpha
 }
-function drawSpill(patch){
- const x=p.x-900+patch.x,y=p.y-520+patch.y
- dc.save();dc.imageSmoothingEnabled=true
- for(let room of unlit){
- if(room.x>x+patch.w||room.x+room.w<x||room.y>y+patch.h||room.y+room.h<y)continue
- for(let light of [entryLight(room),...glazing(room).map(g=>spillSource(room,g))]){
- if(!light)continue
+function paintSpill(dc,room,light){
+ if(!light)return
  dc.globalCompositeOperation='destination-out';dc.globalAlpha=1
  dc.drawImage(light.tile,room.x,room.y,room.w,room.h)
  dc.globalCompositeOperation='source-over';dc.globalAlpha=.13
  dc.drawImage(light.tile,room.x,room.y,room.w,room.h)
- }
+}
+function drawSpill(dc,rooms){
+ dc.save();dc.imageSmoothingEnabled=true
+ for(const room of rooms){
+  paintSpill(dc,room,entryLight(room))
+  for(const pane of glazing(room))paintSpill(dc,room,spillSource(room,pane))
  }
  dc.restore()
 }
 
+const bounceStops=new Map()
 // Indoors the torch bounces off nearby walls and faintly lifts the rest of the room.
 // The tighter the space, the stronger the spill. Outdoors nothing comes back.
 function bounce(g){
@@ -70,9 +73,18 @@ function bounce(g){
  let hit=Math.min(beamDistance(a),reach),k=clamp(1-(hit-40)/(reach*.95),0,1)*(1-lampDown())
  if(k<.04)return
  let x=Math.cos(a)*hit*.78,y=Math.sin(a)*hit*.78,r=110+hit*.95
- let grad=g.createRadialGradient(x,y,0,x,y,r)
- grad.addColorStop(0,'rgba(255,255,255,'+(.2*k).toFixed(3)+')');grad.addColorStop(.55,'rgba(255,255,255,'+(.09*k).toFixed(3)+')');grad.addColorStop(1,'rgba(255,255,255,0)')
- g.save();g.globalAlpha=1;g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
+ // Keep the original thousandth-alpha stops. Native gradient stamps scale
+ // with the offscreen transform without interpolating a raster twice.
+ const inner=Math.round(200*k),outer=Math.round(90*k),key=100*inner+outer
+ let grad=bounceStops.get(key)
+ if(!grad){
+  grad=g.createRadialGradient(0,0,0,0,0,1)
+  grad.addColorStop(0,'rgba(255,255,255,'+inner/1000+')')
+  grad.addColorStop(.55,'rgba(255,255,255,'+outer/1000+')')
+  grad.addColorStop(1,'rgba(255,255,255,0)')
+  bounceStops.set(key,grad)
+ }
+ g.save();g.translate(x,y);g.scale(r,r);g.globalAlpha=1;g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore()
 }
 function nvEquipped(){return !!(p?.kit?.helmet?.nv&&p.kit.helmet.life>0)}
 function nvVision(){return nvEquipped()&&!p.nvOff}
@@ -102,46 +114,111 @@ function lampScale(g){let d=lampDown();if(d>.01)g.scale(1-.68*d,1-.42*d);if(has(
 // Aiming far away focuses the torch: a touch longer and narrower. Kept subtle.
 function aimFocus(){return spectating()?0:clamp((Math.hypot(...aimVector())-70)/330,0,1)}
 function aimScale(){let f=aimFocus();return [1+.22*f,1-.3*f]}
-function beamSpace(q){
- let x=q.x-p.x,y=q.y-p.y,a=aimAngle(),[su,sv]=aimScale()
- let u=(x*Math.cos(a)+y*Math.sin(a))/su,v=(y*Math.cos(a)-x*Math.sin(a))/sv
- return {u,v,d:Math.hypot(u,v)}
+// Share the aim transform across visibility and shadow samples. The public
+// query still returns an independent result for callers outside the renderer.
+const beamBasis={},beamSample={}
+function beamSpace(q,out={}){
+ const b=beamBasis,spec=spectating()
+ if(b.mx!==mouse.x||b.my!==mouse.y||b.lx!==lookX||b.ly!==lookY||b.spec!==spec){
+  b.mx=mouse.x;b.my=mouse.y;b.lx=lookX;b.ly=lookY;b.spec=spec
+  const a=aimAngle(),f=aimFocus()
+  b.cos=Math.cos(a);b.sin=Math.sin(a);b.su=1+.22*f;b.sv=1-.3*f
+ }
+ const x=q.x-p.x,y=q.y-p.y
+ out.u=(x*b.cos+y*b.sin)/b.su;out.v=(y*b.cos-x*b.sin)/b.sv
+ out.d=Math.hypot(out.u,out.v)
+ return out
 }
 function lit(q){
- let room=unlit.find(r=>q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h);if(!room||spillAt(room,q)>.24)return true
- if(nvVision())return Math.hypot(q.x-p.x,q.y-p.y)<540*view()&&clearSight(q)
- let {u,d}=beamSpace(q)
- return Math.hypot(q.x-p.x,q.y-p.y)<19||!p?.torchOff&&d<(has('lamp')?397:305)*view()*(1-.68*lampDown())&&u>d*(has('lamp')?.874:.946)
+ for(const room of unlit){
+  if(q.x<=room.x||q.x>=room.x+room.w||q.y<=room.y||q.y>=room.y+room.h)continue
+  if(spillAt(room,q)>.24)return true
+  const distance=Math.hypot(q.x-p.x,q.y-p.y)
+  if(nvVision())return distance<540*view()&&clearSight(q)
+  if(distance<19)return true
+  if(p.torchOff)return false
+  const {u,d}=beamSpace(q,beamSample),lamp=has('lamp')
+  return d<(lamp?397:305)*view()*(1-.68*lampDown())&&u>d*(lamp?.874:.946)
+ }
+ return true
 }
 const blackout=document.createElement('canvas');blackout.width=1800;blackout.height=1040
 const dc=blackout.getContext('2d')
+// nightStreets repaints blackout every frame. Keep the room pass separate.
+const roomInk=shadowBuffer(1800,1040),roomPatch={},roomCache={rooms:[]}
+function haloStamp(radius){
+ const g=roomInk.createRadialGradient(0,0,6,0,0,radius)
+ g.addColorStop(0,'white');g.addColorStop(1,'#ffffff00')
+ return g
+}
+const haloOff=haloStamp(22),haloOn=haloStamp(31)
+let nightRadius,nightGradient
+function nightStamp(r){
+ if(nightRadius!==r){
+  nightRadius=r
+  nightGradient=roomInk.createRadialGradient(0,0,r*.2,0,0,r)
+  nightGradient.addColorStop(0,'rgba(255,255,255,.94)')
+  nightGradient.addColorStop(.74,'rgba(255,255,255,.84)')
+  nightGradient.addColorStop(1,'rgba(255,255,255,.22)')
+ }
+ return nightGradient
+}
 function darkness(){
- let here=shelter(p)
- const noon=mapName==='sunburn'
- if(!(noon?sunRooms:unlit).some(q=>q.x<p.x+900&&q.x+q.w>p.x-900&&q.y<p.y+520&&q.y+q.h>p.y-520))return
- let r=screenPatch(1800,1040)
+ const noon=mapName==='sunburn',r=screenPatch(1800,1040,1,0,roomPatch)
+ const x=p.x-900+r.x,y=p.y-520+r.y,cache=roomCache,rooms=cache.rooms
+ let reuse=cache.path===viewPath&&cache.x===x&&cache.y===y&&cache.w===r.w&&cache.h===r.h&&
+  cache.px===p.x&&cache.py===p.y&&cache.revision===lampRevision&&cache.noon===noon
+ let count=0
+ for(const q of noon?sunRooms:unlit){
+  if(q.x>=x+r.w||q.x+q.w<=x||q.y>=y+r.h||q.y+q.h<=y)continue
+  if(rooms[count]!==q)reuse=false
+  rooms[count++]=q
+  if(noon)sunInterior(q)
+  else if(reuse){
+   if(q.door&&q.light?.state!==gateState(q.door))reuse=false
+   for(const pane of glazing(q))if(pane.light?.state!==gateState(pane))reuse=false
+  }
+ }
+ if(rooms.length!==count)reuse=false
+ rooms.length=count
+ if(!count){cache.path=null;return}
+ const here=shelter(p),nv=nvVision(),off=!!p.torchOff,angle=nv||off?0:aimAngle()
+ const focus=nv||off?0:aimFocus(),down=lampDown(),lamp=has('lamp'),green=has('nv')
+ const revision=noon?sunTileRevision:spillRevision,tripod=deployed.some(q=>q.i===6)
+ if(!reuse||tripod||cache.sourceRevision!==revision||cache.here!==here||cache.nv!==nv||cache.off!==off||
+    cache.angle!==angle||cache.focus!==focus||cache.down!==down||cache.lamp!==lamp||cache.green!==green){
+  cache.path=tripod?null:viewPath;cache.x=x;cache.y=y;cache.w=r.w;cache.h=r.h
+  cache.px=p.x;cache.py=p.y;cache.revision=lampRevision;cache.noon=noon
+  cache.here=here;cache.nv=nv;cache.off=off;cache.angle=angle;cache.focus=focus
+  cache.down=down;cache.lamp=lamp;cache.green=green
+  paintDarkness(roomInk,r,rooms,here,noon)
+  cache.sourceRevision=noon?sunTileRevision:spillRevision
+ }
+ c.save();if(here?.kind!==5)clipView()
+ c.drawImage(roomInk.canvas,r.x,r.y,r.w,r.h,x,y,r.w,r.h);c.restore()
+}
+function paintDarkness(dc,r,rooms,here,noon){
  dc.setTransform(1,0,0,1,0,0);dc.save();dc.beginPath();dc.rect(r.x,r.y,r.w,r.h);dc.clip()
  dc.setTransform(1,0,0,1,900-p.x,520-p.y)
- dc.clearRect(p.x-901,p.y-521,1802,1042)
- if(noon)sunDaylight(r)
+ dc.clearRect(p.x-900+r.x,p.y-520+r.y,r.w,r.h)
+ if(noon)sunDaylight(dc,rooms)
  else{
   dc.fillStyle='#010409'
-  for(let q of unlit)dc.fillRect(q.x,q.y,q.w,q.h)
-  drawSpill(r)
+  for(let q of rooms)dc.fillRect(q.x,q.y,q.w,q.h)
+  drawSpill(dc,rooms)
  }
  tripodLight(dc);dc.save();dc.translate(viewX,viewY);dc.clip(viewPath);dc.translate(p.x-viewX,p.y-viewY)
  dc.globalCompositeOperation='destination-out'
  if(nvVision()){
   // Night vision amplifies only dark areas inside your line-of-sight POV (torch stays off).
-  let nvR=540*view(),nvG=dc.createRadialGradient(0,0,nvR*.2,0,0,nvR)
-  nvG.addColorStop(0,'rgba(255,255,255,.94)');nvG.addColorStop(.74,'rgba(255,255,255,.84)');nvG.addColorStop(1,'rgba(255,255,255,.22)')
+  const nvR=540*view(),nvG=nightStamp(nvR)
   dc.globalAlpha=1;dc.fillStyle=nvG;dc.fillRect(-nvR,-nvR,nvR*2,nvR*2)
  }else{
   if(!p?.torchOff){
    if(here)bounce(dc);dc.scale(view(),view());dc.rotate(aimAngle());if(has('lamp'))dc.scale(1.3,1.9);lampScale(dc)
    dc.globalAlpha=.94-.2*lampDown();dc.drawImage(noon?maskedTorch(aimAngle()):beamMask.canvas,0,-157)
   }
-  dc.globalAlpha=1;let halo=dc.createRadialGradient(0,0,6,0,0,p?.torchOff?22:31);halo.addColorStop(0,'white');halo.addColorStop(1,'#ffffff00');dc.fillStyle=halo;dc.fillRect(-32,-32,64,64)
+  dc.globalAlpha=1;dc.fillStyle=p.torchOff?haloOff:haloOn;dc.fillRect(-32,-32,64,64)
  }
- dc.restore();dc.restore();c.save();if(here?.kind!==5)clipView();c.drawImage(blackout,r.x,r.y,r.w,r.h,p.x-900+r.x,p.y-520+r.y,r.w,r.h);c.restore()
+ dc.restore();dc.restore()
 }
