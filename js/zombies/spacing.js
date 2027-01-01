@@ -2,9 +2,10 @@
 // Test each pair once, only in adjacent cells. No transient arrays per infected.
 const crowdCells=new Map()
 let crowdNext=new Int32Array(256),crowdAt=-1
+const nudgeTo={x:0,y:0}
 function nudgeInfected(m,dx,dy){
- const x=m.x+dx,y=m.y+dy
- if(blocked(x,y,10)||(!p.fallen&&touchesPlayer(m,x,y))||!clearRoute(m,{x,y}))return
+ const x=nudgeTo.x=m.x+dx,y=nudgeTo.y=m.y+dy
+ if(blocked(x,y,10)||(!p.fallen&&touchesPlayer(m,x,y))||!clearRoute(m,nudgeTo))return
  m.x=x;m.y=y
 }
 function separateInfected(){

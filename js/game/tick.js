@@ -137,7 +137,9 @@ let base=b.i===3||b.i===8?4:b.i===20?3:b.i===17||b.i===22?2:1
   if(traces.length>96)traces.shift()
  }
  }
- shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100);z=z.filter(m=>m.h>0)
+ if(shots.length)shots=shots.filter(b=>!b.dead&&b.x>-OX-100&&b.x<X-OX+100&&b.y>-OY-100&&b.y<Y-OY+100)
+ // Most steps have no casualties. Keep the same list then.
+ if(z.some(m=>!(m.h>0)))z=z.filter(m=>m.h>0)
  fx=fx.filter(f=>{f.x+=f.v*dt;f.y+=f.u*dt;return(f.t-=dt)>0})
  if(!worldRunning())return
  treatmentTick(dt)

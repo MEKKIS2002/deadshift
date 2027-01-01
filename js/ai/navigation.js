@@ -278,7 +278,11 @@ function changeSets(){
 function linkGraph(){
 for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
  let a=nodes[i],b=nodes[j];if(Math.abs(a.x-b.x)>780||Math.abs(a.y-b.y)>780)continue;let l=dist(a,b)
- if(l<(a.x>5600&&b.x>5600?450:780)&&line(a,b)){a.links.push([b,l]);b.links.push([a,l])}
+ if(l<(a.x>5600&&b.x>5600?450:780)&&line(a,b)){
+  const out=[b,l],back=[a,l]
+  out.twin=back;back.twin=out
+  a.links.push(out);b.links.push(back)
+ }
 }
 // Small pockets between props can hold a node but have no route to the map.
 let unseen=new Set(nodes),main=[]
@@ -312,7 +316,7 @@ citySteps.push(()=>linkGraph())
 let destination={x:-1000,y:-1000},revision=0
 // Only invalidate links that can cross a changed body's swept footprint.
 const changedBodies=new Set()
-let checkedLinks=new Set()
+let checkedLinks=new Set(),linkPass=0
 function refreshTrafficLinks(){
  if(!changedBodies.size)return
  // Reopen links excluded at map creation by a now-destroyed prop.
@@ -322,7 +326,7 @@ function refreshTrafficLinks(){
   }
   graphRevision++
  }
- let touched=new Set()
+ const pass=++linkPass
  for(let q of changedBodies){
  let r=Math.hypot(q.rx+11,q.ry+11),cx=(q.x+(q.navX??q.x))/2,cy=(q.y+(q.navY??q.y))/2
  let rx=r+Math.abs(q.x-cx),ry=r+Math.abs(q.y-cy)
@@ -334,9 +338,10 @@ function refreshTrafficLinks(){
  let b=edge[0],u=b.x-cx,v=b.y-cy
  if(x>rx&&u>rx||x< -rx&&u< -rx||y>ry&&v>ry||y< -ry&&v< -ry)continue
  if(Math.abs(x*v-y*u)>rx*Math.abs(v-y)+ry*Math.abs(u-x))continue
- if(touched.has(edge))continue
- touched.add(edge)
- edge.closed=!line(a,b)
+ if(edge.pass===pass)continue
+ edge.pass=pass
+ // Both directions cover the same ground. Trace it once per refresh.
+ edge.closed=edge.twin?.pass===pass?edge.twin.closed:!openWalk(a,b)
  if(edge.closed)checkedLinks.add(edge)
  else checkedLinks.delete(edge)
  }
@@ -476,16 +481,69 @@ function flankWaypoint(m){
  return q
 }
 
-function waypoint(m){
- if(line(m,p)&&cellClear(m,p))return p
- let best=Infinity,target=null
- for(let q of nodesIn(m.x-850,m.y-850,m.x+850,m.y+850)){
- if(q.cellBlocked||q.cost>=best||Math.abs(q.x-m.x)>850||Math.abs(q.y-m.y)>850)continue
- let d=dist(m,q)
- if(d<850&&d+q.cost<best&&d>4&&line(m,q)&&cellClear(m,q)){target=q;best=d+q.cost}
+// Same samples and answer as line(a,b). Sparse samples go first, because a
+// blocked walk nearly always crosses something wider than one stride.
+function openWalk(a,b){
+ const ax=a.x,ay=a.y,dx=b.x-ax,dy=b.y-ay,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2),map=pads
+ if(n>16)for(let j=8;j<n;j+=8)if(map[(Math.floor(ay+dy*j/n)+OY)*X+Math.floor(ax+dx*j/n)+OX]&31)return false
+ for(let j=1;j<n;j++)if(map[(Math.floor(ay+dy*j/n)+OY)*X+Math.floor(ax+dx*j/n)+OX]&31)return false
+ return true
+}
+// Candidate nodes as a binary heap, ordered by route length and then by the
+// order nodesIn() lists them. Reused by every search.
+let wayNodes=[],wayCost=new Float64Array(512),wayHeap=new Int32Array(512)
+function wayBefore(a,b){return wayCost[a]<wayCost[b]||wayCost[a]===wayCost[b]&&a<b}
+function waySink(i,size){
+ const v=wayHeap[i]
+ while(i*2+1<size){
+  let j=i*2+1
+  if(j+1<size&&wayBefore(wayHeap[j+1],wayHeap[j]))j++
+  if(!wayBefore(wayHeap[j],v))break
+  wayHeap[i]=wayHeap[j];i=j
  }
- for(let step=0;step<3&&target&&target.next&&line(m,target.next)&&cellClear(m,target.next);step++)target=target.next
- return target||{x:m.x,y:m.y}
+ wayHeap[i]=v
+}
+// Shortest reachable node of the pursuit field. Walks are traced from the
+// cheapest candidate up, so the first clear one is the answer.
+function nearestWay(m){
+ const {grid}=flowGraph(),x=m.x,y=m.y
+ let size=0
+ for(let i=Math.floor((x-850)/512),r=Math.floor((x+850)/512);i<=r;i++)for(let j=Math.floor((y-850)/512),b=Math.floor((y+850)/512);j<=b;j++){
+  const list=grid.get((i+64)*1024+j+64)
+  if(list)for(const q of list){
+   if(q.cellBlocked||q.cost===Infinity||Math.abs(q.x-x)>850||Math.abs(q.y-y)>850)continue
+   const d=dist(m,q)
+   if(d>=850||d<=4)continue
+   if(size===wayCost.length){
+    const cost=new Float64Array(size*2);cost.set(wayCost);wayCost=cost
+    wayHeap=new Int32Array(size*2)
+   }
+   wayNodes[size]=q;wayCost[size++]=d+q.cost
+  }
+ }
+ for(let i=0;i<size;i++)wayHeap[i]=i
+ for(let i=(size>>1)-1;i>=0;i--)waySink(i,size)
+ while(size){
+  const q=wayNodes[wayHeap[0]]
+  if(openWalk(m,q)&&cellClear(m,q))return q
+  wayHeap[0]=wayHeap[--size]
+  if(size)waySink(0,size)
+ }
+ return null
+}
+function waypoint(m){
+ if(openWalk(m,p)&&cellClear(m,p))return p
+ // A distant infected with no way through asks again every step. Until it moves
+ // or the pursuit field changes, look again ten times a second.
+ const miss=m.wayMiss
+ if(miss&&time<miss.until&&miss.x===m.x&&miss.y===m.y&&miss.field===revision&&miss.graph===graphRevision&&miss.cells===cellRevision&&dist(m,p)>180)return {x:m.x,y:m.y}
+ let target=nearestWay(m)
+ if(!target){
+  m.wayMiss={x:m.x,y:m.y,field:revision,graph:graphRevision,cells:cellRevision,until:time+.1}
+  return {x:m.x,y:m.y}
+ }
+ for(let step=0;step<3&&target.next&&openWalk(m,target.next)&&cellClear(m,target.next);step++)target=target.next
+ return target
 }
 const outfits=['#6c796d','#9f5744','#536783','#754964','#77674d','#416a62','#a6a398','#9b7441','#383d46','#7c8d93','#4c4d67','#8c4739','#969060','#347187','#b49782','#5b6250']
 const skins=['#b6ac84','#a89a79','#91856c','#9baf96','#826953','#697763','#b2a49d','#817567']
