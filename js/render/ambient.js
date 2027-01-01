@@ -29,9 +29,21 @@ function ambientIndex(){
  }
  return cells
 }
+const exitSignTiles=[]
+function exitSignSprite(dim){
+ let tile=exitSignTiles[dim?1:0]
+ if(tile)return tile
+ tile=exitSignTiles[dim?1:0]=document.createElement('canvas');tile.width=36;tile.height=14
+ const original=ctx;ctx=tile.getContext('2d')
+ try{
+  box(0,0,36,14,'#0c171a');box(2,1,32,12,dim?'#1d322f':'#22564b')
+  label('EXIT',18,11,10,dim?'#536960':'#b4f3c7','center')
+ }finally{ctx=original}
+ return tile
+}
 function ambientScene(){
- const cells=p.ambientCells??=ambientIndex()
- const dx=500*view()+125,dy=285*view()+125
+ const cells=p.ambientCells??=ambientIndex(),v=view()
+ const dx=500*v+125,dy=285*v+125,airport=mapName==='westbridge',westOff=airport&&!terminalPower()
  for(let j=Math.floor((p.y-dy)/512);j<=Math.floor((p.y+dy)/512);j++)
  for(let i=Math.floor((p.x-dx)/512);i<=Math.floor((p.x+dx)/512);i++){
   const list=cells.get(i+128*j)
@@ -51,18 +63,17 @@ function ambientScene(){
     }
    }else if(kind==='palm'){
     for(let k=-2;k<=2;k++){
-     const u=x+k*5+Math.round(2*Math.sin(t*2+k)),v=y-12+Math.abs(k)*3
-     stroke(x,y,u,v,3,'#273c2e');stroke(x,y,u,v,1,k%2?'#688256':'#506d46')
+     const u=x+k*5+Math.round(2*Math.sin(t*2+k)),v0=y-12+Math.abs(k)*3
+     stroke(x,y,u,v0,3,'#273c2e');stroke(x,y,u,v0,1,k%2?'#688256':'#506d46')
     }
    }else{
-    const off=gridDown(x)||(mapName==='westbridge'&&!terminalPower())
+    const off=gridDown(x)||westOff
     const pulse=t%8.6,dim=off||pulse<.08||pulse>.19&&pulse<.33
     if(kind==='sign'){
      box(x-w/2,y-9,w,18,dim?'#060c10ad':'#ffe3990b')
      if(!dim)glow(x-w/2+5,y,24,'#ffc76e39')
     }else{
-     box(x-18,y-7,36,14,'#0c171a');box(x-16,y-6,32,12,dim?'#1d322f':'#22564b')
-     label('EXIT',x,y+4,10,dim?'#536960':'#b4f3c7','center')
+     c.drawImage(exitSignSprite(dim),x-18,y-7)
      if(!dim)glow(x,y,31,'#65efa22f')
     }
    }

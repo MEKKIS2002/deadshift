@@ -111,8 +111,8 @@ function fogFalloff(cache){
  g.globalCompositeOperation='destination-out'
  g.lineJoin='round'
  for(const group of cache.groups){
-  for(let j=10;j>=1;j--){
-   g.lineWidth=j*8;g.globalAlpha=1/j;g.stroke(group.path)
+  for(const j of [10,8,6,4,2]){
+   g.lineWidth=j*8;g.globalAlpha=Math.min(1,1.7/j);g.stroke(group.path)
   }
  }
  return cache.fade={mask,x,y,w:400*scale,h:300*scale}
