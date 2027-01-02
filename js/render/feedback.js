@@ -517,8 +517,16 @@ function motion(dt,x,y){
  }
  }
  }
- tracks=tracks.filter(q=>(q.life-=dt)>0)
- fragments=fragments.filter(f=>{
+ // Compact in place. Keep the original length during the pass because it
+ // controls the density of splashes and stains.
+ let kept=0
+ for(const q of tracks)if((q.life-=dt)>0)tracks[kept++]=q
+ tracks.length=kept
+ kept=0
+ for(const f of fragments)if(advanceFragment(f,dt))fragments[kept++]=f
+ fragments.length=kept
+}
+function advanceFragment(f,dt){
  f.life-=dt;if(f.life<=0)return false
  if(f.landed&&!f.h&&!f.dz&&(!f.roll||f.v*f.v+f.u*f.u<=25))return true
  let spd=Math.hypot(f.v,f.u)
@@ -592,7 +600,6 @@ function motion(dt,x,y){
   if(spd*k<=5){f.v=f.u=0;f.roll=false;if(f.type==='head')stain(f.x,f.y,f.a,4.5+rnd(2.5),6+Math.floor(rnd(6)),true)}
  }
  return true
- })
 }
 function debris(){
  for(let q of tracks)if(!inBase()&&revealed(q))rot(q.x,q.y,q.a,()=>{
@@ -600,7 +607,7 @@ function debris(){
  if(q.wet){c.strokeStyle='#9cbed1';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,12-9*q.life,8-6*q.life,0,0,2*pi);c.stroke()}
  })
  c.save();if(!inBase())clipView();
- if(!inBase()&&denseOnScreen(fragments,12,520,320))drawClippedBatch(drawFragments)
+ if(!inBase()&&denseOnScreen(fragments,12,520,320))drawClippedBatch(drawFragments,mapName==='city'?1:0)
  else drawFragments()
  c.restore()
 }

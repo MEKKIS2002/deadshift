@@ -64,8 +64,7 @@ function indexStain(b,delta){
  for(let j=Math.floor((b.y-r)/4);j<=Math.floor((b.y+r)/4);j++)
  for(let i=Math.floor((b.x-r)/4);i<=Math.floor((b.x+r)/4);i++){
  if((4*i+2-b.x)**2+(4*j+2-b.y)**2>r*r)continue
- let key=j*4096+i,n=(stainGrid.get(key)||0)+delta
- if(n>0)stainGrid.set(key,n);else stainGrid.delete(key)
+ changeContact(stainGrid,i,j,delta)
  }
 }
 function solePrint(kind){
@@ -99,7 +98,7 @@ function trackBlood(q,oldX,oldY,d){
  let dx=(q.x-oldX)/d,dy=(q.y-oldY)/d
  let side=q.printSide??1,width=crawl?8:5
  let x=q.x-dy*side*width,y=q.y+dx*side*width
- let wet=underfoot(q.x,q.y)||underfoot(x,y)||stainGrid.has(Math.floor(y/4)*4096+Math.floor(x/4))||stainGrid.has(Math.floor(q.y/4)*4096+Math.floor(q.x/4))
+ let wet=underfoot(q.x,q.y)||underfoot(x,y)||contactCount(stainGrid,x,y)||contactCount(stainGrid,q.x,q.y)
  if(wet){q.inkLeft=1;q.inkTime=time}
  if(!q.inkLeft)return
  if(time-q.inkTime>20){q.inkLeft=0;return}
@@ -164,39 +163,61 @@ const BODY_LIMIT=1728,POSE=96,CELL=256,SHEET=12
 const groundCells=new Map(),recentGround=new Map(),poseSheets=[],falling=[]
 let poseCursor=0
 // Four-pixel footprints follow the final pose. Query cost is independent of pile size.
-const footing=new Map()
+// Sparse 128-unit tiles keep overlapping bodies in contiguous 16-bit counters.
+// Each body retains only its local footprint, including across negative coordinates.
+const footing=new Map(),footprintScratch=new Uint16Array(17*17)
+function changeContact(grid,i,j,delta){
+ const key=(j>>5)*4096+(i>>5)
+ let tile=grid.get(key)
+ if(!tile){
+  if(delta<0)return
+  tile={counts:new Uint16Array(1024),total:0}
+  grid.set(key,tile)
+ }
+ tile.counts[(j&31)*32+(i&31)]+=delta
+ tile.total+=delta
+ if(!tile.total)grid.delete(key)
+}
 function indexBody(b,x,y,a,roll){
  b.meal={x,y}
- let cs=Math.cos(a),sn=Math.sin(a),cx=x-3*cs,cy=y-3*sn
- let rx=1/(b.scale*(b.lost&12?19:24)+4)**2,ry=1/(b.scale*10*roll+5)**2
- let keys=footprintScratch,count=0
- let i0=Math.floor(cx/4),j0=Math.floor(cy/4)
- for(let j=j0-8;j<=j0+8;j++)for(let i=i0-8;i<=i0+8;i++){
- let dx=i*4+2-cx,dy=j*4+2-cy
- if((cs*dx+sn*dy)**2*rx+(cs*dy-sn*dx)**2*ry>1)continue
- if(b.wallHit&&!line({x,y},{x:i*4+2,y:j*4+2},0,eyeLevel))continue
- let key=j*4096+i
- keys[count++]=key;footing.set(key,(footing.get(key)||0)+1)
+ const cs=Math.cos(a),sn=Math.sin(a),cx=x-3*cs,cy=y-3*sn
+ const rx=1/(b.scale*(b.lost&12?19:24)+4)**2,ry=1/(b.scale*10*roll+5)**2
+ let count=0
+ const i0=b.printX=Math.floor(cx/4)-8,j0=b.printY=Math.floor(cy/4)-8
+ const end={x:0,y:0}
+ for(let row=0;row<17;row++){
+  const j=j0+row,dy=j*4+2-cy
+  for(let col=0;col<17;col++){
+   const i=i0+col,dx=i*4+2-cx
+   if((cs*dx+sn*dy)**2*rx+(cs*dy-sn*dx)**2*ry>1)continue
+   if(b.wallHit){
+    end.x=i*4+2;end.y=j*4+2
+    if(!line(b.meal,end,0,eyeLevel))continue
+   }
+   footprintScratch[count++]=(row<<5)|col
+   changeContact(footing,i,j,1)
+  }
  }
- b.print=keys.slice(0,count)
+ b.print=footprintScratch.slice(0,count)
 }
-const footprintScratch=new Int32Array(17*17)
 function unindexBody(b){
  if(!b.print)return
- for(let k of b.print){
- let n=footing.get(k)
- if(n>1)footing.set(k,n-1)
- else footing.delete(k)
- }
+ for(const k of b.print)changeContact(footing,b.printX+(k&31),b.printY+(k>>5),-1)
+ b.print=null
 }
-function underfoot(x,y){return footing.get(Math.floor(y/4)*4096+Math.floor(x/4))||0}
+function underfoot(x,y){return contactCount(footing,x,y)}
+function contactCount(grid,x,y){
+ if(!grid.size)return 0
+ const i=Math.floor(x/4),j=Math.floor(y/4)
+ return grid.get((j>>5)*4096+(i>>5))?.counts[(j&31)*32+(i&31)]||0
+}
 const stepFactors=[1,.82,.72,.63,.56]
 function footingSpeed(){
  let f=stepFactors[Math.min(4,underfoot(p.x,p.y))];return p.kit.boots?.tread?1:p.kit.boots?.grip?(1+f)*.5:f
 }
 
 function clearGround(){
- rebuild=null;footing.clear();stainGrid.clear();bootMarks.length=0;printLayer=null
+ rebuild=null;refreshBatch.length=0;footing.clear();stainGrid.clear();bootMarks.length=0;printLayer=null
  if(p){p.inkLeft=p.printDist=0}
  if(z)for(let q of z)q.inkLeft=q.printDist=0
  groundCells.clear();recentGround.clear();falling.length=0;poseCursor=0
@@ -242,8 +263,22 @@ function poseSlot(b,x,y){
  registerGround(b,b.left+POSE/2,b.top+POSE/2,POSE/2,'bodies')
  return ink
 }
+// The tint has only 32 transitions. Schedule the first frame that can
+// actually change a settled body instead of polling unchanged cells.
+let pigmentAge
+function tintSchedule(){return Float64Array.from({length:33},(_,stage)=>{
+ let lo=6,hi=74
+ for(let i=0;i<24;i++){
+  const mid=(lo+hi)/2
+  if(Math.floor(decayLevel(mid)*32)<stage)lo=mid
+  else hi=mid
+ }
+ return hi
+})}
 function weatherPose(b){
- let target=Math.floor(decayLevel(time-b.start)*32)*.68/32
+ pigmentAge??=tintSchedule()
+ const stage=Math.floor(decayLevel(time-b.start)*32),target=stage*.68/32
+ b.nextTint=stage===32?Infinity:b.start+pigmentAge[stage+1]
  if(target<=b.tint)return
  let ink=b.sheet
  // Accumulate only the change in pigment. Source-atop keeps the original alpha.
@@ -261,6 +296,7 @@ function groundInk(){
  let tile=document.createElement('canvas');tile.width=tile.height=CELL
  return tile.getContext('2d')
 }
+const refreshBatch=[]
 function refreshCell(){
  let job=rebuild
  if(!job)return
@@ -269,7 +305,8 @@ function refreshCell(){
  let ink=spareInk,stop=performance.now()+.65
  let remaining=4
  do{
- let batch=[]
+ const batch=refreshBatch
+ batch.length=0
  while(batch.length<24){
  let result=job.cursor.next()
  if(result.done)break
@@ -314,7 +351,7 @@ function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  // Dense piles retain their baked image between distinct drying stages.
  const dense=cell.stains.size+cell.bodies.size>=80
  let stains=full?cell.stains:batch,poses=full?cell.bodies:batch
- for(let b of poses)if(b.sheet&&!b.expired&&b.tint<.68)weatherPose(b)
+ for(let b of poses)if(b.sheet&&!b.expired&&!(b.nextTint>time))weatherPose(b)
  if(full)ink.clearRect(0,0,CELL,CELL)
  for(let b of stains){
  if(b.sheet||b.expired)continue
@@ -344,10 +381,7 @@ function paintGround(cell,ink,full,batch=cell.pending,owner=cell){
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1
  for(let b of poses){
  if(!b.sheet||b.expired)continue
- let age=time-b.start
- if(b.tint<.68){
- next=Math.min(next,dense?time+12:age<6?b.start+7:time+1.45)
- }
+ if(b.tint<.68)next=Math.min(next,Math.max(b.nextTint,time+(dense?12:1.45)))
  ink.drawImage(b.sheet.canvas,b.u,b.v,POSE,POSE,b.left-x,b.top-y,POSE,POSE)
  }
  owner.next=next;if(owner===cell)cell.pending.length=0

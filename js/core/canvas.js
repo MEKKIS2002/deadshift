@@ -10,16 +10,17 @@ function denseOnScreen(items,min,w,h){
  return false
 }
 // Draw in screen pixels, then apply the destination's sight clip just once.
-// This buffer is shared by sequential passes and never holds persistent state.
-let batchInk
-function drawClippedBatch(paint){
+// Blackwater benefits from keeping dense debris separate from the infected.
+// On the other maps reusing one surface gives better frame pacing.
+const batchLayers=[]
+function drawClippedBatch(paint,slot=0){
  const dest=c,prior=ctx
- if(!batchInk){
+ if(!batchLayers[slot]){
   const layer=document.createElement('canvas')
   layer.width=cv.width;layer.height=cv.height
-  batchInk=layer.getContext('2d')
+  batchLayers[slot]=layer.getContext('2d')
  }
- const g=batchInk
+ const g=batchLayers[slot]
  g.clearRect(0,0,cv.width,cv.height)
  g.save()
  g.setTransform(dest.getTransform())

@@ -163,6 +163,19 @@ function busRoofArt(col){
  let old=ctx;ctx=art.getContext('2d');ctx.translate(120,42);transitRoof(col);ctx=old
  busRoofs.set(col,art);return art
 }
+// A single terminal roof can be several thousand pixels wide. Bound the
+// source in device space, keeping a filtering gutter and the live sight clip.
+function drawFlatRoof(tile){
+ if(mapName!=='westbridge'||tile.width*tile.height<1000000){
+  c.drawImage(tile,-4,-4);return
+ }
+ const m=c.getTransform()
+ if(m.b||m.c||m.a<=0||m.d<=0){c.drawImage(tile,-4,-4);return}
+ const x=Math.max(0,Math.floor(-m.e/m.a)+2),y=Math.max(0,Math.floor(-m.f/m.d)+2)
+ const w=Math.min(tile.width,Math.ceil((cv.width-m.e)/m.a)+6)-x
+ const h=Math.min(tile.height,Math.ceil((cv.height-m.f)/m.d)+6)-y
+ if(w>0&&h>0)c.drawImage(tile,x,y,w,h,x-4,y-4,w,h)
+}
 function cover(){
  if(spectating())return
  c.save()
@@ -180,7 +193,7 @@ function cover(){
  rot(x,y,0,()=>{
  let pts=b.shape?b.shape:n?[[0,0],[w-n,0],[w-n,60],[w,60],[w,h],[0,h]]:[[0,0],[w,0],[w,h],[0,h]]
  if(b.residential){c.drawImage(pitchedRoof(b,pts),0,0);return}
- c.drawImage(flatRoofArt(b,pts),-4,-4)
+ drawFlatRoof(flatRoofArt(b,pts))
  if(name==='ATC'){
  let rx=w*.5,ry=h*.5
  dot(rx,ry,16,'#111920');dot(rx,ry,12,'#5d6d78')

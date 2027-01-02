@@ -29,7 +29,10 @@ function crowdPose(m,t,cycle){
  if(!tile){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=96
-  tile={g:canvas.getContext('2d'),until:0}
+  // Westbridge's large roof and lighting textures compete with hundreds of
+  // tiny render targets. Request CPU-backed pose composition so only the
+  // completed 96px sprite needs to be sampled by the scene renderer.
+  tile={g:canvas.getContext('2d',{willReadFrequently:mapName==='westbridge'}),until:0}
   cache.set(key,tile)
  }
  if(!tile.at||!shared&&(tile.trip!==m.trip||t>=tile.until||t<tile.at)){
