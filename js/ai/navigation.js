@@ -218,18 +218,32 @@ for(let b of blocks){
 })
 
 // Associate affected links once, avoiding a second visibility graph build on restart.
-function indexSets(){
- for(let q of [...streetSites,...fixtures]){
- let rx=q.w/2+11,ry=q.h/2+11
- for(let a of nodes){
- let x=a.x-q.x,y=a.y-q.y
- if(Math.abs(x)>rx+780||Math.abs(y)>ry+780)continue
- for(let edge of a.links){
- let b=edge[0],u=b.x-q.x,v=b.y-q.y
- if(x>rx&&u>rx||x< -rx&&u< -rx||y>ry&&v>ry||y< -ry&&v< -ry)continue
- if(Math.abs(x*v-y*u)>rx*Math.abs(v-y)+ry*Math.abs(u-x))continue
- ;(edge[2]??=[]).push(q)
+function buildNodeBuckets(){
+ const cell=new Map()
+ for(let i=0;i<nodes.length;i++){
+  const a=nodes[i],k=(Math.floor(a.x/512)+64)*1024+Math.floor(a.y/512)+64
+  let bucket=cell.get(k);if(!bucket)cell.set(k,bucket=[]);bucket.push(i)
  }
+ return cell
+}
+function indexSets(cell=buildNodeBuckets()){
+ for(let q of [...streetSites,...fixtures]){
+ let rx=q.w/2+11,ry=q.h/2+11,reachX=rx+780,reachY=ry+780
+ const x0=Math.floor((q.x-reachX)/512)+64,x1=Math.floor((q.x+reachX)/512)+64
+ const y0=Math.floor((q.y-reachY)/512)+64,y1=Math.floor((q.y+reachY)/512)+64
+ for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){
+  const bucket=cell.get(gx*1024+gy)
+  if(!bucket)continue
+  for(const i of bucket){
+   const a=nodes[i],x=a.x-q.x,y=a.y-q.y
+   if(Math.abs(x)>reachX||Math.abs(y)>reachY)continue
+   for(let edge of a.links){
+    let b=edge[0],u=b.x-q.x,v=b.y-q.y
+    if(x>rx&&u>rx||x< -rx&&u< -rx||y>ry&&v>ry||y< -ry&&v< -ry)continue
+    if(Math.abs(x*v-y*u)>rx*Math.abs(v-y)+ry*Math.abs(u-x))continue
+    ;(edge[2]??=[]).push(q)
+   }
+  }
  }
  }
 }
@@ -276,12 +290,23 @@ function changeSets(){
 
 
 function linkGraph(){
-for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
- let a=nodes[i],b=nodes[j];if(Math.abs(a.x-b.x)>780||Math.abs(a.y-b.y)>780)continue;let l=dist(a,b)
- if(l<(a.x>5600&&b.x>5600?450:780)&&line(a,b)){
-  const out=[b,l],back=[a,l]
-  out.twin=back;back.twin=out
-  a.links.push(out);b.links.push(back)
+const cell=buildNodeBuckets()
+for(let i=0;i<nodes.length;i++){
+ const a=nodes[i],cx=Math.floor(a.x/512)+64,cy=Math.floor(a.y/512)+64
+ for(let gx=cx-2;gx<=cx+2;gx++)for(let gy=cy-2;gy<=cy+2;gy++){
+  const bucket=cell.get(gx*1024+gy)
+  if(!bucket)continue
+  for(const j of bucket){
+   if(j>=i)continue
+   const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y
+   if(Math.abs(dx)>780||Math.abs(dy)>780)continue
+   const lim=a.x>5600&&b.x>5600?450:780,d2=dx*dx+dy*dy
+   if(d2<lim*lim&&line(a,b)){
+    const l=Math.sqrt(d2),out=[b,l],back=[a,l]
+    out.twin=back;back.twin=out
+    a.links.push(out);b.links.push(back)
+   }
+  }
  }
 }
 // Small pockets between props can hold a node but have no route to the map.
@@ -296,7 +321,7 @@ while(unseen.size){
  if(group.length>main.length)main=group
 }
 for(let n of main)n.onNetwork=true
-indexSets();graphRevision++;cellRevision++
+indexSets(cell);graphRevision++;cellRevision++
 }
 function joinsNetwork(q){
  return nodesIn(q.x-780,q.y-780,q.x+780,q.y+780).some(n=>

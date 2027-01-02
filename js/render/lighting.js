@@ -243,9 +243,10 @@ let lastShadow='',shadowRevision=0,shadowX,shadowY,shadowZoom,shadowRoom,gateCod
 // Conservative depth bounds: each bucket covers ten adjacent sight rays.
 const sectorDepth=new Float32Array(90)
 function behindRoomWall(m){
- const x=m.x-viewX,y=m.y-viewY-(m.lift||0),d=Math.hypot(x,y)
- const radius=m.heavy||m.trip||m.stalker||m.screamer?64:46
- if(d<=radius+24)return false
+ const x=m.x-viewX,y=m.y-viewY-(m.lift||0),d2=x*x+y*y
+ const radius=m.heavy||m.trip||m.stalker||m.screamer?64:46,lim=radius+24
+ if(d2<=lim*lim)return false
+ const d=Math.sqrt(d2)
  const mid=Math.floor((Math.atan2(y,x)+2*pi)*45/pi)%90
  const span=Math.ceil(Math.asin(radius/d)*45/pi)+1
  for(let i=mid-span;i<=mid+span;i++)if(sectorDepth[(i+90)%90]>=d-radius)return false

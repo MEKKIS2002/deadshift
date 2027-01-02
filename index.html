@@ -28,22 +28,22 @@
 <script src="js/world/city.js?v=finish1"></script>
 <script src="js/world/drains.js?v=finish1"></script>
 <script src="js/world/destruction.js?v=1"></script>
-<script src="js/world/blocks.js?v=finish1"></script>
+<script src="js/world/blocks.js?v=perf2"></script>
 <script src="js/world/windows.js?v=traits3"></script>
 <script src="js/world/homes.js?v=4d2a82c-fix1"></script>
-<script src="js/world/precinct.js?v=finish1"></script>
+<script src="js/world/precinct.js?v=perf2"></script>
 <script src="js/world/bank.js?v=pavement1"></script>
 <script src="js/world/queries.js?v=sun23"></script>
 <script src="js/world/police.js?v=survivor1"></script>
 <script src="js/world/harbor.js?v=finish1"></script>
-<script src="js/world/extraction.js?v=exit272"></script>
-<script src="js/core/collision.js?v=sun23"></script>
-<script src="js/ai/navigation.js?v=siege1"></script>
+<script src="js/world/extraction.js?v=perf2"></script>
+<script src="js/core/collision.js?v=perf2"></script>
+<script src="js/ai/navigation.js?v=perf2"></script>
 <script src="js/zombies/riot.js?v=gunplay1"></script>
 <script src="js/zombies/instincts.js?v=2"></script>
 <script src="js/zombies/infected.js?v=yard271"></script>
-<script src="js/zombies/body.js?v=yard271"></script>
-<script src="js/zombies/spawning.js?v=doors2"></script>
+<script src="js/zombies/body.js?v=perf2"></script>
+<script src="js/zombies/spawning.js?v=perf2"></script>
 <script src="js/ai/hordes.js?v=sun23"></script>
 <script src="js/ai/search.js?v=instinct1"></script>
 <script src="js/ai/patrols.js?v=traits3"></script>
@@ -59,7 +59,7 @@
 <script src="js/render/visibility.js?v=sun23"></script>
 <script src="js/world/siege.js?v=repair5"></script>
 <script src="js/world/doors-wood.js?v=siege1"></script>
-<script src="js/render/lighting.js?v=noon231"></script>
+<script src="js/render/lighting.js?v=perf2"></script>
 <script src="js/loot/furniture.js?v=immersion1"></script>
 <script src="js/bank/vault.js?v=inn26b"></script>
 <script src="js/bank/cells.js?v=inn26b"></script>
@@ -120,15 +120,15 @@
 <script src="js/game/tick.js?v=inn26b"></script>
 <script src="js/render/ground.js?v=home30"></script>
 <script src="js/zombies/bodies.js?v=damage1"></script>
-<script src="js/zombies/art.js?v=sun24"></script>
+<script src="js/zombies/art.js?v=perf2"></script>
 <script src="js/render/feedback.js?v=repair5"></script>
 <script src="js/gear/field.js?v=inv28"></script>
 <script src="js/gear/art.js?v=20261217193746"></script>
 <script src="js/gear/icons.js?v=scout1"></script>
 <script src="js/player/hero.js?v=yard271"></script>
-<script src="js/render/actors.js?v=yard271"></script>
+<script src="js/render/actors.js?v=perf2"></script>
 <script src="js/render/ambient.js?v=perf1"></script>
-<script src="js/render/draw.js?v=des25"></script>
+<script src="js/render/draw.js?v=perf2"></script>
 <script src="js/meta/maps.js?v=layout29"></script>
 <script src="js/meta/base-displays.js?v=dispatch221"></script>
 <script src="js/meta/profile.js?v=yard271"></script>
@@ -182,7 +182,7 @@
   if(!westBootPromise){
    const boot=document.createElement('div');boot.id='bootScreen';boot.textContent='LOADING WESTBRIDGE'
    document.querySelector('main')?.appendChild(boot)
-   westBootPromise=window.loadScriptOnce('westbridge/airport.js?v=perf1').then(()=>{
+   westBootPromise=window.loadScriptOnce('westbridge/airport.js?v=perf2').then(()=>{
     boot.remove()
     if(window.deployWestbridge&&window.deployWestbridge!==stub)return window.deployWestbridge()
    },err=>{boot.remove();westBootPromise=null;throw err})
@@ -197,9 +197,10 @@
   const run=()=>{
    if(!queue.length)return
    const [src,cb]=queue.shift()
-   window.loadScriptOnce(src,cb).finally(run)
+   window.loadScriptOnce(src,cb).finally(()=>setTimeout(run,80))
   }
-  requestAnimationFrame(()=>setTimeout(run,0))
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1200})
+  else setTimeout(run,250)
  }
  // The world is painted onto canvases once at load, so the game fonts must be ready before any game script runs.
  const go=()=>{for(const t of boot.content.querySelectorAll('script')){const s=document.createElement('script');s.src=t.getAttribute('src');s.async=false;if(t===boot.content.querySelector('script:last-of-type'))s.onload=()=>{resumeDeployment();preloadAfterBoot()};document.body.appendChild(s)}

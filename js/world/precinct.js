@@ -855,14 +855,19 @@ function memorialPark(){
 
  // 1. Continuous street-to-park perimeter sidewalk apron extending cleanly to all 4 road curbs
  // Curbs around park: W x=5462, E x=7475, N y=-1961, S y=-527
+ function parkPattern(w,h,paint){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h
+  const g=cv.getContext('2d'),prev=ctx;ctx=g
+  try{paint()}finally{ctx=prev}
+  return ctx.createPattern(cv,'repeat')
+ }
  const px0=5462,py0=-1961,pw=7475-5462,ph=-527-(-1961)
  sidewalk(px0,py0,pw,ph,'#4e5458')
  // Weathered concrete slabs, subtle aggregate flecks, joints & moss crevices along outer walk
- for(let i=0;i<2600;i++){
-  let sx=px0+R()*pw,sy=py0+R()*ph
-  if(sx>x&&sx<x+w&&sy>y&&sy<y+h)continue
-  box(sx,sy,1+R()*4,1+R()*2,i%3?'#1b212644':'#9096942a')
- }
+ ctx.fillStyle=parkPattern(256,256,()=>{
+  for(let i=0;i<58;i++)box(R()*256,R()*256,1+R()*4,1+R()*2,i%3?'#1b212644':'#9096942a')
+ })
+ ctx.fillRect(px0,py0,pw,ph)
  // Dressed granite park border curbing framing the lawn (broken cleanly at entrance aprons later)
  box(x-7,y-7,w+14,h+14,'#222926')
  box(x-5,y-5,w+10,h+10,'#636863')
@@ -870,18 +875,24 @@ function memorialPark(){
 
  // 2. Lush mottled botanical lawn ground inside park borders
  box(x,y,w,h,'#20362c')
- for(let i=0;i<1600;i++){
-  let lx=x+R()*w,ly=y+R()*h,lw=18+R()*42,lh=12+R()*32
-  oval(lx,ly,lw,lh,['#192b2226','#29433528','#314d3622','#1d2f2428'][i%4],R()*pi,ctx)
- }
+ ctx.fillStyle=parkPattern(512,512,()=>{
+  for(let i=0;i<168;i++){
+   let lx=R()*512,ly=R()*512,lw=18+R()*42,lh=12+R()*32
+   oval(lx,ly,lw,lh,['#192b2226','#29433528','#314d3622','#1d2f2428'][i%4],R()*pi,ctx)
+  }
+ })
+ ctx.fillRect(x,y,w,h)
  // Grass blade tufts, wild clover specks & damp soil pockets
- for(let i=0;i<14500;i++){
-  let u=x+R()*(w-3),v=y+R()*(h-3),k=i%7
-  if(k<3)box(u,v,1,2+Math.floor(R()*2),'#35533a5c')
-  else if(k<5)box(u,v,2+R()*4,1+R()*2,'#13221a6e')
-  else if(k===5)box(u,v,2,2,'#5e693938')
-  else box(u,v,1,1,'#96a38232')
- }
+ ctx.fillStyle=parkPattern(256,256,()=>{
+  for(let i=0;i<382;i++){
+   let u=R()*253,v=R()*253,k=i%7
+   if(k<3)box(u,v,1,2+Math.floor(R()*2),'#35533a5c')
+   else if(k<5)box(u,v,2+R()*4,1+R()*2,'#13221a6e')
+   else if(k===5)box(u,v,2,2,'#5e693938')
+   else box(u,v,1,1,'#96a38232')
+  }
+ })
+ ctx.fillRect(x,y,w,h)
 
  meadowSkin(x,y,w,h,3894)
  // 3. Smooth Catmull-Rom curved path network aligning cleanly with every crosswalk

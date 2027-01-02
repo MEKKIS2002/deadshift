@@ -101,8 +101,9 @@ function zombiesNear(x,y){
 }
 function steer(m,target,dt,d){
  // Already standing on the goal: stay put and keep facing the same way.
- if(target!==p&&Math.hypot(target.x-m.x,target.y-m.y)<.5)return
- let x=target.x-m.x,y=target.y-m.y,len=Math.hypot(x,y)||1
+ let x=target.x-m.x,y=target.y-m.y,d2=x*x+y*y
+ if(target!==p&&d2<.25)return
+ let len=Math.sqrt(d2)||1
  let ux=x/len,uy=y/len,rx=-uy,ry=ux
  let free=target===p,look=design(m),room=free?clamp((d-23)/54,0,1):clamp((len-10)/66,0,.38)
  let side=room*(m.lane*.43+.16*Math.sin(time*1.37+look.phase)),brake=0

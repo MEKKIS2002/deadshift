@@ -287,11 +287,11 @@ function decay(b){
  let {x,y,w,h}=b,R=seeded(x*13+y*7)
  let pts=b.shape?b.shape:[[0,0],[w,0],[w,h],[0,h]]
  ctx.save();ctx.beginPath();pts.forEach(([u,v],i)=>i?ctx.lineTo(x+u,y+v):ctx.moveTo(x+u,y+v));ctx.closePath();ctx.clip()
- let free=(u,v,r=6)=>!walls.some(q=>u>q.x-r&&u<q.x+q.w+r&&v>q.y-r&&v<q.y+q.h+r)
+ const localWalls=walls.filter(q=>q.x+q.w>x-14&&q.x<x+w+14&&q.y+q.h>y-14&&q.y<y+h+14)
+ let free=(u,v,r=6)=>!localWalls.some(q=>u>q.x-r&&u<q.x+q.w+r&&v>q.y-r&&v<q.y+q.h+r)
  for(let i=0;i<w*h/7000;i++){
-  let u=x+R()*w,v=y+R()*h,r=20+R()*55,g=ctx.createRadialGradient(u,v,0,u,v,r)
-  g.addColorStop(0,R()<.5?'rgba(20,14,10,.34)':'rgba(10,16,14,.3)');g.addColorStop(1,'rgba(0,0,0,0)')
-  ctx.fillStyle=g;ctx.fillRect(u-r,v-r,2*r,2*r)
+  let u=x+R()*w,v=y+R()*h,r=20+R()*55
+  glow(u,v,r,R()<.5?'rgba(20,14,10,.34)':'rgba(10,16,14,.3)')
  }
  for(let i=0;i<w*h/16000;i++){
   let u=x+R()*w,v=y+R()*h,a=R()*pi*2
@@ -355,14 +355,18 @@ function decay(b){
    if(free(wx,wy,3)){ctx.globalAlpha=.35;oval(wx,wy,9,4,pal,a,ctx);ctx.globalAlpha=1}
   }
  }
+ const glass=[],brass=[],grit=[]
  for(let i=0;i<w*h/1100;i++){
   let u=x+R()*w,v=y+R()*h;if(!free(u,v,1))continue
   let t=R()
-  if(t<.35)box(u,v,1+R()*2,1,'#8aa4ac90')
-  else if(t<.5)box(u,v,2,1,'#b08a3a')
+  if(t<.35)glass.push(u,v,1+R()*2)
+  else if(t<.5)brass.push(u,v)
   else if(t<.75)rot(u,v,R()*3,()=>box(-2,-1,4+R()*3,2,['#5a4e40','#3a3a36','#6a5a3a'][Math.floor(R()*3)]))
-  else box(u,v,1,1,'#0a0c0e')
+  else grit.push(u,v)
  }
+ if(glass.length){ctx.fillStyle='#8aa4ac90';ctx.beginPath();for(let i=0;i<glass.length;i+=3)ctx.rect(glass[i],glass[i+1],glass[i+2],1);ctx.fill()}
+ if(brass.length){ctx.fillStyle='#b08a3a';ctx.beginPath();for(let i=0;i<brass.length;i+=2)ctx.rect(brass[i],brass[i+1],2,1);ctx.fill()}
+ if(grit.length){ctx.fillStyle='#0a0c0e';ctx.beginPath();for(let i=0;i<grit.length;i+=2)ctx.rect(grit[i],grit[i+1],1,1);ctx.fill()}
  ctx.restore()
 }
 

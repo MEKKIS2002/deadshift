@@ -9,6 +9,15 @@ const extractSites=[
  {id:'east',name:'Evac Pad',x:11300,y:-690,r:120,wave:13,time:45,loud:2.4,runners:3,mult:1.15,col:'#6ec3ff',risk:'#e0533c',
   note:'Very loud: big hordes · +15% XP, coins & valuables'}
 ]
+// Pre-declare Westbridge coordinates and exit metadata so Safehouse Dispatch can
+// list all maps before the deferred airport bundle is loaded.
+const westX=12000,westY=-3600
+const cityExits=extractSites.slice()
+const westExits=[
+ {...cityExits[0],mult:.8,id:'truck',name:'Checkpoint Truck',x:westX+7530,y:westY+520,tx:westX+7626,ty:westY+520,r:120,note:'Reverse alarm attracts nearby infected · −20% XP, coins & valuables'},
+ {...cityExits[1],mult:1,name:'Private Jet',clearRamp:true,note:'Keep infected away from the stairs · Full payout (0%)',x:westX+3090,y:westY+4870},
+ {...cityExits[2],name:'Runway 09R · ATC beacon',beacon:true,wave:10,x:westX+9460,y:westY+500,mult:1.25,note:'Very loud · +25% XP, coins & valuables'}
+]
 // Pixel-art weathered burlap sandbag barrier with mud stains, mossy dampness, tears & varied stacking.
 function sandbagSprite(w,h,seed=0){
  let key='sb:'+w+':'+h+':'+seed

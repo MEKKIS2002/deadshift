@@ -25,14 +25,25 @@ function drawCanister(b){
  })
 }
 function drawInfected(t,title,spec){
- const base=z.length>=80&&c===screenInk&&ctx===c?c.getTransform():null
- const cull=!title&&!spec&&!deployed.some(q=>q.i===6)
+ const base=z.length>=32&&c===screenInk&&ctx===c?c.getTransform():null
+ const tripod=!title&&!spec&&deployed.length>0&&deployed.some(q=>q.i===6)
+ const cull=!title&&!spec&&!tripod
  const v=view(),w=525*v,h=327*v
  for(let m of z){
  if(!title&&(Math.abs(m.x-p.x)>w||Math.abs(m.y-p.y)>h||cull&&behindRoomWall(m))){m.visible=false;continue}
- const checked=!spec&&!title&&!(m.rise>.8)&&lit(m)
- m.visible=spec?!(m.rise>.8):title?clearSight(m):!(m.rise>.8)&&(checked&&glimpse(m)||tripodSees(m))
- if(m.roamer&&!m.visible&&!title&&dist(m,p)>68&&(checked||!glimpse(m)))continue
+ const rising=m.rise>.8
+ let seen=false,checked=false
+ if(spec)m.visible=!rising
+ else if(title)m.visible=clearSight(m)
+ else if(rising)m.visible=false
+ else if(!tripod&&!m.roamer){
+  seen=glimpse(m)
+  m.visible=seen&&lit(m)
+ }else{
+  checked=lit(m);seen=glimpse(m)
+  m.visible=checked&&seen||tripod&&tripodSees(m)
+ }
+ if(m.roamer&&!m.visible&&!title&&(m.x-p.x)**2+(m.y-p.y)**2>4624&&(checked||!seen))continue
  if(!title||m.visible){if(m.stalker&&!m.rise)stalkerArt(m,t);else if(!base||!stampWalker(m,t,base))emerging(m,t)
  if(m.visible&&m.frostUntil>time){
   const x=m.x,y=m.y-(m.lift||0)

@@ -68,9 +68,9 @@ function actor(m,hero,t,c=screenInk){
  const tumble=m.climb?.tumble?Math.sin(pi*m.climb.t):0
  if(c===screenInk){
   oval(x+3,y+5,(16+10*down)*scale,(14-3*down)*scale,'#01091389',down?a:0)
-  if(z.length>=80&&!trip&&!m.rushAttack&&!(m.dazedUntil>t)&&(m.group||!restingGuard(m)&&dist(m,p)>100&&!m.pounce&&!m.sleeping)&&k<=1&&!m.lost&&!m.lift&&!m.climb&&
+  if(z.length>=32&&!trip&&!m.rushAttack&&!(m.dazedUntil>t)&&(m.group||!restingGuard(m)&&(m.x-p.x)**2+(m.y-p.y)**2>3025&&!m.pounce&&!m.sleeping)&&(k<=1||k===3&&!m.wind&&!(m.flight>0))&&!m.lost&&!m.lift&&!m.climb&&
      !m.heavy&&!m.screamer&&!m.stalker&&!m.official&&!m.officer&&!m.security&&!m.helmeted&&!m.bomber&&!m.bankGuard&&!m.strain&&
-     !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)&&dist(m,p)>55))return crowdPose(m,t,cycle)
+     !(m.flash>0||offset||m.biting>time)&&(m.roamer&&!m.wounds||!m.charging&&!(t-m.strike<.15)))return crowdPose(m,t,cycle)
  }
  if(m.wind>0){c.strokeStyle='#ffaa55';c.lineWidth=1.5;c.beginPath();c.arc(x,y,18,0,pi*2*(1-m.wind/.46));c.stroke()}
  y-=m.lift||0

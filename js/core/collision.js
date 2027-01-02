@@ -136,11 +136,31 @@ function touchesPlayer(m,x,y){
 }
 function needsSpace(g){return !g.h&&overlapsGate(g,p.x,p.y)}
 function line(a,b,r=10,bits=r?31:15){
- let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2),map=r?pads:solids
- for(let j=1;j<n;j++)if(map[(Math.floor(a.y+dy*j/n)+OY)*X+Math.floor(a.x+dx*j/n)+OX]&bits)return false
+ const ax=a.x,ay=a.y,dx=b.x-ax,dy=b.y-ay,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2),map=r?pads:solids
+ if(n<=1)return true
+ const sx=dx/n,sy=dy/n,ox=OX,oy=OY,w=X
+ if(n>16)for(let j=8;j<n;j+=8)if(map[(Math.floor(ay+sy*j)+oy)*w+Math.floor(ax+sx*j)+ox]&bits)return false
+ for(let j=1;j<n;j++)if(map[(Math.floor(ay+sy*j)+oy)*w+Math.floor(ax+sx*j)+ox]&bits)return false
  return true
 }
-function point(x,y){if(!blocked(x,y,10)&&!nodes.some(q=>Math.abs(q.x-x)<3&&Math.abs(q.y-y)<3))nodes.push({x,y,links:[],cost:Infinity})}
+const nodePts=new Map()
+let nodePtsLen=0
+function point(x,y){
+ if(blocked(x,y,10))return
+ if(nodePtsLen>nodes.length){nodePts.clear();nodePtsLen=0}
+ while(nodePtsLen<nodes.length){
+  const q=nodes[nodePtsLen++],k=(Math.floor(q.x/32)+256)*4096+(Math.floor(q.y/32)+256)
+  let b=nodePts.get(k);if(!b)nodePts.set(k,b=[]);b.push(q)
+ }
+ const cx=Math.floor(x/32)+256,cy=Math.floor(y/32)+256
+ for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
+  const b=nodePts.get(i*4096+j)
+  if(b)for(let q of b)if(Math.abs(q.x-x)<3&&Math.abs(q.y-y)<3)return
+ }
+ const q={x,y,links:[],cost:Infinity},k=cx*4096+cy
+ nodes.push(q);nodePtsLen++
+ let b=nodePts.get(k);if(!b)nodePts.set(k,b=[]);b.push(q)
+}
 // Index permanent wall faces by neighborhood. Furniture and vehicles never qualify.
 const coverEdges=new Map(),coverSpots=[]
 function coverTile(x,y){return Math.floor(x/128)+256*Math.floor(y/128)}

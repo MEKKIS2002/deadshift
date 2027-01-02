@@ -97,22 +97,35 @@ function unwedge(m){
   m.goal=null;m.rethink=0;return
  }
 }
+const FREE_COS=Float64Array.from({length:24},(_,i)=>Math.cos(pi/2+i*pi/12))
+const FREE_SIN=Float64Array.from({length:24},(_,i)=>Math.sin(pi/2+i*pi/12))
+const FREE_RADII=[4,8,12,16,24,32,44,56,72,92,112,128]
 function freeZombie(m){
+ if(time<(m.freeCool||0)&&m.freeX===m.x&&m.freeY===m.y&&m.freeRev===cellRevision){m.goal=null;m.rethink=0;return}
  let room=shelter(m),spot
  for(let q of stations)if(machineLocations[q.type]&&Math.abs(q.x-m.x)<34&&Math.abs(q.y-m.y)<44){
  let front={x:q.x,y:q.y+54}
  if(!blocked(front.x,front.y,10)&&dist(front,p)>31&&clearRoute(m,front))spot=front
  }
- for(let radius=4;radius<=128&&!spot;radius+=4){
- for(let i=0;i<24;i++){
- let angle=pi/2+i*pi/12
- let q={x:Math.round(m.x+radius*Math.cos(angle)),y:Math.round(m.y+radius*Math.sin(angle))}
- if(blocked(q.x,q.y,10)||shelter(q)!==room||!clearRoute(m,q)||dist(q,p)<32)continue
- if(joinsNetwork(q)){spot=q;break}
+ for(let ri=0;ri<FREE_RADII.length&&!spot;ri++){
+  const radius=FREE_RADII[ri],angStep=radius<=16?2:1
+  for(let i=0;i<24;i+=angStep){
+   const qx=Math.round(m.x+radius*FREE_COS[i]),qy=Math.round(m.y+radius*FREE_SIN[i])
+   if(blocked(qx,qy,10)||(qx-p.x)**2+(qy-p.y)**2<1024)continue
+   const q={x:qx,y:qy}
+   if(shelter(q)!==room||!clearRoute(m,q))continue
+   if(joinsNetwork(q)){spot=q;break}
+  }
  }
+ if(!spot){
+  let bestD=Infinity
+  for(const v of openVents){
+   if((v.x-p.x)**2+(v.y-p.y)**2<=10000||blocked(v.x,v.y,10))continue
+   const d=(v.x-m.x)**2+(v.y-m.y)**2
+   if(d<bestD){bestD=d;spot=v}
+  }
  }
- if(!spot)spot=openVents.filter(v=>dist(p,v)>100&&!blocked(v.x,v.y,10)&&joinsNetwork(v)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
- if(!spot){m.goal=null;m.rethink=0;return}
+ if(!spot){m.freeCool=time+.25;m.freeX=m.x;m.freeY=m.y;m.freeRev=cellRevision;m.goal=null;m.rethink=0;return}
  m.x=spot.x;m.y=spot.y;m.goal=null;m.rethink=m.wind=m.flight=m.lift=0
 }
 // Keep the opening five waves familiar. From wave six increase the number of attackers
