@@ -2,6 +2,13 @@
 
 Versions 0.1–2.0 group the original updates and their follow-up fixes retrospectively.
 
+## 2.10 — Engine & Frame-Rate Overhaul
+
+- Faster startup and map loading — Deferred heavy audio samples and Westbridge airport assets until after startup, tiled city/airport surface patterns, and replaced quadratic nav-graph linking with spatial buckets for much quicker raids across all three maps.
+- Smoother horde AI & pathfinding — Upgraded infected navigation to search nearest nodes cheapest-first, deduplicate bidirectional link traces, avoid allocation churn in crowded hordes, and prevent wedged infected from stalling frame times.
+- Upgraded rendering & lighting pipeline — Cached room spill lighting, street pools, walker/leaper gait sprites, airport conveyor luggage, gridmetal stairs, light fixtures, and exit signs, while skipping proven-empty sight samples.
+- Safehouse computer & hotfixes — Fixed Safehouse Dispatch map selection when airport assets load on demand and added repeatable frame-time benchmarking.
+
 ## 2.9 — Dynamic Maps 2.0
 
 - Watch for overturned freight trucks on Blackwater streets and Route 9. Crashes, cargo spills, work crews’ equipment and checkpoints change the lanes you can take.
