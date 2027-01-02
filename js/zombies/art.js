@@ -9,7 +9,8 @@ function infectedArt(r){
  let g
  function sprite(w,h,paint){
  let tile=document.createElement('canvas');tile.width=3*w;tile.height=3*h
- g=tile.getContext('2d');g.scale(3,3);g.translate(w/2,h/2)
+ // Keep the tiny limb sources on the same side of the GPU boundary as the pose tiles.
+ g=tile.getContext('2d',{willReadFrequently:mapName==='westbridge'});g.scale(3,3);g.translate(w/2,h/2)
  paint()
  return tile
  }

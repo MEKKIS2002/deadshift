@@ -184,15 +184,16 @@ function assignHunts(){
  for(let m of z)if(m.h>0){
  if(m.sleeping||m.blind||m.group&&m.group.leader!==m)continue
  let a=m.party
- if(!a||dist(m,a.lead)>430){loose.push(m);continue}
- if(!groups.has(a)){groups.add(a);a.members=[]}
+ if(!a||(m.x-a.lead.x)**2+(m.y-a.lead.y)**2>430**2){loose.push(m);continue}
+ if(!groups.has(a)){groups.add(a);a.members.length=0}
  a.members.push(m)
  }
  for(let a of groups)if(!a.members.includes(a.lead))a.lead=a.members[0]
  for(let m of loose){
- let best=null,r=350
- for(let a of groups)if(!m.lastSeen&&!m.group&&!a.lead.group&&!a.lastSeen&&a.members.length<4&&!a.split&&dist(m,a.lead)<r){
- best=a;r=dist(m,a.lead)
+ let best=null,r=350**2
+ if(!m.lastSeen&&!m.group)for(let a of groups)if(!a.lead.group&&!a.lastSeen&&a.members.length<4&&!a.split){
+ const d=(m.x-a.lead.x)**2+(m.y-a.lead.y)**2
+ if(d<r){best=a;r=d}
  }
  if(!best){
  best={lead:m,members:[]};groups.add(best)
@@ -202,7 +203,7 @@ rememberHunt(best,m.lastSeen||m.party?.memory||rumour(best.lead))
  }
  // Smaller bands can merge when converging on the same report.
  for(let a of groups)if(!a.lastSeen&&!a.split&&!a.lead.group&&a.members.length<=5){
- for(let b of groups)if(!b.lastSeen&&!b.split&&b!==a&&!b.lead.group&&a.members.length+b.members.length<=10&&dist(a.lead,b.lead)<120&&dist(a.target,b.target)<65&&line(a.lead,b.lead)){
+ for(let b of groups)if(!b.lastSeen&&!b.split&&b!==a&&!b.lead.group&&a.members.length+b.members.length<=10&&(a.lead.x-b.lead.x)**2+(a.lead.y-b.lead.y)**2<14400&&(a.target.x-b.target.x)**2+(a.target.y-b.target.y)**2<4225&&line(a.lead,b.lead)){
  for(let m of a.members){m.party=b;m.goal=null;b.members.push(m)}
  groups.delete(a);break
  }

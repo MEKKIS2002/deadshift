@@ -106,7 +106,7 @@ function throughOpenings(m){
  }
  return true
 }
-function infectedSight(m){
+function infectedSight(m,dark){
  if(m.sleeping||m.blind||m.trip?.cause==="feign"||m.clouded&&dist(m,p)>115)return false
  // Called by a nearby infected that saw you: it knows where you are for 6 s.
  if(m.callAlert&&time>=m.callAlert&&time<m.callAlert+6&&!(m.rise>0)){m.calledNow=true;return true}
@@ -125,7 +125,7 @@ function infectedSight(m){
  // In real darkness they spot you up close from any angle, or further ahead—even closer if your flashlight is off.
  let closeDark=keys.shift?44:58
  if(!(m.rise>0)&&d<=closeDark&&clearSight(m)&&throughOpenings(m)){m.exposure??=time;return true}
- if(!beam&&(!(p.flare>0)||m.roamer&&d>roamingHearing)&&playerInDark()){
+ if(!beam&&(!(p.flare>0)||m.roamer&&d>roamingHearing)&&dark){
   let ahead=((p.x-m.x)*Math.cos(m.a)+(p.y-m.y)*Math.sin(m.a))>d*.8
   let lim=m.tracking?150:(!p?.torchOff?115:85)
   if(d>lim||!ahead&&d>closeDark){m.exposure=null;return false}
@@ -148,15 +148,17 @@ function senseHunts(){
  if(time<scanAt&&z.every(m=>m.party||m.sleeping||m.blind||m.h<=0||m.group&&m.group.leader!==m))return
  scanAt=time+.065
  let groups=assignHunts(),spot,spotters=[],cries=[]
+ // All witnesses sample the same player and lighting during this scan.
+ const dark=z.length>0&&playerInDark()
  for(let m of z){
  if(m.h<=0)continue
  // Distant members share the moving pack's heading until close enough to engage.
  let seen
  if(m.roamer){
   const d=dist(m,p),pack=m.group?.column
-  seen=d<340&&(!(m.rise>0)&&d<(keys.shift?75:190)&&clearSight(m)&&throughOpenings(m)||infectedSight(m))
+  seen=d<340&&(!(m.rise>0)&&d<(keys.shift?75:190)&&clearSight(m)&&throughOpenings(m)||infectedSight(m,dark))
   if(seen&&pack&&(!pack.contact||pack.contact.until<time+8.8))alertColumn(pack,p)
- }else seen=infectedSight(m)
+ }else seen=infectedSight(m,dark)
  if(!!m.tracking!==seen){
  if(seen&&(!m.roamer||m.group?.leader===m)&&!m.calledNow&&time>=(m.nextCry||0))cries.push(m)
  m.goal=null;m.rethink=0;m.detour=null;m.setup=null

@@ -1,29 +1,58 @@
+// Scratch space belongs to the current graph. Epochs keep short party paths
+// proportional to visited nodes. Returned routes never alias the scratch arrays.
+let raidScratch
 function raidPath(start,end,pass=line,limit=900){
- let costs=new Map(),parent=new Map(),heap=[]
+ const net=flowGraph()
+ if(raidScratch?.net!==net){
+  const n=net.n,capacity=n+net.to.length+1
+  raidScratch={net,epoch:0,seen:new Uint32Array(n),cost:new Float64Array(n),
+   parent:new Int32Array(n),heap:new Int32Array(capacity),
+   score:new Float64Array(capacity),distance:new Float64Array(capacity)}
+ }
+ const s=raidScratch,{seen,cost,parent,heap,score,distance}=s
+ if(s.epoch===0xffffffff){seen.fill(0);s.epoch=0}
+ const epoch=++s.epoch
+ let size=0
+ function copy(i,j){heap[i]=heap[j];score[i]=score[j];distance[i]=distance[j]}
  function offer(q,d,prev){
- if(d>=(costs.get(q)??Infinity))return
- costs.set(q,d);parent.set(q,prev)
- let score=d+dist(q,end),i=heap.length
- heap.push(null)
- while(i){let k=(i-1)>>1;if(heap[k][1]<=score)break;heap[i]=heap[k];i=k}
- heap[i]=[q,score,d]
+  const id=q.fi
+  if(seen[id]===epoch&&d>=cost[id])return
+  seen[id]=epoch;cost[id]=d;parent[id]=prev
+  const value=d+dist(q,end)
+  let i=size++
+  while(i){const k=(i-1)>>1;if(score[k]<=value)break;copy(i,k);i=k}
+  heap[i]=id;score[i]=value;distance[i]=d
  }
- for(let q of nodesIn(start.x-325,start.y-325,start.x+325,start.y+325))if(!q.cellBlocked&&Math.abs(q.x-start.x)<325&&Math.abs(q.y-start.y)<325&&pass(start,q)&&cellClear(start,q))offer(q,dist(start,q),null)
- for(let n=0;heap.length&&n<limit;n++){
- let [q,,d]=heap[0],last=heap.pop()
- if(heap.length){
- let i=0
- while(i*2+1<heap.length){let j=i*2+1;if(j+1<heap.length&&heap[j+1][1]<heap[j][1])j++
- if(heap[j][1]>=last[1])break;heap[i]=heap[j];i=j}
- heap[i]=last
+ const x=start.x,y=start.y
+ for(let i=Math.floor((x-325)/512);i<=Math.floor((x+325)/512);i++){
+  for(let j=Math.floor((y-325)/512);j<=Math.floor((y+325)/512);j++){
+   const list=net.grid.get((i+64)*1024+j+64)
+   if(list)for(const q of list)if(!q.cellBlocked&&Math.abs(q.x-x)<325&&Math.abs(q.y-y)<325&&pass(start,q)&&cellClear(start,q))offer(q,dist(start,q),-1)
+  }
  }
- if(costs.get(q)<d)continue
- if(dist(q,end)<500&&pass(q,end)&&cellClear(q,end)){
- let path=[end]
- while(q){path.push(q);q=parent.get(q)}
- return path.reverse()
- }
- for(let edge of q.links)if(!edge.closed&&!edge.cellClosed){let [b,w]=edge;if(d+w<(costs.get(b)??Infinity)&&(pass===line||pass(q,b)))offer(b,d+w,q)}
+ for(let n=0;size&&n<limit;n++){
+  const id=heap[0],d=distance[0],q=nodes[id]
+  if(--size){
+   let i=0
+   while(i*2+1<size){
+    let j=i*2+1
+    if(j+1<size&&score[j+1]<score[j])j++
+    if(score[j]>=score[size])break
+    copy(i,j);i=j
+   }
+   copy(i,size)
+  }
+  if(cost[id]<d)continue
+  if((q.x-end.x)**2+(q.y-end.y)**2<250000&&pass(q,end)&&cellClear(q,end)){
+   const path=[end]
+   for(let k=id;k!==-1;k=parent[k])path.push(nodes[k])
+   return path.reverse()
+  }
+  for(let k=net.off[id];k<net.off[id+1];k++){
+   const edge=net.edge[k],to=net.to[k],next=d+net.len[k]
+   if(edge.closed||edge.cellClosed||seen[to]===epoch&&next>=cost[to])continue
+   if(pass===line||pass(q,nodes[to]))offer(nodes[to],next,id)
+  }
  }
 }
 // ---- Road patrols ---------------------------------------------------------
@@ -105,7 +134,8 @@ function routeTo(m,t){
   routeBudget--;m.routePath=path=raidPath(m,t)||[];m.routeEnd={x:t.x,y:t.y};m.routeAge=time+(path.length?2.5:.55)
  }
  return pick(path)||hop()||t
- function pick(p){for(let i=(p?.length||0)-1;i>=0;i--){let q=p[i];if(dist(m,q)>3&&dist(m,q)<800&&line(m,q)&&cellClear(m,q))return q}}
+ function pick(p){for(let i=(p?.length||0)-1;i>=0;i--){let q=p[i];const d2=(m.x-q.x)**2+(m.y-q.y)**2
+ if(d2>9&&d2<640000&&line(m,q)&&cellClear(m,q))return q}}
  // No route found: never walk into the wall; take the visible node that gets closest.
  function hop(){
   let best=null,bs=dist(m,t)
@@ -274,7 +304,8 @@ function huntStep(m){
  function join(path){
  for(let i=(path?.length||0)-1;i>=0;i--){
  let q=path[i]
- if(dist(m,q)>3&&dist(m,q)<800&&line(m,q)&&cellClear(m,q))return q
+ const d2=(m.x-q.x)**2+(m.y-q.y)**2
+ if(d2>9&&d2<640000&&line(m,q)&&cellClear(m,q))return q
  }
  }
  let next=join(a.path)

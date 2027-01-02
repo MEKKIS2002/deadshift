@@ -89,12 +89,31 @@ function speedFor(k){return [72,111,49,81][k]*(.97+rnd(.06))}
 // Neighbour lookup for steering, rebuilt once per simulation step.
 const nearbyCells=new Map()
 let zGrid=new Map(),zGridAt=-1
+// Neighbour lists are consumed synchronously. Recycle them at the next
+// simulation step, clearing references so dead actors are collectible.
+const neighbourPool=[]
+function borrowNeighbours(){return neighbourPool.pop()||[]}
+function recycleNeighbours(grid){
+ for(const list of grid.values()){
+  list.length=0
+  if(neighbourPool.length<1024)neighbourPool.push(list)
+ }
+ grid.clear()
+}
 function zombiesNear(x,y){
- if(zGridAt!==time){nearbyCells.clear();zGrid.clear();zGridAt=time;for(let n of z){let k=Math.floor(n.x/128)*4096+Math.floor(n.y/128);let l=zGrid.get(k);if(!l)zGrid.set(k,l=[]);l.push(n)}}
- // All callers read the same nine buckets for a cell during this step.
+ if(zGridAt!==time){
+  recycleNeighbours(nearbyCells);recycleNeighbours(zGrid);zGridAt=time
+  for(const n of z){
+   const key=Math.floor(n.x/128)*4096+Math.floor(n.y/128)
+   let list=zGrid.get(key)
+   if(!list)zGrid.set(key,list=borrowNeighbours())
+   list.push(n)
+  }
+ }
  const i0=Math.floor(x/128),j0=Math.floor(y/128),key=i0*4096+j0
- if(nearbyCells.has(key))return nearbyCells.get(key)
- const out=[]
+ const cached=nearbyCells.get(key)
+ if(cached)return cached
+ const out=borrowNeighbours()
  nearbyCells.set(key,out)
  for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){let l=zGrid.get(i*4096+j);if(l)for(let n of l)out.push(n)}
  return out
@@ -542,21 +561,25 @@ function doorsNear(x0,y0,x1,y1,projectile=false){
  doorBuckets.set(key,out)
  return out
 }
+// Axis-aligned doors dominate movement checks. Avoid temporary coordinate
+// arrays and keep the original interpolation for diagonal gates.
+function crossesLeaf(a,b,g,pad){
+ const x=g.angled?gateLocal(g,a.x,a.y)[0]:g.v?a.x-g.x:a.y-g.y
+ const y=g.angled?gateLocal(g,b.x,b.y)[0]:g.v?b.x-g.x:b.y-g.y
+ if(x*y>0||x===y)return false
+ const t=x/(x-y),cx=a.x+t*(b.x-a.x),cy=a.y+t*(b.y-a.y)
+ const offset=g.angled?gateLocal(g,cx,cy)[1]:g.v?cy-g.y:cx-g.x
+ return Math.abs(offset)<(g.span||48)+pad
+}
 function clearRoute(a,b,ignore=null){
  for(let g of doorsNear(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)))if(g!==ignore&&(g.h||g.window)){
- let [x]=gateLocal(g,a.x,a.y),[y]=gateLocal(g,b.x,b.y)
- if(x*y>0||x===y)continue
- let u=x/(x-y),cx=a.x+u*(b.x-a.x),cy=a.y+u*(b.y-a.y)
- if(Math.abs(gateLocal(g,cx,cy)[1])<(g.span||48)+2)return false
+ if(crossesLeaf(a,b,g,2))return false
  }
  return true
 }
 function cellClear(a,b){
  for(let g of doorsNear(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)))if(g.cell&&g.h>0){
- let [x]=gateLocal(g,a.x,a.y),[y]=gateLocal(g,b.x,b.y)
- if(x*y>0||x===0&&y===0)continue
- let u=x===y?0:x/(x-y),cx=a.x+u*(b.x-a.x),cy=a.y+u*(b.y-a.y)
- if(Math.abs(gateLocal(g,cx,cy)[1])<(g.span||48)+4)return false
+ if(crossesLeaf(a,b,g,4))return false
  }
  return true
 }
